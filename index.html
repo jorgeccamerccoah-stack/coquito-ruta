@@ -44,6 +44,7 @@ h3{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:700}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .chip{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;padding:6px}
 .chip[aria-pressed=true]{border-color:var(--az);background:var(--az);color:#fff}
+#hoy{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .inp{width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px}
 .inp:focus{border-color:var(--az);outline:none}
 .row{display:flex;gap:10px;align-items:center}
@@ -136,7 +137,9 @@ const VALES=[20,43];
 const encDe=v=>v.enc??(v.encargo?v.cant:0);
 
 const URL0='',CLAVE0='';
-const RUTAS=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','ESPINAR','Huayhuahuasi','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO'];
+const RUTAS=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','COPORAQUE Y URINSAYA','ESPINAR','Huayhuahuasi','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','SUYKUTAMBO Y MACHUPUENTE','URINSAYA'];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const PLAN={1:['PALLPATA','ALTO PICHIGUA','OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2:['Huayhuahuasi'],3:[],4:['PALLPATA'],5:['COPORAQUE Y URINSAYA']};
 const ordenRutas=o=>Object.keys(o).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 function base(){return{cfg:{conductor:'',placa:'',url:URL0,clave:CLAVE0,pin:'1234',rutas:Object.fromEntries(RUTAS.map(n=>[n,n==='Huayhuahuasi'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}]))},ruta:null,ventas:[],cobros:[],entregas:[],cola:[],clientes:{},deudas:{},porEntregar:{},hist:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(K))||base()}catch(e){S=base()}
@@ -191,8 +194,9 @@ function render(){const app=$('#app');$('#pay').hidden=true;$('#nav').hidden=!S.
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 
 /* Inicio de ruta */
-function vInicio(){const rs=ordenRutas(S.cfg.rutas);const r=rs.includes(S.cfg.ultRuta)?S.cfg.ultRuta:rs[0];const p=S.cfg.rutas[r];const last=S.hist[S.hist.length-1];
+function vInicio(){const rs=ordenRutas(S.cfg.rutas);const dw=new Date().getDay(),hoyP=PLAN[dw];const r=hoyP&&hoyP.length&&!hoyP.includes(S.cfg.ultRuta)?hoyP[0]:rs.includes(S.cfg.ultRuta)?S.cfg.ultRuta:rs[0];const p=S.cfg.rutas[r];const last=S.hist[S.hist.length-1];
  return `<h2>Empezar ruta</h2>
+ ${hoyP?`<div class="card">${hoyP.length?`<span class="lbl">Rutas de hoy ${DIAS[dw]}</span><div class="chips" id="hoy">${hoyP.map(x=>`<button class="chip" data-r="${esc(x)}" aria-pressed="${x===r}">${esc(x)}</button>`).join('')}</div>${dw===1?'<p class="note">Lunes salen dos rutas: elige la tuya.</p>':''}`:`<p class="note" style="margin:0">Hoy ${DIAS[dw]} no hay ruta programada. Si igual sales, elige la ruta abajo.</p>`}</div>`:''}
  <div class="card stack">
   <label><span class="lbl">Repartidor</span><input class="inp" id="iCond" value="${esc(S.cfg.conductor)}" placeholder="Tu nombre" autocomplete="name"></label>
   <label><span class="lbl">Placa del carro</span><input class="inp" id="iPlaca" value="${esc(S.cfg.placa)}" placeholder="Ej. ABC-123"></label>
@@ -209,7 +213,7 @@ function vInicio(){const rs=ordenRutas(S.cfg.rutas);const r=rs.includes(S.cfg.ul
  ${S.ultimo?`<button class="btn sec" id="ult" style="margin-top:12px">Enviar último reporte (${esc(S.ultimo.nombre)}, ${esc(S.ultimo.fechaTxt)})</button>`:''}
  ${last?`<p class="note" style="margin-top:16px">Última ruta: ${esc(last.nombre)}, ${esc(last.fecha)} · ${last.vendidos} balones · ${sol(last.total)}</p>`:''}`}
 const prIn=p=>`<label><span class="lbl">10 kg cliente final</span><input class="inp" id="pf10" inputmode="decimal" value="${p.f10||''}"></label><label><span class="lbl">10 kg por mayor</span><input class="inp" id="pm10" inputmode="decimal" value="${p.m10||''}"></label><label><span class="lbl">5 kg</span><input class="inp" id="pf5" inputmode="decimal" value="${p.f5||''}"></label><label><span class="lbl">45 kg</span><input class="inp" id="pf45" inputmode="decimal" value="${p.f45||''}"></label>`;
-function bindInicio(){const sel=$('#iRuta');const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo);sel.onchange=()=>{const n=sel.value==='__n';$('#iRutaN').hidden=!n;$('#pr').innerHTML=prIn(n?{f10:0,m10:0,f5:0,f45:0}:S.cfg.rutas[sel.value]);bindPr()};
+function bindInicio(){const sel=$('#iRuta');document.querySelectorAll('#hoy [data-r]').forEach(b=>b.onclick=()=>{sel.value=b.dataset.r;sel.onchange();document.querySelectorAll('#hoy [data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo);sel.onchange=()=>{const n=sel.value==='__n';document.querySelectorAll('#hoy [data-r]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===sel.value));$('#iRutaN').hidden=!n;$('#pr').innerHTML=prIn(n?{f10:0,m10:0,f5:0,f45:0}:S.cfg.rutas[sel.value]);bindPr()};
  const bindPr=()=>{$('#pf10').oninput=()=>{const f=num($('#pf10').value);if(f)$('#pm10').value=f-2}};bindPr();
  $('#go').onclick=()=>{const cond=$('#iCond').value.trim();if(!cond){toast('Escribe tu nombre');return $('#iCond').focus()}
   let nombre=sel.value==='__n'?$('#iRutaN').value.trim().replace(/\s+/g,' ').toUpperCase():sel.value;if(sel.value==='__n'){const ya=Object.keys(S.cfg.rutas).find(k=>k.toLowerCase()===nombre.toLowerCase());if(ya)nombre=ya}if(!nombre){toast('Escribe el nombre de la ruta');return $('#iRutaN').focus()}
