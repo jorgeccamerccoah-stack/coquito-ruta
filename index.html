@@ -442,6 +442,14 @@ function demo(){const mk=(h,tipo,cliente,cant,f20,pago,parcial,extra)=>{const pr
  for(const v of S.ventas)if(v.tipo!=='F')S.clientes[v.cliente]={tipo:v.tipo,cel:'',ref:''};
  save();view='cierre';render();toast('Ejemplo cargado (no se envía a la hoja)')}
 
+/* Protección contra cierres por error */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+addEventListener('beforeunload',e=>{if(S.ruta&&!S.ruta.ejemplo){e.preventDefault();e.returnValue=''}});
+try{history.pushState({c:1},'')}catch(e){}
+addEventListener('popstate',()=>{const re=()=>{try{history.pushState({c:1},'')}catch(e){}};
+ if($('#modal').classList.contains('on')){closeM();return re()}
+ if(S.ruta&&view!=='vender'){view='vender';render();return re()}
+ if(S.ruta){re();toast('Tu ruta sigue abierta y guardada. Para salir, ciérrala en Cuadre.')}});
 /* App instalable sin internet */
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
