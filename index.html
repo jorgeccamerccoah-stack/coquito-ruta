@@ -26,8 +26,8 @@ button{cursor:pointer;border:0;background:none}
 <style>
 header{background:var(--az);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
 .logo{width:40px;height:40px;border-radius:12px;background:var(--na);display:grid;place-items:center;flex:none}
-.hd{flex:1;line-height:1.2}.hd b{font-size:17px;display:block}.hd span{font-size:13px;color:#D6E2F3}
-.sync{font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;background:#ffffff22;color:#fff;white-space:nowrap}
+.hd{flex:1;line-height:1.2}.hd b{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal}.hd span{font-size:13px;color:#D6E2F3}
+.sync{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;background:#ffffff22;color:#fff;white-space:nowrap}
 .sync.p{background:var(--na);color:#111}
 .gear{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
 main{max-width:620px;margin:0 auto;padding:14px 14px calc(170px + env(safe-area-inset-bottom))}
@@ -45,6 +45,8 @@ h3{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:700}
 .chip{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;padding:6px}
 .chip[aria-pressed=true]{border-color:var(--az);background:var(--az);color:#fff}
 #hoy{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.seg{margin:10px 0 4px}.lug{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.lug .chip{min-height:46px;font-size:14px}
+.elig{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
 .inp{width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px}
 .inp:focus{border-color:var(--az);outline:none}
 .row{display:flex;gap:10px;align-items:center}
@@ -139,12 +141,17 @@ const encDe=v=>v.enc??(v.encargo?v.cant:0);
 
 const URL0='',CLAVE0='';
 const RUTAS=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','COPORAQUE Y URINSAYA','ESPINAR','HUAYHUAHUASI','OCORURO','PALLPATA','PALLPATA, ALTO PICHIGUA Y OCORURO','PICHIGUA','SUYKUTAMBO','SUYKUTAMBO Y MACHUPUENTE'];
+const LUGARES=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','ESPINAR','HUAYHUAHUASI','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','URINSAYA'];
+const partes=n=>String(n).split(/, | Y /).map(x=>x.trim()).filter(Boolean);
+const juntar=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' Y '+a[a.length-1];
+const lugares=()=>[...new Set([...LUGARES,...(S.cfg.extra||[])])].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const PLAN={1:['PALLPATA, ALTO PICHIGUA Y OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2:['HUAYHUAHUASI'],3:[],4:['PALLPATA'],5:['COPORAQUE Y URINSAYA']};
 const ordenRutas=o=>Object.keys(o).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 function base(){return{cfg:{conductor:'',placa:'',url:URL0,clave:CLAVE0,pin:'1234',rutas:Object.fromEntries(RUTAS.map(n=>[n,n==='HUAYHUAHUASI'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}]))},ruta:null,ventas:[],cobros:[],entregas:[],cola:[],clientes:{},deudas:{},porEntregar:{},hist:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(K))||base()}catch(e){S=base()}
 S.entregas=S.entregas||[];S.porEntregar=S.porEntregar||{};
+{S.cfg.extra=S.cfg.extra||[];for(const k of Object.keys(S.cfg.rutas)){const ps=partes(k);if(ps.length===1&&!LUGARES.includes(k.toUpperCase())&&k!=='Huayhuahuasi'&&k!=='Espinar (delivery)'){const u=k.toUpperCase();if(!S.cfg.extra.includes(u))S.cfg.extra.push(u);if(u!==k){S.cfg.rutas[u]=S.cfg.rutas[k];delete S.cfg.rutas[k];if(S.cfg.ultRuta===k)S.cfg.ultRuta=u}}}}
 {const r=S.cfg.rutas;if(r.Huayhuahuasi&&!r.HUAYHUAHUASI){r.HUAYHUAHUASI=r.Huayhuahuasi;delete r.Huayhuahuasi;if(S.cfg.ultRuta==='Huayhuahuasi')S.cfg.ultRuta='HUAYHUAHUASI'}for(const k of['MACHUPUENTE','URINSAYA'])if(r[k]&&!r[k].f10&&!r[k].m10&&S.cfg.ultRuta!==k)delete r[k];const v=r['Espinar (delivery)'];if(v&&!v.f10&&!v.m10)delete r['Espinar (delivery)'];for(const n of RUTAS)if(!Object.keys(r).some(k=>k.toLowerCase()===n.toLowerCase()))r[n]=n==='HUAYHUAHUASI'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}}
 try{const m=location.hash.match(/^#c=(.+)$/);if(m){const x=JSON.parse(decodeURIComponent(m[1]));S.cfg.url=x.u;S.cfg.clave=x.k;localStorage.setItem(K,JSON.stringify(S));history.replaceState(null,'',location.pathname)}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('No se pudo guardar en el celular')}};
@@ -195,10 +202,18 @@ function render(){const app=$('#app');$('#pay').hidden=true;$('#nav').hidden=!S.
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 
 /* Inicio de ruta */
-function vInicio(){const rs=ordenRutas(S.cfg.rutas);const dw=new Date().getDay(),hoyP=PLAN[dw];const r=hoyP&&hoyP.length&&!hoyP.includes(S.cfg.ultRuta)?hoyP[0]:rs.includes(S.cfg.ultRuta)?S.cfg.ultRuta:rs[0];const p=S.cfg.rutas[r];const last=S.hist[S.hist.length-1];const hayHoy=!!(hoyP&&hoyP.length);
+let rSel='',modo='ind',multi=[];
+function vInicio(){const dw=new Date().getDay(),hoyP=PLAN[dw];const hayHoy=!!(hoyP&&hoyP.length);const ult=S.cfg.ultRuta&&S.cfg.ultRuta!=='Huayhuahuasi'?S.cfg.ultRuta:'';
+ rSel=hayHoy&&!hoyP.includes(ult)?hoyP[0]:ult||(hayHoy?hoyP[0]:'');const ps=partes(rSel);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];
+ const p=S.cfg.rutas[rSel]||{f10:0,m10:0,f5:0,f45:0};const last=S.hist[S.hist.length-1];const L=lugares();const abierto=!(hayHoy&&hoyP.includes(rSel));
  return `<h2>Empezar ruta</h2>
- <div class="card">${hayHoy?`<span class="lbl">Rutas de hoy ${DIAS[dw]}</span><div class="chips" id="hoy">${hoyP.map(x=>`<button class="chip" data-r="${esc(x)}" aria-pressed="${x===r}">${esc(x)}</button>`).join('')}</div>${dw===1?'<p class="note" style="margin:8px 0 0">Lunes salen dos rutas: elige la tuya.</p>':''}`:hoyP?`<p class="note" style="margin:0 0 4px">Hoy ${DIAS[dw]} no hay ruta programada.</p>`:''}
-  <details id="otra" ${hayHoy&&hoyP.includes(r)?'':'open'}><summary>${hayHoy?'Elegir otra ruta':'Elegir la ruta'}</summary><div class="stack"><select class="inp" id="iRuta" aria-label="Ruta">${rs.map(x=>`<option${x===r?' selected':''}>${esc(x)}</option>`).join('')}<option value="__n">+ Otra ruta…</option></select><input class="inp" id="iRutaN" placeholder="Nombre de la nueva ruta" hidden></div></details></div>
+ <div class="card">${hayHoy?`<span class="lbl">Rutas de hoy ${DIAS[dw]}</span><div class="chips" id="hoy">${hoyP.map(x=>`<button class="chip" data-r="${esc(x)}" aria-pressed="${x===rSel}">${esc(x)}</button>`).join('')}</div>${dw===1?'<p class="note" style="margin:8px 0 0">Lunes salen dos rutas: elige la tuya.</p>':''}`:hoyP?`<p class="note" style="margin:0 0 4px">Hoy ${DIAS[dw]} no hay ruta programada.</p>`:''}
+  <details id="otra" ${abierto?'open':''}><summary>${hayHoy?'Elegir otra ruta':'Elegir la ruta'}</summary>
+   <div class="chips seg" id="modo"><button class="chip" data-m="ind" aria-pressed="${modo==='ind'}">Ruta individual</button><button class="chip" data-m="larga" aria-pressed="${modo==='larga'}">Ruta larga</button></div>
+   <div id="pInd" ${modo==='ind'?'':'hidden'}><p class="note">Un solo distrito.</p><div class="chips lug">${L.map(x=>`<button class="chip" data-i="${esc(x)}" aria-pressed="${x===rSel}">${esc(x)}</button>`).join('')}<button class="chip" data-i="__n" aria-pressed="false">+ OTRO</button></div><input class="inp" id="iRutaN" placeholder="Nombre del distrito" hidden style="margin-top:10px"></div>
+   <div id="pLar" ${modo==='larga'?'':'hidden'}><p class="note">Marca dos o más distritos, en el orden en que irás.</p><div class="chips lug">${L.map(x=>`<button class="chip" data-l="${esc(x)}" aria-pressed="${multi.includes(x)}">${multi.includes(x)?(multi.indexOf(x)+1)+'. ':''}${esc(x)}</button>`).join('')}</div></div>
+  </details>
+  <p class="elig" id="rEl"></p></div>
  <div class="card">${S.cfg.conductor?`<div class="row" id="repL"><span><span class="lbl" style="margin:0">Repartidor</span><b>${esc(S.cfg.conductor)}</b>${S.cfg.placa?' · '+esc(S.cfg.placa):''}</span><button class="btn sec" id="repC" style="width:auto;flex:none">Cambiar</button></div>`:''}
   <div class="stack" id="repF" ${S.cfg.conductor?'hidden':''}><label><span class="lbl">Repartidor</span><input class="inp" id="iCond" value="${esc(S.cfg.conductor)}" placeholder="Tu nombre" autocomplete="name"></label><label><span class="lbl">Placa del carro</span><input class="inp" id="iPlaca" value="${esc(S.cfg.placa)}" placeholder="Ej. ABC-123"></label></div></div>
  <div class="card"><div class="grid2"><label><span class="lbl">Balones de 10 kg (tuyos)</span><input class="inp" id="c10" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Vuelto que llevas</span><input class="inp" id="cVu" inputmode="decimal" placeholder="S/ 0"></label></div>
@@ -209,10 +224,26 @@ function vInicio(){const rs=ordenRutas(S.cfg.rutas);const dw=new Date().getDay()
  ${last?`<p class="note" style="margin-top:16px">Última ruta: ${esc(last.nombre)}, ${esc(last.fecha)} · ${last.vendidos} balones · ${sol(last.total)}</p>`:''}`}
 const prTxt=p=>p.f10||p.m10?`Precios: ${p.m10?sol(p.m10)+' por mayor':''}${p.m10&&p.f10?' · ':''}${p.f10?sol(p.f10)+' cliente final':''}`:'Precios: faltan, ponlos aquí';
 const prIn=p=>`<label><span class="lbl">10 kg cliente final</span><input class="inp" id="pf10" inputmode="decimal" value="${p.f10||''}"></label><label><span class="lbl">10 kg por mayor</span><input class="inp" id="pm10" inputmode="decimal" value="${p.m10||''}"></label><label><span class="lbl">5 kg</span><input class="inp" id="pf5" inputmode="decimal" value="${p.f5||''}"></label><label><span class="lbl">45 kg</span><input class="inp" id="pf45" inputmode="decimal" value="${p.f45||''}"></label>`;
-function bindInicio(){const sel=$('#iRuta');document.querySelectorAll('#hoy [data-r]').forEach(b=>b.onclick=()=>{sel.value=b.dataset.r;sel.onchange();document.querySelectorAll('#hoy [data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo);const rc=$('#repC');if(rc)rc.onclick=()=>{$('#repF').hidden=false;$('#repL').hidden=true;$('#iCond').focus()};sel.onchange=()=>{const n=sel.value==='__n';document.querySelectorAll('#hoy [data-r]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===sel.value));$('#iRutaN').hidden=!n;const np=n?{f10:0,m10:0,f5:0,f45:0}:S.cfg.rutas[sel.value];$('#pr').innerHTML=prIn(np);$('#prS').textContent=prTxt(np);$('#prD').open=!(np.f10&&np.m10);bindPr()};
- const bindPr=()=>{$('#pf10').oninput=()=>{const f=num($('#pf10').value);if(f)$('#pm10').value=f-2}};bindPr();
+function preciosDe(n){const r=S.cfg.rutas[n];if(r&&(r.f10||r.m10))return r;for(const x of partes(n)){const q=S.cfg.rutas[x];if(q&&(q.f10||q.m10))return{...q}}return r||{f10:0,m10:0,f5:0,f45:0}}
+function bindInicio(){const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo);const rc=$('#repC');if(rc)rc.onclick=()=>{$('#repF').hidden=false;$('#repL').hidden=true;$('#iCond').focus()};
+ const bindPr=()=>{$('#pf10').oninput=()=>{const f=num($('#pf10').value);if(f)$('#pm10').value=f-2}};
+ const pinta=()=>{const all=(q,f)=>document.querySelectorAll(q).forEach(f);
+  all('#hoy [data-r]',x=>x.setAttribute('aria-pressed',x.dataset.r===rSel));
+  all('#modo [data-m]',x=>x.setAttribute('aria-pressed',x.dataset.m===modo));$('#pInd').hidden=modo!=='ind';$('#pLar').hidden=modo!=='larga';
+  all('[data-i]',x=>x.setAttribute('aria-pressed',modo==='ind'&&(x.dataset.i===rSel||(x.dataset.i==='__n'&&!$('#iRutaN').hidden))));
+  all('[data-l]',x=>{const k=multi.indexOf(x.dataset.l);x.setAttribute('aria-pressed',k>=0);x.textContent=(k>=0?(k+1)+'. ':'')+x.dataset.l});
+  const el=$('#rEl');el.innerHTML=rSel?`Ruta: <b>${esc(rSel)}</b>`:(modo==='larga'?'Marca al menos dos distritos':'Elige una ruta');
+  const np=preciosDe(rSel);$('#pr').innerHTML=prIn(np);$('#prS').textContent=prTxt(np);$('#prD').open=!(np.f10&&np.m10);bindPr()};
+ window.coquitoRuta=n=>{rSel=n;const ps=partes(n);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];$('#iRutaN').hidden=true;pinta()};
+ document.querySelectorAll('#hoy [data-r]').forEach(b=>b.onclick=()=>window.coquitoRuta(b.dataset.r));
+ document.querySelectorAll('#modo [data-m]').forEach(b=>b.onclick=()=>{if(modo===b.dataset.m)return;modo=b.dataset.m;$('#iRutaN').hidden=true;rSel=modo==='larga'?(multi.length>1?juntar(multi):''):(partes(rSel).length===1?rSel:'');pinta()});
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const n=$('#iRutaN');if(b.dataset.i==='__n'){n.hidden=false;rSel='';pinta();n.focus();return}n.hidden=true;rSel=b.dataset.i;pinta()});
+ $('#iRutaN').oninput=e=>{rSel=e.target.value.trim().replace(/\s+/g,' ').toUpperCase();$('#rEl').innerHTML=rSel?`Ruta: <b>${esc(rSel)}</b>`:'Elige una ruta'};
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const x=b.dataset.l,k=multi.indexOf(x);if(k>=0)multi.splice(k,1);else multi.push(x);rSel=multi.length>1?juntar(multi):'';pinta()});
+ pinta();
  $('#go').onclick=()=>{const cond=$('#iCond').value.trim();if(!cond){$('#repF').hidden=false;toast('Escribe tu nombre');return $('#iCond').focus()}
-  let nombre=sel.value==='__n'?$('#iRutaN').value.trim().replace(/\s+/g,' ').toUpperCase():sel.value;if(sel.value==='__n'){const ya=Object.keys(S.cfg.rutas).find(k=>k.toLowerCase()===nombre.toLowerCase());if(ya)nombre=ya}if(!nombre){$('#otra').open=true;toast('Escribe el nombre de la ruta');return $('#iRutaN').focus()}
+  let nombre=rSel;if(!nombre){$('#otra').open=true;toast(modo==='larga'?'Marca al menos dos distritos':'Elige la ruta');return}
+  if(!$('#iRutaN').hidden){const ya=lugares().find(k=>k.toLowerCase()===nombre.toLowerCase());if(ya)nombre=ya;else{S.cfg.extra=S.cfg.extra||[];S.cfg.extra.push(nombre)}}
   const p={f10:num($('#pf10').value),m10:num($('#pm10').value),f5:num($('#pf5').value),f45:num($('#pf45').value)};
   S.cfg.conductor=cond;S.cfg.placa=$('#iPlaca').value.trim();S.cfg.rutas[nombre]=p;S.cfg.ultRuta=nombre;
   S.ruta={id:uid(),nombre,fecha:hoy(),inicio:hora(),precios:p,carga:{'10':num($('#c10').value),'5':num($('#c5').value),'45':num($('#c45').value)},ajenos:num($('#cAj').value),puesto:num($('#cPf').value),vuelto:num($('#cVu').value)};
@@ -424,14 +455,14 @@ function ajustes(){modal(`<h2>Ajustes</h2><div class="stack">
  <label><span class="lbl">PIN de ajustes</span><input class="inp" id="aP" inputmode="numeric" value="${esc(S.cfg.pin)}"></label>
  <button class="btn" id="aOk">Guardar</button>
  <button class="btn sec" id="aSend">Enviar ahora (${S.cola.length} pendientes)</button>
- ${(()=>{const m=Object.keys(S.cfg.rutas).filter(k=>!RUTAS.some(x=>x.toLowerCase()===k.toLowerCase()));return m.length?`<div><span class="lbl">Rutas agregadas a mano</span><div class="card list" style="margin:0">${m.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b></span><button class="btn rj" style="width:auto;min-height:40px" data-qr="${esc(k)}">Quitar</button></div>`).join('')}</div></div>`:''})()}
+ ${(()=>{const m=[...new Set([...(S.cfg.extra||[]),...Object.keys(S.cfg.rutas).filter(k=>!RUTAS.some(x=>x.toLowerCase()===k.toLowerCase())&&!LUGARES.includes(k))])];return m.length?`<div><span class="lbl">Rutas agregadas a mano</span><div class="card list" style="margin:0">${m.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b></span><button class="btn rj" style="width:auto;min-height:40px" data-qr="${esc(k)}">Quitar</button></div>`).join('')}</div></div>`:''})()}
  <button class="btn sec" id="aDemo">Cargar ruta de ejemplo (15/12)</button>
  ${S.ruta?`<button class="btn rj" id="aAnul">Descartar la ruta de hoy</button>`:''}
  <button class="btn rj" id="aReset">Borrar todo el celular</button>
  <button class="btn sec" id="aX">Cerrar</button></div>`,s=>{
  s.querySelector('#aOk').onclick=()=>{S.cfg.url=s.querySelector('#aU').value.trim();S.cfg.clave=s.querySelector('#aC').value.trim();S.cfg.pin=s.querySelector('#aP').value.trim()||'1234';S.cola.forEach(c=>c.data.clave=S.cfg.clave);save();closeM();enviar();toast('Ajustes guardados')};
  s.querySelector('#aSend').onclick=()=>{closeM();if(!S.cfg.url)return toast('Falta la dirección de la hoja');if(!navigator.onLine)return toast('Sin señal: se enviará al volver');enviar();toast('Enviando…')};
- s.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>{const k=b.dataset.qr;if(S.ruta&&S.ruta.nombre===k)return toast('Esa ruta está en curso; ciérrala primero');delete S.cfg.rutas[k];if(S.cfg.ultRuta===k)delete S.cfg.ultRuta;save();toast('Ruta quitada: '+k);ajustes();if(!S.ruta)render()});
+ s.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>{const k=b.dataset.qr;if(S.ruta&&S.ruta.nombre===k)return toast('Esa ruta está en curso; ciérrala primero');delete S.cfg.rutas[k];S.cfg.extra=(S.cfg.extra||[]).filter(x=>x!==k);if(S.cfg.ultRuta===k)delete S.cfg.ultRuta;save();toast('Ruta quitada: '+k);ajustes();if(!S.ruta)render()});
  s.querySelector('#aDemo').onclick=()=>{if(S.ruta&&!S.ruta.ejemplo)return confirmar('Hay una ruta en curso','Cierra o descarta la ruta de hoy antes de cargar el ejemplo.',()=>{});closeM();demo()};
  const an=s.querySelector('#aAnul');if(an)an.onclick=()=>confirmar('¿Descartar la ruta?','Se borran del celular las ventas de hoy que no cerraste.',()=>{S.ruta=null;S.ventas=[];S.cobros=[];S.entregas=[];save();render()},'rj');
  s.querySelector('#aReset').onclick=()=>confirmar('¿Borrar todo?','Se borra todo lo guardado en este celular, incluidas las deudas y ventas sin enviar.',()=>{const u=S.cfg.url,k=S.cfg.clave,pin=S.cfg.pin;S=base();S.cfg.url=u;S.cfg.clave=k;S.cfg.pin=pin;save();render()},'rj');
