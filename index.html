@@ -137,9 +137,9 @@ const VALES=[20,43];
 const encDe=v=>v.enc??(v.encargo?v.cant:0);
 
 const URL0='',CLAVE0='';
-const RUTAS=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','COPORAQUE Y URINSAYA','ESPINAR','Huayhuahuasi','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','SUYKUTAMBO Y MACHUPUENTE','URINSAYA'];
+const RUTAS=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','COPORAQUE Y URINSAYA','ESPINAR','Huayhuahuasi','MACHUPUENTE','OCORURO','PALLPATA','PALLPATA, ALTO PICHIGUA Y OCORURO','PICHIGUA','SUYKUTAMBO','SUYKUTAMBO Y MACHUPUENTE','URINSAYA'];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-const PLAN={1:['PALLPATA','ALTO PICHIGUA','OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2:['Huayhuahuasi'],3:[],4:['PALLPATA'],5:['COPORAQUE Y URINSAYA']};
+const PLAN={1:['PALLPATA, ALTO PICHIGUA Y OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2:['Huayhuahuasi'],3:[],4:['PALLPATA'],5:['COPORAQUE Y URINSAYA']};
 const ordenRutas=o=>Object.keys(o).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 function base(){return{cfg:{conductor:'',placa:'',url:URL0,clave:CLAVE0,pin:'1234',rutas:Object.fromEntries(RUTAS.map(n=>[n,n==='Huayhuahuasi'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}]))},ruta:null,ventas:[],cobros:[],entregas:[],cola:[],clientes:{},deudas:{},porEntregar:{},hist:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(K))||base()}catch(e){S=base()}
