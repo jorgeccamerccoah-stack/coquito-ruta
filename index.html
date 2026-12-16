@@ -151,7 +151,7 @@ const PLAN={1:['PALLPATA, ALTO PICHIGUA Y OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2
 const ordenRutas=o=>Object.keys(o).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 function base(){return{cfg:{conductor:'',placa:'',url:URL0,clave:CLAVE0,pin:'1234',rutas:Object.fromEntries(RUTAS.map(n=>[n,n==='HUAYHUAHUASI'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}]))},ruta:null,ventas:[],cobros:[],entregas:[],movs:[],srv:{saldos:{},estados:{},t:0},cola:[],clientes:{},hist:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(K))||base()}catch(e){S=base()}
-S.entregas=S.entregas||[];S.movs=S.movs||[];S.srv=S.srv||{saldos:{},estados:{},t:0};S.srv.clientes=S.srv.clientes||{};S.cliLoc=S.cliLoc||{};if(S.srv.v!==4){S.srv.saldos={};S.srv.v=4;S.srv.t=0}delete S.deudas;delete S.porEntregar;
+S.entregas=S.entregas||[];S.movs=S.movs||[];S.srv=S.srv||{saldos:{},estados:{},t:0};S.srv.clientes=S.srv.clientes||{};S.cliLoc=S.cliLoc||{};if(S.srv.v!==5){S.srv.saldos={};S.srv.estados={};S.srv.v=5;S.srv.t=0}S.movs=[];delete S.deudas;delete S.porEntregar;
 {S.cfg.extra=S.cfg.extra||[];for(const k of Object.keys(S.cfg.rutas)){const ps=partes(k);if(ps.length===1&&!LUGARES.includes(k.toUpperCase())&&k!=='Huayhuahuasi'&&k!=='Espinar (delivery)'){const u=k.toUpperCase();if(!S.cfg.extra.includes(u))S.cfg.extra.push(u);if(u!==k){S.cfg.rutas[u]=S.cfg.rutas[k];delete S.cfg.rutas[k];if(S.cfg.ultRuta===k)S.cfg.ultRuta=u}}}}
 {const r=S.cfg.rutas;if(r.Huayhuahuasi&&!r.HUAYHUAHUASI){r.HUAYHUAHUASI=r.Huayhuahuasi;delete r.Huayhuahuasi;if(S.cfg.ultRuta==='Huayhuahuasi')S.cfg.ultRuta='HUAYHUAHUASI'}for(const k of['MACHUPUENTE','URINSAYA'])if(r[k]&&!r[k].f10&&!r[k].m10&&S.cfg.ultRuta!==k)delete r[k];const v=r['Espinar (delivery)'];if(v&&!v.f10&&!v.m10)delete r['Espinar (delivery)'];for(const n of RUTAS)if(!Object.keys(r).some(k=>k.toLowerCase()===n.toLowerCase()))r[n]=n==='HUAYHUAHUASI'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}}
 try{const m=location.hash.match(/^#c=(.+)$/);if(m){const x=JSON.parse(decodeURIComponent(m[1]));S.cfg.url=x.u;S.cfg.clave=x.k;localStorage.setItem(K,JSON.stringify(S));history.replaceState(null,'',location.pathname)}}catch(e){}
@@ -169,7 +169,7 @@ function confirmar(t,txt,ok,cls){modal(`<h2>${esc(t)}</h2><p>${esc(txt)}</p><div
 
 /* ---------- cálculos ---------- */
 const precios=()=>S.cfg.rutas[S.ruta?.nombre]||{f10:0,m10:0,f5:0,f45:0};
-function precioDe(tipo,prod){const p=S.ruta?.precios||precios();if(prod==='10')return tipo==='F'?p.f10:p.m10;return prod==='5'?p.f5:p.f45}
+function precioDe(tipo,prod){const sv=S.ruta?preciosDe(S.ruta.nombre):null;const p=sv&&(sv.f10||sv.m10)?sv:(S.ruta?.precios||precios());if(prod==='10')return tipo==='F'?p.f10:p.m10;return prod==='5'?p.f5:p.f45}
 const VF=20; // valor de un vale FISE a favor
 function calc(v){const total=v.cant*v.precio;const fise=v.f20*20+v.f43*43+(v.useF||0)*VF;const anticipo=Math.min(v.useE||0,Math.max(0,total-fise));const resto=Math.max(0,total-fise-anticipo);let yape=0,fiado=0,ef=resto;
  if(v.pago==='Y'){yape=Math.max(0,resto-v.parcial);ef=resto-yape}
@@ -205,8 +205,7 @@ function favor(){const r={};const nz=()=>({balon:0,fise:0,fierro:0,efectivo:0,ru
  for(const k in r)if(!r[k].balon&&!r[k].fise&&!r[k].fierro&&!r[k].efectivo)delete r[k];return r}
 const favTxt=f=>[f.balon?f.balon+(f.balon===1?' balón pagado':' balones pagados'):'',f.fise?f.fise+(f.fise===1?' vale FISE':' vales FISE'):'',f.fierro?f.fierro+(f.fierro===1?' fierro vacío':' fierros vacíos'):'',f.efectivo?sol(f.efectivo)+' de anticipo':''].filter(Boolean).join(' · ');
 /* movimientos a favor que nacen de una venta */
-function movsDeVenta(v){const L=[];if(!dniOk(v.dni))return L;const m=(s,tipo,n)=>{if(n)L.push({id:v.id+s,venta:v.id,dni:v.dni,cliente:v.cliente,tipo,n,hora:v.hora})};
- m('-b','balon',encDe(v));m('-ff','fise',v.favF||0);m('-fu','fise',-(v.useF||0));m('-vf','fierro',v.favV||0);m('-vu','fierro',-(v.useV||0));m('-eu','efectivo',-(v.anticipo||0));return L}
+function movsDeVenta(v){return[]} // las deudas con clientes solo las registra la oficina
 function ponMovs(ventaId,nuevos){const viejos=S.movs.filter(m=>m.venta===ventaId);const ids=new Set(nuevos.map(m=>m.id));
  for(const m of viejos)if(!ids.has(m.id))encolar('anularMov',{id:m.id});
  S.movs=S.movs.filter(m=>m.venta!==ventaId);
@@ -215,7 +214,7 @@ function quitarMov(id){if(S.movs.some(m=>m.id===id)){S.movs=S.movs.filter(m=>m.i
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.url||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
- try{const r=await fetch(S.cfg.url+'?accion=saldos&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},t:Date.now(),v:4};for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];
+ try{const r=await fetch(S.cfg.url+'?accion=saldos&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},t:Date.now(),v:5};for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];
   const cur=S.ruta?.id;S.movs=S.movs.filter(m=>m.rutaId===cur||!['validado','rechazado','anulado'].includes(S.srv.estados[m.id]));save();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()}}catch(e){}bajando=false}
 addEventListener('online',()=>bajar(true));setInterval(()=>bajar(),300000);
@@ -244,7 +243,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset
 let rSel='',modo='ind',multi=[];
 function vInicio(){const dw=new Date().getDay(),hoyP=PLAN[dw];const hayHoy=!!(hoyP&&hoyP.length);const ult=S.cfg.ultRuta&&S.cfg.ultRuta!=='Huayhuahuasi'?S.cfg.ultRuta:'';
  rSel=hayHoy&&!hoyP.includes(ult)?hoyP[0]:ult||(hayHoy?hoyP[0]:'');const ps=partes(rSel);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];
- const p=S.cfg.rutas[rSel]||{f10:0,m10:0,f5:0,f45:0};const last=S.hist[S.hist.length-1];const L=lugares();const abierto=!(hayHoy&&hoyP.includes(rSel));
+ const p=preciosDe(rSel);const last=S.hist[S.hist.length-1];const L=lugares();const abierto=!(hayHoy&&hoyP.includes(rSel));
  return `<h2>Empezar ruta</h2>
  <div class="card">${hayHoy?`<span class="lbl">Rutas de hoy ${DIAS[dw]}</span><div class="chips" id="hoy">${hoyP.map(x=>`<button class="chip" data-r="${esc(x)}" aria-pressed="${x===rSel}">${esc(x)}</button>`).join('')}</div>${dw===1?'<p class="note" style="margin:8px 0 0">Lunes salen dos rutas: elige la tuya.</p>':''}`:hoyP?`<p class="note" style="margin:0 0 4px">Hoy ${DIAS[dw]} no hay ruta programada.</p>`:''}
   <details id="otra" ${abierto?'open':''}><summary>${hayHoy?'Elegir otra ruta':'Elegir la ruta'}</summary>
@@ -257,22 +256,21 @@ function vInicio(){const dw=new Date().getDay(),hoyP=PLAN[dw];const hayHoy=!!(ho
   <div class="stack" id="repF" ${S.cfg.conductor?'hidden':''}><label><span class="lbl">Repartidor</span><input class="inp" id="iCond" value="${esc(S.cfg.conductor)}" placeholder="Tu nombre" autocomplete="name"></label><label><span class="lbl">Placa del carro</span><input class="inp" id="iPlaca" value="${esc(S.cfg.placa)}" placeholder="Ej. ABC-123"></label></div></div>
  <div class="card"><div class="grid2"><label><span class="lbl">Balones de 10 kg (tuyos)</span><input class="inp" id="c10" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Vuelto que llevas</span><input class="inp" id="cVu" inputmode="decimal" placeholder="S/ 0"></label></div>
   <details id="mas"><summary>Más: 5 kg, 45 kg, ajenos, puesto fijo</summary><div class="grid2"><label><span class="lbl">5 kg</span><input class="inp" id="c5" inputmode="numeric" placeholder="0"></label><label><span class="lbl">45 kg</span><input class="inp" id="c45" inputmode="numeric" placeholder="0"></label><label><span class="lbl">De otros (no tuyos)</span><input class="inp" id="cAj" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Dejados en puesto fijo</span><input class="inp" id="cPf" inputmode="numeric" placeholder="0"></label></div></details></div>
- <div class="card"><details id="prD" ${p.f10&&p.m10?'':'open'}><summary id="prS">${prTxt(p)}</summary><div class="grid2" id="pr">${prIn(p)}</div><p class="note">Tienda y distribuidor pagan "por mayor" solo en el balón de 10 kg.</p></details></div>
+ <div class="card" id="prD"><b id="prS">${prTxt(p)}</b><div id="pr"></div><p class="note" style="margin:6px 0 0">Los precios los fija la oficina. Tienda y distribuidor pagan "por mayor" solo en el balón de 10 kg.</p></div>
  <button class="btn na" id="go" style="min-height:58px;font-size:18px">Salir a la ruta</button>
  ${S.ultimo?`<button class="btn sec" id="ult" style="margin-top:12px">Enviar último reporte (${esc(S.ultimo.nombre)}, ${esc(S.ultimo.fechaTxt)})</button>`:''}
  ${last?`<p class="note" style="margin-top:16px">Última ruta: ${esc(last.nombre)}, ${esc(last.fecha)} · ${last.vendidos} balones · ${sol(last.total)}</p>`:''}`}
-const prTxt=p=>p.f10||p.m10?`Precios: ${p.m10?sol(p.m10)+' por mayor':''}${p.m10&&p.f10?' · ':''}${p.f10?sol(p.f10)+' cliente final':''}`:'Precios: faltan, ponlos aquí';
+const prTxt=p=>p.f10||p.m10?`Precios: ${p.m10?sol(p.m10)+' por mayor':''}${p.m10&&p.f10?' · ':''}${p.f10?sol(p.f10)+' cliente final':''}${p.f5?' · 5 kg '+sol(p.f5):''}${p.f45?' · 45 kg '+sol(p.f45):''}`:'Esta ruta no tiene precios. Llama a la oficina.';
 const prIn=p=>`<label><span class="lbl">10 kg cliente final</span><input class="inp" id="pf10" inputmode="decimal" value="${p.f10||''}"></label><label><span class="lbl">10 kg por mayor</span><input class="inp" id="pm10" inputmode="decimal" value="${p.m10||''}"></label><label><span class="lbl">5 kg</span><input class="inp" id="pf5" inputmode="decimal" value="${p.f5||''}"></label><label><span class="lbl">45 kg</span><input class="inp" id="pf45" inputmode="decimal" value="${p.f45||''}"></label>`;
-function preciosDe(n){const r=S.cfg.rutas[n];if(r&&(r.f10||r.m10))return r;for(const x of partes(n)){const q=S.cfg.rutas[x];if(q&&(q.f10||q.m10))return{...q}}return r||{f10:0,m10:0,f5:0,f45:0}}
+function preciosDe(n){const sp=S.srv.precios||{},ok=q=>q&&(q.f10||q.m10);if(ok(sp[n]))return{...sp[n]};for(const x of partes(n))if(ok(sp[x]))return{...sp[x]};const r=S.cfg.rutas[n];if(r&&(r.f10||r.m10))return r;for(const x of partes(n)){const q=S.cfg.rutas[x];if(q&&(q.f10||q.m10))return{...q}}return r||{f10:0,m10:0,f5:0,f45:0}}
 function bindInicio(){const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo);const rc=$('#repC');if(rc)rc.onclick=()=>{$('#repF').hidden=false;$('#repL').hidden=true;$('#iCond').focus()};
- const bindPr=()=>{$('#pf10').oninput=()=>{const f=num($('#pf10').value);if(f)$('#pm10').value=f-2}};
  const pinta=()=>{const all=(q,f)=>document.querySelectorAll(q).forEach(f);
   all('#hoy [data-r]',x=>x.setAttribute('aria-pressed',x.dataset.r===rSel));
   all('#modo [data-m]',x=>x.setAttribute('aria-pressed',x.dataset.m===modo));$('#pInd').hidden=modo!=='ind';$('#pLar').hidden=modo!=='larga';
   all('[data-i]',x=>x.setAttribute('aria-pressed',modo==='ind'&&(x.dataset.i===rSel||(x.dataset.i==='__n'&&!$('#iRutaN').hidden))));
   all('[data-l]',x=>{const k=multi.indexOf(x.dataset.l);x.setAttribute('aria-pressed',k>=0);x.textContent=(k>=0?(k+1)+'. ':'')+x.dataset.l});
   const el=$('#rEl');el.innerHTML=rSel?`Ruta: <b>${esc(rSel)}</b>`:(modo==='larga'?'Marca al menos dos distritos':'Elige una ruta');
-  const np=preciosDe(rSel);$('#pr').innerHTML=prIn(np);$('#prS').textContent=prTxt(np);$('#prD').open=!(np.f10&&np.m10);bindPr()};
+  const np=preciosDe(rSel);$('#prS').textContent=prTxt(np)};
  window.coquitoRuta=n=>{rSel=n;const ps=partes(n);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];$('#iRutaN').hidden=true;pinta()};
  document.querySelectorAll('#hoy [data-r]').forEach(b=>b.onclick=()=>window.coquitoRuta(b.dataset.r));
  document.querySelectorAll('#modo [data-m]').forEach(b=>b.onclick=()=>{if(modo===b.dataset.m)return;modo=b.dataset.m;$('#iRutaN').hidden=true;rSel=modo==='larga'?(multi.length>1?juntar(multi):''):(partes(rSel).length===1?rSel:'');pinta()});
@@ -283,8 +281,8 @@ function bindInicio(){const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo
  $('#go').onclick=()=>{const cond=$('#iCond').value.trim();if(!cond){$('#repF').hidden=false;toast('Escribe tu nombre');return $('#iCond').focus()}
   let nombre=rSel;if(!nombre){$('#otra').open=true;toast(modo==='larga'?'Marca al menos dos distritos':'Elige la ruta');return}
   if(!$('#iRutaN').hidden){const ya=lugares().find(k=>k.toLowerCase()===nombre.toLowerCase());if(ya)nombre=ya;else{S.cfg.extra=S.cfg.extra||[];S.cfg.extra.push(nombre)}}
-  const p={f10:num($('#pf10').value),m10:num($('#pm10').value),f5:num($('#pf5').value),f45:num($('#pf45').value)};
-  S.cfg.conductor=cond;S.cfg.placa=$('#iPlaca').value.trim();S.cfg.rutas[nombre]=p;S.cfg.ultRuta=nombre;
+  const p=preciosDe(nombre);if(!p.f10&&!p.m10){toast('Esta ruta no tiene precios. Llama a la oficina.');return}
+  S.cfg.conductor=cond;S.cfg.placa=$('#iPlaca').value.trim();if(!S.cfg.rutas[nombre])S.cfg.rutas[nombre]={f10:0,m10:0,f5:0,f45:0};S.cfg.ultRuta=nombre;
   S.ruta={id:uid(),nombre,fecha:hoy(),inicio:hora(),precios:p,carga:{'10':num($('#c10').value),'5':num($('#c5').value),'45':num($('#c45').value)},ajenos:num($('#cAj').value),puesto:num($('#cPf').value),vuelto:num($('#cVu').value)};
   S.ventas=[];S.cobros=[];S.entregas=[];save();encolar('inicio',{id:S.ruta.id,hora:S.ruta.inicio,carga10:S.ruta.carga['10'],carga5:S.ruta.carga['5'],carga45:S.ruta.carga['45'],ajenos:S.ruta.ajenos,vuelto:S.ruta.vuelto});view='vender';draft=null;render();toast('¡Buena ruta!');bajar(true)}}
 
@@ -295,21 +293,19 @@ function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const e
  const st=(k,lbl)=>`<div><span class="lbl">${lbl}</span><div class="step sm"><button data-s="${k}" data-d="-1" aria-label="Menos">−</button><output>${d[k]||0}</output><button data-s="${k}" data-d="1" aria-label="Más">+</button></div></div>`;
  return `<h2>${ed?'Corregir venta':'Nueva venta'}</h2>
  <div class="card"><span class="lbl">¿A quién?</span><div class="chips">${chip('tipo','T','Tienda')}${chip('tipo','F','Cliente final')}${chip('tipo','D','Distribuidor')}</div>
-  <input class="inp" id="vDni" inputmode="numeric" maxlength="11" style="margin-top:10px" value="${esc(d.dni)}" placeholder="DNI (distribuidor o saldo a favor)" autocomplete="off">
+  <input class="inp" id="vDni" inputmode="numeric" maxlength="11" style="margin-top:10px" value="${esc(d.dni)}" placeholder="DNI (opcional: distribuidor o cliente nuevo)" autocomplete="off">
   <div id="dniBox"></div>
   <input class="inp" id="vCli" list="dlC" style="margin-top:10px" value="${esc(d.cliente)}" placeholder="${d.tipo==='F'?'Nombre (opcional)':'Nombre de la tienda'}" autocomplete="off" ${cliDni(d.dni)?'readonly':''}>
-  <div id="favBox"></div></div>
+  <div id="favBox" hidden></div></div>
  <div class="card"><span class="lbl">Balón</span><div class="chips">${chip('prod','10','10 kg')}${chip('prod','5','5 kg')}${chip('prod','45','45 kg')}</div>
   <span class="lbl" style="margin-top:14px">Cantidad</span><div class="step"><button data-s="cant" data-d="-1" aria-label="Menos">−</button><output id="oCant">${d.cant}</output><button data-s="cant" data-d="1" aria-label="Más">+</button></div>
-  <div class="price"><span>Precio: <b>${d.precio?sol(d.precio):'sin precio'}</b> c/u${precioCli(cliDni(d.dni),d.prod)?' <span class="bdg">distribuidor</span>':''}</span>${precioCli(cliDni(d.dni),d.prod)?'':'<button id="cPr">Cambiar precio</button>'}</div></div>
+  <div class="price"><span>Precio: <b>${d.precio?sol(d.precio):'sin precio'}</b> c/u${precioCli(cliDni(d.dni),d.prod)?' <span class="bdg">distribuidor</span>':''}</span></div>${d.precio?'':'<p class="note" style="margin:6px 0 0">Esta ruta no tiene precio para este balón. Llama a la oficina.</p>'}</div>
  <div class="card"><span class="lbl">Vales FISE</span><div class="grid2">${VALES.map(x=>`<div><span class="note">de S/ ${x}</span><div class="step sm"><button data-s="f${x}" data-d="-1" aria-label="Menos vales de ${x}">−</button><output>${d['f'+x]}</output><button data-s="f${x}" data-d="1" aria-label="Más vales de ${x}">+</button></div></div>`).join('')}</div></div>
  <div class="card"><span class="lbl">¿Cómo paga el resto (<span id="oRes">${sol(Math.max(0,c.total-c.fise))}</span>)?</span><div class="chips">${chip('pago','E','Efectivo')}${chip('pago','Y','Yape / Plin')}${chip('pago','Fi','Fiado de hoy')}</div>
   ${d.pago!=='E'?`<label style="display:block;margin-top:10px"><span class="lbl">¿Dio algo en efectivo ahora?</span><input class="inp" id="vPar" inputmode="decimal" value="${d.parcial||''}" placeholder="S/ 0"></label><p class="note">${d.pago==='Y'?'Yape':'Debe cobrarse hoy mismo'}: <b id="oResto">${sol(d.pago==='Y'?c.yape:c.fiado)}</b></p>`:''}
-  <details ${d.fv||d.enc||d.favF||d.favV||d.cel||d.ref||d.nota?'open':''}><summary>Más datos (a favor del cliente, envase, celular)</summary><div class="stack">
-   <p class="note" style="margin:0">Lo que la empresa le queda debiendo al cliente. Necesita su DNI. La oficina lo valida.</p>
-   ${st('enc','Balones pagados por entregar')}
-   ${st('favF','Deja vales FISE a favor')}
-   ${st('favV','Deja fierro vacío')}
+  <details ${d.fv||d.enc||d.cel||d.ref||d.nota?'open':''}><summary>Más datos (encargo, envase, celular)</summary><div class="stack">
+   ${st('enc','Pagados, se entregan hoy (encargo)')}
+   <p class="note" style="margin:0">Si el cliente deja algo a favor (balón pagado, vale FISE, fierro o anticipo) avisa a la oficina: solo ellos lo registran.</p>
    ${st('fv','Envases (balón vacío) vendidos')}
    <input class="inp" id="vCel" inputmode="tel" value="${esc(d.cel)}" placeholder="Celular del cliente">
    <input class="inp" id="vRef" value="${esc(d.ref)}" placeholder="Lugar o referencia">
@@ -320,7 +316,7 @@ function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const e
 function dispo(dni,id){const f=favor()[dni]||{balon:0,fise:0,fierro:0,efectivo:0};const prev=id?S.ventas.find(v=>v.id===id):null;const mia=prev&&prev.dni===dni;return{fise:(f.fise||0)+(mia?prev.useF||0:0),fierro:(f.fierro||0)+(mia?prev.useV||0:0),efectivo:Math.round(((f.efectivo||0)+(mia?prev.anticipo||0:0))*100)/100,balon:f.balon||0,pend:f.pend}}
 function bindVender(){const d=draft;$('#pay').hidden=false;$('#saveV').textContent=d.id?'Guardar cambio':'Guardar venta';
  const upd=()=>{const c=calc(d);$('#payT').textContent=sol(c.total);$('#payS').textContent=(c.fise?sol(c.fise)+' en vales · ':'')+(c.anticipo?sol(c.anticipo)+' de anticipo · ':'')+'Efectivo a cobrar '+sol(c.efectivo);const o=$('#oResto');if(o)o.textContent=sol(d.pago==='Y'?c.yape:c.fiado);$('#oRes').textContent=sol(Math.max(0,c.total-c.fise-c.anticipo))};upd();
- const pintaFav=()=>{const box=$('#favBox');const a=dniOk(d.dni)?dispo(d.dni,d.id):null;const cli=d.cliente||nomDni(d.dni);
+ const pintaFav=()=>{const box=$('#favBox');box.innerHTML='';return;const a=dniOk(d.dni)?dispo(d.dni,d.id):null;const cli=d.cliente||nomDni(d.dni);
   if(!a||(!a.fise&&!a.fierro&&!a.balon&&!a.efectivo)){box.innerHTML='';if(d.useF||d.useV||d.useE){d.useF=0;d.useV=0;d.useE=0;upd()}return}
   d.useF=Math.min(d.useF||0,a.fise);d.useV=Math.min(d.useV||0,a.fierro);d.useE=Math.min(d.useE||0,a.efectivo);
   box.innerHTML=`<div class="fav"><b>A favor de ${esc(cli)}:</b> ${esc(favTxt(a))}${a.pend?' <span class="bdg f">por validar</span>':''}
@@ -357,10 +353,10 @@ function guardar(){const d=draft;const cd=cliDni(d.dni);d.cliente=cd?cd.nombre:m
  if(d.dni&&!dniOk(d.dni)){toast('El DNI tiene 8 números');return $('#vDni').focus()}
  if(dniOk(d.dni)&&!cd&&!d.cliente){toast('Escribe el nombre del cliente nuevo');return $('#vCli').focus()}
  if(d.tipo!=='F'&&!d.cliente){toast('Escribe el nombre de la tienda');return $('#vCli').focus()}
- if(!d.precio)return pedirPrecio(guardar);
+ if(!d.precio){toast('Sin precio: solo la oficina fija precios');return}
  const c=calc(d);if(c.fise>c.total){toast('Los vales pasan el total');return}
  if(d.pago==='Fi'&&!d.cliente){toast('Para fiar, escribe el nombre');return $('#vCli').focus()}
- if((d.enc||d.favF||d.favV||d.useF||d.useV||d.useE)&&!dniOk(d.dni)){toast('Pon el DNI del cliente: queda a su favor');return $('#vDni').focus()}
+ d.favF=d.favV=d.useF=d.useV=d.useE=0;
  const a=dniOk(d.dni)?dispo(d.dni,d.id):{fise:0,fierro:0,efectivo:0};if((d.useF||0)>a.fise||(d.useV||0)>a.fierro||(d.useE||0)>a.efectivo+0.001){toast('No tiene tanto a favor');return}
  if(dniOk(d.dni)&&!cd)registrar(d.dni,d.cliente,d.dist||'',d.cel.trim(),d.ref.trim());
  const v={id:d.id||uid(),hora:d.hora||hora(),tipo:d.tipo,cliente:d.cliente||'Cliente final',prod:d.prod,cant:d.cant,precio:d.precio,f20:d.f20,f43:d.f43,fv:d.fv,enc:Math.min(d.enc||0,d.cant),encargo:(d.enc||0)>0,favF:d.favF||0,useF:d.useF||0,favV:d.favV||0,useV:d.useV||0,useE:d.useE||0,dni:dniOk(d.dni)?d.dni:'',cel:d.cel.trim(),ref:d.ref.trim(),nota:d.nota.trim(),pago:d.pago,parcial:d.parcial,...c};
@@ -374,53 +370,22 @@ function vVentas(){const t=tot();if(!S.ventas.length&&!S.cobros.length&&!S.entre
  const it=v=>`<button class="it" data-id="${v.id}" style="width:100%;text-align:left"><span class="h">${esc(v.hora)}</span><span class="m"><b>${esc(v.cliente)}</b><span>${v.cant} × ${PROD[v.prod]} · ${TIPOS[v.tipo]}</span><br>${v.fise?`<span class="bdg">${v.f20+v.f43} vale${v.f20+v.f43>1?'s':''}</span>`:''}${v.yape?'<span class="bdg">Yape</span>':''}${v.fiado?`<span class="bdg f">Debe ${sol(v.fiado)}</span>`:''}${encDe(v)?`<span class="bdg f">${encDe(v)} por entregar</span>`:''}${v.useF?`<span class="bdg">usó ${v.useF} vale a favor</span>`:''}${v.useV?'<span class="bdg">usó su fierro</span>':''}${v.anticipo?`<span class="bdg">anticipo ${sol(v.anticipo)}</span>`:''}${v.favF?`<span class="bdg f">dejó ${v.favF} vale</span>`:''}${v.favV?`<span class="bdg f">dejó ${v.favV} fierro</span>`:''}</span><span class="v">${sol(v.total)}<small>Efec. ${sol(v.efectivo)}</small></span></button>`;
  return `<h2>Ventas de hoy</h2><div class="kpis" style="margin-bottom:12px"><div class="kpi main"><span>${t.vendidos} balones vendidos</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Efectivo en mano</span><b>${sol(t.ef+t.cEf)}</b></div><div class="kpi"><span>Vales FISE</span><b>${t.valesFis}</b></div></div>
  <div class="card list">${S.ventas.slice().reverse().map(it).join('')}</div>
- ${S.entregas.length?`<h3>Entregas de balones ya pagados</h3><div class="card list">${S.entregas.slice().reverse().map(e=>`<div class="it"><span class="h">${esc(e.hora)}</span><span class="m"><b>${esc(e.cliente)}</b><span>Entregó ${e.cant} ya pagado${e.cant>1?'s':''}</span></span><button class="btn rj" style="width:auto;min-height:40px" data-de="${e.id}">Quitar</button></div>`).join('')}</div>`:''}
+ ${S.entregas.length?`<h3>Entregas de encargos</h3><div class="card list">${S.entregas.slice().reverse().map(e=>`<div class="it"><span class="h">${esc(e.hora)}</span><span class="m"><b>${esc(e.cliente)}</b><span>Entregó ${e.cant} ya pagado${e.cant>1?'s':''}</span></span><button class="btn rj" style="width:auto;min-height:40px" data-de="${e.id}">Quitar</button></div>`).join('')}</div>`:''}
  ${S.cobros.length?`<h3>Cobros de fiado</h3><div class="card list">${S.cobros.slice().reverse().map(c=>`<div class="it"><span class="h">${esc(c.hora)}</span><span class="m"><b>${esc(c.cliente)}</b><span>Pagó deuda</span></span><span class="v">${sol(c.monto)}<small>Efec. ${sol(c.efectivo)}</small></span></div>`).join('')}</div>`:''}
  <p class="note">Toca una venta para corregirla o borrarla.</p>`}
-function bindVentas(){document.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>confirmar('¿Quitar esta entrega?','El balón vuelve a quedar a favor del cliente.',()=>{S.entregas=S.entregas.filter(e=>e.id!==b.dataset.de);ponMovs(b.dataset.de,[]);encolar('anularEntrega',{id:b.dataset.de});render()},'rj'));document.querySelectorAll('.it[data-id]').forEach(b=>b.onclick=()=>{const v=S.ventas.find(x=>x.id===b.dataset.id);draft={favF:0,useF:0,favV:0,useV:0,useE:0,dni:'',dist:'',...v,enc:encDe(v),pManual:false};view='vender';render()})}
+function bindVentas(){document.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>confirmar('¿Quitar esta entrega?','El encargo vuelve a quedar por entregar.',()=>{S.entregas=S.entregas.filter(e=>e.id!==b.dataset.de);ponMovs(b.dataset.de,[]);encolar('anularEntrega',{id:b.dataset.de});render()},'rj'));document.querySelectorAll('.it[data-id]').forEach(b=>b.onclick=()=>{const v=S.ventas.find(x=>x.id===b.dataset.id);draft={favF:0,useF:0,favV:0,useV:0,useE:0,dni:'',dist:'',...v,enc:encDe(v),pManual:false};view='vender';render()})}
 
 /* Pendientes: fiado del día y lo que la empresa debe a los clientes */
 let busca='';
-function vCobrar(){const s=saldos();const ks=Object.keys(s).filter(k=>s[k]>0).sort((a,b)=>s[b]-s[a]);
- const F=favor(),ps=partes(S.ruta.nombre).map(x=>x.toUpperCase()),hoyC=new Set(S.ventas.map(v=>v.dni).filter(Boolean));
- const q=busca.trim().toLowerCase();
- const deRuta=k=>hoyC.has(k)||[F[k].ruta,(cliDni(k)||{}).distrito].some(r=>partes(r||'').some(x=>ps.includes(x.toUpperCase())));
- const lista=Object.keys(F).filter(k=>q?(k.includes(q)||nomDni(k).toLowerCase().includes(q)):deRuta(k)).sort((a,b)=>nomDni(a).localeCompare(nomDni(b),'es'));
- const otros=q?0:Object.keys(F).length-lista.length;
+function vCobrar(){const s=saldos();const ks=Object.keys(s).filter(k=>s[k]>0).sort((a,b)=>s[b]-s[a]);const P=pendHoy(),pk=Object.keys(P);
  return `<h2>Fiado de hoy</h2>${ks.length?`<div class="card list">${ks.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b><span>Cóbralo hoy antes de cerrar</span></span><span class="v">${sol(s[k])}</span><button class="btn" style="width:auto" data-c="${esc(k)}">Cobrar</button></div>`).join('')}</div>`:`<div class="card empty" style="padding:16px">Nadie debe. El cliente nunca queda debiendo.</div>`}
- <h2>A favor de clientes</h2>
- <div class="card"><p class="note" style="margin:0 0 8px">Lo que la empresa le debe a cada cliente. Solo la oficina puede corregirlo. Actualizado ${haceTxt(S.srv.t)}. <button class="lnk" id="fAct">Actualizar</button></p>
-  <input class="inp" id="fBus" value="${esc(busca)}" placeholder="Buscar por DNI o nombre (cualquier distrito)" autocomplete="off">
-  <div class="list" id="fLis">${lista.length?lista.map(k=>{const f=F[k];return`<div class="it"><span class="m"><b>${esc(nomDni(k))}</b><span>DNI ${esc(k)} · ${esc(favTxt(f))}${f.pend?' · <i>por validar</i>':''}</span></span>${f.balon>0?`<button class="btn na" style="width:auto" data-e="${esc(k)}">Entregar</button>`:''}</div>`}).join(''):`<p class="empty" style="padding:14px 0">${q?'Nadie con ese DNI o nombre tiene saldo a favor.':'Ningún cliente de esta ruta tiene saldo a favor.'}</p>`}</div>
-  ${otros>0?`<p class="note">${otros} cliente${otros>1?'s':''} de otros distritos: búscalos por DNI o nombre.</p>`:''}
-  <button class="btn sec" id="fDeja" style="margin-top:8px">+ Cliente deja vale FISE, fierro o anticipo</button></div>`}
-function bindCobrar(){const s=saldos(),F=favor();
- $('#fAct').onclick=async()=>{if(!navigator.onLine)return toast('Sin señal: se usa lo último que bajó');toast('Actualizando…');await bajar(true);render()};
- const fb=$('#fBus');fb.oninput=()=>{busca=fb.value;const p=fb.selectionStart;render();const n=$('#fBus');n.focus();n.setSelectionRange(p,p)};
- document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e,nm=nomDni(k);const mx=F[k].balon;let n=1;
-  modal(`<h2>Entregar a ${esc(nm)}</h2><p>Tiene <b>${mx}</b> balón(es) pagados. Recibe su vacío y se le da el lleno; no se cobra de nuevo.</p><div class="step"><button id="eM" aria-label="Menos">−</button><output id="eN">1</output><button id="eP" aria-label="Más">+</button></div><p></p><button class="btn na" id="mOk">Entregar</button>`,sh=>{
+ ${pk.length?`<h2>Encargos de hoy por entregar</h2><div class="card list">${pk.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b><span>${P[k]} pagado${P[k]>1?'s':''} hoy, falta entregar</span></span><button class="btn na" style="width:auto" data-e="${esc(k)}">Entregar</button></div>`).join('')}</div>`:''}
+ <div class="card"><h3 style="margin-top:0">¿La empresa le debe algo a un cliente?</h3><p class="note" style="margin:0">Balones pagados, vales FISE, fierros o anticipos los registra solo la oficina. Si un cliente dice que se le debe, <b>llama a administración</b> para confirmarlo antes de entregar nada.</p></div>`}
+function bindCobrar(){const s=saldos(),P=pendHoy();
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e,mx=P[k];let n=mx;
+  modal(`<h2>Entregar a ${esc(k)}</h2><p>Encargo pagado hoy: <b>${mx}</b>. Recibe su vacío y entrega el lleno.</p><div class="step"><button id="eM" aria-label="Menos">−</button><output id="eN">${n}</output><button id="eP" aria-label="Más">+</button></div><p></p><button class="btn na" id="mOk">Entregar</button>`,sh=>{
    const o=sh.querySelector('#eN');sh.querySelector('#eM').onclick=()=>{n=Math.max(1,n-1);o.textContent=n};sh.querySelector('#eP').onclick=()=>{n=Math.min(mx,n+1);o.textContent=n};
-   sh.querySelector('#mOk').onclick=()=>{const e={id:uid(),hora:hora(),cliente:nm,dni:k,cant:n};S.entregas.push(e);encolar('entrega',e);ponMovs(e.id,[{id:e.id+'-m',venta:e.id,dni:k,cliente:nm,tipo:'balon',n:-n,hora:e.hora,nota:'Entrega de balón pagado'}]);closeM();render();toast('Entregado: '+n+' a '+nm)}})});
- $('#fDeja').onclick=()=>{const c={fise:0,fierro:0};
-  modal(`<h2>Deja a favor</h2><p class="note">El cliente deja su vale FISE procesado, su fierro vacío o dinero adelantado. Queda por validar en la oficina.</p><div class="stack">
-   <input class="inp" id="dDni" inputmode="numeric" maxlength="11" placeholder="DNI del cliente" autocomplete="off"><div id="dInfo"></div>
-   <input class="inp" id="dCli" placeholder="Nombre del cliente" autocomplete="off" hidden>
-   <select class="inp" id="dDist" hidden><option value="">Distrito del cliente</option>${[...LUGARES,...(S.cfg.extra||[])].map(x=>`<option ${x===partes(S.ruta.nombre)[0]?.toUpperCase()?'selected':''}>${esc(x)}</option>`).join('')}</select>
-   <div class="grid2"><div><span class="lbl">Vales FISE</span><div class="step sm"><button data-k="fise" data-d="-1" aria-label="Menos">−</button><output id="oFise">0</output><button data-k="fise" data-d="1" aria-label="Más">+</button></div></div><div><span class="lbl">Fierros vacíos</span><div class="step sm"><button data-k="fierro" data-d="-1" aria-label="Menos">−</button><output id="oFierro">0</output><button data-k="fierro" data-d="1" aria-label="Más">+</button></div></div></div>
-   <label><span class="lbl">Anticipo en efectivo que te entrega</span><input class="inp" id="dEf" inputmode="decimal" placeholder="S/ 0"></label>
-   <button class="btn" id="mOk">Guardar</button></div>`,sh=>{
-   const di=sh.querySelector('#dDni'),nm=sh.querySelector('#dCli'),ds=sh.querySelector('#dDist'),inf=sh.querySelector('#dInfo');
-   di.oninput=()=>{di.value=di.value.replace(/\D/g,'');const v=di.value,k=cliDni(v);nm.hidden=ds.hidden=!(dniOk(v)&&!k);
-    inf.innerHTML=!v?'':!dniOk(v)?'<p class="note" style="margin:0">El DNI tiene 8 números.</p>':k?`<div class="fav" style="background:var(--soft);margin:0"><b>${esc(k.nombre)}</b>${k.distrito?' · '+esc(k.distrito):''}</div>`:'<p class="note" style="margin:0"><b>DNI nuevo:</b> escribe nombre y distrito para registrarlo.</p>'};
-   setTimeout(()=>di.focus(),50);
-   sh.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;c[k]=Math.max(0,c[k]+ +x.dataset.d);sh.querySelector(k==='fise'?'#oFise':'#oFierro').textContent=c[k]});
-   sh.querySelector('#mOk').onclick=()=>{const dni=di.value;if(!dniOk(dni)){toast('Pon el DNI del cliente');return di.focus()}
-    const k=cliDni(dni),nombre=k?k.nombre:nm.value.trim().replace(/\s+/g,' ');if(!nombre){toast('Escribe el nombre del cliente');return nm.focus()}
-    const ef=Math.round(num(sh.querySelector('#dEf').value)*100)/100;if(!c.fise&&!c.fierro&&!(ef>0))return toast('Pon qué deja a favor');
-    if(!k)registrar(dni,nombre,ds.value,'','');
-    const id=uid(),h=hora();
-    ponMovs(id,[c.fise?{id:id+'-ff',venta:id,dni,cliente:nombre,tipo:'fise',n:c.fise,hora:h,nota:'Deja a favor'}:null,c.fierro?{id:id+'-vf',venta:id,dni,cliente:nombre,tipo:'fierro',n:c.fierro,hora:h,nota:'Deja a favor'}:null,ef>0?{id:id+'-ef',venta:id,dni,cliente:nombre,tipo:'efectivo',n:ef,hora:h,nota:'Anticipo en efectivo'}:null].filter(Boolean));
-    closeM();render();toast('Guardado a favor de '+nombre)}})};
+   sh.querySelector('#mOk').onclick=()=>{const e={id:uid(),hora:hora(),cliente:k,cant:n};S.entregas.push(e);encolar('entrega',e);closeM();render();toast('Entregado: '+n+' a '+k)}})});
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;const c={f20:0,f43:0};
  modal(`<h2>Cobrar a ${esc(k)}</h2><p>Debe <b>${sol(s[k])}</b> de hoy</p><div class="stack"><label><span class="lbl">Efectivo recibido</span><input class="inp" id="mE" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">Yape / Plin</span><input class="inp" id="mY" inputmode="decimal" placeholder="S/ 0"></label>
  <div class="grid2">${VALES.map(x=>`<div><span class="note">Vales de S/ ${x}</span><div class="step sm"><button data-m="${x}" data-d="-1" aria-label="Menos">−</button><output id="mo${x}">0</output><button data-m="${x}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}</div>
@@ -556,7 +521,7 @@ async function compartirPDF(R){let f;try{f=new File([pdf(R)],`Reporte_ruta_${R.n
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Reporte de ruta '+R.nombre});return}catch(e){if(e.name==='AbortError')return}}
  const url=URL.createObjectURL(f);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  modal(`<h2>Reporte PDF listo</h2><p>Se guardó en <b>Descargas</b> como <b>${esc(f.name)}</b>. Ábrelo y compártelo por WhatsApp.</p><a class="btn sec" href="${url}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Abrir el PDF</a><p></p><button class="btn" id="mOk">Listo</button>`,s=>s.querySelector('#mOk').onclick=closeM)}
-window.coquitoPDF=()=>S.ruta?pdf(reporte()):null;window.coquitoBajar=()=>bajar(true);
+window.coquitoPDF=()=>S.ruta?pdf(reporte()):null;window.coquitoBajar=()=>bajar(true);window.coquitoSrv=o=>{Object.assign(S.srv,o,{v:5});save()};
 
 /* Ajustes (con PIN) */
 $('#gear').onclick=()=>{modal(`<h2>Ajustes</h2><p class="note">Solo para el dueño o la administradora.</p><input class="inp" id="mPin" type="password" inputmode="numeric" placeholder="PIN"><p></p><button class="btn" id="mOk">Entrar</button>`,s=>{const i=s.querySelector('#mPin');setTimeout(()=>i.focus(),50);s.querySelector('#mOk').onclick=()=>{if(i.value===S.cfg.pin)ajustes();else toast('PIN incorrecto')}})};
