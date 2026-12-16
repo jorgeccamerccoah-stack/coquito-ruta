@@ -189,17 +189,17 @@ const num=v=>{v=String(v??'').replace(/[^\d.,-]/g,'');if(v.includes(',')&&v.incl
 function vCli(){
  const sal=D.saldos,pend=pendientes();
  let L=Object.entries(D.clientes).map(([d,c])=>({d,...c}));
- if(fC==='dist')L=L.filter(c=>c.clase==='distribuidor');if(fC==='nuevo')L=L.filter(c=>!c.revisado);if(fC==='inac')L=L.filter(c=>!c.activo);
+ if(fC==='dist')L=L.filter(c=>c.clase!=='general');if(fC==='nuevo')L=L.filter(c=>!c.revisado);if(fC==='inac')L=L.filter(c=>!c.activo);
  if(qC)L=L.filter(c=>c.d.includes(qC.trim())||norm(c.nombre).includes(norm(qC))||norm(c.distrito).includes(norm(qC)));
  L.sort((a,b)=>(a.revisado-b.revisado)||a.nombre.localeCompare(b.nombre));
- const pr=c=>c.clase!=='distribuidor'?'<span class="mut">Precio normal</span>':[c.p10?'10 kg '+sol(c.p10):'',c.p5?'5 kg '+sol(c.p5):'',c.p45?'45 kg '+sol(c.p45):''].filter(Boolean).join(' · ')||'<span class="bad">Sin precio</span>';
+ const pr=c=>c.clase==='general'?'<span class="mut">Precio normal</span>':[c.p10?'10 kg '+sol(c.p10):'',c.p5?'5 kg '+sol(c.p5):'',c.p45?'45 kg '+sol(c.p45):''].filter(Boolean).join(' · ')||'<span class="bad">Sin precio</span>';
  const chip=(v,t)=>`<button class="chipf" data-fc="${v}" aria-pressed="${fC===v}">${t}</button>`;
  return `<div class="card"><div class="row"><input id="cq" class="inp" placeholder="Buscar por DNI, nombre o distrito" inputmode="search" value="${esc(qC)}" style="flex:2;min-width:200px"><button id="cN" class="btn p">+ Nuevo cliente</button></div>
- <div class="row" style="margin-top:10px">${chip('','Todos')}${chip('dist','Distribuidores')}${chip('nuevo','Nuevos sin revisar')}${chip('inac','Inactivos')}</div>
+ <div class="row" style="margin-top:10px">${chip('','Todos')}${chip('dist','Tiendas y distribuidores')}${chip('nuevo','Nuevos sin revisar')}${chip('inac','Inactivos')}</div>
  <p class="mut" style="margin:10px 0 0">Cada cliente se identifica solo por su DNI. La clase y los precios solo se cambian aquí.</p></div>
  <div class="card wrap">${L.length?`<table><thead><tr><th>DNI</th><th>Cliente</th><th>Clase</th><th class="hide-s">Precios</th><th class="hide-s">Deudas</th></tr></thead><tbody>
  ${L.map(c=>{const nd=D.deudas.filter(z=>z.dni===c.d).length;return `<tr class="cl" data-ver="${esc(c.d)}" tabindex="0"><td style="font-variant-numeric:tabular-nums">${esc(c.d)}</td><td><b>${esc(c.nombre)}</b><div class="mut">${esc(c.distrito||'—')}${!c.revisado?` · <span class="tag w">Nuevo${c.registradoPor?' · '+esc(c.registradoPor):''}</span>`:''}</div></td>
-  <td>${c.clase==='distribuidor'?'<span class="tag">Distribuidor</span>':'<span class="mut">General</span>'}${!c.activo?' <span class="tag u">Inactivo</span>':''}</td><td class="hide-s">${pr(c)}</td><td class="hide-s">${nd?`<span class="tag w">${nd} pendiente${nd>1?'s':''}</span>`:'<span class="mut">—</span>'}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${qC||fC?'Ningún cliente coincide.':'Aún no hay clientes. Se registran con su DNI desde aquí o desde el celular del repartidor.'}</div>`}</div>`;
+  <td>${c.clase!=='general'?`<span class="tag">${c.clase==='tienda'?'Tienda':'Distribuidor'}</span>`:'<span class="mut">General</span>'}${!c.activo?' <span class="tag u">Inactivo</span>':''}</td><td class="hide-s">${pr(c)}</td><td class="hide-s">${nd?`<span class="tag w">${nd} pendiente${nd>1?'s':''}</span>`:'<span class="mut">—</span>'}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${qC||fC?'Ningún cliente coincide.':'Aún no hay clientes. Se registran con su DNI desde aquí o desde el celular del repartidor.'}</div>`}</div>`;
 }
 function bCli(){
  $('#cq').oninput=e=>{qC=e.target.value;const p=e.target.selectionStart;render();const i=$('#cq');i.focus();i.setSelectionRange(p,p)};
@@ -218,17 +218,17 @@ function ficha(dni){
  <div><label class="lbl" for="kT">Distrito de procedencia</label><input id="kT" class="inp" list="kTl" value="${esc(c.distrito)}"><datalist id="kTl">${dists.map(z=>`<option value="${esc(z)}">`).join('')}</datalist></div>
  <div><label class="lbl" for="kC">Celular</label><input id="kC" class="inp" inputmode="tel" value="${esc(c.cel)}"></div></div>
  <label class="lbl" for="kR">Referencia</label><input id="kR" class="inp" value="${esc(c.ref)}">
- <label class="lbl">Clasificación</label><div class="seg"><button data-cl="general" aria-pressed="${clase==='general'}">Cliente general</button><button data-cl="distribuidor" aria-pressed="${clase==='distribuidor'}">Distribuidor</button></div>
- <div id="kP" ${clase==='distribuidor'?'':'hidden'}><label class="lbl">Precios diferenciados por balón (vacío = precio normal de la ruta)</label><div class="g3">
+ <label class="lbl">Clasificación</label><div class="seg"><button data-cl="general" aria-pressed="${clase==='general'}">Cliente general</button><button data-cl="tienda" aria-pressed="${clase==='tienda'}">Tienda</button><button data-cl="distribuidor" aria-pressed="${clase==='distribuidor'}">Distribuidor</button></div>
+ <div id="kP" ${clase!=='general'?'':'hidden'}><label class="lbl">Precio propio por balón (vacío = precio normal de la ruta)</label><div class="g3">
   <input id="p10" class="inp" inputmode="decimal" placeholder="10 kg" value="${c.p10||''}" aria-label="Precio 10 kg"><input id="p5" class="inp" inputmode="decimal" placeholder="5 kg" value="${c.p5||''}" aria-label="Precio 5 kg"><input id="p45" class="inp" inputmode="decimal" placeholder="45 kg" value="${c.p45||''}" aria-label="Precio 45 kg"></div></div>
  <label class="lbl">Estado</label><div class="seg"><button data-ac="1" aria-pressed="${activo}">Activo</button><button data-ac="0" aria-pressed="${!activo}">Inactivo</button></div>
- <p class="mut" style="margin:6px 0 0">Un distribuidor inactivo compra a precio normal.</p>
+ <p class="mut" style="margin:6px 0 0">Una tienda o distribuidor inactivo compra a precio normal.</p>
  <div class="row" style="margin-top:12px"><button class="btn p" id="kOk">${nuevo?'Registrar cliente':'Guardar cambios'}</button>${!nuevo&&!c.revisado?'<button class="btn" id="kRev">Marcar revisado sin cambios</button>':''}</div>
  ${nuevo?'':`<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 12px">
  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Deudas de la empresa con este cliente</h3><button class="btn" id="kDeu">+ Registrar deuda</button></div>
  ${deus.length?deus.map(tarjDeu).join(''):'<p class="mut">No tiene deudas pendientes.</p>'}
  <h3 style="margin-top:16px">Compras</h3><div class="wrap">${ventas.length?`<table><thead><tr><th>Fecha</th><th>Ruta</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th></th></tr></thead><tbody>${ventas.slice(0,60).map(v=>`<tr><td class="mut" style="white-space:nowrap">${esc(v.fecha.slice(5).split('-').reverse().join('/'))} ${esc(v.hora)}</td><td>${esc(v.ruta)}<div class="mut">${esc(v.repartidor)}</div></td><td class="r">${v.cantidad} × ${esc(v.balon)}</td><td class="r">${sol(v.precio)}</td><td class="r">${sol(v.total)}</td><td>${v.estado==='ANULADA'?'<span class="bad">Anulada</span>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Sin compras con DNI.</p>'}</div>`}`;
- d.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{clase=b.dataset.cl;d.querySelectorAll('[data-cl]').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#kP').hidden=clase!=='distribuidor'});
+ d.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{clase=b.dataset.cl;d.querySelectorAll('[data-cl]').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#kP').hidden=clase==='general'});
  d.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{activo=b.dataset.ac==='1';d.querySelectorAll('[data-ac]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
  $('#kD').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
  $('#fX').onclick=()=>{d.close();render()};
@@ -239,7 +239,7 @@ function ficha(dni){
   if(!dniOk(k))return toast('El DNI tiene 8 números (RUC 11)');if(!n)return toast('Escribe el nombre');
   if(nuevo&&D.clientes[k]){toast('Ese DNI ya está registrado');return ficha(k)}
   const p10=num($('#p10').value),p5=num($('#p5').value),p45=num($('#p45').value);
-  if(clase==='distribuidor'&&!p10&&!p5&&!p45)return toast('Pon al menos un precio de distribuidor');
+  if(clase!=='general'&&!p10&&!p5&&!p45)return toast('Pon al menos un precio propio');
   $('#kOk').disabled=true;
   const ok=await post({accion:'clienteAdm',nuevo,dni:k,nombre:n,distrito:$('#kT').value.trim().toUpperCase(),clase,p10,p5,p45,activo,cel:$('#kC').value.trim(),ref:$('#kR').value.trim(),por:S.quien});
   if(!ok&&post.ultimo==='ya existe'){estado='';toast('Ese DNI ya está registrado');await cargar();return ficha(k)}
@@ -289,11 +289,15 @@ function formDeu(id,dni0,volver){
 /* ---------- Precios por ruta (solo oficina) ---------- */
 const LUGARES=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','ESPINAR','HUAYHUAHUASI','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','URINSAYA'];
 function vPre(){const ks=[...new Set([...LUGARES,...Object.keys(D.precios)])].sort();const P=k=>D.precios[k]||{};const iv=(k,c,ph)=>`<input class="inp" data-pk="${esc(k)}" data-pc="${c}" inputmode="decimal" value="${P(k)[c]||''}" placeholder="${ph}" aria-label="${ph} ${esc(k)}" style="min-width:76px">`;
- return `<div class="card"><p class="mut" style="margin:0">Precios por distrito. Los celulares los bajan solos y el repartidor no los puede cambiar. En una ruta larga se usa el precio del primer distrito que tenga precio. "Por mayor" (tiendas y distribuidores) es solo para el balón de 10 kg. Los distribuidores con precio propio lo tienen en su ficha de cliente.</p></div>
+ return `<div class="card"><p class="mut" style="margin:0">Precios por distrito. Los celulares los bajan solos y el repartidor no los puede cambiar. En una ruta larga se usa el precio del primer distrito que tenga precio. "Por mayor" (tiendas y distribuidores) es solo para el balón de 10 kg. Las tiendas y distribuidores con precio propio lo tienen en su ficha de cliente (pestaña Clientes).</p></div>
  <div class="card wrap"><table><thead><tr><th>Distrito</th><th class="r">10 kg final</th><th class="r">10 kg por mayor</th><th class="r">5 kg</th><th class="r">45 kg</th><th></th></tr></thead><tbody>
  ${ks.map(k=>`<tr><td><b>${esc(k)}</b>${P(k).por?`<div class="mut" style="font-size:12px">${esc(P(k).por)}</div>`:''}</td><td class="r">${iv(k,'f10','Final')}</td><td class="r">${iv(k,'m10','Mayor')}</td><td class="r">${iv(k,'f5','5 kg')}</td><td class="r">${iv(k,'f45','45 kg')}</td><td class="r"><button class="btn p" data-gp="${esc(k)}">Guardar</button></td></tr>`).join('')}
- </tbody></table></div>`}
-function bPre(){document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gp,v={};document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>v[i.dataset.pc]=num(i.value));
+ </tbody></table></div>
+ <div class="card"><h3>PIN de Ajustes de los celulares</h3><p class="mut" style="margin:0 0 10px">Con este PIN se entra a Ajustes en el celular del repartidor (descartar ruta, borrar el celular). Solo la oficina debe saberlo. Los celulares lo reciben solos cuando tienen señal.${D.pin?` Último cambio: ${esc(D.pin)}.`:' Aún no se fijó: los celulares usan el de fábrica (1234).'}</p>
+ <div class="row"><input id="pinN" class="inp" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Nuevo PIN (4 a 8 números)" style="max-width:260px"><button class="btn p" id="pinG">Cambiar PIN</button></div></div>`}
+function bPre(){
+ $('#pinG').onclick=async()=>{const v=$('#pinN').value.trim();if(!/^\d{4,8}$/.test(v))return toast('El PIN debe tener de 4 a 8 números');if(v==='1234')return toast('Elige un PIN distinto de 1234');
+  $('#pinG').disabled=true;const ok=await post({accion:'pin',hash:await hash(v),por:S.quien});toast(ok?'PIN cambiado. Los celulares lo toman al tener señal.':'No se pudo guardar');cargar()};document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gp,v={};document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>v[i.dataset.pc]=num(i.value));
  if(!v.f10&&!v.m10)return toast('Pon al menos el precio de 10 kg');b.disabled=true;const ok=await post({accion:'precio',ruta:k,...v,por:S.quien});toast(ok?'Precio guardado: '+k:'No se pudo guardar');cargar()})}
 
 /* ---------- Cierres ---------- */
