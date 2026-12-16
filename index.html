@@ -195,7 +195,8 @@ const fiadoPend=()=>Object.values(saldos()).filter(x=>x>0).reduce((a,b)=>a+b,0);
 /* clientes por DNI: los de la oficina + los registrados en este celular que aún no llegan */
 const dniOk=v=>/^(\d{8}|\d{11})$/.test(String(v||''));
 const cliDni=d=>dniOk(d)?(S.srv.clientes[d]||(S.cliLoc[d]?{...S.cliLoc[d],clase:'general',activo:true,nuevo:true}:null)):null;
-const esDistri=c=>!!(c&&c.clase==='distribuidor'&&c.activo);
+const esDistri=c=>!!(c&&(c.clase==='distribuidor'||c.clase==='tienda')&&c.activo); // tiene condiciones propias fijadas por la oficina
+const NCLASE={distribuidor:'Distribuidor',tienda:'Tienda',general:'Cliente general'};
 const precioCli=(c,prod)=>esDistri(c)?(+c['p'+prod]||0):0;
 function registrar(dni,nombre,distrito,cel,ref){if(!dniOk(dni)||cliDni(dni))return;S.cliLoc[dni]={nombre,distrito,cel:cel||'',ref:ref||'',t:Date.now()};encolar('cliente',{id:'cli-'+dni,dni,nombre,distrito,cel:cel||'',ref:ref||''})}
 const nomDni=d=>(cliDni(d)||{}).nombre||('DNI '+d);
@@ -216,7 +217,7 @@ function quitarMov(id){if(S.movs.some(m=>m.id===id)){S.movs=S.movs.filter(m=>m.i
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.url||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
- try{const r=await fetch(S.cfg.url+'?accion=saldos&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},t:Date.now(),v:5};for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];
+ try{const r=await fetch(S.cfg.url+'?accion=saldos&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];
   const cur=S.ruta?.id;S.movs=S.movs.filter(m=>m.rutaId===cur||!['validado','rechazado','anulado'].includes(S.srv.estados[m.id]));save();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()}}catch(e){}bajando=false}
 addEventListener('online',()=>bajar(true));setInterval(()=>bajar(),300000);
@@ -301,7 +302,7 @@ function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const e
   <div id="favBox" hidden></div></div>
  <div class="card"><span class="lbl">Balón</span><div class="chips">${chip('prod','10','10 kg')}${chip('prod','5','5 kg')}${chip('prod','45','45 kg')}</div>
   <span class="lbl" style="margin-top:14px">Cantidad</span><div class="step"><button data-s="cant" data-d="-1" aria-label="Menos">−</button><output id="oCant">${d.cant}</output><button data-s="cant" data-d="1" aria-label="Más">+</button></div>
-  <div class="price"><span>Precio: <b>${d.precio?sol(d.precio):'sin precio'}</b> c/u${precioCli(cliDni(d.dni),d.prod)?' <span class="bdg">distribuidor</span>':''}</span></div>${d.precio?'':'<p class="note" style="margin:6px 0 0">Esta ruta no tiene precio para este balón. Llama a la oficina.</p>'}</div>
+  <div class="price"><span>Precio: <b>${d.precio?sol(d.precio):'sin precio'}</b> c/u${precioCli(cliDni(d.dni),d.prod)?' <span class="bdg">precio del cliente</span>':''}</span></div>${d.precio?'':'<p class="note" style="margin:6px 0 0">Esta ruta no tiene precio para este balón. Llama a la oficina.</p>'}</div>
  <div class="card"><span class="lbl">Vales FISE</span><div class="grid2">${VALES.map(x=>`<div><span class="note">de S/ ${x}</span><div class="step sm"><button data-s="f${x}" data-d="-1" aria-label="Menos vales de ${x}">−</button><output>${d['f'+x]}</output><button data-s="f${x}" data-d="1" aria-label="Más vales de ${x}">+</button></div></div>`).join('')}</div></div>
  <div class="card"><span class="lbl">¿Cómo paga el resto (<span id="oRes">${sol(Math.max(0,c.total-c.fise))}</span>)?</span><div class="chips">${chip('pago','E','Efectivo')}${chip('pago','Y','Yape / Plin')}${chip('pago','Fi','Fiado de hoy')}</div>
   ${d.pago!=='E'?`<label style="display:block;margin-top:10px"><span class="lbl">¿Dio algo en efectivo ahora?</span><input class="inp" id="vPar" inputmode="decimal" value="${d.parcial||''}" placeholder="S/ 0"></label><p class="note">${d.pago==='Y'?'Yape':'Debe cobrarse hoy mismo'}: <b id="oResto">${sol(d.pago==='Y'?c.yape:c.fiado)}</b></p>`:''}
@@ -331,11 +332,11 @@ function bindVender(){const d=draft;$('#pay').hidden=false;$('#saveV').textConte
  const pintaDni=()=>{const box=$('#dniBox'),v=d.dni;if(!v){box.innerHTML='';return}
   if(!dniOk(v)){box.innerHTML=`<p class="note" style="margin:6px 0 0">${v.length<8?'El DNI tiene 8 números.':'Revisa el número (DNI 8 o RUC 11).'}</p>`;return}
   const c=cliDni(v);
-  if(c){box.innerHTML=`<div class="fav" style="background:var(--soft)"><b>${esc(c.nombre)}</b> · ${c.clase==='distribuidor'?(c.activo?'<span class="bdg">Distribuidor</span>':'<span class="bdg f">Distribuidor inactivo: precio normal</span>'):'Cliente general'}${c.distrito?' · '+esc(c.distrito):''}${c.nuevo?' <span class="bdg f">registrado hoy</span>':''}</div>`;return}
+  if(c){box.innerHTML=`<div class="fav" style="background:var(--soft)"><b>${esc(c.nombre)}</b> · ${c.clase!=='general'?(c.activo?`<span class="bdg">${NCLASE[c.clase]}</span>`:`<span class="bdg f">${NCLASE[c.clase]} inactivo: precio normal</span>`):'Cliente general'}${c.distrito?' · '+esc(c.distrito):''}${c.nuevo?' <span class="bdg f">registrado hoy</span>':''}</div>`;return}
   box.innerHTML=`<div class="fav" style="background:var(--soft)"><b>DNI nuevo.</b> Escribe su nombre abajo; se registra al guardar.<select class="inp" id="vDist" style="margin-top:8px"><option value="">Distrito del cliente</option>${[...LUGARES,...(S.cfg.extra||[])].map(x=>`<option ${x===(d.dist||partes(S.ruta.nombre)[0]?.toUpperCase())?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
   const sd=$('#vDist');d.dist=sd.value;sd.onchange=()=>d.dist=sd.value};
  const aplicaDni=()=>{const c=cliDni(d.dni);if(c){d.cliente=c.nombre;$('#vCli').value=c.nombre;$('#vCli').readOnly=true;if(!d.cel)d.cel=c.cel||'';if(!d.ref)d.ref=c.ref||'';
-   if(esDistri(c)){const pr=precioCli(c,d.prod);if(d.tipo!=='D'||(pr&&d.precio!==pr)){d.tipo='D';if(pr){d.precio=pr;d.pManual=false}else if(!d.pManual)d.precio=precioDe('D',d.prod);keep();return true}}}
+   if(esDistri(c)){const tp=c.clase==='tienda'?'T':'D',pr=precioCli(c,d.prod);if(d.tipo!==tp||(pr&&d.precio!==pr)){d.tipo=tp;if(pr){d.precio=pr;d.pManual=false}else if(!d.pManual)d.precio=precioDe(tp,d.prod);keep();return true}}}
   else $('#vCli').readOnly=false;return false};
  pintaDni();pintaFav();
  const cl=$('#dlC');cl.innerHTML=Object.keys(S.clientes).filter(n=>S.clientes[n].tipo===d.tipo).map(n=>`<option value="${esc(n)}">`).join('');
@@ -526,11 +527,11 @@ async function compartirPDF(R){let f;try{f=new File([pdf(R)],`Reporte_ruta_${R.n
 window.coquitoPDF=()=>S.ruta?pdf(reporte()):null;window.coquitoBajar=()=>bajar(true);window.coquitoSrv=o=>{Object.assign(S.srv,o,{v:5});save()};
 
 /* Ajustes (con PIN) */
-$('#gear').onclick=()=>{modal(`<h2>Ajustes</h2><p class="note">Solo para el dueño o la administradora.</p><input class="inp" id="mPin" type="password" inputmode="numeric" placeholder="PIN"><p></p><button class="btn" id="mOk">Entrar</button>`,s=>{const i=s.querySelector('#mPin');setTimeout(()=>i.focus(),50);s.querySelector('#mOk').onclick=()=>{if(i.value===S.cfg.pin)ajustes();else toast('PIN incorrecto')}})};
+$('#gear').onclick=()=>{modal(`<h2>Ajustes</h2><p class="note">Solo para el dueño o la administradora.</p><input class="inp" id="mPin" type="password" inputmode="numeric" placeholder="PIN"><p></p><button class="btn" id="mOk">Entrar</button>`,s=>{const i=s.querySelector('#mPin');setTimeout(()=>i.focus(),50);s.querySelector('#mOk').onclick=async()=>{let ok=false;if(S.srv.pinHash){try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('coquito:'+i.value.trim())))].map(x=>x.toString(16).padStart(2,'0')).join('');ok=h===S.srv.pinHash}catch(e){}}else ok=i.value===S.cfg.pin;if(ok)ajustes();else toast('PIN incorrecto')}})};
 function ajustes(){modal(`<h2>Ajustes</h2><div class="stack">
  <label><span class="lbl">Dirección de la hoja (Apps Script)</span><input class="inp" id="aU" value="${esc(S.cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
  <label><span class="lbl">Clave de la hoja</span><input class="inp" id="aC" value="${esc(S.cfg.clave)}" placeholder="La misma clave del código"></label>
- <label><span class="lbl">PIN de ajustes</span><input class="inp" id="aP" inputmode="numeric" value="${esc(S.cfg.pin)}"></label>
+ ${S.srv.pinHash?'<p class="note" style="margin:0">El PIN de ajustes lo fija la oficina desde el panel.</p>':`<label><span class="lbl">PIN de ajustes</span><input class="inp" id="aP" inputmode="numeric" value="${esc(S.cfg.pin)}"></label>`}
  <button class="btn" id="aOk">Guardar</button>
  <button class="btn sec" id="aSend">Enviar ahora (${S.cola.length} pendientes)</button>
  ${(()=>{const m=[...new Set([...(S.cfg.extra||[]),...Object.keys(S.cfg.rutas).filter(k=>!RUTAS.some(x=>x.toLowerCase()===k.toLowerCase())&&!LUGARES.includes(k))])];return m.length?`<div><span class="lbl">Rutas agregadas a mano</span><div class="card list" style="margin:0">${m.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b></span><button class="btn rj" style="width:auto;min-height:40px" data-qr="${esc(k)}">Quitar</button></div>`).join('')}</div></div>`:''})()}
@@ -538,7 +539,7 @@ function ajustes(){modal(`<h2>Ajustes</h2><div class="stack">
  ${S.ruta?`<button class="btn rj" id="aAnul">Descartar la ruta de hoy</button>`:''}
  <button class="btn rj" id="aReset">Borrar todo el celular</button>
  <button class="btn sec" id="aX">Cerrar</button></div>`,s=>{
- s.querySelector('#aOk').onclick=()=>{S.cfg.url=s.querySelector('#aU').value.trim();S.cfg.clave=s.querySelector('#aC').value.trim();S.cfg.pin=s.querySelector('#aP').value.trim()||'1234';S.cola.forEach(c=>c.data.clave=S.cfg.clave);save();closeM();enviar();toast('Ajustes guardados')};
+ s.querySelector('#aOk').onclick=()=>{S.cfg.url=s.querySelector('#aU').value.trim();S.cfg.clave=s.querySelector('#aC').value.trim();const ap=s.querySelector('#aP');if(ap)S.cfg.pin=ap.value.trim()||'1234';S.cola.forEach(c=>c.data.clave=S.cfg.clave);save();closeM();enviar();toast('Ajustes guardados')};
  s.querySelector('#aSend').onclick=()=>{closeM();if(!S.cfg.url)return toast('Falta la dirección de la hoja');if(!navigator.onLine)return toast('Sin señal: se enviará al volver');enviar();toast('Enviando…')};
  s.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>{const k=b.dataset.qr;if(S.ruta&&S.ruta.nombre===k)return toast('Esa ruta está en curso; ciérrala primero');delete S.cfg.rutas[k];S.cfg.extra=(S.cfg.extra||[]).filter(x=>x!==k);if(S.cfg.ultRuta===k)delete S.cfg.ultRuta;save();toast('Ruta quitada: '+k);ajustes();if(!S.ruta)render()});
  s.querySelector('#aDemo').onclick=()=>{if(S.ruta&&!S.ruta.ejemplo)return confirmar('Hay una ruta en curso','Cierra o descarta la ruta de hoy antes de cargar el ejemplo.',()=>{});closeM();demo()};
