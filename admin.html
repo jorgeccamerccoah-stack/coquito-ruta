@@ -46,7 +46,10 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .empty{padding:26px 10px;text-align:center;color:var(--mut)}
 .lock{max-width:380px;margin:12vh auto 0;text-align:center}
 .lock .inp{text-align:center;font-size:26px;letter-spacing:.4em}
-dialog{border:0;border-radius:16px;padding:18px;background:var(--card);color:var(--ink);width:min(440px,94vw)}
+dialog{border:0;border-radius:16px;padding:18px;background:var(--card);color:var(--ink);width:min(440px,94vw);max-height:92vh;overflow:auto}dialog.w{width:min(760px,96vw)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.chipf{min-height:40px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);font-weight:700;font-size:14px}.chipf[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
 dialog::backdrop{background:#0008}
 .lbl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 5px}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--line);font-weight:700}
@@ -66,11 +69,15 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sol=n=>{n=Math.round((Number(n)||0)*100)/100;const a=Math.abs(n),e=Math.floor(a),d=Math.round((a-e)*100);return (n<0?'−':'')+'S/ '+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+String(d).padStart(2,'0'):'')};
 const TIPOS={balon:['balón pagado','balones pagados'],fise:['vale FISE','vales FISE'],fierro:['fierro vacío','fierros vacíos']};
-const tTxt=(t,n)=>{const a=Math.abs(n);return a+' '+(TIPOS[t]?TIPOS[t][a===1?0:1]:t)};
+const tTxt=(t,n)=>{const a=Math.abs(n);if(t==='efectivo')return sol(a)+' de anticipo';return a+' '+(TIPOS[t]?TIPOS[t][a===1?0:1]:t)};
+const dniOk=v=>/^(\d{8}|\d{11})$/.test(String(v||''));
+const nomD=d=>(D.clientes[d]||{}).nombre||((D.movimientos.slice().reverse().find(m=>m.dni===d)||{}).cliente)||('DNI '+d);
+const Z=()=>({balon:0,fise:0,fierro:0,efectivo:0,ruta:''});
+const salTxt=x=>[x.balon?tTxt('balon',x.balon):'',x.fise?tTxt('fise',x.fise):'',x.fierro?tTxt('fierro',x.fierro):'',x.efectivo?sol(x.efectivo)+' de anticipo':''].filter(Boolean).join(' · ');
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let D=null,tab='val',q='',estado='',cargando=false,abierto=false,qR='';
+let D=null,tab='val',q='',estado='',cargando=false,abierto=false,qR='',qC='',fC='';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
 /* enlace privado: #a={"u":url,"k":clave} */
@@ -93,12 +100,13 @@ function render(){
   $('#lOtra').onclick=()=>{delete S.pin;delete S.quien;save();render()};setTimeout(()=>$('#lP')&&$('#lP').focus(),50);return}
  const pv=D?D.movimientos.filter(m=>m.estado==='por validar').length:0;
  const nc=D?D.rutas.filter(x=>!x.cuenta).length:0;
+ const nn=D?Object.values(D.clientes).filter(c=>!c.revisado).length:0;
  r.innerHTML=`<header><div class="top"><div class="logo">C</div><div class="hd"><b>Administración</b><span>${esc(S.quien)} · Coquito Ruta</span></div><span class="st${estado?' e':''}" id="st">${esc(estado||(D?'Al día '+horaDe(D.hora):'Cargando…'))}</span><button class="btn" style="background:#ffffff22;color:#fff" id="rf">Actualizar</button></div>
- <nav class="tabs"><button data-t="val" ${tab==='val'?'aria-current="page"':''}>Por validar${pv?`<span class="n">${pv}</span>`:''}</button><button data-t="fav" ${tab==='fav'?'aria-current="page"':''}>A favor de clientes</button><button data-t="cie" ${tab==='cie'?'aria-current="page"':''}>Cierres de ruta${nc?`<span class="n">${nc}</span>`:''}</button></nav></header>
- <main>${!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:tab==='val'?vVal():tab==='fav'?vFav():vCie()}</main>`;
+ <nav class="tabs"><button data-t="val" ${tab==='val'?'aria-current="page"':''}>Por validar${pv?`<span class="n">${pv}</span>`:''}</button><button data-t="cli" ${tab==='cli'?'aria-current="page"':''}>Clientes${nn?`<span class="n">${nn}</span>`:''}</button><button data-t="fav" ${tab==='fav'?'aria-current="page"':''}>A favor de clientes</button><button data-t="cie" ${tab==='cie'?'aria-current="page"':''}>Cierres de ruta${nc?`<span class="n">${nc}</span>`:''}</button></nav></header>
+ <main>${!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:tab==='val'?vVal():tab==='fav'?vFav():tab==='cli'?vCli():vCie()}</main>`;
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
  $('#rf').onclick=()=>cargar();
- if(D)(tab==='val'?bVal:tab==='fav'?bFav:bCie)();
+ if(D)(tab==='val'?bVal:tab==='fav'?bFav:tab==='cli'?bCli:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 
@@ -109,7 +117,7 @@ function vVal(){
  const g={};for(const m of L){const k=m.fecha+'|'+m.ruta+'|'+m.repartidor;(g[k]=g[k]||[]).push(m)}
  return `<p class="mut">Revisa con el repartidor cuando entregue su cuenta. <b>Validar</b> deja el saldo firme; <b>Rechazar</b> lo anula.</p>`+Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,ms])=>{const [f,ru,rep]=k.split('|');
   return `<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(ru||'Sin ruta')}</h2><div class="mut">${esc(f)} · ${esc(rep)}</div></div><button class="btn ok" data-todos="${esc(k)}">${ms.length>1?`Validar los ${ms.length}`:'Validar'}</button></div>
-  ${ms.map(m=>`<div class="it"><div><b>${esc(m.cliente)}</b> <span class="tag ${m.n>0?'f':'u'}">${m.n>0?'Dejó a favor ':'Se le entregó / usó '}${esc(tTxt(m.tipo,m.n))}</span><div class="mut">${esc(m.hora)}${m.nota?' · '+esc(m.nota):''}</div></div>
+  ${ms.map(m=>`<div class="it"><div><b>${esc(m.cliente)}</b> <span class="mut">DNI ${esc(m.dni||'—')}</span> <span class="tag ${m.n>0?'f':'u'}">${m.n>0?'Dejó a favor ':'Se le entregó / usó '}${esc(tTxt(m.tipo,m.n))}</span><div class="mut">${esc(m.hora)}${m.nota?' · '+esc(m.nota):''}</div></div>
   <div class="acts"><button class="btn ok" data-v="${esc(m.id)}">Validar</button><button class="btn no" data-x="${esc(m.id)}">Rechazar</button></div></div>`).join('')}</div>`}).join('');
 }
 function bVal(){
@@ -123,52 +131,125 @@ async function validar(ids,est){
  toast(bien===ids.length?(est==='validado'?'Validado':'Rechazado'):'Algunos no se guardaron. Revisa la conexión.');cargar();
 }
 
-/* ---------- A favor ---------- */
+/* ---------- A favor (por DNI) ---------- */
+function pendientes(){const p={};for(const m of D.movimientos)if(m.estado==='por validar'&&m.n>0&&dniOk(m.dni)){const x=p[m.dni]=p[m.dni]||Z();x[m.tipo]+=m.n}return p}
 function vFav(){
- const pend={};for(const m of D.movimientos)if(m.estado==='por validar'&&m.n>0){const p=pend[m.cliente]=pend[m.cliente]||{balon:0,fise:0,fierro:0};p[m.tipo]+=m.n}
- const nombres=new Set([...Object.keys(D.saldos),...Object.keys(pend)]);
- const rutas=[...new Set([...nombres].map(c=>(D.saldos[c]&&D.saldos[c].ruta)||''))].filter(Boolean).sort();
- let L=[...nombres].map(c=>({c,s:D.saldos[c]||{balon:0,fise:0,fierro:0,ruta:''},p:pend[c]})).filter(x=>x.s.balon||x.s.fise||x.s.fierro||x.p);
- if(q)L=L.filter(x=>norm(x.c).includes(norm(q)));if(qR)L=L.filter(x=>x.s.ruta===qR);
- L.sort((a,b)=>(a.s.ruta||'').localeCompare(b.s.ruta||'')||a.c.localeCompare(b.c));
- const tot={balon:0,fise:0,fierro:0};for(const x of L)for(const k in tot)tot[k]+=x.s[k];
- const cel=(x,k)=>{const v=x.s[k],p=x.p&&x.p[k];return `${v?`<b class="${v<0?'bad':''}">${v}</b>`:'<span class="mut">0</span>'}${p?` <span class="tag w">+${p}<span class="hide-s"> por validar</span></span>`:''}`};
- return `<div class="card"><div class="row"><input id="fq" class="inp" placeholder="Buscar cliente" value="${esc(q)}" style="flex:2;min-width:180px"><select id="fr" class="inp" style="flex:1;min-width:150px"><option value="">Todas las rutas</option>${rutas.map(r=>`<option ${r===qR?'selected':''}>${esc(r)}</option>`).join('')}</select><button id="fN" class="btn p">+ Agregar a favor</button></div>
- <p class="mut" style="margin:10px 0 0">Lo que la empresa le debe a cada cliente. Los repartidores lo ven en ruta, pero no lo pueden cambiar.</p></div>
- <div class="card wrap">${L.length?`<table class="fv"><thead><tr><th>Cliente</th><th class="hide-s">Ruta</th><th class="r">Balones<span class="hide-s"> pagados</span></th><th class="r">Vales<span class="hide-s"> FISE</span></th><th class="r">Fierros<span class="hide-s"> vacíos</span></th><th></th></tr></thead><tbody>
- ${L.map(x=>`<tr><td><b>${esc(x.c)}</b></td><td class="hide-s mut">${esc(x.s.ruta)}</td><td class="r">${cel(x,'balon')}</td><td class="r">${cel(x,'fise')}</td><td class="r">${cel(x,'fierro')}</td><td class="r"><button class="btn" data-aj="${esc(x.c)}">Ajustar</button></td></tr>`).join('')}
- <tr><td><b>Total</b></td><td class="hide-s"></td><td class="r"><b>${tot.balon}</b></td><td class="r"><b>${tot.fise}</b></td><td class="r"><b>${tot.fierro}</b></td><td></td></tr></tbody></table>`:`<div class="empty">${q||qR?'Ningún cliente coincide.':'Ningún cliente tiene saldo a favor.'}</div>`}</div>
+ const pend=pendientes();const dnis=new Set([...Object.keys(D.saldos),...Object.keys(pend)]);
+ const rutaDe=d=>(D.saldos[d]&&D.saldos[d].ruta)||(D.clientes[d]||{}).distrito||'';
+ const rutas=[...new Set([...dnis].map(rutaDe))].filter(Boolean).sort();
+ let L=[...dnis].map(d=>({d,n:nomD(d),s:D.saldos[d]||Z(),p:pend[d]})).filter(x=>x.s.balon||x.s.fise||x.s.fierro||x.s.efectivo||x.p);
+ if(q)L=L.filter(x=>x.d.includes(q.trim())||norm(x.n).includes(norm(q)));if(qR)L=L.filter(x=>rutaDe(x.d)===qR);
+ L.sort((a,b)=>rutaDe(a.d).localeCompare(rutaDe(b.d))||a.n.localeCompare(b.n));
+ const tot=Z();for(const x of L)for(const k of['balon','fise','fierro','efectivo'])tot[k]+=x.s[k];
+ const cel=(x,k)=>{const v=x.s[k],p=x.p&&x.p[k],f=k==='efectivo'?sol:(n=>n);return `${v?`<b class="${v<0?'bad':''}">${f(v)}</b>`:'<span class="mut">0</span>'}${p?` <span class="tag w">+${f(p)}<span class="hide-s"> por validar</span></span>`:''}`};
+ return `<div class="card"><div class="row"><input id="fq" class="inp" placeholder="Buscar por DNI o nombre" value="${esc(q)}" style="flex:2;min-width:180px"><select id="fr" class="inp" style="flex:1;min-width:150px"><option value="">Todos los distritos</option>${rutas.map(r=>`<option ${r===qR?'selected':''}>${esc(r)}</option>`).join('')}</select><button id="fN" class="btn p">+ Agregar a favor</button></div>
+ <p class="mut" style="margin:10px 0 0">Lo que la empresa le debe a cada cliente, por DNI. Los repartidores lo ven en ruta, pero no lo pueden cambiar.</p></div>
+ <div class="card wrap">${L.length?`<table class="fv"><thead><tr><th>Cliente</th><th class="hide-s">Distrito</th><th class="r">Balones<span class="hide-s"> pagados</span></th><th class="r">Vales<span class="hide-s"> FISE</span></th><th class="r">Fierros<span class="hide-s"> vacíos</span></th><th class="r">Anticipo</th><th></th></tr></thead><tbody>
+ ${L.map(x=>`<tr><td><b>${esc(x.n)}</b><div class="mut">${esc(x.d)}</div></td><td class="hide-s mut">${esc(rutaDe(x.d))}</td><td class="r">${cel(x,'balon')}</td><td class="r">${cel(x,'fise')}</td><td class="r">${cel(x,'fierro')}</td><td class="r">${cel(x,'efectivo')}</td><td class="r"><button class="btn" data-aj="${esc(x.d)}">Ajustar</button></td></tr>`).join('')}
+ <tr><td><b>Total</b></td><td class="hide-s"></td><td class="r"><b>${tot.balon}</b></td><td class="r"><b>${tot.fise}</b></td><td class="r"><b>${tot.fierro}</b></td><td class="r"><b>${sol(tot.efectivo)}</b></td><td></td></tr></tbody></table>`:`<div class="empty">${q||qR?'Ningún cliente coincide.':'Ningún cliente tiene saldo a favor.'}</div>`}</div>
  ${hist()}`;
 }
 function hist(){const L=D.movimientos.filter(m=>m.estado!=='por validar').slice(-40).reverse();if(!L.length)return '';
- return `<div class="card wrap"><h3>Últimos movimientos revisados</h3><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Movimiento</th><th class="hide-s">Quién</th><th>Estado</th></tr></thead><tbody>${L.map(m=>`<tr><td class="mut" style="white-space:nowrap">${esc(m.fecha.slice(5).split('-').reverse().join('/'))} ${esc(m.hora)}</td><td>${esc(m.cliente)}</td><td>${m.n>0?'+':'−'}${esc(tTxt(m.tipo,m.n))}${m.nota?`<div class="mut">${esc(m.nota)}</div>`:''}</td><td class="hide-s mut">${esc(m.repartidor)}${m.por?' / '+esc(m.por):''}</td><td>${m.estado==='validado'?'<span class="good">Validado</span>':m.estado==='rechazado'?'<span class="bad">Rechazado</span>':esc(m.estado)}</td></tr>`).join('')}</tbody></table></div>`}
+ return `<div class="card wrap"><h3>Últimos movimientos revisados</h3>${tablaMov(L)}</div>`}
+const tablaMov=L=>`<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Movimiento</th><th class="hide-s">Quién</th><th>Estado</th></tr></thead><tbody>${L.map(m=>`<tr><td class="mut" style="white-space:nowrap">${esc(m.fecha.slice(5).split('-').reverse().join('/'))} ${esc(m.hora)}</td><td>${esc(m.cliente)}${m.dni?`<div class="mut">${esc(m.dni)}</div>`:''}</td><td>${m.n>0?'+':'−'}${esc(tTxt(m.tipo,m.n))}${m.nota?`<div class="mut">${esc(m.nota)}</div>`:''}</td><td class="hide-s mut">${esc(m.repartidor)}${m.por?' / '+esc(m.por):''}</td><td>${m.estado==='validado'?'<span class="good">Validado</span>':m.estado==='rechazado'?'<span class="bad">Rechazado</span>':m.estado==='por validar'?'<span class="tag w">Por validar</span>':esc(m.estado)}</td></tr>`).join('')}</tbody></table>`;
 function bFav(){
  $('#fq').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const i=$('#fq');i.focus();i.setSelectionRange(p,p)};
  $('#fr').onchange=e=>{qR=e.target.value;render()};
  $('#fN').onclick=()=>ajuste('');
  document.querySelectorAll('[data-aj]').forEach(b=>b.onclick=()=>ajuste(b.dataset.aj));
 }
-function ajuste(cli){
- const d=$('#dlg');let tipo='balon',signo=cli?-1:1;const s=D.saldos[cli]||{};
- d.innerHTML=`<h2>${cli?'Ajustar saldo':'Agregar a favor'}</h2>
- <label class="lbl" for="aC">Cliente</label><input id="aC" class="inp" value="${esc(cli)}" ${cli?'readonly':''} list="aL"><datalist id="aL">${Object.keys(D.saldos).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
- <label class="lbl">Qué</label><div class="seg" id="aT">${Object.keys(TIPOS).map(t=>`<button data-tp="${t}" aria-pressed="${t===tipo}">${['Balón pagado','Vale FISE','Fierro vacío'][Object.keys(TIPOS).indexOf(t)]}</button>`).join('')}</div>
+const NT={balon:'Balón pagado',fise:'Vale FISE',fierro:'Fierro vacío',efectivo:'Anticipo S/'};
+function ajuste(dni,tipo0,signo0,volver){
+ const d=$('#dlg');d.className='';let tipo=tipo0||'balon',signo=signo0||(dni?-1:1);
+ d.innerHTML=`<h2>${dni?'Ajustar saldo':'Agregar a favor'}</h2>
+ <label class="lbl" for="aC">DNI del cliente</label><input id="aC" class="inp" inputmode="numeric" maxlength="11" value="${esc(dni)}" ${dni?'readonly':''} autocomplete="off"><p class="mut" id="aW" style="margin:4px 0 0"></p>
+ <label class="lbl">Qué</label><div class="seg" id="aT">${Object.keys(NT).map(t=>`<button data-tp="${t}" aria-pressed="${t===tipo}">${NT[t]}</button>`).join('')}</div>
  <label class="lbl">Movimiento</label><div class="seg" id="aS"><button data-sg="1" aria-pressed="${signo>0}">Sumar a favor</button><button data-sg="-1" aria-pressed="${signo<0}">Descontar</button></div>
- <label class="lbl" for="aN">Cantidad</label><input id="aN" class="inp" inputmode="numeric" value="1">
- <label class="lbl" for="aO">Motivo</label><input id="aO" class="inp" placeholder="Ej.: entregado en el depósito">
+ <label class="lbl" for="aN" id="aNl">Cantidad</label><input id="aN" class="inp" inputmode="decimal" value="${tipo==='efectivo'?'':'1'}">
+ <label class="lbl" for="aO">Motivo</label><input id="aO" class="inp" placeholder="${tipo==='efectivo'?'Ej.: anticipo recibido en oficina':'Ej.: entregado en el depósito'}">
  <p class="mut" id="aI"></p>
  <div class="row" style="margin-top:6px"><button class="btn" id="aNo">Cancelar</button><button class="btn p" id="aOk">Guardar</button></div>`;
- const info=()=>{const c=$('#aC').value.trim();const v=(D.saldos[c]||{})[tipo]||0;$('#aI').textContent=c?`Hoy tiene ${v} ${TIPOS[tipo][Math.abs(v)===1?0:1]} a favor.`:''};
+ const info=()=>{const c=$('#aC').value.replace(/\D/g,'');$('#aC').value=c;$('#aNl').textContent=tipo==='efectivo'?'Monto (S/)':'Cantidad';
+  const k=D.clientes[c];$('#aW').innerHTML=!c?'':!dniOk(c)?'El DNI tiene 8 números (RUC 11).':k?`<b>${esc(k.nombre)}</b>${k.distrito?' · '+esc(k.distrito):''}`:'<span class="bad">Ese DNI no está registrado. Regístralo primero en Clientes.</span>';
+  const v=(D.saldos[c]||{})[tipo]||0;$('#aI').textContent=k?`Hoy tiene ${tipo==='efectivo'?sol(v):v} ${tipo==='efectivo'?'de anticipo':TIPOS[tipo][Math.abs(v)===1?0:1]} a favor.`:''};
  d.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{tipo=b.dataset.tp;d.querySelectorAll('[data-tp]').forEach(x=>x.setAttribute('aria-pressed',x===b));info()});
  d.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{signo=+b.dataset.sg;d.querySelectorAll('[data-sg]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#aC').oninput=info;info();
- $('#aNo').onclick=()=>d.close();
- $('#aOk').onclick=async()=>{const c=$('#aC').value.trim().replace(/\s+/g,' '),n=parseInt($('#aN').value,10);
-  if(!c)return toast('Escribe el cliente');if(!(n>0))return toast('Cantidad no válida');
-  const v=(D.saldos[c]||{})[tipo]||0;if(signo<0&&n>v)return toast(`Solo tiene ${v} a favor. No puede quedar debiendo.`);
-  $('#aOk').disabled=true;const ok=await post({accion:'ajuste',cliente:c,tipo,n:signo*n,nota:$('#aO').value.trim()||'Ajuste de administración',por:S.quien,ruta:(D.saldos[c]||{}).ruta||'',id:'adm-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
-  d.close();toast(ok?'Guardado':'No se pudo guardar. Revisa la conexión.');cargar()};
+ $('#aNo').onclick=()=>{d.close();if(volver)ficha(volver)};
+ $('#aOk').onclick=async()=>{const c=$('#aC').value;let n=Math.round(num($('#aN').value)*100)/100;
+  if(!D.clientes[c])return toast('Registra primero al cliente en Clientes');if(!(n>0))return toast('Cantidad no válida');if(tipo!=='efectivo'&&n!==Math.round(n))return toast('Cantidad entera');
+  const v=(D.saldos[c]||{})[tipo]||0;if(signo<0&&n>v+0.001)return toast(`Solo tiene ${tipo==='efectivo'?sol(v):v} a favor. No puede quedar debiendo.`);
+  $('#aOk').disabled=true;const ok=await post({accion:'ajuste',dni:c,cliente:D.clientes[c].nombre,tipo,n:signo*n,nota:$('#aO').value.trim()||(tipo==='efectivo'&&signo>0?'Anticipo registrado en oficina':'Ajuste de administración'),por:S.quien,ruta:(D.saldos[c]||{}).ruta||D.clientes[c].distrito||'',id:'adm-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
+  d.close();toast(ok?'Guardado':'No se pudo guardar. Revisa la conexión.');await cargar();if(volver)ficha(volver)};
  d.showModal();
+}
+const num=v=>{v=String(v??'').replace(/[^\d.,-]/g,'');if(v.includes(',')&&v.includes('.'))v=v.lastIndexOf(',')>v.lastIndexOf('.')?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,'');else if(v.includes(','))v=/,\d{1,2}$/.test(v)?v.replace(',','.'):v.replace(/,/g,'');return parseFloat(v)||0};
+
+/* ---------- Clientes (por DNI) ---------- */
+function vCli(){
+ const sal=D.saldos,pend=pendientes();
+ let L=Object.entries(D.clientes).map(([d,c])=>({d,...c}));
+ if(fC==='dist')L=L.filter(c=>c.clase==='distribuidor');if(fC==='nuevo')L=L.filter(c=>!c.revisado);if(fC==='inac')L=L.filter(c=>!c.activo);
+ if(qC)L=L.filter(c=>c.d.includes(qC.trim())||norm(c.nombre).includes(norm(qC))||norm(c.distrito).includes(norm(qC)));
+ L.sort((a,b)=>(a.revisado-b.revisado)||a.nombre.localeCompare(b.nombre));
+ const pr=c=>c.clase!=='distribuidor'?'<span class="mut">Precio normal</span>':[c.p10?'10 kg '+sol(c.p10):'',c.p5?'5 kg '+sol(c.p5):'',c.p45?'45 kg '+sol(c.p45):''].filter(Boolean).join(' · ')||'<span class="bad">Sin precio</span>';
+ const chip=(v,t)=>`<button class="chipf" data-fc="${v}" aria-pressed="${fC===v}">${t}</button>`;
+ return `<div class="card"><div class="row"><input id="cq" class="inp" placeholder="Buscar por DNI, nombre o distrito" inputmode="search" value="${esc(qC)}" style="flex:2;min-width:200px"><button id="cN" class="btn p">+ Nuevo cliente</button></div>
+ <div class="row" style="margin-top:10px">${chip('','Todos')}${chip('dist','Distribuidores')}${chip('nuevo','Nuevos sin revisar')}${chip('inac','Inactivos')}</div>
+ <p class="mut" style="margin:10px 0 0">Cada cliente se identifica solo por su DNI. La clase y los precios solo se cambian aquí.</p></div>
+ <div class="card wrap">${L.length?`<table><thead><tr><th>DNI</th><th>Cliente</th><th>Clase</th><th class="hide-s">Precios</th><th class="hide-s">A favor</th></tr></thead><tbody>
+ ${L.map(c=>{const x=sal[c.d]||Z(),p=pend[c.d];return `<tr class="cl" data-ver="${esc(c.d)}" tabindex="0"><td style="font-variant-numeric:tabular-nums">${esc(c.d)}</td><td><b>${esc(c.nombre)}</b><div class="mut">${esc(c.distrito||'—')}${!c.revisado?` · <span class="tag w">Nuevo${c.registradoPor?' · '+esc(c.registradoPor):''}</span>`:''}</div></td>
+  <td>${c.clase==='distribuidor'?'<span class="tag">Distribuidor</span>':'<span class="mut">General</span>'}${!c.activo?' <span class="tag u">Inactivo</span>':''}</td><td class="hide-s">${pr(c)}</td><td class="hide-s">${esc(salTxt(x))||'<span class="mut">—</span>'}${p?' <span class="tag w">+ por validar</span>':''}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${qC||fC?'Ningún cliente coincide.':'Aún no hay clientes. Se registran con su DNI desde aquí o desde el celular del repartidor.'}</div>`}</div>`;
+}
+function bCli(){
+ $('#cq').oninput=e=>{qC=e.target.value;const p=e.target.selectionStart;render();const i=$('#cq');i.focus();i.setSelectionRange(p,p)};
+ document.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{fC=b.dataset.fc;render()});
+ $('#cN').onclick=()=>ficha('');
+ document.querySelectorAll('[data-ver]').forEach(r=>{r.onclick=()=>ficha(r.dataset.ver);r.onkeydown=e=>{if(e.key==='Enter')ficha(r.dataset.ver)}});
+}
+function ficha(dni){
+ const d=$('#dlg');d.className='w';const nuevo=!dni;const c=dni?D.clientes[dni]:{nombre:'',distrito:'',clase:'general',p10:0,p5:0,p45:0,activo:true,cel:'',ref:''};let clase=c.clase,activo=c.activo;
+ const x=D.saldos[dni]||Z();const pend=pendientes()[dni];
+ const movs=dni?D.movimientos.filter(m=>m.dni===dni).slice().reverse():[];const ventas=dni?(D.ventas||[]).filter(v=>v.dni===dni).slice().reverse():[];
+ const dists=[...new Set(Object.values(D.clientes).map(k=>k.distrito).filter(Boolean))].sort();
+ d.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${nuevo?'Nuevo cliente':esc(c.nombre)}</h2><button class="btn" id="fX" aria-label="Cerrar">Cerrar</button></div>
+ ${!nuevo&&!c.revisado?`<p class="tag w" style="display:inline-block;margin-top:8px">Registrado por ${esc(c.registradoPor||'un repartidor')}${c.registrado?' el '+esc(String(c.registrado).slice(0,10)):''}. Revisa sus datos.</p>`:''}
+ <div class="g2"><div><label class="lbl" for="kD">DNI</label><input id="kD" class="inp" inputmode="numeric" maxlength="11" value="${esc(dni)}" ${nuevo?'':'readonly'} autocomplete="off"></div>
+ <div><label class="lbl" for="kN">Nombre o razón social</label><input id="kN" class="inp" value="${esc(c.nombre)}"></div>
+ <div><label class="lbl" for="kT">Distrito de procedencia</label><input id="kT" class="inp" list="kTl" value="${esc(c.distrito)}"><datalist id="kTl">${dists.map(z=>`<option value="${esc(z)}">`).join('')}</datalist></div>
+ <div><label class="lbl" for="kC">Celular</label><input id="kC" class="inp" inputmode="tel" value="${esc(c.cel)}"></div></div>
+ <label class="lbl" for="kR">Referencia</label><input id="kR" class="inp" value="${esc(c.ref)}">
+ <label class="lbl">Clasificación</label><div class="seg"><button data-cl="general" aria-pressed="${clase==='general'}">Cliente general</button><button data-cl="distribuidor" aria-pressed="${clase==='distribuidor'}">Distribuidor</button></div>
+ <div id="kP" ${clase==='distribuidor'?'':'hidden'}><label class="lbl">Precios diferenciados por balón (vacío = precio normal de la ruta)</label><div class="g3">
+  <input id="p10" class="inp" inputmode="decimal" placeholder="10 kg" value="${c.p10||''}" aria-label="Precio 10 kg"><input id="p5" class="inp" inputmode="decimal" placeholder="5 kg" value="${c.p5||''}" aria-label="Precio 5 kg"><input id="p45" class="inp" inputmode="decimal" placeholder="45 kg" value="${c.p45||''}" aria-label="Precio 45 kg"></div></div>
+ <label class="lbl">Estado</label><div class="seg"><button data-ac="1" aria-pressed="${activo}">Activo</button><button data-ac="0" aria-pressed="${!activo}">Inactivo</button></div>
+ <p class="mut" style="margin:6px 0 0">Un distribuidor inactivo compra a precio normal.</p>
+ <div class="row" style="margin-top:12px"><button class="btn p" id="kOk">${nuevo?'Registrar cliente':'Guardar cambios'}</button>${!nuevo&&!c.revisado?'<button class="btn" id="kRev">Marcar revisado sin cambios</button>':''}</div>
+ ${nuevo?'':`<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 12px">
+ <div class="row" style="justify-content:space-between"><h3 style="margin:0">Saldos a favor</h3><div class="row"><button class="btn" id="kAnt">+ Anticipo</button><button class="btn" id="kAj">Ajustar saldo</button></div></div>
+ <div class="g2" style="margin-top:8px"><div class="card" style="margin:0 0 8px"><div class="mut">Efectivo (anticipo)</div><b style="font-size:22px">${sol(x.efectivo)}</b>${pend&&pend.efectivo?`<div class="tag w">+${sol(pend.efectivo)} por validar</div>`:''}</div>
+  <div class="card" style="margin:0 0 8px"><div class="mut">Vales FISE</div><b style="font-size:22px">${x.fise}</b>${pend&&pend.fise?`<div class="tag w">+${pend.fise} por validar</div>`:''}</div>
+  <div class="card" style="margin:0"><div class="mut">Balones pagados</div><b style="font-size:22px">${x.balon}</b>${pend&&pend.balon?`<div class="tag w">+${pend.balon} por validar</div>`:''}</div>
+  <div class="card" style="margin:0"><div class="mut">Fierros vacíos</div><b style="font-size:22px">${x.fierro}</b>${pend&&pend.fierro?`<div class="tag w">+${pend.fierro} por validar</div>`:''}</div></div>
+ <h3 style="margin-top:16px">Movimientos a favor</h3><div class="wrap">${movs.length?tablaMov(movs.slice(0,60)):'<p class="mut">Sin movimientos.</p>'}</div>
+ <h3 style="margin-top:16px">Compras</h3><div class="wrap">${ventas.length?`<table><thead><tr><th>Fecha</th><th>Ruta</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th></th></tr></thead><tbody>${ventas.slice(0,60).map(v=>`<tr><td class="mut" style="white-space:nowrap">${esc(v.fecha.slice(5).split('-').reverse().join('/'))} ${esc(v.hora)}</td><td>${esc(v.ruta)}<div class="mut">${esc(v.repartidor)}</div></td><td class="r">${v.cantidad} × ${esc(v.balon)}</td><td class="r">${sol(v.precio)}</td><td class="r">${sol(v.total)}</td><td>${v.estado==='ANULADA'?'<span class="bad">Anulada</span>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Sin compras con DNI.</p>'}</div>`}`;
+ d.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{clase=b.dataset.cl;d.querySelectorAll('[data-cl]').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#kP').hidden=clase!=='distribuidor'});
+ d.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{activo=b.dataset.ac==='1';d.querySelectorAll('[data-ac]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
+ $('#kD').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+ $('#fX').onclick=()=>{d.close();render()};
+ if($('#kRev'))$('#kRev').onclick=async()=>{await post({accion:'revisarCliente',dni,por:S.quien});d.close();toast('Revisado');cargar()};
+ if($('#kAnt'))$('#kAnt').onclick=()=>{d.close();ajuste(dni,'efectivo',1,dni)};
+ if($('#kAj'))$('#kAj').onclick=()=>{d.close();ajuste(dni,'balon',-1,dni)};
+ $('#kOk').onclick=async()=>{const k=$('#kD').value,n=$('#kN').value.trim().replace(/\s+/g,' ');
+  if(!dniOk(k))return toast('El DNI tiene 8 números (RUC 11)');if(!n)return toast('Escribe el nombre');
+  if(nuevo&&D.clientes[k]){toast('Ese DNI ya está registrado');return ficha(k)}
+  const p10=num($('#p10').value),p5=num($('#p5').value),p45=num($('#p45').value);
+  if(clase==='distribuidor'&&!p10&&!p5&&!p45)return toast('Pon al menos un precio de distribuidor');
+  $('#kOk').disabled=true;
+  const ok=await post({accion:'clienteAdm',nuevo,dni:k,nombre:n,distrito:$('#kT').value.trim().toUpperCase(),clase,p10,p5,p45,activo,cel:$('#kC').value.trim(),ref:$('#kR').value.trim(),por:S.quien});
+  if(!ok&&post.ultimo==='ya existe'){estado='';toast('Ese DNI ya está registrado');await cargar();return ficha(k)}
+  toast(ok?(nuevo?'Cliente registrado':'Guardado'):'No se pudo guardar. Revisa la conexión.');await cargar();if(ok)ficha(k)};
+ if(!d.open)d.showModal();
 }
 
 /* ---------- Cierres ---------- */
@@ -190,13 +271,13 @@ function bCie(){document.querySelectorAll('[data-cu]').forEach(b=>b.onclick=asyn
 
 /* ---------- red ---------- */
 function preguntar(t,m,si,fn){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row"><button class="btn" id="pNo">Cancelar</button><button class="btn no" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
-async function post(o){try{const r=await fetch(S.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,claveAdmin:S.k}),redirect:'follow'});const t=(await r.text()).trim();if(t!=='ok'){estado=t==='solo administración'||t==='clave incorrecta'?'Enlace no válido':'Error: '+t.slice(0,40)}return t==='ok'}catch(e){estado='Sin conexión';return false}}
+async function post(o){try{const r=await fetch(S.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,claveAdmin:S.k}),redirect:'follow'});const t=(await r.text()).trim();post.ultimo=t;if(t!=='ok'&&t!=='ya existe'){estado=t==='solo administración'||t==='clave incorrecta'?'Enlace no válido':'Error: '+t.slice(0,40)}return t==='ok'}catch(e){estado='Sin conexión';return false}}
 async function cargar(){
  if(cargando||!abierto)return;cargando=true;
  try{const r=await fetch(S.u+(S.u.includes('?')?'&':'?')+'accion=panel&clave='+encodeURIComponent(S.k)+'&t='+Date.now(),{redirect:'follow'});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('clave')}
-  if(j.error)throw new Error(j.error);D=j;estado=''}
+  if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];D=j;estado=''}
  catch(e){estado=e.message==='clave'?'Enlace no válido':navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
- cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq')render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='st'+(estado?' e':'')}}
+ cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq')render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='st'+(estado?' e':'')}}
 }
 setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
