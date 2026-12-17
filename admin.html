@@ -71,13 +71,19 @@ const sol=n=>{n=Math.round((Number(n)||0)*100)/100;const a=Math.abs(n),e=Math.fl
 const TIPOS={balon:['balón pagado','balones pagados'],fise:['vale FISE','vales FISE'],fierro:['fierro vacío','fierros vacíos']};
 const tTxt=(t,n)=>{const a=Math.abs(n);if(t==='efectivo')return sol(a)+' de anticipo';return a+' '+(TIPOS[t]?TIPOS[t][a===1?0:1]:t)};
 const dniOk=v=>/^(\d{8}|\d{11})$/.test(String(v||''));
-const nomD=d=>(D.clientes[d]||{}).nombre||((D.movimientos.slice().reverse().find(m=>m.dni===d)||{}).cliente)||('DNI '+d);
+/* Directorio Keyfacil + oficina (DNI -> nombre), guardado aparte y bajado solo cuando cambia */
+const KD='coquito_admin_dir';let DIRV='',DIR=new Map();
+function cargaDir(o){DIR=new Map();DIRV=o&&o.ver||'';if(o&&o.d)for(const l of o.d.split('\n')){const i=l.indexOf('\t');if(i>0)DIR.set(l.slice(0,i),l.slice(i+1))}}
+try{cargaDir(JSON.parse(localStorage.getItem(KD)))}catch(e){}
+async function bajarDir(ver){if(!ver||ver===DIRV)return;try{const j=await fetch(S.u+(S.u.includes('?')?'&':'?')+'accion=directorio&clave='+encodeURIComponent(S.k)).then(r=>r.json());if(j&&j.d!=null){try{localStorage.setItem(KD,JSON.stringify({ver:j.ver,d:j.d}))}catch(e){}cargaDir(j);if(!$('#dlg').open&&!['cq','dq','fq','xq'].includes((document.activeElement||{}).id))render()}}catch(e){}}
+const dirCli=d=>D.clientes[d]||(DIR.has(d)?{nombre:DIR.get(d),distrito:'',clase:'general',p10:0,p5:0,p45:0,activo:true,cel:'',ref:'',revisado:true,keyfacil:true}:null);
+const nomD=d=>(dirCli(d)||{}).nombre||((D.movimientos.slice().reverse().find(m=>m.dni===d)||{}).cliente)||('DNI '+d);
 const Z=()=>({balon:0,fise:0,fierro:0,efectivo:0,ruta:''});
 const salTxt=x=>[x.balon?tTxt('balon',x.balon):'',x.fise?tTxt('fise',x.fise):'',x.fierro?tTxt('fierro',x.fierro):'',x.efectivo?sol(x.efectivo)+' de anticipo':''].filter(Boolean).join(' · ');
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let D=null,tab='deu',qD='',q='',estado='',cargando=false,abierto=false,qR='',qC='',fC='';
+let D=null,tab='deu',qD='',qF='',q='',estado='',cargando=false,abierto=false,qR='',qC='',fC='';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
 /* enlace privado: #a={"u":url,"k":clave} */
@@ -101,12 +107,13 @@ function render(){
  const pv=D?D.deudas.length:0;
  const nc=D?D.rutas.filter(x=>!x.cuenta).length:0;
  const nn=D?Object.values(D.clientes).filter(c=>!c.revisado).length:0;
+ const nf=D?D.fiados.filter(f=>f.estado==='por descontar').length:0;
  r.innerHTML=`<header><div class="top"><div class="logo">C</div><div class="hd"><b>Administración</b><span>${esc(S.quien)} · Coquito Ruta</span></div><span class="st${estado?' e':''}" id="st">${esc(estado||(D?'Al día '+horaDe(D.hora):'Cargando…'))}</span><button class="btn" style="background:#ffffff22;color:#fff" id="rf">Actualizar</button></div>
- <nav class="tabs"><button data-t="deu" ${tab==='deu'?'aria-current="page"':''}>Deudas${pv?`<span class="n">${pv}</span>`:''}</button><button data-t="cli" ${tab==='cli'?'aria-current="page"':''}>Clientes${nn?`<span class="n">${nn}</span>`:''}</button><button data-t="pre" ${tab==='pre'?'aria-current="page"':''}>Precios</button><button data-t="cie" ${tab==='cie'?'aria-current="page"':''}>Cierres de ruta${nc?`<span class="n">${nc}</span>`:''}</button></nav></header>
- <main>${!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:tab==='deu'?vDeu():tab==='pre'?vPre():tab==='cli'?vCli():vCie()}</main>`;
+ <nav class="tabs"><button data-t="deu" ${tab==='deu'?'aria-current="page"':''}>Deudas${pv?`<span class="n">${pv}</span>`:''}</button><button data-t="cli" ${tab==='cli'?'aria-current="page"':''}>Clientes${nn?`<span class="n">${nn}</span>`:''}</button><button data-t="fia" ${tab==='fia'?'aria-current="page"':''}>Fiados sin cobrar${nf?`<span class="n">${nf}</span>`:''}</button><button data-t="pre" ${tab==='pre'?'aria-current="page"':''}>Precios</button><button data-t="cie" ${tab==='cie'?'aria-current="page"':''}>Cierres de ruta${nc?`<span class="n">${nc}</span>`:''}</button></nav></header>
+ <main>${!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:tab==='deu'?vDeu():tab==='fia'?vFia():tab==='pre'?vPre():tab==='cli'?vCli():vCie()}</main>`;
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
  $('#rf').onclick=()=>cargar();
- if(D)(tab==='deu'?bDeu:tab==='pre'?bPre:tab==='cli'?bCli:bCie)();
+ if(D)(tab==='deu'?bDeu:tab==='fia'?bFia:tab==='pre'?bPre:tab==='cli'?bCli:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 
@@ -188,15 +195,16 @@ const num=v=>{v=String(v??'').replace(/[^\d.,-]/g,'');if(v.includes(',')&&v.incl
 /* ---------- Clientes (por DNI) ---------- */
 function vCli(){
  const sal=D.saldos,pend=pendientes();
- let L=Object.entries(D.clientes).map(([d,c])=>({d,...c}));
+ let L=Object.entries(D.clientes).map(([d,c])=>({d,...c}));const qq=qC.trim(),busca=qq.length>=3;
+ if(busca&&!fC){const ya=new Set(L.map(c=>c.d)),nq=norm(qq);let n=0;for(const[d,nm]of DIR){if(ya.has(d))continue;if(d.includes(qq)||norm(nm).includes(nq)){L.push({d,...dirCli(d)});if(++n>=150)break}}}
  if(fC==='dist')L=L.filter(c=>c.clase!=='general');if(fC==='nuevo')L=L.filter(c=>!c.revisado);if(fC==='inac')L=L.filter(c=>!c.activo);
- if(qC)L=L.filter(c=>c.d.includes(qC.trim())||norm(c.nombre).includes(norm(qC))||norm(c.distrito).includes(norm(qC)));
+ if(qC)L=L.filter(c=>c.d.includes(qq)||norm(c.nombre).includes(norm(qC))||norm(c.distrito).includes(norm(qC)));const tope=L.length>=150;
  L.sort((a,b)=>(a.revisado-b.revisado)||a.nombre.localeCompare(b.nombre));
  const pr=c=>c.clase==='general'?'<span class="mut">Precio normal</span>':[c.p10?'10 kg '+sol(c.p10):'',c.p5?'5 kg '+sol(c.p5):'',c.p45?'45 kg '+sol(c.p45):''].filter(Boolean).join(' · ')||'<span class="bad">Sin precio</span>';
  const chip=(v,t)=>`<button class="chipf" data-fc="${v}" aria-pressed="${fC===v}">${t}</button>`;
  return `<div class="card"><div class="row"><input id="cq" class="inp" placeholder="Buscar por DNI, nombre o distrito" inputmode="search" value="${esc(qC)}" style="flex:2;min-width:200px"><button id="cN" class="btn p">+ Nuevo cliente</button></div>
  <div class="row" style="margin-top:10px">${chip('','Todos')}${chip('dist','Tiendas y distribuidores')}${chip('nuevo','Nuevos sin revisar')}${chip('inac','Inactivos')}</div>
- <p class="mut" style="margin:10px 0 0">Cada cliente se identifica solo por su DNI. La clase y los precios solo se cambian aquí.</p></div>
+ <p class="mut" style="margin:10px 0 0">Cada cliente se identifica solo por su DNI. ${DIR.size?`Hay <b>${DIR.size.toLocaleString('es-PE')}</b> clientes en el directorio (Keyfacil); escribe 3 letras o números para buscarlos.`:''} Abajo se listan los que la oficina ya revisó o cambió. La clase y los precios solo se cambian aquí.</p>${tope?'<p class="mut">Se muestran los primeros 150: escribe más para afinar.</p>':''}</div>
  <div class="card wrap">${L.length?`<table><thead><tr><th>DNI</th><th>Cliente</th><th>Clase</th><th class="hide-s">Precios</th><th class="hide-s">Deudas</th></tr></thead><tbody>
  ${L.map(c=>{const nd=D.deudas.filter(z=>z.dni===c.d).length;return `<tr class="cl" data-ver="${esc(c.d)}" tabindex="0"><td style="font-variant-numeric:tabular-nums">${esc(c.d)}</td><td><b>${esc(c.nombre)}</b><div class="mut">${esc(c.distrito||'—')}${!c.revisado?` · <span class="tag w">Nuevo${c.registradoPor?' · '+esc(c.registradoPor):''}</span>`:''}</div></td>
   <td>${c.clase!=='general'?`<span class="tag">${c.clase==='tienda'?'Tienda':'Distribuidor'}</span>`:'<span class="mut">General</span>'}${!c.activo?' <span class="tag u">Inactivo</span>':''}</td><td class="hide-s">${pr(c)}</td><td class="hide-s">${nd?`<span class="tag w">${nd} pendiente${nd>1?'s':''}</span>`:'<span class="mut">—</span>'}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${qC||fC?'Ningún cliente coincide.':'Aún no hay clientes. Se registran con su DNI desde aquí o desde el celular del repartidor.'}</div>`}</div>`;
@@ -208,7 +216,7 @@ function bCli(){
  document.querySelectorAll('[data-ver]').forEach(r=>{r.onclick=()=>ficha(r.dataset.ver);r.onkeydown=e=>{if(e.key==='Enter')ficha(r.dataset.ver)}});
 }
 function ficha(dni){
- const d=$('#dlg');d.className='w';const nuevo=!dni;const c=dni?D.clientes[dni]:{nombre:'',distrito:'',clase:'general',p10:0,p5:0,p45:0,activo:true,cel:'',ref:''};let clase=c.clase,activo=c.activo;
+ const d=$('#dlg');d.className='w';const nuevo=!dni;const c=dni?dirCli(dni):{nombre:'',distrito:'',clase:'general',p10:0,p5:0,p45:0,activo:true,cel:'',ref:''};let clase=c.clase,activo=c.activo;
  const deus=dni?D.deudas.filter(z=>z.dni===dni):[];const ventas=dni?(D.ventas||[]).filter(v=>v.dni===dni).slice().reverse():[];
  const dists=[...new Set(Object.values(D.clientes).map(k=>k.distrito).filter(Boolean))].sort();
  d.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${nuevo?'Nuevo cliente':esc(c.nombre)}</h2><button class="btn" id="fX" aria-label="Cerrar">Cerrar</button></div>
@@ -227,6 +235,7 @@ function ficha(dni){
  ${nuevo?'':`<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 12px">
  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Deudas de la empresa con este cliente</h3><button class="btn" id="kDeu">+ Registrar deuda</button></div>
  ${deus.length?deus.map(tarjDeu).join(''):'<p class="mut">No tiene deudas pendientes.</p>'}
+ ${(()=>{const F=D.fiados.filter(f=>f.dni===dni);return F.length?`<h3 style="margin-top:16px">Fiados que no pagó al repartidor</h3><div class="wrap">${tablaFia(F)}</div>`:''})()}
  <h3 style="margin-top:16px">Compras</h3><div class="wrap">${ventas.length?`<table><thead><tr><th>Fecha</th><th>Ruta</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th></th></tr></thead><tbody>${ventas.slice(0,60).map(v=>`<tr><td class="mut" style="white-space:nowrap">${esc(v.fecha.slice(5).split('-').reverse().join('/'))} ${esc(v.hora)}</td><td>${esc(v.ruta)}<div class="mut">${esc(v.repartidor)}</div></td><td class="r">${v.cantidad} × ${esc(v.balon)}</td><td class="r">${sol(v.precio)}</td><td class="r">${sol(v.total)}</td><td>${v.estado==='ANULADA'?'<span class="bad">Anulada</span>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Sin compras con DNI.</p>'}</div>`}`;
  d.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{clase=b.dataset.cl;d.querySelectorAll('[data-cl]').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#kP').hidden=clase==='general'});
  d.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{activo=b.dataset.ac==='1';d.querySelectorAll('[data-ac]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
@@ -237,7 +246,7 @@ function ficha(dni){
  bindTarj(d,dni);
  $('#kOk').onclick=async()=>{const k=$('#kD').value,n=$('#kN').value.trim().replace(/\s+/g,' ');
   if(!dniOk(k))return toast('El DNI tiene 8 números (RUC 11)');if(!n)return toast('Escribe el nombre');
-  if(nuevo&&D.clientes[k]){toast('Ese DNI ya está registrado');return ficha(k)}
+  if(nuevo&&dirCli(k)){toast('Ese DNI ya está registrado');return ficha(k)}
   const p10=num($('#p10').value),p5=num($('#p5').value),p45=num($('#p45').value);
   if(clase!=='general'&&!p10&&!p5&&!p45)return toast('Pon al menos un precio propio');
   $('#kOk').disabled=true;
@@ -272,13 +281,13 @@ function formDeu(id,dni0,volver){
  <div id="eNuevo" hidden><label class="lbl" for="eN">Nombre del cliente</label><input id="eN" class="inp"><label class="lbl" for="eT">Distrito</label><input id="eT" class="inp"></div>
  <label class="lbl" for="eX">Detalle de la deuda</label><textarea id="eX" class="inp" rows="6" style="min-height:140px;resize:vertical" placeholder="Ej.: 2 balones de 10 kg pagados el 15/12 por S/ 130, se entregan en la próxima ruta. Dejó 1 vale FISE procesado. Dejó su fierro.">${esc(z?z.detalle:'')}</textarea>
  <div class="row" style="margin-top:12px"><button class="btn" id="eNo">Cancelar</button><button class="btn p" id="eOk">Guardar</button></div>`;
- const info=()=>{const v=$('#eD').value.replace(/\D/g,'');$('#eD').value=v;const k=D.clientes[v];
+ const info=()=>{const v=$('#eD').value.replace(/\D/g,'');$('#eD').value=v;const k=dirCli(v);
   $('#eW').innerHTML=!v?'':!dniOk(v)?'El DNI tiene 8 números (RUC 11).':k?`<b>${esc(k.nombre)}</b>${k.distrito?' · '+esc(k.distrito):''}`:'DNI nuevo: escribe su nombre y distrito; se registra como cliente.';
   $('#eNuevo').hidden=!(dniOk(v)&&!k)};
  $('#eD').oninput=info;info();
  $('#eNo').onclick=()=>{d.close();if(volver)ficha(volver)};
  $('#eOk').onclick=async()=>{const v=$('#eD').value,x=$('#eX').value.trim();if(!dniOk(v))return toast('Pon el DNI del cliente');if(!x)return toast('Escribe el detalle de la deuda');
-  let k=D.clientes[v];$('#eOk').disabled=true;
+  let k=dirCli(v);$('#eOk').disabled=true;
   if(!k){const n=$('#eN').value.trim().replace(/\s+/g,' ');if(!n){$('#eOk').disabled=false;return toast('Escribe el nombre del cliente')}
    if(!await post({accion:'clienteAdm',nuevo:true,dni:v,nombre:n,distrito:$('#eT').value.trim().toUpperCase(),clase:'general',activo:true,por:S.quien})&&post.ultimo!=='ya existe'){$('#eOk').disabled=false;return toast('No se pudo registrar al cliente')}}
   const ok=await post({accion:'deuda',id:z?z.id:'deu-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),dni:v,detalle:x,por:S.quien});
@@ -299,6 +308,21 @@ function bPre(){
  $('#pinG').onclick=async()=>{const v=$('#pinN').value.trim();if(!/^\d{4,8}$/.test(v))return toast('El PIN debe tener de 4 a 8 números');if(v==='1234')return toast('Elige un PIN distinto de 1234');
   $('#pinG').disabled=true;const ok=await post({accion:'pin',hash:await hash(v),por:S.quien});toast(ok?'PIN cambiado. Los celulares lo toman al tener señal.':'No se pudo guardar');cargar()};document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gp,v={};document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>v[i.dataset.pc]=num(i.value));
  if(!v.f10&&!v.m10)return toast('Pon al menos el precio de 10 kg');b.disabled=true;const ok=await post({accion:'precio',ruta:k,...v,por:S.quien});toast(ok?'Precio guardado: '+k:'No se pudo guardar');cargar()})}
+
+/* ---------- Fiados que el repartidor no cobró (se le descuentan) ---------- */
+const tablaFia=L=>`<table><thead><tr><th>Fecha</th><th>Cliente</th><th class="r">Monto</th><th class="hide-s">Ruta / repartidor</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(f=>`<tr><td class="mut" style="white-space:nowrap">${esc(fDia(f.fecha))}</td><td><b>${esc(f.cliente)}</b>${f.dni?`<div class="mut">DNI ${esc(f.dni)}</div>`:'<div class="bad" style="font-size:13px">sin DNI</div>'}</td><td class="r"><b>${sol(f.monto)}</b></td><td class="hide-s">${esc(f.ruta)}<div class="mut">${esc(f.repartidor)}</div></td>
+ <td>${f.estado==='descontado'?`<span class="good">Descontado</span><div class="mut" style="font-size:12px">${esc(f.por)}${f.nota?' · '+esc(f.nota):''}</div>`:'<span class="tag w">Por descontar</span>'}</td>
+ <td class="r">${f.estado==='descontado'?`<button class="btn" data-fx="${esc(f.id)}">Deshacer</button>`:`<button class="btn ok" data-fd="${esc(f.id)}">Marcar descontado</button>`}</td></tr>`).join('')}</tbody></table>`;
+function vFia(){let L=D.fiados.slice().reverse();const q=qF.trim();if(q)L=L.filter(f=>f.dni.includes(q)||norm(f.cliente).includes(norm(q))||norm(f.repartidor).includes(norm(q))||norm(f.ruta).includes(norm(q)));
+ const P=L.filter(f=>f.estado!=='descontado'),H=L.filter(f=>f.estado==='descontado').slice(0,100),tot=P.reduce((a,f)=>a+f.monto,0);
+ return `<div class="card"><input id="xq" class="inp" placeholder="Buscar por DNI, cliente, repartidor o ruta" value="${esc(qF)}">
+ <p class="mut" style="margin:10px 0 0">Lo que un cliente quedó debiendo al repartidor y este no cobró el mismo día. Se le descuenta al repartidor (ya entró en su cuenta de caja) y no lo recupera. Márcalo cuando se haya descontado.</p></div>
+ <div class="card wrap"><h3>Por descontar${P.length?` · ${P.length} · ${sol(tot)}`:''}</h3>${P.length?tablaFia(P):'<div class="empty">Nada por descontar.</div>'}</div>
+ ${H.length?`<div class="card wrap"><h3>Historial</h3>${tablaFia(H)}</div>`:''}`}
+function bFia(){$('#xq').oninput=e=>{qF=e.target.value;const p=e.target.selectionStart;render();const i=$('#xq');i.focus();i.setSelectionRange(p,p)};bindFia(document)}
+function bindFia(root){
+ root.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=await post({accion:'marcarFiado',id:b.dataset.fd,estado:'descontado',por:S.quien});toast(ok?'Marcado como descontado':'No se pudo guardar');cargar()});
+ root.querySelectorAll('[data-fx]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=await post({accion:'marcarFiado',id:b.dataset.fx,estado:'por descontar',por:S.quien});toast(ok?'Vuelve a por descontar':'No se pudo guardar');cargar()})}
 
 /* ---------- Cierres ---------- */
 function vCie(){
@@ -323,9 +347,9 @@ async function post(o){try{const r=await fetch(S.u,{method:'POST',headers:{'Cont
 async function cargar(){
  if(cargando||!abierto)return;cargando=true;
  try{const r=await fetch(S.u+(S.u.includes('?')?'&':'?')+'accion=panel&clave='+encodeURIComponent(S.k)+'&t='+Date.now(),{redirect:'follow'});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('clave')}
-  if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};D=j;estado=''}
+  if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];D=j;estado='';bajarDir(j.dirVer)}
  catch(e){estado=e.message==='clave'?'Enlace no válido':navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
- cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq')render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='st'+(estado?' e':'')}}
+ cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq')render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='st'+(estado?' e':'')}}
 }
 setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
