@@ -21,6 +21,10 @@ header{background:var(--az);color:#fff;padding:calc(10px + env(safe-area-inset-t
 .tabs{display:flex;gap:4px;max-width:980px;margin:8px auto 0;overflow-x:auto}
 .tabs button{flex:none;color:#D6E2F3;font-weight:700;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;min-height:44px}
 .tabs button[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs .tg{flex:none;align-self:center;color:#A9C0E0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:0 2px 0 12px;margin-left:6px;border-left:1px solid #ffffff33;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.kp>div{background:var(--soft);border-radius:12px;padding:12px}.kp b{display:block;font-size:22px}.kp .mut{font-size:13px}
+.pend{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pend:last-child{border:0}.pend b.n2{font-size:22px;color:var(--na);min-width:36px;display:inline-block}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.qa button{min-height:64px;font-size:16px;text-align:left;padding:10px 16px}
 .n{display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--na);color:#111;font-size:12px;margin-left:6px;text-align:center}
 main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -153,7 +157,7 @@ const salTxt=x=>[x.balon?tTxt('balon',x.balon):'',x.fise?tTxt('fise',x.fise):'',
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let D=null,tab='dep',qD='',qF='',q='',estado='',cargando=false,abierto=false,qR='',qC='',fC='';
+let D=null,tab='ini',qD='',qF='',q='',estado='',cargando=false,abierto=false,qR='',qC='',fC='';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
 /* sesión: la de oficina o, si el dueño ya entró en este equipo, la suya */
@@ -173,12 +177,14 @@ function render(){
  const nn=D?Object.values(D.clientes).filter(c=>!c.revisado).length:0;
  const nf=D?D.fiados.filter(f=>f.estado==='por descontar').length:0;
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
+ const ncon=D&&D.consignacion?D.consignacion.poder.length:0;
+ const T=(k,t,n)=>`<button data-t="${k}" ${tab===k?'aria-current="page"':''}>${t}${n?`<span class="n">${n}</span>`:''}</button>`,G=t=>`<span class="tg" aria-hidden="true">${t}</span>`;
  r.innerHTML=`<header><div class="top"><div class="logo">C</div><div class="hd"><b>Administración</b><span>${esc(ses.nombre)} · Coquito Ruta</span></div><span class="st${estado?' e':''}" id="st">${esc(estado||(D?'Al día '+horaDe(D.hora):'Cargando…'))}</span><button class="btn" style="background:#ffffff22;color:#fff" id="rf">Actualizar</button><button class="btn" style="background:#ffffff22;color:#fff" id="salir">${esDueno()?'Mi panel':'Salir'}</button></div>
- <nav class="tabs"><button data-t="dep" ${tab==='dep'?'aria-current="page"':''}>Depósito</button><button data-t="con" ${tab==='con'?'aria-current="page"':''}>Consignación${D&&D.consignacion&&D.consignacion.poder.length?`<span class="n">${D.consignacion.poder.length}</span>`:''}</button><button data-t="deu" ${tab==='deu'?'aria-current="page"':''}>Deudas${pv?`<span class="n">${pv}</span>`:''}</button><button data-t="cli" ${tab==='cli'?'aria-current="page"':''}>Clientes${nn?`<span class="n">${nn}</span>`:''}</button><button data-t="fia" ${tab==='fia'?'aria-current="page"':''}>Fiados sin cobrar${nf?`<span class="n">${nf}</span>`:''}</button><button data-t="ped" ${tab==='ped'?'aria-current="page"':''}>Pedidos${np?`<span class="n">${np}</span>`:''}</button><button data-t="pre" ${tab==='pre'?'aria-current="page"':''}>Precios</button><button data-t="cie" ${tab==='cie'?'aria-current="page"':''}>Cierres de ruta${nc?`<span class="n">${nc}</span>`:''}</button></nav></header>
- <main>${!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:tab==='dep'?vDep():tab==='con'?vCon():tab==='deu'?vDeu():tab==='fia'?vFia():tab==='ped'?vPed():tab==='pre'?vPre():tab==='cli'?vCli():vCie()}</main>`;
+ <nav class="tabs">${T('ini','Inicio')}${G('Ventas y caja')}${T('dep','Depósito')}${T('cie','Cierres de ruta',nc)}${T('con','Consignación',ncon)}${G('Por cobrar y entregar')}${T('fia','Fiados sin cobrar',nf)}${T('ped','Pedidos',np)}${T('deu','Deudas con clientes',pv)}${G('Datos')}${T('cli','Clientes',nn)}${T('pre','Precios')}</nav></header>
+ <main>${!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:tab==='ini'?vIni():tab==='dep'?vDep():tab==='con'?vCon():tab==='deu'?vDeu():tab==='fia'?vFia():tab==='ped'?vPed():tab==='pre'?vPre():tab==='cli'?vCli():vCie()}</main>`;
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
  $('#rf').onclick=()=>cargar();$('#salir').onclick=()=>esDueno()?salir():preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
- if(D)(tab==='dep'?bDep:tab==='con'?bCon:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:bCie)();
+ if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='con'?bCon:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 
@@ -436,7 +442,7 @@ function precioDep(){const P=baseDep(),c=dniOk(dep.dni)?dirCli(dep.dni):null,k={
  if(dep.prod==='10'){const p=P.m10||(P.f10?P.f10-2:0);return {p,t:P.f10?`Precio de planta: S/ ${P.f10} al cliente final − S/ 2`:'Pon el precio de Espinar en la pestaña Precios.'}}
  const p=dep.prod==='5'?P.f5:P.f45;return {p:p||0,t:p?'Mismo precio que al cliente final':'Pon el precio en la pestaña Precios.'}}
 function cuentaDep(){const cant=Math.round(num(dep.cant)),precio=num(dep.precio),total=Math.round(cant*precio*100)/100,fise=Math.round(num(dep.f20))*20+Math.round(num(dep.f43))*43,yape=num(dep.yape);return {cant,precio,total,fise,yape,ef:Math.round((total-fise-yape)*100)/100}}
-function vDep(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):''}
+function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):''}
  const seg=(k,v,t)=>`<button data-dk="${k}" data-dv="${v}" aria-pressed="${dep[k]===v}">${t}</button>`;
  const L=(D.deposito||[]).filter(v=>v.fecha===depF).slice().reverse(),ok=L.filter(v=>v.estado!=='ANULADA');
  const s=ok.reduce((a,v)=>{a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.f+=v.fise;a.n+=v.cantidad;return a},{b:{},t:0,ef:0,y:0,f:0,n:0});
@@ -455,24 +461,22 @@ function vDep(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;dep.pre
  <div class="row" style="justify-content:space-between;margin-top:14px;padding:12px;border-radius:12px;background:var(--soft)"><div><div class="mut">Total</div><b id="xTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">Cobrar en efectivo</div><b id="xEf" style="font-size:30px"></b></div></div>
  <div id="xErr" class="bad" style="margin-top:6px;min-height:22px"></div>
  <label class="lbl" for="xNota">Nota (opcional)</label><input class="inp" id="xNota" maxlength="200" value="${esc(dep.nota)}">
- <button class="btn p" id="xOk" style="width:100%;margin-top:12px;min-height:52px;font-size:17px">Guardar venta</button></div>
- <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Ventas del ${fe}</h2><input class="inp" type="date" id="xF" value="${depF}" style="max-width:190px" aria-label="Día"></div>
- <div class="g3" style="margin-top:10px"><div><div class="mut">Balones</div><b style="font-size:20px">${s.n}</b><div class="mut">${Object.entries(s.b).map(([k,v])=>v+' de '+k).join(' · ')||'—'}</div></div><div><div class="mut">Venta</div><b style="font-size:20px">${sol(s.t)}</b></div><div><div class="mut">Efectivo para caja</div><b style="font-size:20px">${sol(s.ef)}</b><div class="mut">Yape ${sol(s.y)} · FISE ${sol(s.f)}</div></div></div></div>
- <div class="card wrap">${L.length?`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r hide-s">Efectivo</th><th class="r hide-s">Yape</th><th class="r hide-s">FISE</th><th class="hide-s">Registró</th><th></th></tr></thead><tbody>
+ <button class="btn p" id="xOk" style="width:100%;margin-top:12px;min-height:52px;font-size:17px">Guardar venta</button></div>`}
+function listaVentas(){const L=(D.deposito||[]).filter(v=>v.fecha===depF).slice().reverse();
+ return `<div class="card wrap"><h3>Ventas del día</h3>${L.length?`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r hide-s">Efectivo</th><th class="r hide-s">Yape</th><th class="r hide-s">FISE</th><th class="hide-s">Registró</th><th></th></tr></thead><tbody>
  ${L.map(v=>{const an=v.estado==='ANULADA';return `<tr style="${an?'opacity:.55;text-decoration:line-through':''}"><td>${esc(v.hora)}</td><td><b>${esc(v.cliente||'—')}</b><div class="mut">${esc(v.tipo)}${v.dni?' · '+esc(v.dni):''}${v.nota?' · '+esc(v.nota):''}</div></td><td>${esc(v.balon)}</td><td class="r">${v.cantidad}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r hide-s">${sol(v.efectivo)}</td><td class="r hide-s">${v.yape?sol(v.yape):'—'}</td><td class="r hide-s">${v.fise?sol(v.fise):'—'}</td><td class="hide-s mut">${esc(v.por)}</td><td class="r">${an?'<span class="tag u">Anulada</span>':`<button class="btn no" data-xa="${esc(v.id)}" style="min-height:36px;padding:4px 10px">Anular</button>`}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay ventas en depósito este día.</div>'}</div>`}
+
 function updDep(){const c=dniOk(dep.dni)?dirCli(dep.dni):null,n=$('#xNom');
  n.innerHTML=!dep.dni?(dep.tipo==='F'?'':'<span class="bad">Escribe el DNI o RUC del '+(dep.tipo==='D'?'distribuidor':'dueño de la tienda')+'.</span>'):!dniOk(dep.dni)?'El DNI tiene 8 números (RUC 11).':c?`<b>${esc(c.nombre)}</b>${c.distrito?' · '+esc(c.distrito):''}${c.clase&&c.clase!=='general'?' · '+esc(c.clase):''}`:'<span class="bad">No está registrado. Regístralo en Clientes'+(dep.tipo==='F'?' o deja el DNI vacío.':'.')+'</span>';
  if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):'';const i=$('#xPre');if(document.activeElement!==i)i.value=dep.precio}
  $('#xPh').textContent=dep.pMan?'Precio escrito a mano para esta venta.':precioDep().t;
  const k=cuentaDep();$('#xTot').textContent=sol(k.total);$('#xEf').textContent=sol(Math.max(0,k.ef));
  $('#xErr').textContent=k.ef<0?'El pago (Yape + vales) es mayor que el total: revisa.':''}
-function bDep(){
+function bDepVenta(){
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{dep[b.dataset.dk]=b.dataset.dv;if(b.dataset.dk==='prod')dep.pMan=false;render()});
  const bind=(id,k,f)=>{const i=$(id);i.oninput=()=>{dep[k]=i.value;f&&f();updDep()}};
  bind('#xDni','dni',()=>{dep.dni=dep.dni.replace(/\D/g,'');const c=dniOk(dep.dni)?dirCli(dep.dni):null;if(c&&(c.clase==='distribuidor'||c.clase==='tienda')){const t=c.clase==='distribuidor'?'D':'T';if(dep.tipo!==t){dep.tipo=t;dep.pMan=false;render();const x=$('#xDni');x.focus();x.setSelectionRange(x.value.length,x.value.length)}}});
  bind('#xCant','cant');bind('#xPre','precio',()=>dep.pMan=true);bind('#xY','yape');bind('#x20','f20');bind('#x43','f43');bind('#xNota','nota');
- $('#xF').onchange=e=>{depF=e.target.value||hoyL();render()};
- document.querySelectorAll('[data-xa]').forEach(b=>b.onclick=()=>{const v=D.deposito.find(x=>x.id===b.dataset.xa);preguntar('¿Anular esta venta?',`${v.cantidad} balón(es) de ${v.balon} · ${sol(v.total)} · ${v.cliente||'Cliente'}. Queda marcada como anulada y ya no suma en la caja.`,'Anular',async()=>{const ok=await post({accion:'anularDep',id:v.id});if(ok){v.estado='ANULADA';toast('Venta anulada')}else toast('No se pudo anular. Revisa la conexión.');render();cargar()})});
  $('#xOk').onclick=guardarDep;updDep()}
 async function guardarDep(){if(depEnv)return;const k=cuentaDep();
  const e=t=>{$('#xErr').textContent=t;toast(t)};
@@ -621,6 +625,63 @@ function dlgCuenta(dni,uni){const {per}=periodo(dni,uni),u=uniDe(dni,uni),vd=vac
   if(ok){d.close();toast('Cuenta cerrada: '+sol(u.valor));recargarCon(dni)}else{b.disabled=false;b.textContent='Cerrar cuenta';$('#ccErr').textContent=post.ultimo==='nada que cerrar'?'No hay movimientos nuevos para cerrar':post.ultimo==='pago no cuadra'?'El pago no cuadra con lo que falta (actualiza y revisa)':'No se guardó. Revisa la conexión y vuelve a tocar (no se duplica).'}};
  d.showModal()}
 
+/* ---------- Depósito: una sola pantalla para registrar ventas o gastos del día ---------- */
+let depModo='venta',gas={id:'',tipo:'',monto:'',fac:'no',factura:'',nota:''},gasEnv=false;
+const TGAS=['Almuerzo','Agua o bebida','Combustible','Transporte o flete','Mantenimiento','Útiles y limpieza','Servicios (luz, agua, internet)','Otro'];
+const gastosDia=f=>(D.gastos||[]).filter(g=>g.ruta==='Depósito'&&g.fecha===f);
+function resumenDep(){const fe=depF.split('-').reverse().join('/'),V=(D.deposito||[]).filter(v=>v.fecha===depF&&v.estado!=='ANULADA'),Gs=gastosDia(depF);
+ const s=V.reduce((a,v)=>{a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.f+=v.fise;a.n+=v.cantidad;return a},{b:{},t:0,ef:0,y:0,f:0,n:0}),gt=Gs.reduce((a,g)=>a+g.monto,0);
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Caja del depósito · ${fe}</h2><input class="inp" type="date" id="xF" value="${depF}" style="max-width:190px" aria-label="Día"></div>
+ <div class="kp" style="margin-top:10px"><div><span class="mut">Balones vendidos</span><b>${s.n}</b><span class="mut">${Object.entries(s.b).map(([k,v])=>v+' de '+k).join(' · ')||'—'}</span></div><div><span class="mut">Venta</span><b>${sol(s.t)}</b><span class="mut">Yape ${sol(s.y)} · FISE ${sol(s.f)}</span></div>
+ <div><span class="mut">Efectivo de ventas</span><b>${sol(s.ef)}</b></div><div><span class="mut">Gastos (${Gs.length})</span><b class="${gt?'bad':''}">− ${sol(gt)}</b></div><div style="background:var(--az);color:#fff"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(s.ef-gt)}</b></div></div></div>`}
+function vGasto(){const seg=(v)=>`<button class="chipf" data-gt="${esc(v)}" aria-pressed="${gas.tipo===v}">${esc(v)}</button>`;
+ return `<div class="card" id="depF"><h2>Nuevo gasto del depósito</h2><p class="mut" style="margin:-4px 0 6px">Dinero que sale de la caja del depósito. Se resta del efectivo para caja.</p>
+ <span class="lbl">¿En qué se gastó?</span><div class="row" style="gap:6px">${TGAS.map(seg).join('')}</div>
+ <div class="g2"><div><label class="lbl" for="gaM">Monto S/</label><input class="inp" id="gaM" inputmode="decimal" value="${esc(gas.monto)}" placeholder="0.00"></div>
+ <div><span class="lbl">¿Tiene factura o boleta?</span><div class="seg"><button data-gf="si" aria-pressed="${gas.fac==='si'}">Sí</button><button data-gf="no" aria-pressed="${gas.fac==='no'}">No</button></div></div></div>
+ ${gas.fac==='si'?`<label class="lbl" for="gaF">Código de la factura o boleta</label><input class="inp" id="gaF" maxlength="40" autocomplete="off" value="${esc(gas.factura)}" placeholder="Ej. F001-00012345" style="text-transform:uppercase">`:''}
+ <label class="lbl" for="gaN">Detalle${gas.tipo==='Otro'?' (obligatorio)':' (opcional)'}</label><input class="inp" id="gaN" maxlength="200" value="${esc(gas.nota)}" placeholder="Ej. 2 escobas y detergente">
+ <div id="gaE" class="bad" style="margin-top:6px;min-height:22px"></div>
+ <button class="btn p" id="gaOk" style="width:100%;margin-top:6px;min-height:52px;font-size:17px">Guardar gasto</button></div>`}
+function listaGastos(){const L=gastosDia(depF).slice().reverse();
+ return `<div class="card wrap"><h3>Gastos del día</h3>${L.length?`<table><thead><tr><th>Hora</th><th>Gasto</th><th>Factura / boleta</th><th class="r">Monto</th><th class="hide-s">Registró</th><th></th></tr></thead><tbody>${L.map(g=>`<tr><td>${esc(g.hora)}</td><td><b>${esc(g.tipo)}</b>${g.nota?`<div class="mut">${esc(g.nota)}</div>`:''}</td><td>${g.factura?`<span class="tag">${esc(g.factura)}</span>`:'<span class="mut">Sin comprobante</span>'}</td><td class="r"><b>${sol(g.monto)}</b></td><td class="hide-s mut">${esc(g.por||'')}</td><td class="r"><button class="btn no" data-ga="${esc(g.id)}" style="min-height:36px;padding:4px 10px">Anular</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay gastos este día.</div>'}</div>`}
+function vDep(){if(!depF)depF=hoyL();
+ return `<div class="card"><span class="lbl" style="margin-top:0">¿Qué vas a registrar?</span><div class="seg"><button data-dm="venta" aria-pressed="${depModo==='venta'}" style="min-height:52px;font-size:17px">Venta de gas</button><button data-dm="gasto" aria-pressed="${depModo==='gasto'}" style="min-height:52px;font-size:17px">Gasto</button></div></div>
+ ${depModo==='venta'?vDepVenta():vGasto()}${resumenDep()}${depModo==='venta'?listaVentas()+listaGastos():listaGastos()+listaVentas()}`}
+function bDep(){document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{depModo=b.dataset.dm;render()});
+ $('#xF').onchange=e=>{depF=e.target.value||hoyL();render()};
+ document.querySelectorAll('[data-xa]').forEach(b=>b.onclick=()=>{const v=D.deposito.find(x=>x.id===b.dataset.xa);preguntar('¿Anular esta venta?',`${v.cantidad} balón(es) de ${v.balon} · ${sol(v.total)} · ${v.cliente||'Cliente'}. Queda marcada como anulada y ya no suma en la caja.`,'Anular',async()=>{const ok=await post({accion:'anularDep',id:v.id});if(ok){v.estado='ANULADA';toast('Venta anulada')}else toast('No se pudo anular. Revisa la conexión.');render();cargar()})});
+ document.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const g=D.gastos.find(x=>x.id===b.dataset.ga);preguntar('¿Anular este gasto?',`${g.tipo} · ${sol(g.monto)}${g.factura?' · '+g.factura:''}. Deja de restarse de la caja.`,'Anular',async()=>{const ok=await post({accion:'anularGastoDep',id:g.id});if(ok){D.gastos=D.gastos.filter(x=>x.id!==g.id);toast('Gasto anulado')}else toast('No se pudo anular. Revisa la conexión.');render();cargar()})});
+ if(depModo==='venta')return bDepVenta();
+ document.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gas.tipo=b.dataset.gt;render()});
+ document.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{gas.fac=b.dataset.gf;render();if(gas.fac==='si')$('#gaF').focus()});
+ $('#gaM').oninput=e=>gas.monto=e.target.value;$('#gaN').oninput=e=>gas.nota=e.target.value;if($('#gaF'))$('#gaF').oninput=e=>gas.factura=e.target.value;
+ $('#gaOk').onclick=async()=>{if(gasEnv)return;const e=t=>{$('#gaE').textContent=t;toast(t)},m=Math.round(num(gas.monto)*100)/100,fac=gas.fac==='si'?gas.factura.replace(/\s+/g,'').toUpperCase():'';
+  if(!gas.tipo)return e('Elige en qué se gastó');if(!(m>0))return e('Escribe el monto');if(m>20000)return e('Monto demasiado alto: revisa');if(gas.fac==='si'&&fac.length<4)return e('Escribe el código de la factura o boleta');if(gas.tipo==='Otro'&&!gas.nota.trim())return e('Escribe el detalle del gasto');
+  if(!gas.id)gas.id='gd-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);gasEnv=true;const b=$('#gaOk');b.disabled=true;b.textContent='Guardando…';
+  const ok=await post({accion:'gastoDep',id:gas.id,tipo:gas.tipo,monto:m,factura:fac,nota:gas.nota.trim()});gasEnv=false;
+  if(ok){const ah=new Date();D.gastos=D.gastos||[];if(!D.gastos.some(x=>x.id===gas.id))D.gastos.push({id:gas.id,ruta:'Depósito',fecha:hoyL(),hora:ah.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}),tipo:gas.tipo,monto:m,nota:gas.nota.trim(),factura:fac,por:ses.nombre});
+   toast('Gasto guardado: '+sol(m));gas={id:'',tipo:'',monto:'',fac:'no',factura:'',nota:''};depF=hoyL();render();cargar()}
+  else{b.disabled=false;b.textContent='Guardar gasto';e(post.ultimo&&post.ultimo!=='datos incompletos'?'No se guardó: '+post.ultimo:'No se guardó. Revisa la conexión y vuelve a tocar (no se duplica).')}}}
+/* ---------- Inicio: lo de hoy y lo que falta atender ---------- */
+function vIni(){const h=hoyL(),fe=h.split('-').reverse().join('/');
+ const V=(D.deposito||[]).filter(v=>v.fecha===h&&v.estado!=='ANULADA'),gd=gastosDia(h).reduce((a,g)=>a+g.monto,0),efD=V.reduce((a,v)=>a+v.efectivo,0);
+ const R=(D.rutas||[]).filter(x=>x.fecha===h&&x.cierre),pc=R.reduce((a,x)=>a+(x.paraCaja||0),0);
+ const M=(D.consignacion&&D.consignacion.movs||[]).filter(m=>m.fecha===h&&m.estado==='ok'&&(m.tipo==='rendicion'||m.tipo==='pago')),efC=M.reduce((a,m)=>a+(m.efectivo||0),0);
+ const sinCuenta=(D.rutas||[]).filter(x=>!x.cuenta).length,np=D.pedidos.filter(x=>x.estado==='pendiente').length,nf=D.fiados.filter(f=>f.estado==='por descontar').length,nn=Object.values(D.clientes).filter(c=>!c.revisado).length;
+ const abiertas=(D.consignacion&&D.consignacion.poder||[]).filter(u=>u.porCobrar>0||u.viajes>0).length,porCobrarC=(D.consignacion&&D.consignacion.poder||[]).reduce((a,u)=>a+(u.porCobrar||0),0);
+ const P=[[sinCuenta,'cierres de ruta esperan que recibas la cuenta','cie','Recibir'],[np,'pedidos de tiendas y distribuidores por atender','ped','Ver pedidos'],[nf,'fiados de ruta sin cobrar','fia','Ver fiados'],[abiertas,`distribuidores con cuenta abierta (por cobrar ${sol(porCobrarC)})`,'con','Ver'],[nn,'clientes nuevos por revisar','cli','Revisar'],[D.deudas.length,'deudas de la empresa con clientes (vales, balones o vacíos)','deu','Ver']].filter(x=>x[0]>0);
+ return `<div class="card"><h2 style="margin:0 0 10px">Hoy · ${fe}</h2><div class="kp">
+ <div><span class="mut">Venta en depósito</span><b>${sol(V.reduce((a,v)=>a+v.total,0))}</b><span class="mut">${V.reduce((a,v)=>a+v.cantidad,0)} balones</span></div>
+ <div><span class="mut">Gastos del depósito</span><b class="${gd?'bad':''}">− ${sol(gd)}</b></div>
+ <div><span class="mut">Rutas cerradas hoy</span><b>${R.length}</b><span class="mut">para caja ${sol(pc)}</span></div>
+ <div><span class="mut">Consignación (efectivo hoy)</span><b>${sol(efC)}</b></div>
+ <div style="background:var(--az);color:#fff"><span style="opacity:.85;font-size:13px">Efectivo que debe haber en caja</span><b>${sol(efD-gd+pc+efC)}</b><span style="opacity:.85;font-size:13px">depósito + rutas + consignación</span></div></div></div>
+ <div class="card"><h3>Para atender</h3>${P.length?P.map(x=>`<div class="pend"><span><b class="n2">${x[0]}</b> ${x[1]}</span><button class="btn" data-go="${x[2]}">${x[3]}</button></div>`).join(''):'<p class="good" style="margin:6px 0">Todo al día: no hay pendientes.</p>'}</div>
+ <div class="card"><h3>Registrar rápido</h3><div class="qa"><button class="btn p" data-qa="venta">Venta en depósito</button><button class="btn p" data-qa="gasto">Gasto del depósito</button><button class="btn p" data-qa="carga">Cargar balones a distribuidor</button><button class="btn" data-qa="cliente">Cliente nuevo</button></div></div>`}
+function bIni(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();scrollTo(0,0)});
+ document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{const q=b.dataset.qa;if(q==='venta'||q==='gasto'){tab='dep';depModo=q;depF=hoyL()}else if(q==='carga'){tab='con';conDni=''}else tab='cli';render();scrollTo(0,0);if(q==='carga')dlgSalida('','')})}
+
 /* ---------- red ---------- */
 function preguntar(t,m,si,fn){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row"><button class="btn" id="pNo">Cancelar</button><button class="btn no" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
 async function post(o){if(!ses)return false;try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,token:ses.token}),redirect:'follow'});const t=(await r.text()).trim();post.ultimo=t;
@@ -631,7 +692,7 @@ async function cargar(){
   if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso'){cargando=false;return salir(j.error==='permiso'?'Tu cuenta no tiene permiso para este panel.':'Tu sesión terminó. Vuelve a entrar.')}
   if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];j.pedidos=j.pedidos||[];j.gastos=j.gastos||[];j.deposito=j.deposito||[];j.consignacion=j.consignacion||{movs:[],poder:[]};D=j;estado='';bajarDir(j.dirVer)}
  catch(e){estado=navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
- cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF'))&&!depEnv)render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='st'+(estado?' e':'')}}
+ cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF'))&&!depEnv&&!gasEnv)render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='st'+(estado?' e':'')}}
 }
 setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
