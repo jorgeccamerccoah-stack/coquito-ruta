@@ -18,6 +18,8 @@ header{background:var(--az2);color:#fff;position:sticky;top:0;z-index:5}
 .tabs{display:flex;gap:4px;padding:0 12px;overflow-x:auto}
 .tabs button{flex:none;border:0;background:none;color:#D6E2F3;font-weight:700;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;min-height:44px}
 .tabs button[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs .tg{flex:none;align-self:center;color:#A9C0E0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:0 2px 0 12px;margin-left:6px;border-left:1px solid #ffffff33;white-space:nowrap}
+h3.sec{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:#E8590C;color:#fff;font-size:12px;line-height:20px;text-align:center}
 main{max-width:1150px;margin:0 auto;padding:16px 14px 60px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -127,7 +129,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const ROL={dueno:'Dueño',admin:'Administración',repartidor:'Repartidor',tienda:'Tienda',distribuidor:'Distribuidor'};
 const EST={activo:['Activo','f'],pendiente:['Pendiente','w'],bloqueado:['Bloqueado','u'],rechazado:['Rechazado','']};
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
-let ses=CQ.leer('dueno'),D=null,R=null,RU=null,tab='sol',estado='',qU='',fU='',qA='',per='mes',desde='',hasta='';
+let ses=CQ.leer('dueno'),D=null,R=null,RU=null,tab='res',estado='',qU='',fU='',qA='',per='mes',desde='',hasta='';
 const hoyISO=(o=0)=>{const d=new Date(Date.now()-5*3600e3+o*864e5);return d.toISOString().slice(0,10)};
 function periodo(p){per=p;const h=hoyISO();if(p==='hoy'){desde=hasta=h}else if(p==='7'){desde=hoyISO(-6);hasta=h}else if(p==='mes'){desde=h.slice(0,8)+'01';hasta=h}else if(p==='ant'){const d=new Date(h.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);desde=d.toISOString().slice(0,8)+'01';const f=new Date(h.slice(0,8)+'01T12:00:00');f.setDate(0);hasta=f.toISOString().slice(0,10)}}
 periodo('mes');
@@ -144,12 +146,12 @@ async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',token:ses
 function render(){const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'dueno',titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
  const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
- const T=(k,t,n)=>`<button data-t="${k}" ${tab===k?'aria-current="page"':''}>${t}${n?`<span class="n">${n}</span>`:''}</button>`;
+ const T=(k,t,n)=>`<button data-t="${k}" ${tab===k?'aria-current="page"':''}>${t}${n?`<span class="n">${n}</span>`:''}</button>`;const G=t=>`<span class="tg" aria-hidden="true">${t}</span>`;
  r.innerHTML=`<header><div class="top"><div class="logo">C</div><div class="hd"><b>Panel del dueño</b><span>${esc(ses.nombre)} · ${esc(estado||(D?'Al día':'Cargando…'))}</span></div>
  <a class="hb" href="admin.html">Panel de oficina</a><a class="hb" href="index.html">App del repartidor</a><button class="hb" id="rf">Actualizar</button><button class="hb" id="sl">Salir</button></div>
- <nav class="tabs">${T('sol','Solicitudes',sol_.length)}${T('usu','Usuarios')}${T('equ','Mis equipos',eqP.length)}${T('res','Resumen')}${T('rut','Rutas')}${T('acc','Accesos')}</nav></header>
+ <nav class="tabs">${G('Negocio')}${T('res','Resumen')}${T('rut','Rutas')}${G('Personas')}${T('sol','Solicitudes',sol_.length)}${T('usu','Usuarios')}${G('Seguridad')}${T('equ','Mis equipos',eqP.length)}${T('acc','Accesos')}</nav></header>
  <main>${!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc}[tab]()}</main>`;
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();if(tab==='res'&&!R)cargarRes();if(tab==='rut')cargarRutas()});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar()};$('#sl').onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc})[tab]()}
 
@@ -204,14 +206,15 @@ function vRes(){const ch=(v,t)=>`<button class="chip" data-pe="${v}" aria-presse
  if(!R)return top+'<div class="card empty">Cargando resumen…</div>';
  const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,falta:0,sobra:0};
  const sinCuenta=L.filter(x=>!x.cuenta).length;
- return top+`<div class="kpis"><div class="kpi main"><span>Venta ${esc(R.desde===R.hasta?R.desde:R.desde+' a '+R.hasta)}</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Balones vendidos</span><b>${nf(t.vendidos)}</b></div><div class="kpi"><span>Rutas cerradas</span><b>${t.n}</b></div><div class="kpi"><span>Venta en depósito</span><b>${sol(L.filter(x=>x.ruta==='Depósito').reduce((a,x)=>a+x.total,0))}</b></div><div class="kpi"><span>Venta por consignación</span><b>${sol(L.filter(x=>x.ruta==='Consignación').reduce((a,x)=>a+x.total,0))}</b></div>
- <div class="kpi"><span>Efectivo</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div>
- <div class="kpi"><span>Faltantes en caja</span><b class="${t.falta?'bad':''}">${sol(t.falta)}</b></div><div class="kpi"><span>Gastos de ruta</span><b>${sol(t.gasto)}</b></div><div class="kpi"><span>Fiado sin cobrar (a descontar)</span><b class="${t.fiado?'bad':''}">${sol(t.fiado)}</b></div></div>
- <div class="kpis"><div class="kpi"><span>Fiados por descontar (todo)</span><b>${sol(R.fiadosPendientes)}</b></div><div class="kpi"><span>Deudas de la empresa con clientes</span><b>${R.deudasPendientes}</b></div><div class="kpi"><span>Balones en poder de distribuidores (hoy)</span><b>${nf(R.consigna||0)}</b></div><div class="kpi"><span>Pedidos por atender</span><b>${R.pedidosPendientes}</b></div><div class="kpi"><span>Cierres sin cuenta recibida</span><b>${sinCuenta}</b></div></div>
+ return top+`<h3 class="sec">Ventas</h3><div class="kpis"><div class="kpi main"><span>Venta ${esc((x=>R.desde===R.hasta?x(R.desde):x(R.desde)+' al '+x(R.hasta))(f=>String(f).split('-').reverse().join('/')))}</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Balones vendidos</span><b>${nf(t.vendidos)}</b></div><div class="kpi"><span>Rutas cerradas</span><b>${t.n}</b></div><div class="kpi"><span>Venta en depósito</span><b>${sol(L.filter(x=>x.ruta==='Depósito').reduce((a,x)=>a+x.total,0))}</b></div><div class="kpi"><span>Venta por consignación</span><b>${sol(L.filter(x=>x.ruta==='Consignación').reduce((a,x)=>a+x.total,0))}</b></div>
+ </div><h3 class="sec">Dinero</h3><div class="kpis"><div class="kpi"><span>Efectivo</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div>
+ <div class="kpi"><span>Faltantes en caja</span><b class="${t.falta?'bad':''}">${sol(t.falta)}</b></div><div class="kpi"><span>Gastos (rutas y depósito)</span><b>${sol(t.gasto)}</b></div><div class="kpi"><span>Fiado sin cobrar (a descontar)</span><b class="${t.fiado?'bad':''}">${sol(t.fiado)}</b></div></div>
+ <h3 class="sec">Pendientes</h3><div class="kpis"><div class="kpi"><span>Fiados por descontar (todo)</span><b>${sol(R.fiadosPendientes)}</b></div><div class="kpi"><span>Deudas de la empresa con clientes</span><b>${R.deudasPendientes}</b></div><div class="kpi"><span>Balones en poder de distribuidores (hoy)</span><b>${nf(R.consigna||0)}</b></div><div class="kpi"><span>Pedidos por atender</span><b>${R.pedidosPendientes}</b></div><div class="kpi"><span>Cierres sin cuenta recibida</span><b>${sinCuenta}</b></div></div>
  <div class="row" style="align-items:stretch;gap:14px"><div class="card" style="flex:1;min-width:240px"><h3>Balones por tamaño</h3>${Object.keys(R.balones).length?Object.entries(R.balones).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${nf(v)}</b></div>`).join(''):'<span class="mut">—</span>'}</div>
- <div class="card" style="flex:1;min-width:240px"><h3>Gastos de ruta por tipo</h3>${Object.keys(R.gastosTipo||{}).length?Object.entries(R.gastosTipo).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${sol(v)}</b></div>`).join(''):'<span class="mut">Sin gastos</span>'}</div>
+ <div class="card" style="flex:1;min-width:240px"><h3>Gastos por tipo (rutas y depósito)</h3>${Object.keys(R.gastosTipo||{}).length?Object.entries(R.gastosTipo).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${sol(v)}</b></div>`).join(''):'<span class="mut">Sin gastos</span>'}</div>
  <div class="card" style="flex:1;min-width:240px"><h3>Por tipo de cliente</h3>${Object.keys(R.tipos).length?Object.entries(R.tipos).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span><b>${nf(v.balones)}</b> · ${sol(v.total)}</span></div>`).join(''):'<span class="mut">—</span>'}</div></div>
- ${tablaG(agrupa(L,'fecha'),'Por día',(a,b)=>b.localeCompare(a))}${tablaG(agrupa(L,'ruta'),'Por ruta')}${tablaG(agrupa(L.filter(x=>!x.dep),'repartidor'),'Por repartidor')}
+ ${(R.gastosDep||[]).length?`<div class="card wrap"><h3>Gastos del depósito</h3><table><thead><tr><th>Fecha</th><th>Gasto</th><th>Factura / boleta</th><th class="r">Monto</th><th>Registró</th></tr></thead><tbody>${R.gastosDep.slice().reverse().map(g=>`<tr><td>${esc(String(g.fecha).split('-').reverse().join('/'))} <span class="mut">${esc(g.hora)}</span></td><td><b>${esc(g.tipo)}</b>${g.nota?`<div class="mut">${esc(g.nota)}</div>`:''}</td><td>${g.factura?esc(g.factura):'<span class="mut">Sin comprobante</span>'}</td><td class="r"><b>${sol(g.monto)}</b></td><td class="mut">${esc(g.por)}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <h3 class="sec">Detalle</h3>${tablaG(agrupa(L,'fecha'),'Por día',(a,b)=>b.localeCompare(a))}${tablaG(agrupa(L,'ruta'),'Por ruta')}${tablaG(agrupa(L.filter(x=>!x.dep),'repartidor'),'Por repartidor')}
  ${L.length?'':'<div class="card empty">No hay rutas cerradas ni ventas en depósito en estas fechas.</div>'}`}
 function bRes(){document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{periodo(b.dataset.pe);R=null;render();cargarRes()});
  $('#rVer').onclick=()=>{const a=$('#rD').value,b=$('#rH').value;if(!a||!b||a>b)return toast('Revisa las fechas');desde=a;hasta=b;per='';R=null;render();cargarRes()}}
