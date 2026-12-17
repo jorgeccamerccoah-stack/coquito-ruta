@@ -190,11 +190,18 @@ const vaciosEsperados=t=>t.ent-t.fv+t.fierroFav-t.fierroUse;
 /* balones vendidos hoy que aún no se entregan (por cliente) */
 function pendHoy(){const p={};for(const v of S.ventas){const e=encDe(v);if(e)p[v.cliente]=(p[v.cliente]||0)+e}for(const e of S.entregas)if(p[e.cliente])p[e.cliente]-=e.cant;for(const k in p)if(p[k]<=0)delete p[k];return p}
 /* fiado del día: el cliente nunca queda debiendo de un día para otro */
-function saldos(){const s={};for(const v of S.ventas)if(v.fiado)s[v.cliente]=(s[v.cliente]||0)+v.fiado;for(const c of S.cobros)s[c.cliente]=(s[c.cliente]||0)-c.monto;for(const k in s)if(Math.abs(s[k])<0.005)delete s[k];return s}
+const fk=x=>dniOk(x.dni)?x.dni:x.cliente; // el fiado se identifica por DNI
+const nomK=k=>dniOk(k)?nomDni(k):k;
+function saldos(){const s={};for(const v of S.ventas)if(v.fiado)s[fk(v)]=(s[fk(v)]||0)+v.fiado;for(const c of S.cobros)s[fk(c)]=(s[fk(c)]||0)-c.monto;for(const k in s)if(Math.abs(s[k])<0.005)delete s[k];return s}
 const fiadoPend=()=>Object.values(saldos()).filter(x=>x>0).reduce((a,b)=>a+b,0);
 /* clientes por DNI: los de la oficina + los registrados en este celular que aún no llegan */
 const dniOk=v=>/^(\d{8}|\d{11})$/.test(String(v||''));
-const cliDni=d=>dniOk(d)?(S.srv.clientes[d]||(S.cliLoc[d]?{...S.cliLoc[d],clase:'general',activo:true,nuevo:true}:null)):null;
+/* Directorio de clientes (Keyfacil + oficina): DNI -> nombre oficial. Se guarda aparte y se baja solo cuando cambia. */
+const KD='coquito_dir_v1';let DIRV='',DIR=new Map();
+function cargaDir(o){DIR=new Map();DIRV=o&&o.ver||'';if(o&&o.d)for(const l of o.d.split('\n')){const i=l.indexOf('\t');if(i>0)DIR.set(l.slice(0,i),l.slice(i+1))}}
+try{cargaDir(JSON.parse(localStorage.getItem(KD)))}catch(e){}
+async function bajarDir(ver){if(!ver||ver===DIRV)return;try{const r=await fetch(S.cfg.url+'?accion=directorio&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.d!=null){try{localStorage.setItem(KD,JSON.stringify({ver:j.ver,d:j.d}))}catch(e){}cargaDir(j)}}catch(e){}}
+const cliDni=d=>dniOk(d)?(S.srv.clientes[d]||(S.cliLoc[d]?{...S.cliLoc[d],clase:'general',activo:true,nuevo:true}:DIR.has(d)?{nombre:DIR.get(d),distrito:'',clase:'general',activo:true,cel:'',ref:''}:null)):null;
 const esDistri=c=>!!(c&&(c.clase==='distribuidor'||c.clase==='tienda')&&c.activo); // tiene condiciones propias fijadas por la oficina
 const NCLASE={distribuidor:'Distribuidor',tienda:'Tienda',general:'Cliente general'};
 const precioCli=(c,prod)=>esDistri(c)?(+c['p'+prod]||0):0;
@@ -217,7 +224,7 @@ function quitarMov(id){if(S.movs.some(m=>m.id===id)){S.movs=S.movs.filter(m=>m.i
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.url||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
- try{const r=await fetch(S.cfg.url+'?accion=saldos&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];
+ try{const r=await fetch(S.cfg.url+'?accion=saldos&clave='+encodeURIComponent(S.cfg.clave));const j=await r.json();if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
   const cur=S.ruta?.id;S.movs=S.movs.filter(m=>m.rutaId===cur||!['validado','rechazado','anulado'].includes(S.srv.estados[m.id]));save();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()}}catch(e){}bajando=false}
 addEventListener('online',()=>bajar(true));setInterval(()=>bajar(),300000);
@@ -305,7 +312,7 @@ function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const e
   <div class="price"><span>Precio: <b>${d.precio?sol(d.precio):'sin precio'}</b> c/u${precioCli(cliDni(d.dni),d.prod)?' <span class="bdg">precio del cliente</span>':''}</span></div>${d.precio?'':'<p class="note" style="margin:6px 0 0">Esta ruta no tiene precio para este balón. Llama a la oficina.</p>'}</div>
  <div class="card"><span class="lbl">Vales FISE</span><div class="grid2">${VALES.map(x=>`<div><span class="note">de S/ ${x}</span><div class="step sm"><button data-s="f${x}" data-d="-1" aria-label="Menos vales de ${x}">−</button><output>${d['f'+x]}</output><button data-s="f${x}" data-d="1" aria-label="Más vales de ${x}">+</button></div></div>`).join('')}</div></div>
  <div class="card"><span class="lbl">¿Cómo paga el resto (<span id="oRes">${sol(Math.max(0,c.total-c.fise))}</span>)?</span><div class="chips">${chip('pago','E','Efectivo')}${chip('pago','Y','Yape / Plin')}${chip('pago','Fi','Fiado de hoy')}</div>
-  ${d.pago!=='E'?`<label style="display:block;margin-top:10px"><span class="lbl">¿Dio algo en efectivo ahora?</span><input class="inp" id="vPar" inputmode="decimal" value="${d.parcial||''}" placeholder="S/ 0"></label><p class="note">${d.pago==='Y'?'Yape':'Debe cobrarse hoy mismo'}: <b id="oResto">${sol(d.pago==='Y'?c.yape:c.fiado)}</b></p>`:''}
+  ${d.pago!=='E'?`<label style="display:block;margin-top:10px"><span class="lbl">¿Dio algo en efectivo ahora?</span><input class="inp" id="vPar" inputmode="decimal" value="${d.parcial||''}" placeholder="S/ 0"></label><p class="note">${d.pago==='Y'?'Yape':'Pide su DNI. Debe cobrarse hoy mismo'}: <b id="oResto">${sol(d.pago==='Y'?c.yape:c.fiado)}</b></p>`:''}
   <details ${d.fv||d.enc||d.cel||d.ref||d.nota?'open':''}><summary>Más datos (encargo, envase, celular)</summary><div class="stack">
    ${st('enc','Pagados, se entregan hoy (encargo)')}
    <p class="note" style="margin:0">Si el cliente deja algo a favor (balón pagado, vale FISE, fierro o anticipo) avisa a la oficina: solo ellos lo registran.</p>
@@ -358,7 +365,8 @@ function guardar(){const d=draft;const cd=cliDni(d.dni);d.cliente=cd?cd.nombre:m
  if(d.tipo!=='F'&&!d.cliente){toast('Escribe el nombre de la tienda');return $('#vCli').focus()}
  if(!d.precio){toast('Sin precio: solo la oficina fija precios');return}
  const c=calc(d);if(c.fise>c.total){toast('Los vales pasan el total');return}
- if(d.pago==='Fi'&&!d.cliente){toast('Para fiar, escribe el nombre');return $('#vCli').focus()}
+ if(c.fiado>0.004&&!dniOk(d.dni)){toast('Para fiar pon el DNI del cliente');return $('#vDni').focus()}
+ if(c.fiado>0.004&&!d.cliente){toast('Para fiar, escribe el nombre');return $('#vCli').focus()}
  d.favF=d.favV=d.useF=d.useV=d.useE=0;
  const a=dniOk(d.dni)?dispo(d.dni,d.id):{fise:0,fierro:0,efectivo:0};if((d.useF||0)>a.fise||(d.useV||0)>a.fierro||(d.useE||0)>a.efectivo+0.001){toast('No tiene tanto a favor');return}
  if(dniOk(d.dni)&&!cd)registrar(d.dni,d.cliente,d.dist||'',d.cel.trim(),d.ref.trim());
@@ -381,7 +389,7 @@ function bindVentas(){document.querySelectorAll('[data-de]').forEach(b=>b.onclic
 /* Pendientes: fiado del día y lo que la empresa debe a los clientes */
 let busca='';
 function vCobrar(){const s=saldos();const ks=Object.keys(s).filter(k=>s[k]>0).sort((a,b)=>s[b]-s[a]);const P=pendHoy(),pk=Object.keys(P);
- return `<h2>Fiado de hoy</h2>${ks.length?`<div class="card list">${ks.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b><span>Cóbralo hoy antes de cerrar</span></span><span class="v">${sol(s[k])}</span><button class="btn" style="width:auto" data-c="${esc(k)}">Cobrar</button></div>`).join('')}</div>`:`<div class="card empty" style="padding:16px">Nadie debe. El cliente nunca queda debiendo.</div>`}
+ return `<h2>Fiado de hoy</h2>${ks.length?`<div class="card list">${ks.map(k=>`<div class="it"><span class="m"><b>${esc(nomK(k))}</b><span>${dniOk(k)?'DNI '+esc(k)+' · ':''}Cóbralo hoy antes de cerrar</span></span><span class="v">${sol(s[k])}</span><button class="btn" style="width:auto" data-c="${esc(k)}">Cobrar</button></div>`).join('')}</div>`:`<div class="card empty" style="padding:16px">Nadie debe. El cliente nunca queda debiendo.</div>`}
  ${pk.length?`<h2>Encargos de hoy por entregar</h2><div class="card list">${pk.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b><span>${P[k]} pagado${P[k]>1?'s':''} hoy, falta entregar</span></span><button class="btn na" style="width:auto" data-e="${esc(k)}">Entregar</button></div>`).join('')}</div>`:''}
  <div class="card"><h3 style="margin-top:0">¿La empresa le debe algo a un cliente?</h3><p class="note" style="margin:0">Balones pagados, vales FISE, fierros o anticipos los registra solo la oficina. Si un cliente dice que se le debe, <b>llama a administración</b> para confirmarlo antes de entregar nada.</p></div>`}
 function bindCobrar(){const s=saldos(),P=pendHoy();
@@ -390,20 +398,20 @@ function bindCobrar(){const s=saldos(),P=pendHoy();
    const o=sh.querySelector('#eN');sh.querySelector('#eM').onclick=()=>{n=Math.max(1,n-1);o.textContent=n};sh.querySelector('#eP').onclick=()=>{n=Math.min(mx,n+1);o.textContent=n};
    sh.querySelector('#mOk').onclick=()=>{const e={id:uid(),hora:hora(),cliente:k,cant:n};S.entregas.push(e);encolar('entrega',e);closeM();render();toast('Entregado: '+n+' a '+k)}})});
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;const c={f20:0,f43:0};
- modal(`<h2>Cobrar a ${esc(k)}</h2><p>Debe <b>${sol(s[k])}</b> de hoy</p><div class="stack"><label><span class="lbl">Efectivo recibido</span><input class="inp" id="mE" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">Yape / Plin</span><input class="inp" id="mY" inputmode="decimal" placeholder="S/ 0"></label>
+ modal(`<h2>Cobrar a ${esc(nomK(k))}</h2>${dniOk(k)?`<p class="note" style="margin:-6px 0 8px">DNI ${esc(k)}</p>`:''}<p>Debe <b>${sol(s[k])}</b> de hoy</p><div class="stack"><label><span class="lbl">Efectivo recibido</span><input class="inp" id="mE" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">Yape / Plin</span><input class="inp" id="mY" inputmode="decimal" placeholder="S/ 0"></label>
  <div class="grid2">${VALES.map(x=>`<div><span class="note">Vales de S/ ${x}</span><div class="step sm"><button data-m="${x}" data-d="-1" aria-label="Menos">−</button><output id="mo${x}">0</output><button data-m="${x}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}</div>
  <button class="btn sec" id="mTodo">Pagó todo en efectivo</button><button class="btn" id="mOk">Guardar cobro</button></div>`,sh=>{
   sh.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{const v=x.dataset.m;c['f'+v]=Math.max(0,c['f'+v]+ +x.dataset.d);sh.querySelector('#mo'+v).textContent=c['f'+v]});
   sh.querySelector('#mTodo').onclick=()=>{sh.querySelector('#mE').value=Math.max(0,s[k]-c.f20*20-c.f43*43)};
   sh.querySelector('#mOk').onclick=()=>{const ef=num(sh.querySelector('#mE').value),y=num(sh.querySelector('#mY').value);const m=ef+y+c.f20*20+c.f43*43;if(m<=0){toast('Pon cuánto pagó');return}if(m>s[k]+0.01){toast('Es más de lo que debe ('+sol(s[k])+')');return}
-   const r={id:uid(),hora:hora(),cliente:k,efectivo:ef,yape:y,f20:c.f20,f43:c.f43,monto:m};S.cobros.push(r);encolar('cobro',r);closeM();render();toast('Cobro guardado: '+sol(m))}})})}
+   const r={id:uid(),hora:hora(),cliente:nomK(k),dni:dniOk(k)?k:'',efectivo:ef,yape:y,f20:c.f20,f43:c.f43,monto:m};S.cobros.push(r);encolar('cobro',r);closeM();render();toast('Cobro guardado: '+sol(m))}})})}
 
 /* Cuadre y cierre */
 function vCierre(){const t=tot(),r=S.ruta,ci=r.cierre||{};const carga=r.carga['10']+r.carga['5']+r.carga['45'];
  const llenosEsp=carga-t.ent+r.ajenos;const vaciosEsp=vaciosEsperados(t);const s=saldos();const deben=fiadoPend();
  return `<h2>Cuadre de la ruta</h2>
  <div class="kpis" style="margin-bottom:12px"><div class="kpi main"><span>Venta de la ruta · ${t.vendidos} balones</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Efectivo cobrado</span><b>${sol(t.ef+t.cEf)}</b></div><div class="kpi"><span>Vales FISE (${t.valesFis})</span><b>${sol(t.fiseFis)}</b></div><div class="kpi"><span>Yape / Plin</span><b>${sol(t.yape+t.cYape)}</b></div><div class="kpi"${deben?' style="background:light-dark(#FDE4E1,#3d1714)"':''}><span>Fiado sin cobrar</span><b>${sol(deben)}</b></div></div>
- ${deben?`<div class="dif no" style="margin:0 0 12px">${Object.keys(s).filter(k=>s[k]>0).map(k=>esc(k)+' debe '+sol(s[k])).join(', ')}. Cóbralo hoy en <b>Pendientes</b>. Si cierras sin cobrar, lo cubres tú.</div>`:''}
+ ${deben?`<div class="dif no" style="margin:0 0 12px">${Object.keys(s).filter(k=>s[k]>0).map(k=>esc(nomK(k))+' debe '+sol(s[k])).join(', ')}. Cóbralo hoy en <b>Pendientes</b>. Si cierras sin cobrar, lo cubres tú.</div>`:''}
  <div class="card"><h3>Por tipo de cliente</h3><table class="tbl">${Object.keys(TIPOS).filter(k=>t.porTipo[k][1]).map(k=>`<tr><td>${TIPOS[k]} (${t.porTipo[k][0]})</td><td>${t.porTipo[k][1]} bal. · ${sol(t.porTipo[k][2])}</td></tr>`).join('')||'<tr><td>Sin ventas</td><td></td></tr>'}</table></div>
  <div class="card"><h3>Balones</h3><table class="tbl"><tr><td>Salieron (tuyos)</td><td>${carga}</td></tr><tr><td>Entregados</td><td>${t.ent}</td></tr>${t.entAnt?`<tr><td>De ellos, ya pagados antes</td><td>${t.entAnt}</td></tr>`:''}${t.enc?`<tr><td>Vendidos hoy por entregar</td><td>${t.enc}</td></tr>`:''}${t.fierroFav?`<tr><td>Fierros que dejaron a favor</td><td>${t.fierroFav}</td></tr>`:''}${t.fierroUse?`<tr><td>Usaron su fierro dejado</td><td>${t.fierroUse}</td></tr>`:''}${r.ajenos?`<tr><td>De otros en el carro</td><td>${r.ajenos}</td></tr>`:''}<tr class="tot"><td>Llenos que deben quedar</td><td>${llenosEsp}</td></tr><tr class="tot"><td>Vacíos que deben haber</td><td>${vaciosEsp}</td></tr></table></div>
  <div class="card"><h3>Dinero</h3><table class="tbl"><tr><td>Vuelto que llevaste</td><td>${sol(r.vuelto)}</td></tr><tr><td>Efectivo de ventas</td><td>${sol(t.ef)}</td></tr>${t.cEf?`<tr><td>Efectivo de fiados cobrados</td><td>${sol(t.cEf)}</td></tr>`:''}${t.antRec?`<tr><td>Anticipos recibidos</td><td>${sol(t.antRec)}</td></tr>`:''}${t.fiseUse?`<tr><td>Pagado con vales a favor (${t.fiseUse})</td><td>${sol(t.fiseUse*VF)}</td></tr>`:''}${t.antUse?`<tr><td>Pagado con anticipos</td><td>${sol(t.antUse)}</td></tr>`:''}<tr class="tot"><td>Debes tener en mano</td><td>${sol(t.dinero)}</td></tr></table></div>
@@ -431,7 +439,7 @@ function bindCierre(){const t=tot(),r=S.ruta;const carga=r.carga['10']+r.carga['
  $('#kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(resumen());toast('Resumen copiado')}catch(e){modal(`<h2>Resumen</h2><textarea class="inp" style="min-height:300px" readonly>${esc(resumen())}</textarea><button class="btn" id="mOk">Cerrar</button>`,s=>s.querySelector('#mOk').onclick=closeM)}};
  $('#kCerrar').onclick=()=>{const ci=r.cierre||{};if(ci.dinero==null){toast('Primero cuenta el dinero');return $('#kD').focus()}
   confirmar(fp?'Hay fiado sin cobrar':'¿Cerrar la ruta?',fp?`Quedan ${sol(fp)} sin cobrar. Si cierras así, se registra como faltante tuyo y lo entregas en caja.`:'Ya no podrás agregar ventas a esta ruta. Lo que la empresa debe a clientes queda para validar en la oficina.',()=>{let rep;try{rep=reporte();pdf(rep)}catch(e){return toast('No se pudo armar el reporte. No se cerró la ruta.')}
-   encolar('cierre',{id:r.id,hora:hora(),vendidos:t.vendidos,entregados:t.ent,encargos:t.enc,total:t.total,efectivo:t.ef,vales:t.valesFis,fise:t.fiseFis,yape:t.yape+t.cYape,fiadoHoy:t.fiado,cobrosFiado:t.cTot,vuelto:r.vuelto,dineroEsperado:t.dinero,dineroContado:ci.dinero,llenosEsperados:lE,llenosContados:ci.llenos,vaciosEsperados:vE,vaciosContados:ci.vacios,carga:carga,ajenos:r.ajenos,fiadoSinCobrar:fp,paraCaja:t.ef+t.cEf+t.antRec-(ci.gasto||0)+fp,anticipos:t.antRec,gasto:ci.gasto||0,puesto:r.puesto||0,puestoVendidos:ci.puestoV??''});
+   encolar('cierre',{id:r.id,hora:hora(),vendidos:t.vendidos,entregados:t.ent,encargos:t.enc,total:t.total,efectivo:t.ef,vales:t.valesFis,fise:t.fiseFis,yape:t.yape+t.cYape,fiadoHoy:t.fiado,cobrosFiado:t.cTot,vuelto:r.vuelto,dineroEsperado:t.dinero,dineroContado:ci.dinero,llenosEsperados:lE,llenosContados:ci.llenos,vaciosEsperados:vE,vaciosContados:ci.vacios,carga:carga,ajenos:r.ajenos,fiadoSinCobrar:fp,fiados:Object.entries(saldos()).filter(([k,m])=>m>0.004).map(([k,m])=>({dni:dniOk(k)?k:'',cliente:nomK(k),monto:Math.round(m*100)/100})),paraCaja:t.ef+t.cEf+t.antRec-(ci.gasto||0)+fp,anticipos:t.antRec,gasto:ci.gasto||0,puesto:r.puesto||0,puestoVendidos:ci.puestoV??''});
    S.ultimo=rep;
    if(!r.ejemplo)S.hist.push({id:r.id,nombre:r.nombre,fecha:r.fecha,vendidos:t.vendidos,total:t.total});S.hist=S.hist.slice(-30);
    S.ruta=null;S.ventas=[];S.cobros=[];S.entregas=[];save();render();
@@ -443,8 +451,8 @@ const fechaLarga=f=>{const[a,m,d]=f.split('-');return +d+' de '+MESES[+m-1]+' de
 function reporte(){const t=tot(),r=S.ruta,ci=r.cierre||{},s=saldos();
  const usados=new Set(),rows=[],pagos=[];
  for(const v of S.ventas){let f=v.f20+v.f43,ef=v.efectivo;const n=[];
-  if(v.fiado){const c=S.cobros.find(c=>c.cliente===v.cliente&&!usados.has(c.id)&&c.monto>=v.fiado-0.01);
-   if(c){usados.add(c.id);f+=c.f20+c.f43;ef+=c.efectivo;n.push('Fiado pagado a las '+c.hora);pagos.push({v,c})}else n.push(s[v.cliente]>0?'Fiado: aún debe '+sol(s[v.cliente]):'Fiado pagado con abonos')}
+  if(v.fiado){const c=S.cobros.find(c=>fk(c)===fk(v)&&!usados.has(c.id)&&c.monto>=v.fiado-0.01);
+   if(c){usados.add(c.id);f+=c.f20+c.f43;ef+=c.efectivo;n.push('Fiado pagado a las '+c.hora);pagos.push({v,c})}else n.push(s[fk(v)]>0?'Fiado: aún debe '+sol(s[fk(v)]):'Fiado pagado con abonos')}
   const e=encDe(v);if(e)n.push(e===v.cant?(e===1?'Encargo por entregar':'Todos son encargo por entregar'):e+' de los '+v.cant+(e===1?' es':' son')+' encargo por entregar');
   if(v.useF)n.push(`Pagó con ${v.useF} vale${v.useF>1?'s':''} FISE a favor`);if(v.useV)n.push('Usó su fierro dejado');if(v.anticipo)n.push('Usó '+sol(v.anticipo)+' de anticipo');if(v.favF)n.push(`Dejó ${v.favF} vale${v.favF>1?'s':''} FISE a favor`);if(v.favV)n.push(`Dejó ${v.favV} fierro${v.favV>1?'s':''} vacío${v.favV>1?'s':''}`);
   if(v.nota)n.push(v.nota);
@@ -456,7 +464,7 @@ function reporte(){const t=tot(),r=S.ruta,ci=r.cierre||{},s=saldos();
  rows.sort((a,b)=>a.hora<b.hora?-1:a.hora>b.hora?1:0);
  const fpend=fiadoPend(),efTot=t.ef+t.cEf+t.antRec,gasto=ci.gasto||0,caja=efTot-gasto+fpend,contado=ci.dinero??t.dinero,dev=contado-caja;
  const carga=r.carga['10']+r.carga['5']+r.carga['45'],carro=carga+r.ajenos,lE=carga-t.ent+r.ajenos,vE=vaciosEsperados(t);
- const deben=Object.keys(s).filter(k=>s[k]>0).map(k=>[k,s[k]]);const fiado=deben.reduce((a,b)=>a+b[1],0);
+ const deben=Object.keys(s).filter(k=>s[k]>0).map(k=>[nomK(k)+(dniOk(k)?' ('+k+')':''),s[k]]);const fiado=deben.reduce((a,b)=>a+b[1],0);
  const prods=[...new Set(S.ventas.map(v=>PROD[v.prod]))];const p=r.precios||{};
  const precio=['Precio a tienda '+sol(p.m10),'a cliente final '+sol(p.f10)];if(p.f5&&prods.includes('5 kg'))precio.push('5 kg '+sol(p.f5));if(p.f45&&prods.includes('45 kg'))precio.push('45 kg '+sol(p.f45));
  const notas=pagos.map(({v,c})=>{const e=encDe(v);return `${v.cliente} pagó a las ${c.hora} sus ${v.cant} balones fiados con ${c.f20+c.f43} vales FISE y ${sol(c.efectivo)} en efectivo${c.yape?' y '+sol(c.yape)+' por Yape':''}${e?`; ${e===1?'uno':e} de esos ${v.cant} ${e===1?'es el encargo que aún va':'son encargos que aún van'} en el carro`:''}.`});
