@@ -489,13 +489,74 @@ function bindCobrar(){const s=saldos(),P=pendHoy();
   sh.querySelector('#mOk').onclick=()=>{const ef=num(sh.querySelector('#mE').value),y=num(sh.querySelector('#mY').value);const m=ef+y+c.f20*20+c.f43*43;if(m<=0){toast('Pon cuánto pagó');return}if(m>s[k]+0.01){toast('Es más de lo que debe ('+sol(s[k])+')');return}
    const r={id:uid(),hora:hora(),cliente:nomK(k),dni:dniOk(k)?k:'',efectivo:ef,yape:y,f20:c.f20,f43:c.f43,monto:m};S.cobros.push(r);encolar('cobro',r);closeM();render();toast('Cobro guardado: '+sol(m))}})})}
 
+/*CUADRE-INICIO*/
+/* ---------- Cuenta de ruta por precio (compartido): el celular del repartidor y la oficina usan este mismo cálculo ----------
+   Agrupa las ventas por tipo de cliente y por precio. Al precio normal de la ruta van juntos; los clientes con precio
+   diferenciado (tiendas por fidelidad o compra alta, distribuidores, o un precio cambiado a mano) salen uno por uno. */
+const CQC={
+ TT:{F:'Clientes finales',T:'Tiendas',D:'Distribuidores'},
+ letra(t){t=String(t||'');return t==='T'||/^tienda/i.test(t)?'T':t==='D'||/^distrib/i.test(t)?'D':'F'},
+ r2(n){return Math.round((+n||0)*100)/100},
+ sol(n){return 'S/ '+this.r2(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})},
+ e(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+ /* V: ventas {tipo,cliente,dni,prod|balon,cant,precio,total,f20,f43,fise,yape,fiado,ef|efectivo}
+    o: {std(tipo,prod)->precio normal, cobros:[{ef|efectivo,yape,f20,f43,monto}], antRec, valesFav, vuelto, gasto} */
+ armar(V,o){o=o||{};const P=this,base={},g={F:{},T:{},D:{}};
+  const vs=(V||[]).map(v=>({...v,tipo:P.letra(v.tipo),prod:String(v.prod||v.balon||'10').replace(/\s*kg/i,'').trim(),cant:+v.cant||0,precio:P.r2(v.precio),total:+v.total||0}));
+  for(const v of vs){const k=v.tipo+'|'+v.prod;if(k in base)continue;let s=o.std?P.r2(o.std(v.tipo,v.prod)):0;
+   if(!s){const c={};vs.filter(x=>x.tipo===v.tipo&&x.prod===v.prod).forEach(x=>c[x.precio]=(c[x.precio]||0)+x.cant);s=+Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0]||0}base[k]=s}
+  const t={cant:0,total:0,f20:0,f43:0,valesS:0,fiseFav:0,yape:0,fiado:0,ant:0,ef:0};
+  for(const v of vs){const nor=v.tipo!=='D'&&Math.abs(v.precio-base[v.tipo+'|'+v.prod])<0.005;
+   const key=nor?'n|'+v.prod+'|'+v.precio:'d|'+(v.dni||String(v.cliente||'').trim().toUpperCase())+'|'+v.prod+'|'+v.precio;
+   const f=g[v.tipo][key]=g[v.tipo][key]||{nor,cliente:nor?'':(String(v.cliente||'').trim()||'Sin nombre'),dni:nor?'':String(v.dni||''),prod:v.prod,precio:v.precio,base:base[v.tipo+'|'+v.prod],cant:0,total:0,n:0};
+   f.cant+=v.cant;f.total+=v.total;f.n++;t.cant+=v.cant;t.total+=v.total;
+   const f20=+v.f20||0,f43=+v.f43||0,vf=f20*20+f43*43,fise=+v.fise||0,yape=+v.yape||0,fiado=+v.fiado||0,ef=+(v.ef??v.efectivo)||0;
+   t.f20+=f20;t.f43+=f43;t.valesS+=vf;t.fiseFav+=Math.max(0,fise-vf);t.yape+=yape;t.fiado+=fiado;t.ef+=ef;t.ant+=Math.max(0,v.total-fise-yape-fiado-ef)}
+  const grupos=['F','T','D'].map(k=>{const F=Object.values(g[k]).sort((a,b)=>(b.nor-a.nor)||a.prod.localeCompare(b.prod,'es',{numeric:true})||a.cliente.localeCompare(b.cliente,'es')||a.precio-b.precio);
+   return {k,tit:P.TT[k],filas:F,cant:F.reduce((a,f)=>a+f.cant,0),total:F.reduce((a,f)=>a+f.total,0)}}).filter(x=>x.filas.length);
+  const c={cobEf:0,cobYape:0,f20:0,f43:0,monto:0};for(const x of o.cobros||[]){c.cobEf+=+(x.ef??x.efectivo)||0;c.cobYape+=+x.yape||0;c.f20+=+x.f20||0;c.f43+=+x.f43||0;c.monto+=+x.monto||0}
+  const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0;
+  const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto),fpend=P.r2(Math.max(0,t.fiado-c.monto));
+  const nDif=grupos.reduce((a,x)=>a+x.filas.filter(f=>!f.nor).length,0);
+  return {grupos,t,c,antRec,vuelto,gasto,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
+   vales:{n20:t.f20+c.f20,n43:t.f43+c.f43,fav:valesFav,soles:(t.f20+c.f20)*20+(t.f43+c.f43)*43+valesFav*20},yapeTot:P.r2(t.yape+c.cobYape)}},
+ detalle(f){return f.nor?`Precio normal · ${f.prod} kg`:`${f.cliente}${f.dni?' ('+f.dni+')':''} · ${f.prod} kg`},
+ nota(f){return f.nor?'':(f.base&&Math.abs(f.precio-f.base)>=0.005?`Precio diferenciado (normal ${this.sol(f.base)}, ${f.precio<f.base?'S/ '+this.r2(f.base-f.precio)+' menos':'S/ '+this.r2(f.precio-f.base)+' más'} por balón)`:'Su precio')},
+ /* filas del cuadre de dinero: [texto, monto, negrita] */
+ cadena(C){const s=this.sol.bind(this),t=C.t,L=[['Venta total (suma de la cuenta por precio)',s(t.total),1],
+  t.valesS?['− Pagado con vales FISE ('+(t.f20+t.f43)+')',s(t.valesS)]:0,t.fiseFav?['− Pagado con vales FISE que dejaron antes',s(t.fiseFav)]:0,
+  t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
+  ['= Efectivo de las ventas',s(t.ef),1],C.c.cobEf?['+ Fiado cobrado en efectivo',s(C.c.cobEf)]:0,C.antRec?['+ Dinero que dejaron a cuenta',s(C.antRec)]:0,
+  C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
+  ['= Efectivo que debe entregar',s(C.entregar),1]];
+  if(C.fpend)L.push(['+ Fiado sin cobrar (lo pone el repartidor)',s(C.fpend)],['= Para caja',s(C.caja),1]);
+  return L.filter(Boolean)},
+ ademas(C){const v=C.vales,s=this.sol.bind(this),L=[];
+  if(v.n20||v.n43||v.fav)L.push(['Vales FISE que entrega',[v.n20?v.n20+' de S/ 20':'',v.n43?v.n43+' de S/ 43':'',v.fav?v.fav+' dejados a favor':''].filter(Boolean).join(' · ')+' = '+s(v.soles)]);
+  if(C.yapeTot)L.push(['Yape / Plin (revisar en el celular)',s(C.yapeTot)]);return L},
+ estilo(){if(document.getElementById('cqcCss'))return;const st=document.createElement('style');st.id='cqcCss';
+  st.textContent=`.cqc{width:100%;border-collapse:collapse;font-size:14px}.cqc td,.cqc th{padding:7px 6px;border-bottom:1px solid var(--line,#DCE2EA);text-align:left;vertical-align:top}.cqc th{font-size:12px;color:var(--mut,#5B6675);font-weight:700}.cqc .r{text-align:right;white-space:nowrap}.cqc .g td{background:var(--soft,#EEF2F8);font-weight:800}.cqc .tt td{font-weight:800;border-top:2px solid var(--ink,#1B2430);font-size:15px}.cqc .cqc-s{display:block;color:var(--mut,#5B6675);font-size:12px;font-weight:400;line-height:1.3;margin:2px 0 0}.cqc .nt td{border-top:0;padding-top:0;color:#B45309;font-size:12.5px;line-height:1.3}.cqc tr.hn td{border-bottom:0}.cqc .b td{font-weight:800}`;document.head.appendChild(st)},
+ /* HTML: cuenta por precio + cuadre de dinero */
+ html(C,op){op=op||{};this.estilo();const e=this.e.bind(this),s=this.sol.bind(this);
+  if(!C.t.cant&&!C.c.monto)return `<div class="mut" style="padding:8px 0">Todavía no hay ventas.</div>`;
+  const pr=`<table class="cqc"><thead><tr><th>Cliente y precio</th><th class="r">Bal.</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead><tbody>${C.grupos.map(G=>`<tr class="g"><td>${e(G.tit)}</td><td class="r">${G.cant}</td><td></td><td class="r">${s(G.total)}</td></tr>${G.filas.map(f=>`<tr${f.nor?'':' class="hn"'}><td>${f.nor?e(this.detalle(f)):`<b>${e(f.cliente)}</b> · ${e(f.prod)} kg${f.dni?`<span class="cqc-s">DNI/RUC ${e(f.dni)}</span>`:''}`}</td><td class="r">${f.cant}</td><td class="r">${s(f.precio)}</td><td class="r">${s(f.total)}</td></tr>${f.nor?'':`<tr class="nt"><td colspan="4">${e(this.nota(f))}</td></tr>`}`).join('')}`).join('')}<tr class="tt"><td>Total vendido</td><td class="r">${C.t.cant}</td><td></td><td class="r">${s(C.t.total)}</td></tr></tbody></table>`;
+  const cad=`<table class="cqc" style="margin-top:12px"><tbody>${this.cadena(C).map(([k,v,b])=>`<tr${b?' class="b"':''}><td>${e(k)}</td><td class="r">${e(v)}</td></tr>`).join('')}${this.ademas(C).map(([k,v])=>`<tr><td>${e(k)}</td><td class="r">${e(v)}</td></tr>`).join('')}</tbody></table>`;
+  return (op.sinTitulos?'':`<h3 style="margin:0 0 6px">Cuenta por precio</h3>`)+pr+(op.sinTitulos?'':`<h3 style="margin:16px 0 0">Cuadre del dinero</h3>`)+cad},
+ /* filas para los PDF: tabla de 4 columnas {c,b,bg,nota} */
+ pdfFilas(C){const s=this.sol.bind(this),BG='#EEF2F8',L=[];
+  for(const G of C.grupos){L.push({c:[G.tit,G.cant,'',s(G.total)],b:1,bg:BG});for(const f of G.filas)L.push({c:[this.detalle(f),f.cant,s(f.precio),s(f.total)],nota:this.nota(f)})}
+  L.push({c:['Total vendido',C.t.cant,'',s(C.t.total)],b:1,bg:BG});return L},
+ pdfCols:[{t:'Cliente y precio',w:.52},{t:'Balones',w:.13,al:'r'},{t:'Precio',w:.15,al:'r'},{t:'Importe',w:.2,al:'r'}]
+};
+/*CUADRE-FIN*/
+function cuentaRuta(){const t=tot(),r=S.ruta;return CQC.armar(S.ventas,{std:(tp,p)=>precioDe(tp,p),cobros:S.cobros,antRec:t.antRec,valesFav:t.fiseFav,vuelto:r.vuelto||0,gasto:t.gasto})}
 /* Cuadre y cierre */
 function vCierre(){const t=tot(),r=S.ruta,ci=r.cierre||{};const carga=r.carga['10']+r.carga['5']+r.carga['45'];
  const llenosEsp=carga-t.ent+r.ajenos;const vaciosEsp=vaciosEsperados(t);const s=saldos();const deben=fiadoPend();
  return `<h2>Cuadre de la ruta</h2>
  <div class="kpis" style="margin-bottom:12px"><div class="kpi main"><span>Venta de la ruta · ${t.vendidos} balones</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Efectivo cobrado</span><b>${sol(t.ef+t.cEf)}</b></div><div class="kpi"><span>Vales FISE (${t.valesFis})</span><b>${sol(t.fiseFis)}</b></div><div class="kpi"><span>Yape / Plin</span><b>${sol(t.yape+t.cYape)}</b></div><div class="kpi"${deben?' style="background:light-dark(#FDE4E1,#3d1714)"':''}><span>Fiado sin cobrar</span><b>${sol(deben)}</b></div></div>
  ${deben?`<div class="dif no" style="margin:0 0 12px">${Object.keys(s).filter(k=>s[k]>0).map(k=>esc(nomK(k))+' debe '+sol(s[k])).join(', ')}. Cóbralo hoy en <b>Pendientes</b>. Si cierras sin cobrar, lo cubres tú.</div>`:''}
- <div class="card"><h3>Por tipo de cliente</h3><table class="tbl">${Object.keys(TIPOS).filter(k=>t.porTipo[k][1]).map(k=>`<tr><td>${TIPOS[k]} (${t.porTipo[k][0]})</td><td>${t.porTipo[k][1]} bal. · ${sol(t.porTipo[k][2])}</td></tr>`).join('')||'<tr><td>Sin ventas</td><td></td></tr>'}</table></div>
+ <div class="card" id="kCta">${CQC.html(cuentaRuta())}<p class="note" style="margin:10px 0 0">Esta misma cuenta la ve la oficina al recibir tu ruta: debe salir igual.</p></div>
  <div class="card"><h3>Balones</h3><table class="tbl"><tr><td>Salieron (tuyos)</td><td>${carga}</td></tr><tr><td>Entregados</td><td>${t.ent}</td></tr>${t.entAnt?`<tr><td>De ellos, ya pagados antes</td><td>${t.entAnt}</td></tr>`:''}${t.enc?`<tr><td>Vendidos hoy por entregar</td><td>${t.enc}</td></tr>`:''}${t.fierroFav?`<tr><td>Fierros que dejaron a favor</td><td>${t.fierroFav}</td></tr>`:''}${t.fierroUse?`<tr><td>Usaron su fierro dejado</td><td>${t.fierroUse}</td></tr>`:''}${r.ajenos?`<tr><td>De otros en el carro</td><td>${r.ajenos}</td></tr>`:''}<tr class="tot"><td>Llenos que deben quedar</td><td>${llenosEsp}</td></tr><tr class="tot"><td>Vacíos que deben haber</td><td>${vaciosEsp}</td></tr></table><button class="btn sec" id="kRec" style="margin-top:10px">+ Cargué más balones</button></div>
  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Gastos de hoy</h3><button class="btn sec" id="gAdd" style="width:auto;min-height:44px;padding:0 16px">+ Agregar gasto</button></div>
   ${S.gastos.length?`<div class="list" style="margin-top:8px">${S.gastos.map(g=>`<div class="it"><span class="m"><b>${esc(g.tipo)}</b><span>${esc(g.hora)}${g.nota?' · '+esc(g.nota):''}</span></span><span class="v">${sol(g.monto)}</span><button class="btn sec" style="width:auto;min-height:40px;padding:0 12px" data-gx="${esc(g.id)}" aria-label="Quitar gasto">Quitar</button></div>`).join('')}<div class="it"><span class="m"><b>Total de gastos</b><span>Sale del dinero de las ventas; lo asume la empresa</span></span><span class="v"><b>${sol(t.gasto)}</b></span></div></div>`:'<p class="note" style="margin:8px 0 0">Almuerzo, agua, combustible… Anótalo cuando lo pagues con el dinero de las ventas.</p>'}</div>
@@ -509,7 +570,7 @@ function vCierre(){const t=tot(),r=S.ruta,ci=r.cierre||{};const carga=r.carga['1
  </div>
  <div class="grid2"><button class="btn sec" id="kPdf">Ver / enviar reporte PDF</button><button class="btn sec" id="kCopy">Copiar resumen</button></div>`}
 function resumen(){const t=tot(),r=S.ruta,ci=r.cierre||{};const s=saldos();const deb=Object.keys(s).filter(k=>s[k]>0);
- return [`*Reporte de ruta ${r.nombre}* – ${r.fecha.split('-').reverse().join('/')}`,`Repartidor: ${S.cfg.conductor}${S.cfg.placa?' · '+S.cfg.placa:''}`,``,`Balones vendidos: ${t.vendidos}${t.enc?` (${t.enc} encargo por entregar)`:''}`,`Venta: ${sol(t.total)}`,`Efectivo: ${sol(t.ef)}`,`Vales FISE: ${t.valesFis} (${sol(t.fiseFis)})`,t.yape+t.cYape?`Yape/Plin: ${sol(t.yape+t.cYape)}`:'',t.cTot?`Fiados cobrados: ${sol(t.cTot)}`:'',`Fiado sin cobrar: ${deb.length?deb.map(k=>k+' '+sol(s[k])).join(', ')+' (lo cubre el repartidor)':'nada'}`,``,`Vuelto llevado: ${sol(r.vuelto)}`,`Debe haber en mano: ${sol(t.dinero)}`,ci.dinero!=null?`Contado: ${sol(ci.dinero)} (${difTxt(ci.dinero-t.dinero)})`:'',ci.llenos!=null?`Llenos: ${ci.llenos} · Vacíos: ${ci.vacios}`:'',``,`Ventas:`,...S.ventas.map(v=>`${v.hora} ${v.cliente} – ${v.cant}×${PROD[v.prod]} ${sol(v.total)}${v.fise?` (${v.f20+v.f43} vales)`:''}${v.fiado?` debe ${sol(v.fiado)}`:''}`)].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
+ return [`*Reporte de ruta ${r.nombre}* – ${r.fecha.split('-').reverse().join('/')}`,`Repartidor: ${S.cfg.conductor}${S.cfg.placa?' · '+S.cfg.placa:''}`,``,`Balones vendidos: ${t.vendidos}${t.enc?` (${t.enc} encargo por entregar)`:''}`,`Venta: ${sol(t.total)}`,`Efectivo: ${sol(t.ef)}`,`Vales FISE: ${t.valesFis} (${sol(t.fiseFis)})`,t.yape+t.cYape?`Yape/Plin: ${sol(t.yape+t.cYape)}`:'',t.cTot?`Fiados cobrados: ${sol(t.cTot)}`:'',`Fiado sin cobrar: ${deb.length?deb.map(k=>k+' '+sol(s[k])).join(', ')+' (lo cubre el repartidor)':'nada'}`,``,``,`*Cuenta por precio*`,...(C=>C.grupos.flatMap(G=>[`${G.tit}: ${G.cant} bal. ${sol(G.total)}`,...G.filas.map(f=>`  · ${CQC.detalle(f)}: ${f.cant} × ${sol(f.precio)} = ${sol(f.total)}`)]))(cuentaRuta()),``,`Vuelto llevado: ${sol(r.vuelto)}`,`Debe haber en mano: ${sol(t.dinero)}`,ci.dinero!=null?`Contado: ${sol(ci.dinero)} (${difTxt(ci.dinero-t.dinero)})`:'',ci.llenos!=null?`Llenos: ${ci.llenos} · Vacíos: ${ci.vacios}`:'',``,`Ventas:`,...S.ventas.map(v=>`${v.hora} ${v.cliente} – ${v.cant}×${PROD[v.prod]} ${sol(v.total)}${v.fise?` (${v.f20+v.f43} vales)`:''}${v.fiado?` debe ${sol(v.fiado)}`:''}`)].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
 const difTxt=d=>Math.abs(d)<0.01?'cuadra':d>0?'sobra '+sol(d):'falta '+sol(-d);
 const TGASTO=['Almuerzo','Agua o bebida','Combustible','Peaje o cochera','Otro'];
 function nuevoGasto(){let tipo='Almuerzo';
@@ -569,7 +630,7 @@ function reporte(){const t=tot(),r=S.ruta,ci=r.cierre||{},s=saldos();
  const prods=[...new Set(S.ventas.map(v=>PROD[v.prod]))];const p=r.precios||{};
  const precio=['Precio a tienda '+sol(p.m10),'a cliente final '+sol(p.f10)];if(p.f5&&prods.includes('5 kg'))precio.push('5 kg '+sol(p.f5));if(p.f45&&prods.includes('45 kg'))precio.push('45 kg '+sol(p.f45));
  const notas=pagos.map(({v,c})=>{const e=encDe(v);return `${v.cliente} pagó a las ${c.hora} sus ${v.cant} balones fiados con ${c.f20+c.f43} vales FISE y ${sol(c.efectivo)} en efectivo${c.yape?' y '+sol(c.yape)+' por Yape':''}${e?`; ${e===1?'uno':e} de esos ${v.cant} ${e===1?'es el encargo que aún va':'son encargos que aún van'} en el carro`:''}.`});
- return{nombre:r.nombre,fecha:r.fecha,fechaTxt:r.fecha.split('-').reverse().join('-'),fechaL:fechaLarga(r.fecha),conductor:S.cfg.conductor,placa:S.cfg.placa,
+ return{cuenta:cuentaRuta(),nombre:r.nombre,fecha:r.fecha,fechaTxt:r.fecha.split('-').reverse().join('-'),fechaL:fechaLarga(r.fecha),conductor:S.cfg.conductor,placa:S.cfg.placa,
   sub1:`Distribuidora Coquito · ${fechaLarga(r.fecha)} · balones de ${(prods.length?prods:['10 kg']).join(', ')}`,sub2:precio.join(', ')+', vale FISE S/ 20.',
   vendidos:t.vendidos,enc:Object.values(pendHoy()).reduce((a,b)=>a+b,0),total:t.total,efTot,vales:t.valesFis,valesS:t.fiseFis,fiseUse:t.fiseUse,yape:t.yape+t.cYape,fiado,deben,gasto,gastos:(S.gastos||[]).map(g=>[g.tipo+(g.nota?' ('+g.nota+')':'')+' · '+g.hora,g.monto]),sencillo,caja,contado,dev,
   tipos:[['Tiendas','T'],['Domicilio (cliente final)','F'],['Distribuidores','D']].filter(x=>t.porTipo[x[1]][1]).map(x=>[x[0],...t.porTipo[x[1]]]),
@@ -578,7 +639,7 @@ function reporte(){const t=tot(),r=S.ruta,ci=r.cierre||{},s=saldos();
 const WR=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const WB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
 const tw=(s,b,z)=>{let w=0;for(const ch of s){const c=ch.normalize('NFD').charCodeAt(0);w+=c>=32&&c<=126?(b?WB:WR)[c-32]:556}return w*z/1000};
-const WIN={8211:150,8212:151,8216:145,8217:146,8220:147,8221:148,8226:149,8230:133,8364:128};
+const WIN={8211:150,8212:151,8216:145,8217:146,8220:147,8221:148,8226:149,8230:133,8364:128,8722:45};
 const pe=s=>{let o='';for(const ch of s){let c=ch.charCodeAt(0);c=WIN[c]||(c>255?63:c);const x=String.fromCharCode(c);o+=(x==='('||x===')'||x==='\\')?'\\'+x:x}return o};
 function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='#6B7280',LN='#DCE2EA',BG='#EEF2F8';
  const pages=[];let cs='',y;
@@ -607,9 +668,9 @@ function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='
  const K=[['Balones vendidos',R.vendidos,R.enc?R.enc+(R.enc===1?' encargo por entregar':' encargos por entregar'):'Todo entregado'],['Total vendido',sol(R.total),R.fiado?'Fiado sin cobrar: '+sol(R.fiado):'Fiado: S/ 0'],['Efectivo de ventas',sol(R.efTot),R.yape?'Yape: '+sol(R.yape):'Cobrado en billetes'],['Vales FISE',R.vales,'Valen '+sol(R.valesS)],[R.dev>=0?'Sobra':'Falta',sol(Math.abs(R.dev)),R.dev>=0.005?'Revisar el conteo':R.dev>-0.005?'Cuadra':'Revisar el conteo']];
  const kw=AW/5,kh=76;need(kh+6);y-=kh;K.forEach((k,i)=>{const x=X1+i*kw,last=i===4;box(x+1,y,kw-2,kh,last?(R.dev>=0?'#E4F4E9':'#FDE4E1'):BG);box(x+1,y+52,kw-2,0.6,'#FFFFFF');box(x+1,y+22,kw-2,0.6,'#FFFFFF');
   T(k[0],x+kw/2,y+60,8.5,0,GR,'c');T(k[1],x+kw/2,y+31,16,1,'#111827','c');T(k[2],x+kw/2,y+8,7.5,0,GR,'c')});y-=4;
- // tipos
- H('Tiendas y domicilio');table([{t:'Tipo de cliente',w:.46},{t:'Clientes',w:.16,al:'c'},{t:'Balones',w:.18,al:'c'},{t:'Total',w:.2,al:'r'}],
-  [...R.tipos.map(x=>({c:[x[0],x[1],x[2],sol(x[3])]})),{c:['Total','',R.vendidos,sol(R.total)],b:1,bg:BG}],1);
+ // cuenta por precio (misma que ve la oficina)
+ H('Cuenta por precio');table([{t:'',w:.01},...CQC.pdfCols.map((c,i)=>i?c:{...c,w:c.w-.01})],CQC.pdfFilas(R.cuenta).map(x=>({...x,c:['',...x.c]})),1);
+ H('Cuenta para la oficina');table([{w:.66},{w:.34,al:'r'}],[...CQC.cadena(R.cuenta),...CQC.ademas(R.cuenta)].map(r=>({c:[r[0],r[1]],b:r[2],bg:r[2]?BG:0})));
  // ventas
  H('Ventas en orden');table([{t:'Hora',w:.09},{t:'Cliente',w:.45},{t:'Balones',w:.12,al:'r'},{t:'Total',w:.13,al:'r'},{t:'FISE',w:.09,al:'r'},{t:'Efectivo',w:.12,al:'r'}],
   [...R.rows.map(x=>({c:[x.hora,x.cliente,x.cant,x.total===''?'':sol(x.total),x.fise,x.ef===''?'':sol(x.ef)],nota:x.nota})),{c:['Total','',R.vendidos,sol(R.total),R.vales,sol(R.efTot)],b:1,bg:BG}],1);
