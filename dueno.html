@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16365F">
+<title>Coquito · Panel del dueño</title>
+<style>
+:root{--az:#1F4E8C;--az2:#16365F;--ink:#1B2430;--mut:#5B6675;--line:#DCE2EA;--bg:#F3F6FA;--soft:#EEF2F8;--ok:#1E6B3A;--okb:#E7F5EC;--bad:#9B1C1C;--badb:#FDECEC;--w:#8a4b00;--wb:#FFF1E0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button{font:inherit;cursor:pointer}
+header{background:var(--az2);color:#fff;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.logo{width:36px;height:36px;border-radius:10px;background:#fff;color:var(--az2);font-weight:800;display:grid;place-items:center;font-size:19px}
+.hd{flex:1;min-width:150px}.hd b{display:block;font-size:17px}.hd span{font-size:13px;opacity:.85}
+.hb{background:#ffffff22;color:#fff;border:0;border-radius:9px;padding:8px 12px;min-height:38px;text-decoration:none;font-size:14px}
+.tabs{display:flex;gap:4px;padding:0 12px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;color:#D6E2F3;font-weight:700;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;min-height:44px}
+.tabs button[aria-current=page]{background:var(--bg);color:var(--ink)}
+.n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:#E8590C;color:#fff;font-size:12px;line-height:20px;text-align:center}
+main{max-width:1150px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.mut{color:var(--mut)}.good{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600}
+.btn.p{background:var(--az);border-color:var(--az);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inp,select{font:inherit;padding:9px 10px;border:1.5px solid #C9D2DE;border-radius:9px;background:#fff;min-height:40px;color:var(--ink)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}td.r,th.r{text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft)}
+.tag.f{background:var(--okb);color:var(--ok)}.tag.u{background:var(--badb);color:var(--bad)}.tag.w{background:var(--wb);color:var(--w)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.kpi span{display:block;font-size:13px;color:var(--mut)}.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+.kpi.main{background:var(--az);color:#fff;border-color:var(--az)}.kpi.main span{color:#D6E2F3}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;min-height:36px;font-weight:600}.chip[aria-pressed=true]{background:var(--az);color:#fff;border-color:var(--az)}
+dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:92vw}dialog::backdrop{background:#0008}
+.temp{font-size:34px;font-weight:800;letter-spacing:.12em;text-align:center;padding:14px;background:var(--soft);border-radius:12px;margin:12px 0;font-variant-numeric:tabular-nums;user-select:all}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1B2430;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw}
+@media (max-width:640px){.hd span{display:none}.hide-s{display:none}main{padding:12px 10px 60px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" hidden></div>
+<script>
+'use strict';
+/*LOGIN-INICIO*/
+/* ---------- Entrada con DNI y contraseña (compartido por todas las páginas) ---------- */
+const CQ_API='https://script.google.com/macros/s/AKfycbz0vSHmstBO-fQAsKN9oTFUxAH75WqYlsOBCRO2HYdglXTmeWARWmhemubUq7PYYUbE/exec';
+const CQ={
+ equipo(){let e='';try{e=localStorage.getItem('coquito_equipo')||''}catch(x){}
+  if(!/^eq-[a-z0-9]{24,}$/.test(e)){const a=new Uint8Array(16);crypto.getRandomValues(a);e='eq-'+[...a].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('coquito_equipo',e)}catch(x){}}return e},
+ nombreEquipo(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Celular Android':'Tablet Android'):/Windows/.test(u)?'PC Windows':/Mac/.test(u)?'Mac':'Computadora'},
+ async post(o){try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'});const t=(await r.text()).trim();try{return JSON.parse(t)}catch(e){return{ok:t==='ok',error:t==='ok'?'':t,msg:t}}}catch(e){return{ok:false,error:'red',msg:'Sin conexión. Revisa la señal e intenta otra vez.'}}},
+ async get(p){try{const q=Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const r=await fetch(CQ_API+'?'+q+'&t='+Date.now(),{redirect:'follow'});return await r.json()}catch(e){return{error:'red'}}},
+ leer(app){try{return JSON.parse(localStorage.getItem('coquito_ses_'+app))}catch(e){return null}},
+ guardar(app,s){try{s?localStorage.setItem('coquito_ses_'+app,JSON.stringify(s)):localStorage.removeItem('coquito_ses_'+app)}catch(e){}},
+ css:`<style>.cq{max-width:400px;margin:7vh auto;padding:0 14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1B2430}
+.cq .cqc{background:#fff;border:1px solid #DCE2EA;border-radius:16px;padding:22px;box-shadow:0 6px 24px #1f4e8c14}
+.cq h1{font-size:22px;margin:0 0 4px;color:#1F4E8C}.cq p{margin:6px 0 14px;color:#5B6675;font-size:15px;line-height:1.4}
+.cq label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.cq input,.cq select{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1.5px solid #C9D2DE;border-radius:10px;background:#fff;color:#1B2430}
+.cq input:focus,.cq select:focus{outline:3px solid #1F4E8C33;border-color:#1F4E8C}
+.cq .cqb{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:12px;background:#1F4E8C;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.cq .cqb:disabled{opacity:.6}.cq .cql{background:none;border:0;color:#1F4E8C;text-decoration:underline;font-size:15px;min-height:40px;cursor:pointer;padding:6px 0}
+.cq .cqm{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.4}.cq .cqm.e{background:#FDECEC;color:#9B1C1C}.cq .cqm.o{background:#E7F5EC;color:#1E6B3A}
+.cq .cqp{position:relative}.cq .cqp button{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:#EEF2F8;border-radius:8px;padding:0 10px;font-size:13px;cursor:pointer;color:#1F4E8C}
+.cq .cqlogo{width:52px;height:52px;border-radius:14px;background:#1F4E8C;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center;margin-bottom:12px}</style>`,
+ /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
+ pantalla(el,o){let modo='entrar',temp=null,msg='',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
+  const pinta=()=>{const m=msg?`<div class="cqm ${tipo}" role="alert">${E(msg)}</div>`:'';
+   el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
+    <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">
+    <label for="cqP">Contraseña</label>${pw('cqP')}${m}<button class="cqb" id="cqOk">Entrar</button>
+    <p style="margin:14px 0 0">¿No tienes cuenta? <button class="cql" id="cqPedir">Pedir acceso</button></p><p style="margin:0;font-size:13px">¿Olvidaste tu contraseña? Pídele al dueño que te ponga una nueva.</p>`
+   :modo==='pedir'?`<h1>Pedir acceso</h1><p>Elige tu contraseña. Podrás entrar cuando el dueño apruebe tu pedido.</p>
+    <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" value="${E(CQ._dni||'')}">
+    <label for="cqN">Nombre completo (como en tu DNI)</label><input id="cqN" autocomplete="name">
+    ${o.roles.length>1?`<label for="cqR">Soy</label><select id="cqR">${o.roles.map(r=>`<option value="${r[0]}">${E(r[1])}</option>`).join('')}</select>`:''}
+    <label for="cqP">Contraseña (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}
+    <button class="cqb" id="cqOk">Enviar pedido</button><p style="margin:10px 0 0"><button class="cql" id="cqVolver">Ya tengo cuenta</button></p>`
+   :`<h1>Crea tu contraseña</h1><p>Entraste con una contraseña temporal. Elige una nueva que solo tú sepas.</p>
+    <label for="cqP">Contraseña nueva (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}<button class="cqb" id="cqOk">Guardar y entrar</button>`)+`</div></div>`;
+   el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=el.querySelector('#'+b.dataset.ver);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Ver':'Ocultar'});
+   const d=el.querySelector('#cqD');if(d)d.oninput=()=>{d.value=d.value.replace(/\D/g,'');CQ._dni=d.value};
+   const v=el.querySelector('#cqVolver');if(v)v.onclick=()=>{modo='entrar';msg='';pinta()};
+   const p=el.querySelector('#cqPedir');if(p)p.onclick=()=>{modo='pedir';msg='';pinta()};
+   const ok=el.querySelector('#cqOk');ok.onclick=go;el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+   setTimeout(()=>{const f=el.querySelector(d&&!d.value?'#cqD':'#cqP');if(f)f.focus()},30)};
+  const fallo=t=>{msg=t;tipo='e';pinta()};
+  async function go(){const ok=el.querySelector('#cqOk');const val=id=>(el.querySelector('#'+id)||{}).value||'';
+   if(modo==='entrar'){const dni=val('cqD').trim(),pass=val('cqP');if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(!pass)return fallo('Escribe tu contraseña.');
+    ok.disabled=true;ok.textContent='Entrando…';const r=await CQ.post({accion:'login',dni,pass,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
+    if(!r.ok)return fallo(r.msg||'No se pudo entrar.');if(r.cambiar){temp={dni,pass,s:r};modo='cambiar';msg='';return pinta()}
+    o.onOk({token:r.token,dni:r.dni,nombre:r.nombre,rol:r.rol})}
+   else if(modo==='pedir'){const dni=val('cqD').trim(),n=val('cqN').trim(),p1=val('cqP'),p2=val('cqP2');
+    if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
+    ok.disabled=true;const r=await CQ.post({accion:'registro',dni,nombre:n,pass:p1,rol:val('cqR')||o.roles[0][0],app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
+    if(!r.ok)return fallo(r.msg||'No se pudo enviar.');modo='entrar';msg=r.msg;tipo='o';pinta()}
+   else{const p1=val('cqP'),p2=val('cqP2');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
+    ok.disabled=true;const r=await CQ.post({accion:'cambiarClave',dni:temp.dni,pass:temp.pass,nueva:p1,app:o.app});if(!r.ok)return fallo(r.msg||'No se pudo cambiar.');
+    const s=temp.s;temp=null;o.onOk({token:s.token,dni:s.dni,nombre:s.nombre,rol:s.rol})}}
+  pinta()}
+};
+/*LOGIN-FIN*/
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sol=n=>{n=Math.round((Number(n)||0)*100)/100;const a=Math.abs(n),e=Math.floor(a),d=Math.round((a-e)*100);return (n<0?'−':'')+'S/ '+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+String(d).padStart(2,'0'):'')};
+const nf=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ROL={dueno:'Dueño',admin:'Administración',repartidor:'Repartidor',tienda:'Tienda',distribuidor:'Distribuidor'};
+const EST={activo:['Activo','f'],pendiente:['Pendiente','w'],bloqueado:['Bloqueado','u'],rechazado:['Rechazado','']};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+let ses=CQ.leer('dueno'),D=null,R=null,RU=null,tab='sol',estado='',qU='',fU='',qA='',per='mes',desde='',hasta='';
+const hoyISO=(o=0)=>{const d=new Date(Date.now()-5*3600e3+o*864e5);return d.toISOString().slice(0,10)};
+function periodo(p){per=p;const h=hoyISO();if(p==='hoy'){desde=hasta=h}else if(p==='7'){desde=hoyISO(-6);hasta=h}else if(p==='mes'){desde=h.slice(0,8)+'01';hasta=h}else if(p==='ant'){const d=new Date(h.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);desde=d.toISOString().slice(0,8)+'01';const f=new Date(h.slice(0,8)+'01T12:00:00');f.setDate(0);hasta=f.toISOString().slice(0,10)}}
+periodo('mes');
+
+function salir(m){CQ.guardar('dueno',null);ses=null;D=R=RU=null;render();if(m)toast(m)}
+async function post(o){const r=await CQ.post({...o,token:ses.token});if(r.error==='sesion'||r.error==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return{ok:false}}return r}
+async function cargar(){if(!ses)return;const j=await CQ.get({accion:'dueno',token:ses.token});
+ if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')return salir(j.error==='permiso'?'Esta cuenta no es de dueño.':'Tu sesión terminó. Vuelve a entrar.');
+ if(j.error){estado=j.error==='red'?'Sin conexión':'No se pudo leer la hoja';return render()}D=j;estado='';render();
+ if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()}
+async function cargarRes(){const j=await CQ.get({accion:'resumen',desde,hasta,token:ses.token});if(!j.error){R=j;if(tab==='res')render()}}
+async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',token:ses.token});if(!j.error){RU=j.rutas;if(tab==='rut')render()}}
+
+function render(){const r=$('#root');
+ if(!ses){CQ.pantalla(r,{app:'dueno',titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
+ const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
+ const T=(k,t,n)=>`<button data-t="${k}" ${tab===k?'aria-current="page"':''}>${t}${n?`<span class="n">${n}</span>`:''}</button>`;
+ r.innerHTML=`<header><div class="top"><div class="logo">C</div><div class="hd"><b>Panel del dueño</b><span>${esc(ses.nombre)} · ${esc(estado||(D?'Al día':'Cargando…'))}</span></div>
+ <a class="hb" href="admin.html">Panel de oficina</a><button class="hb" id="rf">Actualizar</button><button class="hb" id="sl">Salir</button></div>
+ <nav class="tabs">${T('sol','Solicitudes',sol_.length)}${T('usu','Usuarios')}${T('equ','Mis equipos',eqP.length)}${T('res','Resumen')}${T('rut','Rutas')}${T('acc','Accesos')}</nav></header>
+ <main>${!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc}[tab]()}</main>`;
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();if(tab==='res'&&!R)cargarRes();if(tab==='rut')cargarRutas()});
+ $('#rf').onclick=()=>{estado='Actualizando…';render();cargar()};$('#sl').onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
+ if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc})[tab]()}
+
+function preguntar(t,m,si,fn,cls){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="pNo">Cancelar</button><button class="btn ${cls||'p'}" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
+const selRol=(id,v)=>`<select id="${id}">${Object.keys(ROL).filter(k=>k!=='dueno').map(k=>`<option value="${k}" ${k===v?'selected':''}>${ROL[k]}</option>`).join('')}</select>`;
+const ses_=dni=>(D.sesiones[dni]||[]);
+
+/* ---------- Solicitudes ---------- */
+function vSol(){const L=D.usuarios.filter(u=>u.estado==='pendiente');
+ return `<div class="card"><p class="mut" style="margin:0">Personas que pidieron acceso con su DNI y la contraseña que eligieron. Nadie puede entrar hasta que apruebes y le des un rol. El nombre sale de Keyfacil cuando el DNI está ahí.</p></div>`+
+ (L.length?L.map(u=>`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(u.nombre)}</h2><div class="mut">DNI ${esc(u.dni)} · pidió ${esc(String(u.solicitado).slice(0,16))}${u.nota?' · '+esc(u.nota):''}</div></div>
+ <div class="row"><label class="mut" for="r${esc(u.dni)}">Rol</label>${selRol('r'+u.dni,u.rolPedido==='dueno'?'admin':u.rolPedido)}<button class="btn ok" data-ap="${esc(u.dni)}">Aprobar</button><button class="btn" data-re="${esc(u.dni)}">Rechazar</button></div></div>
+ <div class="mut" style="margin-top:6px">Pidió entrar como <b>${esc(ROL[u.rolPedido]||u.rolPedido)}</b>.</div></div>`).join(''):`<div class="card empty">No hay solicitudes pendientes.</div>`)}
+function bSol(){document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{const dni=b.dataset.ap,rol=$('#r'+dni).value;b.disabled=true;const r=await post({accion:'aprobar',dni,rol});toast(r.ok?'Aprobado como '+ROL[rol]:(r.msg||'No se pudo'));cargar()});
+ document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>preguntar('¿Rechazar el pedido?','Esa persona no podrá entrar. Podrá volver a pedir acceso.','Rechazar',async()=>{const r=await post({accion:'rechazar',dni:b.dataset.re});toast(r.ok?'Rechazado':(r.msg||'No se pudo'));cargar()},'no'))}
+
+/* ---------- Usuarios ---------- */
+function vUsu(){let L=D.usuarios.filter(u=>u.estado!=='pendiente');if(fU)L=L.filter(u=>fU==='bloq'?u.estado!=='activo':u.rol===fU);if(qU)L=L.filter(u=>u.dni.includes(qU)||norm(u.nombre).includes(norm(qU)));
+ L.sort((a,b)=>(a.estado!=='activo')-(b.estado!=='activo')||String(a.rol).localeCompare(b.rol)||a.nombre.localeCompare(b.nombre));
+ const ch=(v,t)=>`<button class="chip" data-fu="${v}" aria-pressed="${fU===v}">${t}</button>`;
+ return `<div class="card"><div class="row"><input id="uq" class="inp" placeholder="Buscar por DNI o nombre" value="${esc(qU)}" style="flex:1;min-width:200px"></div>
+ <div class="row" style="margin-top:10px">${ch('','Todos')}${ch('admin','Administración')}${ch('repartidor','Repartidores')}${ch('tienda','Tiendas')}${ch('distribuidor','Distribuidores')}${ch('bloq','Bloqueados o rechazados')}</div>
+ <p class="mut" style="margin:10px 0 0">Las contraseñas están cifradas: nadie puede verlas, ni tú. Si alguien olvida la suya, pulsa <b>Nueva contraseña</b> y dale la temporal; al entrar deberá elegir una propia.</p></div>
+ <div class="card wrap">${L.length?`<table><thead><tr><th>Persona</th><th>Rol</th><th>Estado</th><th class="hide-s">Último acceso</th><th class="hide-s">Sesiones</th><th></th></tr></thead><tbody>${L.map(u=>{const e=EST[u.estado]||[u.estado,''],yo=u.dni===ses.dni,s=ses_(u.dni);
+  return `<tr><td><b>${esc(u.nombre)}</b>${yo?' <span class="tag">Tú</span>':''}<div class="mut">DNI ${esc(u.dni)}</div></td><td>${yo?esc(ROL[u.rol]):selRol('ro'+u.dni,u.rol)}</td><td><span class="tag ${e[1]}">${e[0]}</span>${u.cambiar?'<div class="mut" style="font-size:12px">Con contraseña temporal</div>':''}</td>
+  <td class="hide-s mut">${esc(u.ultimo||'—')}</td><td class="hide-s">${s.length?s.map(x=>`<div class="mut" style="font-size:12px">${esc(x.nombreEquipo||'Equipo')} · ${esc(x.app)}</div>`).join(''):'<span class="mut">—</span>'}</td>
+  <td class="r"><div class="row" style="justify-content:flex-end">${yo?`<button class="btn" data-rc="${esc(u.dni)}">Nueva contraseña</button>`:`<button class="btn" data-rc="${esc(u.dni)}">Nueva contraseña</button>${u.estado==='activo'?`<button class="btn no" data-bl="${esc(u.dni)}">Bloquear</button>`:`<button class="btn ok" data-db="${esc(u.dni)}">Activar</button>`}${s.length?`<button class="btn" data-cs="${esc(u.dni)}">Cerrar sesiones</button>`:''}`}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay usuarios.</div>'}</div>`}
+function bUsu(){$('#uq').oninput=e=>{qU=e.target.value;const p=e.target.selectionStart;render();const i=$('#uq');i.focus();i.setSelectionRange(p,p)};
+ document.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fU=b.dataset.fu;render()});
+ document.querySelectorAll('select[id^=ro]').forEach(s=>s.onchange=()=>{const dni=s.id.slice(2),u=D.usuarios.find(x=>x.dni===dni);preguntar('¿Cambiar el rol?',`${u.nombre} pasará a ${ROL[s.value]}. Se le cierra la sesión y entra de nuevo con su contraseña.`,'Cambiar',async()=>{const r=await post({accion:'rolUsuario',dni,rol:s.value});toast(r.ok?'Rol cambiado':(r.msg||'No se pudo'));cargar()});s.value=u.rol});
+ document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const u=D.usuarios.find(x=>x.dni===b.dataset.rc);preguntar('¿Poner una contraseña temporal?',`${u.nombre} ya no podrá entrar con su contraseña actual y se le cerrarán las sesiones. Al entrar con la temporal deberá elegir una nueva.`,'Poner contraseña',async()=>{const r=await post({accion:'resetClave',dni:u.dni});
+  if(!r.ok)return toast(r.msg||'No se pudo');const d=$('#dlg');d.innerHTML=`<h2>Contraseña temporal</h2><p>Para <b>${esc(r.nombre)}</b> (DNI ${esc(u.dni)}):</p><div class="temp">${esc(r.temporal)}</div><p class="mut">Dísela en persona o por llamada. No la vuelves a ver: si se pierde, pon otra. Al entrar deberá elegir una contraseña propia.</p><div class="row" style="justify-content:flex-end"><button class="btn p" id="tOk">Listo</button></div>`;$('#tOk').onclick=()=>d.close();d.showModal();cargar()})});
+ document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const u=D.usuarios.find(x=>x.dni===b.dataset.bl);preguntar('¿Bloquear?',`${u.nombre} no podrá entrar y se le cierra la sesión al momento. Lo que ya envió queda en la hoja.`,'Bloquear',async()=>{const r=await post({accion:'bloquear',dni:u.dni,bloquear:true});toast(r.ok?'Bloqueado':(r.msg||'No se pudo'));cargar()},'no')});
+ document.querySelectorAll('[data-db]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post({accion:'bloquear',dni:b.dataset.db,bloquear:false});toast(r.ok?'Activado':(r.msg||'No se pudo'));cargar()});
+ document.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post({accion:'cerrarSesiones',dni:b.dataset.cs});toast(r.ok?'Sesiones cerradas':(r.msg||'No se pudo'));cargar()})}
+
+/* ---------- Mis equipos ---------- */
+function vEqu(){const yo=CQ.equipo(),L=D.equipos.filter(e=>e.dni===ses.dni).reverse();
+ return `<div class="card"><p class="mut" style="margin:0">Tu cuenta de dueño solo entra desde estos equipos. Cuando intentes entrar desde un equipo nuevo (por ejemplo tu celular), aparecerá aquí como pendiente: apruébalo desde un equipo que ya esté aprobado. Si pierdes un celular, quítalo y se le cierra la sesión.</p></div>
+ <div class="card wrap"><table><thead><tr><th>Equipo</th><th>Estado</th><th class="hide-s">Pedido</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.nombre)}</b>${e.id===yo?' <span class="tag">Este equipo</span>':''}<div class="mut" style="font-size:12px">${esc(e.id.slice(0,11))}…</div></td>
+ <td><span class="tag ${e.estado==='aprobado'?'f':e.estado==='pendiente'?'w':'u'}">${e.estado==='aprobado'?'Aprobado':e.estado==='pendiente'?'Pendiente':'Quitado'}</span>${e.por?`<div class="mut" style="font-size:12px">${esc(e.por)}</div>`:''}</td><td class="hide-s mut">${esc(String(e.pedido).slice(0,16))}</td>
+ <td class="r">${e.id===yo?'':e.estado==='aprobado'?`<button class="btn no" data-eq="${esc(e.id)}" data-es="quitado">Quitar</button>`:`<button class="btn ok" data-eq="${esc(e.id)}" data-es="aprobado">Aprobar</button>`}</td></tr>`).join('')}</tbody></table></div>`}
+function bEqu(){document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const ap=b.dataset.es==='aprobado';preguntar(ap?'¿Aprobar este equipo?':'¿Quitar este equipo?',ap?'Aprueba solo si eres tú quien intentó entrar desde ese equipo.':'Ya no podrá entrar a tu panel desde ese equipo.',ap?'Aprobar':'Quitar',async()=>{const r=await post({accion:'equipo',id:b.dataset.eq,estado:b.dataset.es});toast(r.ok?'Listo':(r.msg||'No se pudo'));cargar()},ap?'ok':'no')})}
+
+/* ---------- Resumen del negocio ---------- */
+function agrupa(L,k){const o={};for(const x of L){const g=o[x[k]]=o[x[k]]||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,falta:0,sobra:0};g.n++;for(const c of['vendidos','total','efectivo','fise','yape','fiado','gasto'])g[c]+=x[c];if(x.diferencia<0)g.falta-=x.diferencia;else g.sobra+=x.diferencia}return o}
+function tablaG(o,tit,orden){const ks=Object.keys(o).sort(orden||((a,b)=>o[b].total-o[a].total));if(!ks.length)return'';
+ return `<div class="card wrap"><h3>${tit}</h3><table><thead><tr><th></th><th class="r">Rutas</th><th class="r">Balones</th><th class="r">Venta</th><th class="r hide-s">Efectivo</th><th class="r hide-s">FISE</th><th class="r hide-s">Yape</th><th class="r">Faltante</th><th class="r hide-s">Fiado sin cobrar</th></tr></thead><tbody>
+ ${ks.map(k=>{const g=o[k];return `<tr><td><b>${esc(k)}</b></td><td class="r">${g.n}</td><td class="r">${nf(g.vendidos)}</td><td class="r">${sol(g.total)}</td><td class="r hide-s">${sol(g.efectivo)}</td><td class="r hide-s">${sol(g.fise)}</td><td class="r hide-s">${sol(g.yape)}</td><td class="r ${g.falta?'bad':''}">${g.falta?sol(g.falta):'—'}</td><td class="r hide-s ${g.fiado?'bad':''}">${g.fiado?sol(g.fiado):'—'}</td></tr>`}).join('')}</tbody></table></div>`}
+function vRes(){const ch=(v,t)=>`<button class="chip" data-pe="${v}" aria-pressed="${per===v}">${t}</button>`;
+ const top=`<div class="card"><div class="row">${ch('hoy','Hoy')}${ch('7','7 días')}${ch('mes','Este mes')}${ch('ant','Mes pasado')}<span class="mut">o</span><input type="date" class="inp" id="rD" value="${desde}"><span class="mut">a</span><input type="date" class="inp" id="rH" value="${hasta}"><button class="btn p" id="rVer">Ver</button></div></div>`;
+ if(!R)return top+'<div class="card empty">Cargando resumen…</div>';
+ const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,falta:0,sobra:0};
+ const sinCuenta=L.filter(x=>!x.cuenta).length;
+ return top+`<div class="kpis"><div class="kpi main"><span>Venta ${esc(R.desde===R.hasta?R.desde:R.desde+' a '+R.hasta)}</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Balones vendidos</span><b>${nf(t.vendidos)}</b></div><div class="kpi"><span>Rutas cerradas</span><b>${t.n}</b></div>
+ <div class="kpi"><span>Efectivo</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div>
+ <div class="kpi"><span>Faltantes en caja</span><b class="${t.falta?'bad':''}">${sol(t.falta)}</b></div><div class="kpi"><span>Gastos de ruta</span><b>${sol(t.gasto)}</b></div><div class="kpi"><span>Fiado sin cobrar (a descontar)</span><b class="${t.fiado?'bad':''}">${sol(t.fiado)}</b></div></div>
+ <div class="kpis"><div class="kpi"><span>Fiados por descontar (todo)</span><b>${sol(R.fiadosPendientes)}</b></div><div class="kpi"><span>Deudas de la empresa con clientes</span><b>${R.deudasPendientes}</b></div><div class="kpi"><span>Pedidos por atender</span><b>${R.pedidosPendientes}</b></div><div class="kpi"><span>Cierres sin cuenta recibida</span><b>${sinCuenta}</b></div></div>
+ <div class="row" style="align-items:stretch;gap:14px"><div class="card" style="flex:1;min-width:240px"><h3>Balones por tamaño</h3>${Object.keys(R.balones).length?Object.entries(R.balones).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${nf(v)}</b></div>`).join(''):'<span class="mut">—</span>'}</div>
+ <div class="card" style="flex:1;min-width:240px"><h3>Por tipo de cliente</h3>${Object.keys(R.tipos).length?Object.entries(R.tipos).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span><b>${nf(v.balones)}</b> · ${sol(v.total)}</span></div>`).join(''):'<span class="mut">—</span>'}</div></div>
+ ${tablaG(agrupa(L,'fecha'),'Por día',(a,b)=>b.localeCompare(a))}${tablaG(agrupa(L,'ruta'),'Por ruta')}${tablaG(agrupa(L,'repartidor'),'Por repartidor')}
+ ${L.length?'':'<div class="card empty">No hay rutas cerradas en estas fechas.</div>'}`}
+function bRes(){document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{periodo(b.dataset.pe);R=null;render();cargarRes()});
+ $('#rVer').onclick=()=>{const a=$('#rD').value,b=$('#rH').value;if(!a||!b||a>b)return toast('Revisa las fechas');desde=a;hasta=b;per='';R=null;render();cargarRes()}}
+
+/* ---------- Rutas (borrar las de prueba) ---------- */
+function vRut(){if(!RU)return '<div class="card empty">Cargando rutas…</div>';
+ return `<div class="card"><p class="mut" style="margin:0">Todas las rutas que se abrieron. <b>Borrar</b> quita la ruta y sus ventas, cobros y fiados del panel y del resumen (por ejemplo, las de prueba). Queda en la hoja como historial y puedes restaurarla.</p></div>
+ <div class="card wrap">${RU.length?`<table><thead><tr><th>Fecha</th><th>Ruta</th><th class="hide-s">Repartidor</th><th class="r">Balones</th><th class="r">Venta</th><th>Estado</th><th></th></tr></thead><tbody>${RU.map(x=>{const b=x.estado==='borrada';
+ return `<tr style="${b?'opacity:.55':''}"><td class="mut" style="white-space:nowrap">${esc(x.fecha)}</td><td><b>${esc(x.ruta)}</b><div class="mut" style="font-size:12px">${esc(String(x.salida).slice(-8))}${x.cierre?' → '+esc(String(x.cierre).slice(-8)):''}</div></td><td class="hide-s">${esc(x.repartidor)}</td><td class="r">${x.vendidos||'—'}</td><td class="r">${x.total?sol(x.total):'—'}</td>
+ <td>${b?`<span class="tag u">Borrada</span><div class="mut" style="font-size:12px">${esc(x.borradaPor)}</div>`:x.cierre?'<span class="tag f">Cerrada</span>':'<span class="tag w">Abierta</span>'}</td>
+ <td class="r"><div class="row" style="justify-content:flex-end">${x.pdf?`<button class="btn" data-pdf="${esc(x.id)}" data-nom="${esc(x.ruta+'_'+x.fecha)}">PDF</button>`:''}${b?`<button class="btn" data-rr="${esc(x.id)}">Restaurar</button>`:`<button class="btn no" data-br="${esc(x.id)}">Borrar</button>`}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay rutas.</div>'}</div>`}
+async function bajarPDF(id,nom,b){if(b)b.disabled=true;const j=await CQ.get({accion:'reporte',id,token:ses.token});if(b)b.disabled=false;
+ if(!j||!j.pdf)return toast('No se pudo bajar el PDF');const bin=Uint8Array.from(atob(j.pdf),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bin],{type:'application/pdf'}));
+ const a=document.createElement('a');a.href=url;a.download='Reporte_'+String(nom).replace(/[^\wÀ-ſ-]+/g,'_')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
+function bRut(){document.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>bajarPDF(b.dataset.pdf,b.dataset.nom,b));
+ document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{const x=RU.find(y=>y.id===b.dataset.br);preguntar('¿Borrar esta ruta?',`${x.ruta} del ${x.fecha} (${x.repartidor}): sus ventas, cobros y fiados dejan de contar. Puedes restaurarla después.`,'Borrar',async()=>{const r=await post({accion:'borrarRuta',id:x.id});toast(r.ok?'Ruta borrada':(r.msg||'No se pudo'));R=null;cargarRutas()},'no')});
+ document.querySelectorAll('[data-rr]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post({accion:'borrarRuta',id:b.dataset.rr,restaurar:true});toast(r.ok?'Ruta restaurada':(r.msg||'No se pudo'));R=null;cargarRutas()})}
+
+/* ---------- Accesos ---------- */
+function vAcc(){let L=D.accesos;if(qA)L=L.filter(a=>a.dni.includes(qA)||norm(a.nombre).includes(norm(qA))||norm(a.resultado).includes(norm(qA)));
+ const malo=a=>/incorrecta|no aprobado|sin permiso/.test(a.resultado);
+ return `<div class="card"><input id="aq" class="inp" style="width:100%" placeholder="Buscar por DNI, nombre o resultado" value="${esc(qA)}"><p class="mut" style="margin:10px 0 0">Cada entrada, intento fallido y cambio de cuenta. Después de 5 intentos fallidos seguidos, ese DNI espera 15 minutos.</p></div>
+ <div class="card wrap"><table><thead><tr><th>Fecha</th><th>Persona</th><th class="hide-s">App</th><th>Resultado</th></tr></thead><tbody>${L.slice(0,300).map(a=>`<tr><td class="mut" style="white-space:nowrap">${esc(a.fecha)}</td><td><b>${esc(a.nombre||'—')}</b><div class="mut">DNI ${esc(a.dni)}${a.rol?' · '+esc(ROL[a.rol]||a.rol):''}</div></td><td class="hide-s">${esc({ruta:'Ruta',oficina:'Oficina',dueno:'Dueño',cuenta:'Mi cuenta'}[a.app]||a.app)}</td><td class="${malo(a)?'bad':''}">${esc(a.resultado)}</td></tr>`).join('')}</tbody></table></div>`}
+function bAcc(){$('#aq').oninput=e=>{qA=e.target.value;const p=e.target.selectionStart;render();const i=$('#aq');i.focus();i.setSelectionRange(p,p)}}
+
+setInterval(()=>{if(ses&&document.visibilityState==='visible'&&!$('#dlg').open&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))cargar()},90000);
+render();if(ses)cargar();
+</script>
+</body>
+</html>
