@@ -362,6 +362,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
    else if(x.t==='gasto')o.gasto+=x.monto;else if(x.t==='entrega')o.ent+=x.cant;
    else if(x.t==='mov'&&x.tipo==='efectivo'&&x.n>0)o.ant+=x.n}
   o.mano=(r.vuelto||0)+o.ef+o.cobEf+o.ant-o.gasto;return o},
+ exceso(r,o){return ['10','5','45'].filter(k=>(o.vend[k]||0)>(r.carga[k]||0)).map(k=>`vendió ${o.vend[k]} de ${k} kg y solo cargó ${r.carga[k]||0}`)},
  cosa(t,n){const a=Math.abs(n),s=a===1;return t==='balon'?`${a} balón${s?'':'es'} pagado${s?'':'s'}`:t==='fise'?`${a} vale${s?'':'s'} FISE`:t==='fierro'?`${a} fierro${s?'':'s'} vacío${s?'':'s'}`:t==='efectivo'?this.sol(a)+' de anticipo':a+' '+t},
  evento(x,r){const e=this.e.bind(this),sol=this.sol.bind(this);
   // si llegó a la hoja bastante después de registrarse, el celular estaba sin señal
@@ -387,6 +388,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   return `<details class="cqv-r" data-r="${e(r.id)}" ${ab?'open':''}><summary>
   <span class="cqv-dot${r.cierre?' c':viejo?' w':''}"></span><span class="cqv-nm"><b>${e(r.ruta)}</b><span>${e(r.repartidor)}${r.placa?' · '+e(r.placa):''} · ${this.fe(r.fecha)}</span></span>${est}
   <div class="cqv-ch"><span>Salió <b>${e(r.salida||'—')}</b></span><span>Vendió <b>${o.n}</b>${carN?` de ${carN}`:''} balones</span><span>Venta <b>${sol(o.total)}</b></span><span>Efectivo <b>${sol(o.ef+o.cobEf)}</b></span>${o.vales+o.cobVales?`<span>Vales <b>${o.vales+o.cobVales}</b></span>`:''}${o.fiado?`<span>Fiado <b class="bad">${sol(o.fiado)}</b></span>`:''}</div>
+  ${this.exceso(r,o).length?`<div class="cqv-ch"><span class="cqv-pg fi" style="font-size:13px">⚠ Revisar: ${e(this.exceso(r,o).join(' · '))}</span></div>`:''}
   <span class="cqv-ab"><span class="cqv-fl">▾</span> ${ab?'Ocultar detalle':`Ver detalle (${ev.length} movimiento${ev.length===1?'':'s'})`}</span></summary>
   ${ab?`<div class="cqv-bd"><div class="cqv-k">
    <div><span>Carga al salir</span><b>${carN}</b><small>${e(car)}${r.ajenos?` · ${r.ajenos} ajenos`:''}</small></div>
@@ -422,6 +424,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   return ['A favor',x.cliente,(x.n>0?'Dejó a favor ':'Se le entregó o usó ')+this.cosa(x.tipo,x.n)+' · '+x.estado,'',''];},
  pdfSec(d,r){const sol=this.sol.bind(this),o=this.tot(r),carN=['10','5','45'].reduce((a,k)=>a+(r.carga[k]||0),0);
   d.kpis([['Carga al salir',carN,['10','5','45'].filter(k=>r.carga[k]).map(k=>r.carga[k]+' de '+k+' kg').join(' · ')],['Balones vendidos',o.n,Object.entries(o.vend).filter(([,n])=>n).map(([k,n])=>n+' de '+k+' kg').join(' · ')],['Total vendido',sol(o.total),o.ventas+' venta(s)'],['Efectivo de ventas',sol(o.ef),o.yape+o.cobYape?'Yape '+sol(o.yape+o.cobYape):'']]);
+  if(this.exceso(r,o).length)d.p('REVISAR: '+this.exceso(r,o).join(' · ')+'. Puede faltar anotar una recarga o hay un error en una venta.','#B42318',10);
   d.kpis([['Vales FISE',o.vales+o.cobVales,'Valen '+sol(o.fise)],['Fiado del día',sol(o.fiado),o.cob?'Cobró fiados '+sol(o.cob):''],['Gastos de ruta',o.gasto?'- '+sol(o.gasto):sol(0)],['Efectivo que debe llevar',sol(o.mano),'Aprox.: vuelto '+sol(r.vuelto)+' + cobros - gastos',1]]);
   if(r.cierre&&r.contado!=null)d.kv([['Contó al cerrar',sol(r.contado)],['Resultado',Math.abs(r.diferencia)<0.005?'Cuadra':(r.diferencia>0?'Sobra ':'Falta ')+sol(Math.abs(r.diferencia))]]);
   const ev=r.ev.slice().sort((a,b)=>String(a.hora).localeCompare(String(b.hora),'es',{numeric:true})||String(a.rec).localeCompare(String(b.rec)));
