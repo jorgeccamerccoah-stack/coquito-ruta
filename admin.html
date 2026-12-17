@@ -86,6 +86,16 @@ const CQ={
 .cq .cqm{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.4}.cq .cqm.e{background:#FDECEC;color:#9B1C1C}.cq .cqm.o{background:#E7F5EC;color:#1E6B3A}
 .cq .cqp{position:relative}.cq .cqp button{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:#EEF2F8;border-radius:8px;padding:0 10px;font-size:13px;cursor:pointer;color:#1F4E8C}
 .cq .cqlogo{width:52px;height:52px;border-radius:14px;background:#1F4E8C;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center;margin-bottom:12px}</style>`,
+ /* avisa cuando hay una versión nueva de la página publicada; si listo() dice que no se pierde nada, recarga sola */
+ version(listo){let v0=null,av=false;const f=location.pathname.split('/').pop()||'index.html';
+  const aviso=()=>{if(listo&&listo())return location.reload();const d=document.createElement('div');d.setAttribute('role','status');
+   d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#1F4E8C;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px #0004;font:600 16px system-ui,sans-serif;max-width:94vw';
+   d.innerHTML='<span>Hay una versión nueva de la app</span><button style="background:#fff;color:#1F4E8C;border:0;border-radius:10px;padding:10px 14px;font:700 16px system-ui,sans-serif;cursor:pointer">Actualizar</button>';
+   d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)};
+  const ver=async()=>{if(av||!navigator.onLine)return;try{const t=await(await fetch(f+'?v='+Date.now(),{cache:'no-store'})).text();if(!t||t.indexOf('</html>')<0)return;
+   let x=0;for(let i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))|0;if(v0===null){v0=x;return}if(x!==v0){av=true;aviso()}}catch(e){}};
+  ver();setInterval(()=>{if(document.visibilityState==='visible')ver()},300000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ver()})},
  /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
  pantalla(el,o){let modo='entrar',temp=null,msg='',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
@@ -425,7 +435,7 @@ async function cargar(){
 setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
 window.addEventListener('online',()=>cargar());
-render();if(ses)cargar();
+render();if(ses)cargar();CQ.version();
 </script>
 </body>
 </html>
