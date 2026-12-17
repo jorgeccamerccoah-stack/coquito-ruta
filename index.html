@@ -30,7 +30,7 @@ header{background:var(--az);color:#fff;padding:calc(10px + env(safe-area-inset-t
 .sync{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;background:#ffffff22;color:#fff;white-space:nowrap}
 .sync.p{background:var(--na);color:#111}
 .gear{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
-main{max-width:620px;margin:0 auto;padding:14px 14px calc(170px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:0 auto;padding:14px 14px calc(230px + env(safe-area-inset-bottom))}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{padding:8px 0 10px;font-size:12px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
 nav button svg{width:24px;height:24px}
@@ -66,7 +66,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:va
 .chk input{width:24px;height:24px;accent-color:var(--az)}
 .pay{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:4;padding:10px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
 .pay .in{max-width:620px;margin:0 auto;background:var(--az2);color:#fff;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px #0003}
-.pay .tt{flex:1;line-height:1.2}.pay .tt b{font-size:24px;display:block}.pay .tt span{font-size:13px;color:#D6E2F3}
+.pay .tt{flex:1;line-height:1.2}.pay .tt b{font-size:24px;display:block}.pay .tt span{font-size:13px;color:#D6E2F3}.pay .pq{display:flex;gap:16px}.pay .pq span{display:block;font-size:12px}.pay .pq .cob b{color:#FFE08A}.pay .in{flex-wrap:wrap;row-gap:8px}.pay .tt{flex:1 1 100%;min-width:0}.pay .pq{justify-content:space-between;gap:10px}.pay .pq>div{flex:1}.pay .pq .cob{text-align:right}.pay .pq b{white-space:nowrap;font-size:28px}.pay .pq span{white-space:nowrap}#saveV{flex:1 1 100%}#payS:empty{display:none}
 .big{background:var(--na);color:#111;font-weight:800;font-size:17px;border-radius:14px;padding:0 20px;min-height:56px}
 .btn{min-height:50px;border-radius:12px;font-weight:700;padding:0 16px;background:var(--az);color:#fff;width:100%}
 .btn.sec{background:var(--soft);color:var(--az)}
@@ -112,7 +112,7 @@ datalist{display:none}
 
 <main id="app"><div class="empty">Cargando…</div></main>
 
-<div class="pay" id="pay" hidden><div class="in"><div class="tt"><b id="payT">S/ 0</b><span id="payS">Efectivo a cobrar S/ 0</span></div><button class="big" id="saveV">Guardar venta</button></div></div>
+<div class="pay" id="pay" hidden><div class="in"><div class="tt"><div class="pq"><div><span>Total</span><b id="payT">S/ 0</b></div><div class="cob"><span>Cobrar en efectivo</span><b id="payC">S/ 0</b></div></div><span id="payS"></span></div><button class="big" id="saveV">Guardar venta</button></div></div>
 
 <nav id="nav" hidden>
   <button data-v="vender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Vender</button>
@@ -393,7 +393,7 @@ function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const e
 /* saldo a favor disponible para usar en esta venta (si se corrige, se devuelve lo que ella misma usaba) */
 function dispo(dni,id){const f=favor()[dni]||{balon:0,fise:0,fierro:0,efectivo:0};const prev=id?S.ventas.find(v=>v.id===id):null;const mia=prev&&prev.dni===dni;return{fise:(f.fise||0)+(mia?prev.useF||0:0),fierro:(f.fierro||0)+(mia?prev.useV||0:0),efectivo:Math.round(((f.efectivo||0)+(mia?prev.anticipo||0:0))*100)/100,balon:f.balon||0,pend:f.pend}}
 function bindVender(){const d=draft;$('#pay').hidden=false;$('#saveV').textContent=d.id?'Guardar cambio':'Guardar venta';
- const upd=()=>{const c=calc(d);$('#payT').textContent=sol(c.total);$('#payS').textContent=(c.fise?sol(c.fise)+' en vales · ':'')+(c.anticipo?sol(c.anticipo)+' de anticipo · ':'')+'Efectivo a cobrar '+sol(c.efectivo);const o=$('#oResto');if(o)o.textContent=sol(d.pago==='Y'?c.yape:c.fiado);$('#oRes').textContent=sol(Math.max(0,c.total-c.fise-c.anticipo))};upd();
+ const upd=()=>{const c=calc(d);$('#payT').textContent=sol(c.total);$('#payC').textContent=sol(c.efectivo);$('#payS').textContent=[c.fise?sol(c.fise)+' en vales':'',c.anticipo?sol(c.anticipo)+' de anticipo':'',c.yape?sol(c.yape)+' por Yape':'',c.fiado?sol(c.fiado)+' fiado':''].filter(Boolean).join(' · ');const o=$('#oResto');if(o)o.textContent=sol(d.pago==='Y'?c.yape:c.fiado);$('#oRes').textContent=sol(Math.max(0,c.total-c.fise-c.anticipo))};upd();
  const pintaFav=()=>{const box=$('#favBox');box.innerHTML='';return;const a=dniOk(d.dni)?dispo(d.dni,d.id):null;const cli=d.cliente||nomDni(d.dni);
   if(!a||(!a.fise&&!a.fierro&&!a.balon&&!a.efectivo)){box.innerHTML='';if(d.useF||d.useV||d.useE){d.useF=0;d.useV=0;d.useE=0;upd()}return}
   d.useF=Math.min(d.useF||0,a.fise);d.useV=Math.min(d.useV||0,a.fierro);d.useE=Math.min(d.useE||0,a.efectivo);
