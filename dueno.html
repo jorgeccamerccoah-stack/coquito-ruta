@@ -276,6 +276,66 @@ const CQP={
  boton(id,txt){return `<button class="btn" id="${id}" style="display:inline-flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>${txt||'Descargar PDF'}</button>`}
 };
 /*PDF-FIN*/
+/*CUADRE-INICIO*/
+/* ---------- Cuenta de ruta por precio (compartido): el celular del repartidor y la oficina usan este mismo cálculo ----------
+   Agrupa las ventas por tipo de cliente y por precio. Al precio normal de la ruta van juntos; los clientes con precio
+   diferenciado (tiendas por fidelidad o compra alta, distribuidores, o un precio cambiado a mano) salen uno por uno. */
+const CQC={
+ TT:{F:'Clientes finales',T:'Tiendas',D:'Distribuidores'},
+ letra(t){t=String(t||'');return t==='T'||/^tienda/i.test(t)?'T':t==='D'||/^distrib/i.test(t)?'D':'F'},
+ r2(n){return Math.round((+n||0)*100)/100},
+ sol(n){return 'S/ '+this.r2(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})},
+ e(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+ /* V: ventas {tipo,cliente,dni,prod|balon,cant,precio,total,f20,f43,fise,yape,fiado,ef|efectivo}
+    o: {std(tipo,prod)->precio normal, cobros:[{ef|efectivo,yape,f20,f43,monto}], antRec, valesFav, vuelto, gasto} */
+ armar(V,o){o=o||{};const P=this,base={},g={F:{},T:{},D:{}};
+  const vs=(V||[]).map(v=>({...v,tipo:P.letra(v.tipo),prod:String(v.prod||v.balon||'10').replace(/\s*kg/i,'').trim(),cant:+v.cant||0,precio:P.r2(v.precio),total:+v.total||0}));
+  for(const v of vs){const k=v.tipo+'|'+v.prod;if(k in base)continue;let s=o.std?P.r2(o.std(v.tipo,v.prod)):0;
+   if(!s){const c={};vs.filter(x=>x.tipo===v.tipo&&x.prod===v.prod).forEach(x=>c[x.precio]=(c[x.precio]||0)+x.cant);s=+Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0]||0}base[k]=s}
+  const t={cant:0,total:0,f20:0,f43:0,valesS:0,fiseFav:0,yape:0,fiado:0,ant:0,ef:0};
+  for(const v of vs){const nor=v.tipo!=='D'&&Math.abs(v.precio-base[v.tipo+'|'+v.prod])<0.005;
+   const key=nor?'n|'+v.prod+'|'+v.precio:'d|'+(v.dni||String(v.cliente||'').trim().toUpperCase())+'|'+v.prod+'|'+v.precio;
+   const f=g[v.tipo][key]=g[v.tipo][key]||{nor,cliente:nor?'':(String(v.cliente||'').trim()||'Sin nombre'),dni:nor?'':String(v.dni||''),prod:v.prod,precio:v.precio,base:base[v.tipo+'|'+v.prod],cant:0,total:0,n:0};
+   f.cant+=v.cant;f.total+=v.total;f.n++;t.cant+=v.cant;t.total+=v.total;
+   const f20=+v.f20||0,f43=+v.f43||0,vf=f20*20+f43*43,fise=+v.fise||0,yape=+v.yape||0,fiado=+v.fiado||0,ef=+(v.ef??v.efectivo)||0;
+   t.f20+=f20;t.f43+=f43;t.valesS+=vf;t.fiseFav+=Math.max(0,fise-vf);t.yape+=yape;t.fiado+=fiado;t.ef+=ef;t.ant+=Math.max(0,v.total-fise-yape-fiado-ef)}
+  const grupos=['F','T','D'].map(k=>{const F=Object.values(g[k]).sort((a,b)=>(b.nor-a.nor)||a.prod.localeCompare(b.prod,'es',{numeric:true})||a.cliente.localeCompare(b.cliente,'es')||a.precio-b.precio);
+   return {k,tit:P.TT[k],filas:F,cant:F.reduce((a,f)=>a+f.cant,0),total:F.reduce((a,f)=>a+f.total,0)}}).filter(x=>x.filas.length);
+  const c={cobEf:0,cobYape:0,f20:0,f43:0,monto:0};for(const x of o.cobros||[]){c.cobEf+=+(x.ef??x.efectivo)||0;c.cobYape+=+x.yape||0;c.f20+=+x.f20||0;c.f43+=+x.f43||0;c.monto+=+x.monto||0}
+  const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0;
+  const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto),fpend=P.r2(Math.max(0,t.fiado-c.monto));
+  const nDif=grupos.reduce((a,x)=>a+x.filas.filter(f=>!f.nor).length,0);
+  return {grupos,t,c,antRec,vuelto,gasto,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
+   vales:{n20:t.f20+c.f20,n43:t.f43+c.f43,fav:valesFav,soles:(t.f20+c.f20)*20+(t.f43+c.f43)*43+valesFav*20},yapeTot:P.r2(t.yape+c.cobYape)}},
+ detalle(f){return f.nor?`Precio normal · ${f.prod} kg`:`${f.cliente}${f.dni?' ('+f.dni+')':''} · ${f.prod} kg`},
+ nota(f){return f.nor?'':(f.base&&Math.abs(f.precio-f.base)>=0.005?`Precio diferenciado (normal ${this.sol(f.base)}, ${f.precio<f.base?'S/ '+this.r2(f.base-f.precio)+' menos':'S/ '+this.r2(f.precio-f.base)+' más'} por balón)`:'Su precio')},
+ /* filas del cuadre de dinero: [texto, monto, negrita] */
+ cadena(C){const s=this.sol.bind(this),t=C.t,L=[['Venta total (suma de la cuenta por precio)',s(t.total),1],
+  t.valesS?['− Pagado con vales FISE ('+(t.f20+t.f43)+')',s(t.valesS)]:0,t.fiseFav?['− Pagado con vales FISE que dejaron antes',s(t.fiseFav)]:0,
+  t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
+  ['= Efectivo de las ventas',s(t.ef),1],C.c.cobEf?['+ Fiado cobrado en efectivo',s(C.c.cobEf)]:0,C.antRec?['+ Dinero que dejaron a cuenta',s(C.antRec)]:0,
+  C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
+  ['= Efectivo que debe entregar',s(C.entregar),1]];
+  if(C.fpend)L.push(['+ Fiado sin cobrar (lo pone el repartidor)',s(C.fpend)],['= Para caja',s(C.caja),1]);
+  return L.filter(Boolean)},
+ ademas(C){const v=C.vales,s=this.sol.bind(this),L=[];
+  if(v.n20||v.n43||v.fav)L.push(['Vales FISE que entrega',[v.n20?v.n20+' de S/ 20':'',v.n43?v.n43+' de S/ 43':'',v.fav?v.fav+' dejados a favor':''].filter(Boolean).join(' · ')+' = '+s(v.soles)]);
+  if(C.yapeTot)L.push(['Yape / Plin (revisar en el celular)',s(C.yapeTot)]);return L},
+ estilo(){if(document.getElementById('cqcCss'))return;const st=document.createElement('style');st.id='cqcCss';
+  st.textContent=`.cqc{width:100%;border-collapse:collapse;font-size:14px}.cqc td,.cqc th{padding:7px 6px;border-bottom:1px solid var(--line,#DCE2EA);text-align:left;vertical-align:top}.cqc th{font-size:12px;color:var(--mut,#5B6675);font-weight:700}.cqc .r{text-align:right;white-space:nowrap}.cqc .g td{background:var(--soft,#EEF2F8);font-weight:800}.cqc .tt td{font-weight:800;border-top:2px solid var(--ink,#1B2430);font-size:15px}.cqc .cqc-s{display:block;color:var(--mut,#5B6675);font-size:12px;font-weight:400;line-height:1.3;margin:2px 0 0}.cqc .nt td{border-top:0;padding-top:0;color:#B45309;font-size:12.5px;line-height:1.3}.cqc tr.hn td{border-bottom:0}.cqc .b td{font-weight:800}`;document.head.appendChild(st)},
+ /* HTML: cuenta por precio + cuadre de dinero */
+ html(C,op){op=op||{};this.estilo();const e=this.e.bind(this),s=this.sol.bind(this);
+  if(!C.t.cant&&!C.c.monto)return `<div class="mut" style="padding:8px 0">Todavía no hay ventas.</div>`;
+  const pr=`<table class="cqc"><thead><tr><th>Cliente y precio</th><th class="r">Bal.</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead><tbody>${C.grupos.map(G=>`<tr class="g"><td>${e(G.tit)}</td><td class="r">${G.cant}</td><td></td><td class="r">${s(G.total)}</td></tr>${G.filas.map(f=>`<tr${f.nor?'':' class="hn"'}><td>${f.nor?e(this.detalle(f)):`<b>${e(f.cliente)}</b> · ${e(f.prod)} kg${f.dni?`<span class="cqc-s">DNI/RUC ${e(f.dni)}</span>`:''}`}</td><td class="r">${f.cant}</td><td class="r">${s(f.precio)}</td><td class="r">${s(f.total)}</td></tr>${f.nor?'':`<tr class="nt"><td colspan="4">${e(this.nota(f))}</td></tr>`}`).join('')}`).join('')}<tr class="tt"><td>Total vendido</td><td class="r">${C.t.cant}</td><td></td><td class="r">${s(C.t.total)}</td></tr></tbody></table>`;
+  const cad=`<table class="cqc" style="margin-top:12px"><tbody>${this.cadena(C).map(([k,v,b])=>`<tr${b?' class="b"':''}><td>${e(k)}</td><td class="r">${e(v)}</td></tr>`).join('')}${this.ademas(C).map(([k,v])=>`<tr><td>${e(k)}</td><td class="r">${e(v)}</td></tr>`).join('')}</tbody></table>`;
+  return (op.sinTitulos?'':`<h3 style="margin:0 0 6px">Cuenta por precio</h3>`)+pr+(op.sinTitulos?'':`<h3 style="margin:16px 0 0">Cuadre del dinero</h3>`)+cad},
+ /* filas para los PDF: tabla de 4 columnas {c,b,bg,nota} */
+ pdfFilas(C){const s=this.sol.bind(this),BG='#EEF2F8',L=[];
+  for(const G of C.grupos){L.push({c:[G.tit,G.cant,'',s(G.total)],b:1,bg:BG});for(const f of G.filas)L.push({c:[this.detalle(f),f.cant,s(f.precio),s(f.total)],nota:this.nota(f)})}
+  L.push({c:['Total vendido',C.t.cant,'',s(C.t.total)],b:1,bg:BG});return L},
+ pdfCols:[{t:'Cliente y precio',w:.52},{t:'Balones',w:.13,al:'r'},{t:'Precio',w:.15,al:'r'},{t:'Importe',w:.2,al:'r'}]
+};
+/*CUADRE-FIN*/
 /*VIVO-INICIO*/
 /* ---------- Rutas en vivo: lo que cada repartidor va registrando, solo lectura (compartido) ---------- */
 const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{},token:'',onSesion:null,
@@ -291,6 +351,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
 .cqv-live.off{background:var(--soft);color:var(--mut)}.cqv-live.off i{animation:none}
 @keyframes cqvp{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .cqv-info{font-size:14px;color:var(--mut);margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--soft);display:flex;gap:10px;align-items:flex-start}
+.cqv-cta{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.cqv-cta>summary{cursor:pointer;list-style:none;font-size:15px}.cqv-cta>summary::-webkit-details-marker{display:none}.cqv-cta>summary:before{content:'▸ ';color:var(--az)}.cqv-cta[open]>summary:before{content:'▾ '}
 .cqv-sec{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:20px 2px 10px}
 .cqv-r{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
 .cqv-r[open]{box-shadow:0 6px 24px #0b1a3012}
@@ -362,6 +423,8 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
    else if(x.t==='gasto')o.gasto+=x.monto;else if(x.t==='entrega')o.ent+=x.cant;
    else if(x.t==='mov'&&x.tipo==='efectivo'&&x.n>0)o.ant+=x.n}
   o.mano=(r.vuelto||0)+o.ef+o.cobEf+o.ant-o.gasto;return o},
+ cuenta(r){const ok=r.ev.filter(x=>!x.anulada),sm=(f,k)=>ok.filter(f).reduce((a,x)=>a+(+x[k]||0),0);
+  return CQC.armar(ok.filter(x=>x.t==='venta'),{std:this.std?this.std(r.ruta):null,cobros:ok.filter(x=>x.t==='cobro'),antRec:sm(x=>x.t==='mov'&&x.tipo==='efectivo'&&x.n>0,'n'),valesFav:sm(x=>x.t==='mov'&&x.tipo==='fise'&&x.n>0,'n'),vuelto:r.vuelto||0,gasto:sm(x=>x.t==='gasto','monto')})},
  exceso(r,o){return ['10','5','45'].filter(k=>(o.vend[k]||0)>(r.carga[k]||0)).map(k=>`vendió ${o.vend[k]} de ${k} kg y solo cargó ${r.carga[k]||0}`)},
  cosa(t,n){const a=Math.abs(n),s=a===1;return t==='balon'?`${a} balón${s?'':'es'} pagado${s?'':'s'}`:t==='fise'?`${a} vale${s?'':'s'} FISE`:t==='fierro'?`${a} fierro${s?'':'s'} vacío${s?'':'s'}`:t==='efectivo'?this.sol(a)+' de anticipo':a+' '+t},
  evento(x,r){const e=this.e.bind(this),sol=this.sol.bind(this);
@@ -401,6 +464,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
    <div class="m"><span>Efectivo que debe llevar</span><b>${sol(o.mano)}</b><small>Aprox.: vuelto ${sol(r.vuelto)} + cobros − gastos</small></div>
    ${r.cierre&&r.contado!=null?`<div><span>Contó al cerrar</span><b>${sol(r.contado)}</b><small class="${Math.abs(r.diferencia)<0.005?'good':'bad'}">${Math.abs(r.diferencia)<0.005?'Cuadra':(r.diferencia>0?'Sobra ':'Falta ')+sol(Math.abs(r.diferencia))}</small></div>`:''}
   </div>
+  <details class="cqv-cta" ${this.ctaAb&&this.ctaAb.has(r.id)?'open':''} data-cta="${e(r.id)}"><summary><b>Cuenta por precio</b> <span class="mut">· clientes finales, tiendas y precios diferenciados · el mismo cálculo que ve el repartidor en su celular</span></summary><div style="padding:10px 2px 2px">${CQC.html(this.cuenta(r),{sinTitulos:1})}</div></details>
   <div class="cqv-f" role="group" aria-label="Filtrar movimientos">${F.map(([k,t])=>`<button data-f="${k}" data-fr="${e(r.id)}" aria-pressed="${f===k}">${t}${k==='todo'?'':' '+cuenta[k]}</button>`).join('')}</div>
   <div>${L.length?L.map(x=>this.evento(x,r)).join(''):'<div class="mut" style="padding:14px 4px">Todavía no llega ningún movimiento de esta ruta.</div>'}</div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px"><p class="mut" style="font-size:13px;margin:0">Solo lectura: lo registra el repartidor desde su celular y nadie puede cambiarlo aquí.</p>${CQP.boton('','PDF de esta ruta').replace('id=""','data-pr="'+e(r.id)+'"')}</div></div>`:''}</details>`},
@@ -426,6 +490,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   d.kpis([['Carga al salir',carN,['10','5','45'].filter(k=>r.carga[k]).map(k=>r.carga[k]+' de '+k+' kg').join(' · ')],['Balones vendidos',o.n,Object.entries(o.vend).filter(([,n])=>n).map(([k,n])=>n+' de '+k+' kg').join(' · ')],['Total vendido',sol(o.total),o.ventas+' venta(s)'],['Efectivo de ventas',sol(o.ef),o.yape+o.cobYape?'Yape '+sol(o.yape+o.cobYape):'']]);
   if(this.exceso(r,o).length)d.p('REVISAR: '+this.exceso(r,o).join(' · ')+'. Puede faltar anotar una recarga o hay un error en una venta.','#B42318',10);
   d.kpis([['Vales FISE',o.vales+o.cobVales,'Valen '+sol(o.fise)],['Fiado del día',sol(o.fiado),o.cob?'Cobró fiados '+sol(o.cob):''],['Gastos de ruta',o.gasto?'- '+sol(o.gasto):sol(0)],['Efectivo que debe llevar',sol(o.mano),'Aprox.: vuelto '+sol(r.vuelto)+' + cobros - gastos',1]]);
+  {const C=this.cuenta(r);if(C.t.cant||C.c.monto){d.h('Cuenta por precio','clientes finales, tiendas y precios diferenciados').tabla(CQC.pdfCols,CQC.pdfFilas(C));d.kv([...CQC.cadena(C),...CQC.ademas(C)])}}
   if(r.cierre&&r.contado!=null)d.kv([['Contó al cerrar',sol(r.contado)],['Resultado',Math.abs(r.diferencia)<0.005?'Cuadra':(r.diferencia>0?'Sobra ':'Falta ')+sol(Math.abs(r.diferencia))]]);
   const ev=r.ev.slice().sort((a,b)=>String(a.hora).localeCompare(String(b.hora),'es',{numeric:true})||String(a.rec).localeCompare(String(b.rec)));
   d.h('Movimientos',ev.length+' registro(s)').tabla([{t:'Hora',w:.55},{t:'Tipo',w:.7},{t:'Cliente o gasto',w:1.9},{t:'Detalle',w:3},{t:'Monto',w:.9,al:'r'}],
@@ -447,7 +512,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   el.querySelectorAll('details.cqv-r').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.r,a=this.abiertos.has(id);if(dt.open===a)return;dt.open?this.abiertos.add(id):this.abiertos.delete(id);
    const r=this.d.rutas.find(x=>x.id===id);if(r){const t=document.createElement('div');t.innerHTML=this.ruta(r);const n=t.firstElementChild;dt.replaceWith(n);this.bind1(n)}}));
   el.querySelectorAll('details.cqv-r').forEach(dt=>this.bind1(dt,true))},
- bind1(dt,soloFiltros){dt.querySelectorAll('[data-pr]').forEach(b=>b.onclick=ev=>{ev.preventDefault();this.pdfRuta(b.dataset.pr)});dt.querySelectorAll('[data-f]').forEach(b=>b.onclick=ev=>{ev.preventDefault();this.filtro[b.dataset.fr]=b.dataset.f;const r=this.d.rutas.find(x=>x.id===b.dataset.fr);const t=document.createElement('div');t.innerHTML=this.ruta(r);const n=t.firstElementChild;dt.replaceWith(n);this.bind1(n)});
+ bind1(dt,soloFiltros){dt.querySelectorAll('[data-cta]').forEach(c=>c.addEventListener('toggle',()=>{this.ctaAb=this.ctaAb||new Set();c.open?this.ctaAb.add(c.dataset.cta):this.ctaAb.delete(c.dataset.cta)}));dt.querySelectorAll('[data-pr]').forEach(b=>b.onclick=ev=>{ev.preventDefault();this.pdfRuta(b.dataset.pr)});dt.querySelectorAll('[data-f]').forEach(b=>b.onclick=ev=>{ev.preventDefault();this.filtro[b.dataset.fr]=b.dataset.f;const r=this.d.rutas.find(x=>x.id===b.dataset.fr);const t=document.createElement('div');t.innerHTML=this.ruta(r);const n=t.firstElementChild;dt.replaceWith(n);this.bind1(n)});
   if(!soloFiltros)dt.addEventListener('toggle',()=>{const id=dt.dataset.r,a=this.abiertos.has(id);if(dt.open===a)return;dt.open?this.abiertos.add(id):this.abiertos.delete(id);const r=this.d.rutas.find(x=>x.id===id);const t=document.createElement('div');t.innerHTML=this.ruta(r);const n=t.firstElementChild;dt.replaceWith(n);this.bind1(n)})}
 };
 /*VIVO-FIN*/
