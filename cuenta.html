@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1F4E8C">
+<title>Coquito · Mi cuenta</title>
+<style>
+:root{--az:#1F4E8C;--ink:#1B2430;--mut:#5B6675;--line:#DCE2EA;--bg:#F3F6FA;--soft:#EEF2F8;--ok:#1E6B3A;--okb:#E7F5EC;--bad:#9B1C1C;--w:#8a4b00;--wb:#FFF1E0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+button{font:inherit;cursor:pointer}
+header{background:var(--az);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--az);font-weight:800;display:grid;place-items:center;font-size:20px}
+.hd{flex:1}.hd b{display:block;font-size:17px}.hd span{font-size:13px;opacity:.85}
+.hb{background:#ffffff22;color:#fff;border:0;border-radius:9px;padding:8px 12px;min-height:40px}
+main{max-width:640px;margin:0 auto;padding:14px 12px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 10px}.mut{color:var(--mut)}
+.precio{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.precio div{background:var(--soft);border-radius:12px;padding:12px}.precio span{display:block;font-size:13px;color:var(--mut)}.precio b{font-size:24px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+select,input,textarea{width:100%;font:inherit;padding:11px;border:1.5px solid #C9D2DE;border-radius:10px;background:#fff;color:var(--ink)}
+.step{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.step div{display:flex;align-items:center;gap:10px}.step button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:700}
+.step output{min-width:36px;text-align:center;font-size:22px;font-weight:800}
+.btn{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--az);color:#fff;font-size:17px;font-weight:700;margin-top:14px}.btn:disabled{opacity:.5}
+.btn.sec{background:#fff;color:var(--az);border:1.5px solid var(--az);min-height:42px;width:auto;padding:0 14px;margin:0;font-size:15px}
+.it{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.it:last-child{border:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft)}.tag.f{background:var(--okb);color:var(--ok)}.tag.w{background:var(--wb);color:var(--w)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1B2430;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+'use strict';
+/*LOGIN-INICIO*/
+/* ---------- Entrada con DNI y contraseña (compartido por todas las páginas) ---------- */
+const CQ_API='https://script.google.com/macros/s/AKfycbz0vSHmstBO-fQAsKN9oTFUxAH75WqYlsOBCRO2HYdglXTmeWARWmhemubUq7PYYUbE/exec';
+const CQ={
+ equipo(){let e='';try{e=localStorage.getItem('coquito_equipo')||''}catch(x){}
+  if(!/^eq-[a-z0-9]{24,}$/.test(e)){const a=new Uint8Array(16);crypto.getRandomValues(a);e='eq-'+[...a].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('coquito_equipo',e)}catch(x){}}return e},
+ nombreEquipo(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Celular Android':'Tablet Android'):/Windows/.test(u)?'PC Windows':/Mac/.test(u)?'Mac':'Computadora'},
+ async post(o){try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'});const t=(await r.text()).trim();try{return JSON.parse(t)}catch(e){return{ok:t==='ok',error:t==='ok'?'':t,msg:t}}}catch(e){return{ok:false,error:'red',msg:'Sin conexión. Revisa la señal e intenta otra vez.'}}},
+ async get(p){try{const q=Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const r=await fetch(CQ_API+'?'+q+'&t='+Date.now(),{redirect:'follow'});return await r.json()}catch(e){return{error:'red'}}},
+ leer(app){try{return JSON.parse(localStorage.getItem('coquito_ses_'+app))}catch(e){return null}},
+ guardar(app,s){try{s?localStorage.setItem('coquito_ses_'+app,JSON.stringify(s)):localStorage.removeItem('coquito_ses_'+app)}catch(e){}},
+ css:`<style>.cq{max-width:400px;margin:7vh auto;padding:0 14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1B2430}
+.cq .cqc{background:#fff;border:1px solid #DCE2EA;border-radius:16px;padding:22px;box-shadow:0 6px 24px #1f4e8c14}
+.cq h1{font-size:22px;margin:0 0 4px;color:#1F4E8C}.cq p{margin:6px 0 14px;color:#5B6675;font-size:15px;line-height:1.4}
+.cq label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.cq input,.cq select{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1.5px solid #C9D2DE;border-radius:10px;background:#fff;color:#1B2430}
+.cq input:focus,.cq select:focus{outline:3px solid #1F4E8C33;border-color:#1F4E8C}
+.cq .cqb{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:12px;background:#1F4E8C;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.cq .cqb:disabled{opacity:.6}.cq .cql{background:none;border:0;color:#1F4E8C;text-decoration:underline;font-size:15px;min-height:40px;cursor:pointer;padding:6px 0}
+.cq .cqm{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.4}.cq .cqm.e{background:#FDECEC;color:#9B1C1C}.cq .cqm.o{background:#E7F5EC;color:#1E6B3A}
+.cq .cqp{position:relative}.cq .cqp button{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:#EEF2F8;border-radius:8px;padding:0 10px;font-size:13px;cursor:pointer;color:#1F4E8C}
+.cq .cqlogo{width:52px;height:52px;border-radius:14px;background:#1F4E8C;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center;margin-bottom:12px}</style>`,
+ /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
+ pantalla(el,o){let modo='entrar',temp=null,msg='',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
+  const pinta=()=>{const m=msg?`<div class="cqm ${tipo}" role="alert">${E(msg)}</div>`:'';
+   el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
+    <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">
+    <label for="cqP">Contraseña</label>${pw('cqP')}${m}<button class="cqb" id="cqOk">Entrar</button>
+    <p style="margin:14px 0 0">¿No tienes cuenta? <button class="cql" id="cqPedir">Pedir acceso</button></p><p style="margin:0;font-size:13px">¿Olvidaste tu contraseña? Pídele al dueño que te ponga una nueva.</p>`
+   :modo==='pedir'?`<h1>Pedir acceso</h1><p>Elige tu contraseña. Podrás entrar cuando el dueño apruebe tu pedido.</p>
+    <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" value="${E(CQ._dni||'')}">
+    <label for="cqN">Nombre completo (como en tu DNI)</label><input id="cqN" autocomplete="name">
+    ${o.roles.length>1?`<label for="cqR">Soy</label><select id="cqR">${o.roles.map(r=>`<option value="${r[0]}">${E(r[1])}</option>`).join('')}</select>`:''}
+    <label for="cqP">Contraseña (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}
+    <button class="cqb" id="cqOk">Enviar pedido</button><p style="margin:10px 0 0"><button class="cql" id="cqVolver">Ya tengo cuenta</button></p>`
+   :`<h1>Crea tu contraseña</h1><p>Entraste con una contraseña temporal. Elige una nueva que solo tú sepas.</p>
+    <label for="cqP">Contraseña nueva (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}<button class="cqb" id="cqOk">Guardar y entrar</button>`)+`</div></div>`;
+   el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=el.querySelector('#'+b.dataset.ver);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Ver':'Ocultar'});
+   const d=el.querySelector('#cqD');if(d)d.oninput=()=>{d.value=d.value.replace(/\D/g,'');CQ._dni=d.value};
+   const v=el.querySelector('#cqVolver');if(v)v.onclick=()=>{modo='entrar';msg='';pinta()};
+   const p=el.querySelector('#cqPedir');if(p)p.onclick=()=>{modo='pedir';msg='';pinta()};
+   const ok=el.querySelector('#cqOk');ok.onclick=go;el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+   setTimeout(()=>{const f=el.querySelector(d&&!d.value?'#cqD':'#cqP');if(f)f.focus()},30)};
+  const fallo=t=>{msg=t;tipo='e';pinta()};
+  async function go(){const ok=el.querySelector('#cqOk');const val=id=>(el.querySelector('#'+id)||{}).value||'';
+   if(modo==='entrar'){const dni=val('cqD').trim(),pass=val('cqP');if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(!pass)return fallo('Escribe tu contraseña.');
+    ok.disabled=true;ok.textContent='Entrando…';const r=await CQ.post({accion:'login',dni,pass,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
+    if(!r.ok)return fallo(r.msg||'No se pudo entrar.');if(r.cambiar){temp={dni,pass,s:r};modo='cambiar';msg='';return pinta()}
+    o.onOk({token:r.token,dni:r.dni,nombre:r.nombre,rol:r.rol})}
+   else if(modo==='pedir'){const dni=val('cqD').trim(),n=val('cqN').trim(),p1=val('cqP'),p2=val('cqP2');
+    if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
+    ok.disabled=true;const r=await CQ.post({accion:'registro',dni,nombre:n,pass:p1,rol:val('cqR')||o.roles[0][0],app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
+    if(!r.ok)return fallo(r.msg||'No se pudo enviar.');modo='entrar';msg=r.msg;tipo='o';pinta()}
+   else{const p1=val('cqP'),p2=val('cqP2');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
+    ok.disabled=true;const r=await CQ.post({accion:'cambiarClave',dni:temp.dni,pass:temp.pass,nueva:p1,app:o.app});if(!r.ok)return fallo(r.msg||'No se pudo cambiar.');
+    const s=temp.s;temp=null;o.onOk({token:s.token,dni:s.dni,nombre:s.nombre,rol:s.rol})}}
+  pinta()}
+};
+/*LOGIN-FIN*/
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sol=n=>{n=Math.round((Number(n)||0)*100)/100;const a=Math.abs(n),e=Math.floor(a),d=Math.round((a-e)*100);return 'S/ '+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+String(d).padStart(2,'0'):'')};
+const LUGARES=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','ESPINAR','HUAYHUAHUASI','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','URINSAYA'];
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+let ses=CQ.leer('cuenta'),C=null,ped={k10:0,k5:0,k45:0},dist='',enviando=false;
+function salir(m){CQ.guardar('cuenta',null);ses=null;C=null;render();if(m)toast(m)}
+async function cargar(){if(!ses)return;const j=await CQ.get({accion:'cuenta',token:ses.token});
+ if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')return salir('Tu sesión terminó. Vuelve a entrar.');if(j.error){toast('Sin conexión');return}
+ C=j;if(!dist)dist=(j.distrito||'').toUpperCase();render()}
+const kg=x=>[x.k10?x.k10+' de 10 kg':'',x.k5?x.k5+' de 5 kg':'',x.k45?x.k45+' de 45 kg':''].filter(Boolean).join(' · ');
+function precioVer(){const p=C.precio||{},d=(C.precios||{})[dist]||{};const may=C.rol==='tienda'||C.rol==='distribuidor';
+ return {p10:p.p10||(may?d.m10:d.f10)||0,p5:p.p5||d.f5||0,p45:p.p45||d.f45||0,propio:!!(p.p10||p.p5||p.p45)}}
+function render(){const r=$('#root');
+ if(!ses){CQ.pantalla(r,{app:'cuenta',titulo:'Mi cuenta Coquito',sub:'Para tiendas y distribuidores: mira tu cuenta y pide balones.',roles:[['tienda','Tienda'],['distribuidor','Distribuidor']],onOk:x=>{ses=x;CQ.guardar('cuenta',x);render();cargar()}});return}
+ if(!C){r.innerHTML=`<header><div class="logo">C</div><div class="hd"><b>Mi cuenta</b><span>${esc(ses.nombre)}</span></div></header><main><div class="card mut">Cargando…</div></main>`;return}
+ const pv=precioVer(),P=C.pedidos||[];
+ r.innerHTML=`<header><div class="logo">C</div><div class="hd"><b>Mi cuenta</b><span>${esc(C.nombre)} · ${C.rol==='tienda'?'Tienda':'Distribuidor'}</span></div><button class="hb" id="sl">Salir</button></header><main>
+ <div class="card"><h2>Tu precio${pv.propio?' especial':''}</h2><div class="precio">${pv.p10?`<div><span>Balón 10 kg</span><b>${sol(pv.p10)}</b></div>`:''}${pv.p5?`<div><span>Balón 5 kg</span><b>${sol(pv.p5)}</b></div>`:''}${pv.p45?`<div><span>Balón 45 kg</span><b>${sol(pv.p45)}</b></div>`:''}</div>
+  ${!pv.p10&&!pv.p5&&!pv.p45?'<p class="mut">Elige tu distrito abajo para ver el precio.</p>':''}<p class="mut" style="margin-bottom:0">El vale FISE se descuenta del precio del balón.</p></div>
+ <div class="card"><h2>Pedir balones</h2><label for="pD">Distrito</label><select id="pD"><option value="">Elige tu distrito</option>${LUGARES.map(l=>`<option ${l===dist?'selected':''}>${l}</option>`).join('')}</select>
+  ${[['k10','Balón de 10 kg'],['k5','Balón de 5 kg'],['k45','Balón de 45 kg']].map(([k,t])=>`<div class="step"><span>${t}</span><div><button data-m="${k}" aria-label="Menos">−</button><output>${ped[k]}</output><button data-p="${k}" aria-label="Más">+</button></div></div>`).join('')}
+  <label for="pC">Celular (opcional)</label><input id="pC" inputmode="tel" maxlength="15" value="${esc(ped.cel||'')}"><label for="pN">Nota (opcional)</label><textarea id="pN" rows="2" maxlength="300" placeholder="Ej.: dejar en la tienda, pago con vales FISE">${esc(ped.nota||'')}</textarea>
+  <button class="btn" id="pOk" ${enviando?'disabled':''}>Enviar pedido</button><p class="mut" style="margin-bottom:0">El repartidor lo ve en su ruta de tu distrito.</p></div>
+ <div class="card"><h2>Mis pedidos</h2>${P.length?P.slice(0,20).map(x=>`<div class="it"><div><b>${esc(kg(x))}</b><div class="mut">${esc(x.fecha)} ${esc(x.hora)} · ${esc(x.distrito||'')}</div></div><div>${x.estado==='pendiente'?`<span class="tag w">Pendiente</span> <button class="btn sec" data-x="${esc(x.id)}">Cancelar</button>`:x.estado==='atendido'?'<span class="tag f">Atendido</span>':'<span class="tag">Cancelado</span>'}</div></div>`).join(''):'<p class="mut">Aún no hiciste pedidos.</p>'}</div>
+ <div class="card"><h2>Lo que la empresa te debe</h2>${(C.deudas||[]).length?C.deudas.map(d=>`<div class="it"><div style="white-space:pre-wrap">${esc(d.detalle)}<div class="mut">${esc(d.fecha)}</div></div></div>`).join(''):'<p class="mut" style="margin:0">Nada pendiente.</p>'}</div>
+ <div class="card"><h2>Mis compras</h2>${(C.compras||[]).length?C.compras.slice(0,40).map(v=>`<div class="it"><div><b>${v.cantidad} × ${esc(v.balon)}</b><div class="mut">${esc(v.fecha)} · ${esc(v.ruta)}</div></div><b>${sol(v.total)}</b></div>`).join(''):'<p class="mut" style="margin:0">Todavía no hay compras con tu DNI.</p>'}</div>
+ </main>`;
+ $('#sl').onclick=()=>{if(confirm('¿Salir de tu cuenta?'))salir()};
+ $('#pD').onchange=e=>{dist=e.target.value;render()};
+ $('#pC').oninput=e=>ped.cel=e.target.value;$('#pN').oninput=e=>ped.nota=e.target.value;
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ped[b.dataset.m]=Math.max(0,ped[b.dataset.m]-1);render()});
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ped[b.dataset.p]=Math.min(200,ped[b.dataset.p]+1);render()});
+ $('#pOk').onclick=async()=>{if(!dist)return toast('Elige tu distrito');if(!ped.k10&&!ped.k5&&!ped.k45)return toast('Pon cuántos balones');
+  enviando=true;render();const id='ped-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const r=await CQ.post({accion:'pedido',id,distrito:dist,k10:ped.k10,k5:ped.k5,k45:ped.k45,cel:ped.cel||'',nota:ped.nota||'',token:ses.token});enviando=false;
+  if(r.error==='sesion')return salir('Tu sesión terminó. Vuelve a entrar.');if(!r.ok){render();return toast('No se pudo enviar. Revisa la señal.')}
+  ped={k10:0,k5:0,k45:0};toast('Pedido enviado');cargar()};
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Cancelar este pedido?'))return;b.disabled=true;const r=await CQ.post({accion:'cancelarPedido',id:b.dataset.x,token:ses.token});toast(r.ok?'Pedido cancelado':'No se pudo cancelar');cargar()})}
+render();if(ses)cargar();
+</script>
+</body>
+</html>
