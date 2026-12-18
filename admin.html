@@ -65,6 +65,7 @@ dialog::backdrop{background:#0008}
 .rn-q{font-size:17px;font-weight:800}.rn-r{margin-top:4px;color:var(--mut)}.rn-r b{color:var(--ink)}.rn-b{margin-top:12px}.rn-dr{font-size:18px;font-weight:800;padding:10px 0}.rn-dr.good{color:#1E8E4A}.rn-dr.bad{color:#B42318}
 .rn-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.rn-k>div{background:var(--soft);border-radius:10px;padding:8px 10px}.rn-k span{display:block;font-size:12px;color:var(--mut)}.rn-k b{font-size:19px}
 @media(max-width:700px){.rn-h .btn{width:100%}}
+.rn-g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.rn-g>div>.card{margin-top:0}@media(max-width:980px){.rn-g{grid-template-columns:1fr}}.rn-k small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
 </style>
 </head>
 <body>
@@ -822,9 +823,7 @@ function bPed(){document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=asyn
 
 /* ---------- Cierres ---------- */
 /* precio normal de una ruta (como en el celular del repartidor): la ruta, o el primer distrito que tenga precio */
-function stdRuta(n){const P=(D&&D.precios)||{},ok=q=>q&&(q.f10||q.m10),N=String(n||'').toUpperCase().trim();let p=ok(P[N])?P[N]:null;
- if(!p)for(const x of N.split(/, | Y /).map(x=>x.trim()).filter(Boolean))if(ok(P[x])){p=P[x];break}
- return (tp,pr)=>!p?0:pr==='10'?(tp==='F'?p.f10:p.m10):pr==='5'?p.f5:p.f45}
+function stdRuta(n){const p=preRuta(n),ok=p&&(p.f10||p.m10);return (tp,pr)=>!ok?0:pr==='10'?(tp==='F'?p.f10:p.m10):pr==='5'?p.f5:p.f45}
 CQV.std=stdRuta;
 function vCie(){
  const L=D.rutas.filter(x=>x.cierre).slice().reverse();
@@ -840,112 +839,165 @@ function vCie(){
  ${x.contado?`<tr><td>Dinero contado / esperado</td><td class="r">${sol(x.contado)} / ${sol(x.esperado)} ${dif?`<span class="${dif<0?'bad':'good'}">(${dif<0?'falta ':'sobra '}${sol(Math.abs(dif))})</span>`:'<span class="good">cuadra</span>'}</td></tr>`:''}
  </tbody></table></div></div>`}).join('');
 }
-/* ---------- Rendir cuenta: el repartidor y la oficina sacan la cuenta juntos, paso a paso ----------
-   La app arma todo con lo que el repartidor registró en su celular; la administradora pregunta, compara
-   con lo que le entrega en la mano y marca cada punto como conforme. */
-let renId='',renDia='',renR=null,renCarg=false;
-const renKey=id=>'coquito_ren_'+id;
-function renLee(id){try{return JSON.parse(localStorage.getItem(renKey(id)))||{ok:{},e:{}}}catch(e){return {ok:{},e:{}}}}
-function renGuarda(id,o){try{localStorage.setItem(renKey(id),JSON.stringify(o))}catch(e){}}
+/* ---------- Rendir cuenta: la administradora anota, venta por venta, lo que el repartidor le dicta o le muestra ----------
+   Funciona como una venta en depósito, pero NO registra ventas (el repartidor ya las registró en su celular): solo arma
+   la cuenta para saber cuánto debe entregar. Al lado se compara con lo que llegó del celular. Se guarda en la hoja Rendiciones. */
+let renId='',renDia='',renR=null,renD=null,renCarg=false,renTimer=0,renEstado='',rf=null;
+const renNuevo=()=>({tipo:'F',dni:'',cli:'',prod:'10',cant:'1',precio:'',pMan:false,fv:'',penv:'',eMan:false,f20:'',f43:'',yape:'',edit:''});
+const renVacio=x=>({lin:[],gastos:[],vuelto:x&&x.vuelto?String(x.vuelto):'',dinero:'',v20:'',v43:'',yapeOk:false});
+const TGAS_R=['Almuerzo','Agua o bebida','Combustible','Peaje o cochera','Otro'];let rg={tipo:'Almuerzo',monto:'',nota:''};
+const renGasto=()=>(renD.gastos||[]).reduce((a,g)=>a+num(g.monto),0);
+function preRuta(n){const P=(D&&D.precios)||{},ok=q=>q&&(q.f10||q.m10),N=String(n||'').toUpperCase().trim();if(ok(P[N]))return P[N];for(const x of N.split(/, | Y /).map(x=>x.trim()).filter(Boolean))if(ok(P[x]))return P[x];return {}}
 function renStats(C){const L=C.clientes||[],P=x=>x.dni?`<span class="mut">DNI/RUC ${esc(x.dni)}</span>`:'<span class="tag w" style="font-size:11px">SIN DNI</span>';
  const dif=L.filter(x=>x.tipo!=='F'&&!x.nor),tn=L.filter(x=>x.tipo==='T'&&x.nor),fin=L.filter(x=>x.tipo==='F');
  const cnt=A=>({n:A.length,bal:A.reduce((a,x)=>a+x.cant,0),tot:A.reduce((a,x)=>a+x.total,0),conDni:A.filter(x=>x.dni).length,sinDni:A.filter(x=>!x.dni).length,conF:A.filter(x=>x.conFise).length,sinF:A.filter(x=>!x.conFise).length,balF:A.reduce((a,x)=>a+x.cantFise,0),vales:A.reduce((a,x)=>a+x.vales,0),fv:A.reduce((a,x)=>a+x.fv,0)});
  return {L,P,dif,tn,fin,sDif:cnt(dif),sTn:cnt(tn),sFin:cnt(fin),sTodo:cnt(L),comp:L.filter(x=>x.fv>0)}}
+/* una línea anotada -> venta para el cálculo compartido */
+function renLin(l){const cant=Math.round(num(l.cant)),precio=num(l.precio),fv=Math.round(num(l.fv)),penv=fv>0?num(l.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,f20=Math.round(num(l.f20)),f43=Math.round(num(l.f43)),fise=f20*20+f43*43,yape=num(l.yape);
+ return {id:l.id,tipo:l.tipo,cliente:l.cli||'',dni:l.dni||'',prod:l.prod,cant,precio,fv,penv,total,f20,f43,fise,yape,fiado:0,ef:Math.round((total-fise-yape)*100)/100}}
+function renCuenta(){const x=D.rutas.find(r=>r.id===renId)||{},std=stdRuta(x.ruta);
+ return CQC.armar(renD.lin.map(renLin),{std,vuelto:num(renD.vuelto),gasto:renGasto()})}
+function rfPrecio(){const x=D.rutas.find(r=>r.id===renId)||{},c=dniOk(rf.dni)?dirCli(rf.dni):null,k='p'+rf.prod;
+ if(c&&(c.clase==='tienda'||c.clase==='distribuidor')&&c.activo!==false&&c[k])return {p:c[k],t:'Precio propio de este cliente (ficha en Clientes)'};
+ if(rf.tipo==='D'){const u=renD.lin.filter(l=>l.dni&&l.dni===rf.dni&&l.prod===rf.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la venta anterior a este distribuidor'}:{p:0,t:'Distribuidor: escribe el precio.'}}
+ const p=stdRuta(x.ruta)(rf.tipo,rf.prod);return {p:p||0,t:p?'Precio normal de la ruta '+(rf.tipo==='F'?'(cliente final)':'(por mayor)'):'La ruta no tiene precio: escríbelo.'}}
+const rfEnv=()=>+(preRuta((D.rutas.find(r=>r.id===renId)||{}).ruta)['e'+rf.prod]||0);
 function vRen(){
  if(!renDia)renDia=hoyL();
  if(!renId){const L=D.rutas.filter(x=>x.fecha===renDia).slice().reverse();
-  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Saca la cuenta con el repartidor <b>frente a frente</b>. La app ya tiene todo lo que él registró en su celular: tú le preguntas cada punto, comparas con lo que te entrega y lo marcas como <b>conforme</b>. Al final bajas la rendición en PDF y marcas la cuenta como recibida.</p></div><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"></div></div>
-  ${L.length?`<div class="rn-l">${L.map(x=>{const g=renLee(x.id),n=Object.values(g.ok||{}).filter(Boolean).length;return `<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.ruta)}</b><div class="mut">${esc(x.repartidor)}${x.placa?' · '+esc(x.placa):''}</div></div><div class="rn-st">${x.cierre?`<span class="tag f">Cerró ${esc(String(x.cierre).slice(-5))}</span>`:'<span class="tag w">Aún en ruta</span>'}${x.cuenta?'<span class="tag f">Cuenta recibida</span>':n?`<span class="tag u">${n} de 7 conformes</span>`:''}<span class="mut">${x.vendidos?x.vendidos+' bal. · '+sol(x.total):''}</span></div><span class="btn p" style="pointer-events:none">Rendir cuenta</span></button>`}).join('')}</div>`:`<div class="card empty">No hay rutas el ${fP(renDia)}.</div>`}`}
- const x=D.rutas.find(r=>r.id===renId);
- const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><button class="btn" id="rnV">← Todas las rutas</button></div><div class="row" style="gap:8px">${renR?'<button class="btn" id="rnP">Rendición en PDF</button>':''}<button class="btn" id="rnA">Actualizar</button></div></div>
-  <h2 style="margin:12px 0 0">${esc(x?x.ruta:'Ruta')} · ${x?fP(x.fecha):''}</h2><div class="mut">${x?esc(x.repartidor)+(x.placa?' · '+esc(x.placa):'')+' · '+(x.cierre?'cerró '+esc(String(x.cierre).slice(-5)):'aún en ruta: lo que no tenga señal todavía no llega'):''}</div></div>`;
- if(!renR)return cab+`<div class="card empty">${renCarg?'Cargando todas sus ventas…':'No se pudo cargar. Toca Actualizar.'}</div>`;
- const {C}=renR,g=renLee(renId),S=renStats(C),e=g.e||{},s=sol,ok=k=>!!(g.ok||{})[k];
- const ent=num(e.dinero),dif=Math.round((ent-C.entregar)*100)/100,v20=Math.round(num(e.v20)),v43=Math.round(num(e.v43)),vEsp=C.vales;
- const paso=(k,n,preg,cuerpo,res)=>`<div class="card rn-p${ok(k)?' ok':''}" id="rp-${k}"><div class="rn-h"><span class="rn-n">${ok(k)?'✓':n}</span><div style="flex:1"><div class="rn-q">${preg}</div>${res?`<div class="rn-r">${res}</div>`:''}</div><button class="btn ${ok(k)?'':'ok'}" data-rk="${k}">${ok(k)?'Quitar conforme':'Conforme'}</button></div><div class="rn-b">${cuerpo}</div></div>`;
- const tab=(A,cols)=>A.length?`<div class="wrap"><table class="cqc"><thead><tr>${cols.map(c=>`<th${c[2]?' class="r"':''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${A.map(x=>`<tr>${cols.map(c=>`<td${c[2]?' class="r"':''}>${c[1](x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
- const fise=x=>x.conFise?`<span class="good">Sí · ${x.vales} vale${x.vales===1?'':'s'}</span>`:'<span class="mut">No</span>';
- const pre=x=>Object.keys(x.precios).map(p=>s(+p)).join(' / ');
- const nCnt=(o,txt)=>`<div class="rn-k"><div><span>${txt}</span><b>${o.n}</b></div><div><span>Balones</span><b>${o.bal}</b></div><div><span>Con DNI</span><b>${o.conDni}</b></div><div><span>Sin DNI</span><b>${o.sinDni}</b></div><div><span>Con FISE</span><b>${o.conF}</b></div><div><span>Sin FISE</span><b>${o.sinF}</b></div><div><span>Importe gas</span><b>${s(o.tot)}</b></div></div>`;
- const cmp=x&&x.cierre?ctaCmp(x,C):null;
- const nOk=['din','dif','tie','fin','fis','com','otr'].filter(ok).length;
- return cab+`${cmp?`<div class="card" style="padding:12px 16px;background:${cmp.ok?'light-dark(#E4F4E9,#0f2e1b)':'light-dark(#FDE4E1,#3d1714)'};color:${cmp.ok?'var(--ok,#1E6B3A)':'#B42318'};font-weight:700">${cmp.ok?'✓ Lo que llegó a la hoja cuadra con lo que el repartidor reportó en su celular.':'⚠ No cuadra con el celular: '+esc(cmp.dif.join(' · '))+'. Puede que algo del celular aún no llegue (sin señal): pídele que abra la app con señal y toca Actualizar.'}</div>`:''}
- <div class="card"><div class="rn-k"><div><span>Balones vendidos</span><b>${C.t.cant}</b></div><div><span>Venta total</span><b>${s(C.t.total)}</b></div><div><span>Clientes atendidos</span><b>${S.sTodo.n}</b></div><div><span>Debe entregar en efectivo</span><b>${s(C.entregar)}</b></div><div><span>Conformes</span><b>${nOk} de 7</b></div></div></div>
- ${paso('din',1,'¿Cuánto dinero traes?',`<div class="g2" style="align-items:end"><div><label class="lbl" for="rnD">Dinero que entrega (contado en la mano)</label><input class="inp" id="rnD" inputmode="decimal" value="${esc(e.dinero||'')}" placeholder="S/ 0.00" style="font-size:22px;font-weight:800"></div>
-   <div id="rnDr" class="rn-dr ${e.dinero===undefined||e.dinero===''?'':Math.abs(dif)<0.005?'good':'bad'}">${e.dinero===undefined||e.dinero===''?'Escribe lo que entrega para comparar.':Math.abs(dif)<0.005?'✓ Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))}</div></div>
-   <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Ver de dónde sale ${s(C.entregar)}</summary><table class="cqc" style="margin-top:6px"><tbody>${CQC.cadena(C).map(([k,v,b])=>`<tr${b?' class="b"':''}><td>${esc(k)}</td><td class="r">${esc(v)}</td></tr>`).join('')}</tbody></table></details>`,
-   `Según la app debe traer <b>${s(C.entregar)}</b> en efectivo${C.fpend?` (y ${s(C.fpend)} de fiado que no cobró: para caja ${s(C.caja)})`:''}.`)}
- ${paso('dif',2,'¿A qué tiendas con precio diferenciado atendiste y cuántos balones pidió cada una?',S.dif.length?tab(S.dif,[['Tienda o distribuidor',x=>`<b>${esc(x.cliente)}</b><br>${S.P(x)}`],['Balones',x=>x.cant,1],['Precio',pre,1],['Importe gas',x=>s(x.total),1],['FISE',fise],['Completo',x=>x.fv?x.fv:'—',1]])+`<p class="mut" style="margin:8px 0 0">${S.sDif.n} cliente${S.sDif.n===1?'':'s'} · ${S.sDif.bal} balones · ${s(S.sDif.tot)} · ${S.sDif.conDni} con DNI, ${S.sDif.sinDni} sin DNI</p>`:'<div class="mut">No atendió a tiendas ni distribuidores con precio diferenciado.</div>',
-   S.dif.length?`Atendió a <b>${S.sDif.n}</b> con precio diferenciado: <b>${S.sDif.bal}</b> balones.`:'Ninguna.')}
- ${paso('tie',3,'¿A cuántas tiendas vendiste a precio normal?',nCnt(S.sTn,'Tiendas')+tab(S.tn,[['Tienda',x=>`<b>${esc(x.cliente)}</b><br>${S.P(x)}`],['Balones',x=>x.cant,1],['Precio',pre,1],['Importe gas',x=>s(x.total),1],['FISE',fise],['Completo',x=>x.fv?x.fv:'—',1]]),
-   `<b>${S.sTn.n}</b> tienda${S.sTn.n===1?'':'s'} a precio normal: <b>${S.sTn.bal}</b> balones.`)}
- ${paso('fin',4,'¿A cuántos clientes finales atendiste?',nCnt(S.sFin,'Clientes finales')+(S.fin.filter(x=>x.dni).length?`<p class="mut" style="margin:10px 0 4px">Clientes finales con DNI:</p>`+tab(S.fin.filter(x=>x.dni),[['Cliente',x=>`<b>${esc(x.cliente)}</b><br>${S.P(x)}`],['Balones',x=>x.cant,1],['Importe gas',x=>s(x.total),1],['FISE',fise]]):''),
-   `<b>${S.sFin.n}</b> cliente${S.sFin.n===1?'':'s'} final${S.sFin.n===1?'':'es'}: <b>${S.sFin.bal}</b> balones (${S.sFin.conDni} con DNI, ${S.sFin.sinDni} sin DNI).`)}
- ${paso('fis',5,'¿Cuántos vales FISE traes?',`<div class="rn-k"><div><span>Clientes con FISE</span><b>${S.sTodo.conF}</b></div><div><span>Balones con FISE</span><b>${S.sTodo.balF}</b></div><div><span>Clientes sin FISE</span><b>${S.sTodo.sinF}</b></div><div><span>Vales de S/ 20</span><b>${vEsp.n20}</b></div><div><span>Vales de S/ 43</span><b>${vEsp.n43}</b></div>${vEsp.fav?`<div><span>Dejados a favor</span><b>${vEsp.fav}</b></div>`:''}<div><span>Valen</span><b>${s(vEsp.soles)}</b></div></div>
-   <div class="g3" style="margin-top:10px;align-items:end"><div><label class="lbl" for="rn20">Vales de S/ 20 que entrega</label><input class="inp" id="rn20" inputmode="numeric" value="${esc(e.v20||'')}" placeholder="0"></div><div><label class="lbl" for="rn43">Vales de S/ 43 que entrega</label><input class="inp" id="rn43" inputmode="numeric" value="${esc(e.v43||'')}" placeholder="0"></div><div id="rnVr" class="rn-dr"></div></div>`,
-   `Debe entregar <b>${vEsp.n20+vEsp.n43+vEsp.fav}</b> vale${vEsp.n20+vEsp.n43+vEsp.fav===1?'':'s'} FISE (${s(vEsp.soles)}).`)}
- ${paso('com',6,'¿Vendiste balón completo (gas + balón vacío)?',S.comp.length?tab(S.comp,[['Cliente',x=>`<b>${esc(x.cliente)}</b><br>${S.P(x)}`],['Balones completos',x=>x.fv,1],['Balón vacío',x=>s(x.fv?x.env/x.fv:0),1],['Importe del vacío',x=>s(x.env),1]])+`<p class="mut" style="margin:8px 0 0">El gas de estos balones ya está en los pasos 2 a 4; aquí va solo el balón vacío, una sola vez. No devuelve vacío por estos balones.</p>`:'<div class="mut">No vendió balones completos.</div>',
-   C.t.fv?`<b>${C.t.fv}</b> balón${C.t.fv===1?'':'es'} completo${C.t.fv===1?'':'s'}: <b>${s(C.t.env)}</b> por los balones vacíos.`:'Ninguno.')}
- ${paso('otr',7,'Yape, fiados y gastos',`<table class="cqc"><tbody>
-   <tr><td>Yape / Plin (revisa en su celular)</td><td class="r"><b>${s(C.yapeTot)}</b></td></tr>
-   <tr><td>Fiado del día</td><td class="r">${s(C.t.fiado)}</td></tr><tr><td>Fiado que cobró</td><td class="r">${s(C.c.monto)}</td></tr>
-   ${C.fpend?`<tr><td class="bad">Fiado sin cobrar (lo pone el repartidor)</td><td class="r bad">${s(C.fpend)}</td></tr>`:''}
-   <tr><td>Gastos de ruta</td><td class="r">${s(C.gasto)}</td></tr>${(renR.r.ev||[]).filter(z=>z.t==='gasto'&&!z.anulada).map(z=>`<tr><td class="mut" style="padding-left:18px">${esc(z.tipo)}${z.nota?' · '+esc(z.nota):''} · ${esc(z.hora)}</td><td class="r mut">${s(z.monto)}</td></tr>`).join('')}
-   <tr><td>Sencillo para vueltos que se llevó</td><td class="r">${s(C.vuelto)}</td></tr></tbody></table>`,
-   `Yape ${s(C.yapeTot)} · gastos ${s(C.gasto)}${C.fpend?' · <span class="bad">fiado sin cobrar '+s(C.fpend)+'</span>':''}`)}
- <div class="card"><h3 style="margin-top:0">Los pasos suman la venta total (sin repetir montos)</h3><table class="cqc"><tbody>
-   <tr><td>2. Tiendas y distribuidores con precio diferenciado (gas)</td><td class="r">${s(S.sDif.tot)}</td></tr>
-   <tr><td>3. Tiendas a precio normal (gas)</td><td class="r">${s(S.sTn.tot)}</td></tr>
-   <tr><td>4. Clientes finales (gas)</td><td class="r">${s(S.sFin.tot)}</td></tr>
-   ${C.t.env?`<tr><td>6. Balones vacíos (balón completo)</td><td class="r">${s(C.t.env)}</td></tr>`:''}
-   <tr class="b"><td>Venta total</td><td class="r">${s(S.sDif.tot+S.sTn.tot+S.sFin.tot+C.t.env)}</td></tr></tbody></table>${Math.abs(S.sDif.tot+S.sTn.tot+S.sFin.tot+C.t.env-C.t.total)>0.005?`<p class="bad">No suma la venta total (${s(C.t.total)}): revisa.</p>`:''}</div>
- <div class="card"><h3 style="margin-top:0">Cuenta por precio</h3>${CQC.html(C,{sinTitulos:1})}</div>
- <div class="card rn-fin"><h3 style="margin-top:0">Resultado</h3><table class="cqc"><tbody>
-   <tr><td>Debe entregar en efectivo</td><td class="r"><b>${s(C.entregar)}</b></td></tr>
-   <tr><td>Entregó</td><td class="r"><b>${e.dinero===undefined||e.dinero===''?'—':s(ent)}</b></td></tr>
-   <tr class="b"><td>Diferencia</td><td class="r ${e.dinero===undefined||e.dinero===''?'':Math.abs(dif)<0.005?'good':'bad'}">${e.dinero===undefined||e.dinero===''?'—':Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))}</td></tr>
-   <tr><td>Vales FISE</td><td class="r" style="white-space:normal">${e.v20===undefined&&e.v43===undefined?'—':`${v20} de S/ 20 y ${v43} de S/ 43 (deben ser ${vEsp.n20} y ${vEsp.n43})`}</td></tr>
-   <tr><td>Puntos conformes</td><td class="r"><b>${nOk} de 7</b></td></tr></tbody></table>
-   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnP2">Rendición en PDF</button>${x&&x.cuenta?`<span class="tag f">Cuenta recibida${x.cuentaPor?' por '+esc(x.cuentaPor):''}</span>`:`<button class="btn ok" id="rnR">Cuenta recibida</button>`}</div></div>`}
-async function renCargar(){const id=renId;renCarg=true;renR=null;render();
- const j=await CQ.get({accion:'cuentaRuta',id,token:ses.token});renCarg=false;if(renId!==id)return;
- if(!j||!j.ruta){toast(j&&j.error==='sesion'?'Vuelve a entrar':'No se pudo cargar');render();return}
- if(j.precios)D.precios=Object.assign({},j.precios,D.precios);
- renR={r:j.ruta,C:CQV.cuenta(j.ruta)};render()}
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Elige la ruta y <b>anota venta por venta</b> lo que el repartidor te dicta o te muestra, como en Depósito. La app suma todo y te dice cuánto efectivo y cuántos vales debe entregar, y lo compara con lo que registró en su celular. <b>Esto no registra ventas</b>: solo es la cuenta.</p></div><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"></div></div>
+  ${L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.ruta)}</b><div class="mut">${esc(x.repartidor)}${x.placa?' · '+esc(x.placa):''}</div></div><div class="rn-st">${x.cierre?`<span class="tag f">Cerró ${esc(String(x.cierre).slice(-5))}</span>`:'<span class="tag w">Aún en ruta</span>'}${x.cuenta?'<span class="tag f">Cuenta recibida</span>':''}<span class="mut">${x.vendidos?'Celular: '+x.vendidos+' bal. · '+sol(x.total):''}</span></div><span class="btn p" style="pointer-events:none">Rendir cuenta</span></button>`).join('')}</div>`:`<div class="card empty">No hay rutas el ${fP(renDia)}.</div>`}`}
+ const x=D.rutas.find(r=>r.id===renId)||{};
+ const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rutas</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button>':''}</div></div>
+  <h2 style="margin:12px 0 0">${esc(x.ruta||'Ruta')} · ${fP(x.fecha||hoyL())}</h2><div class="mut">${esc(x.repartidor||'')}${x.placa?' · '+esc(x.placa):''} · ${x.cierre?'cerró '+esc(String(x.cierre).slice(-5)):'aún en ruta'}</div></div>`;
+ if(!renD)return cab+`<div class="card empty">${renCarg?'Cargando…':'No se pudo cargar. Vuelve a entrar a la ruta.'}</div>`;
+ if(!rf)rf=renNuevo();
+ if(!rf.pMan){const p=rfPrecio().p;rf.precio=p?String(p):''}
+ if(!rf.eMan){const e=rfEnv();rf.penv=e?String(e):''}
+ const s=sol,C=renCuenta(),S=renStats(C),seg=(k,v,t)=>`<button data-rk="${k}" data-rv="${v}" aria-pressed="${rf[k]===v}">${t}</button>`;
+ const L=renD.lin,ent=num(renD.dinero),hayD=String(renD.dinero||'')!=='',dif=Math.round((ent-C.entregar)*100)/100;
+ const form=`<div class="card rn-ed" id="rnForm"><h3 style="margin-top:0">${rf.edit?'Corregir venta anotada':'Anotar venta'} <span class="mut" style="font-weight:400;font-size:14px">· lo que te dicta el repartidor</span></h3>
+  <span class="lbl">¿A quién vendió?</span><div class="seg">${seg('tipo','F','Cliente final')}${seg('tipo','T','Tienda')}${seg('tipo','D','Distribuidor')}</div>
+  <div class="g2"><div><label class="lbl" for="rfDni">DNI o RUC (si no tiene, déjalo vacío)</label><input class="inp" id="rfDni" inputmode="numeric" maxlength="11" autocomplete="off" value="${esc(rf.dni)}"><div id="rfNom" class="mut" style="margin-top:4px;min-height:20px"></div></div>
+  <div><label class="lbl" for="rfCli">Nombre ${rf.tipo==='F'?'(opcional)':'de la tienda'}</label><input class="inp" id="rfCli" maxlength="80" value="${esc(rf.cli)}" autocomplete="off"></div></div>
+  <span class="lbl">Balón</span><div class="seg">${seg('prod','10','10 kg')}${seg('prod','5','5 kg')}${seg('prod','45','45 kg')}</div>
+  <div class="g2"><div><label class="lbl" for="rfCant">Cantidad</label><input class="inp" id="rfCant" inputmode="numeric" value="${esc(rf.cant)}"></div><div><label class="lbl" for="rfPre">Precio por balón (S/)</label><input class="inp" id="rfPre" inputmode="decimal" value="${esc(rf.precio)}"></div></div>
+  <div id="rfPh" class="mut" style="margin-top:4px"></div>
+  <div class="g2"><div><label class="lbl" for="rfFv">Balón completo <span class="mut" style="font-weight:400">(cuántos se llevaron también el balón)</span></label><input class="inp" id="rfFv" inputmode="numeric" value="${esc(rf.fv)}" placeholder="0"></div><div><label class="lbl" for="rfEnv">Precio del balón vacío (S/)</label><input class="inp" id="rfEnv" inputmode="decimal" value="${esc(rf.penv)}" placeholder="0"></div></div>
+  <div class="g3"><div><label class="lbl" for="rf20">Vales de S/ 20</label><input class="inp" id="rf20" inputmode="numeric" value="${esc(rf.f20)}" placeholder="0"></div><div><label class="lbl" for="rf43">Vales de S/ 43</label><input class="inp" id="rf43" inputmode="numeric" value="${esc(rf.f43)}" placeholder="0"></div><div><label class="lbl" for="rfY">Yape S/</label><input class="inp" id="rfY" inputmode="decimal" value="${esc(rf.yape)}" placeholder="0"></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:14px;padding:12px;border-radius:12px;background:var(--soft)"><div><div class="mut">Total</div><b id="rfTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">En efectivo</div><b id="rfEf" style="font-size:28px"></b></div></div>
+  <div id="rfErr" class="bad" style="margin-top:6px;min-height:22px"></div>
+  <div class="row" style="gap:8px">${rf.edit?'<button class="btn" id="rfNo">Cancelar</button>':''}<button class="btn p" id="rfOk" style="flex:1;min-height:52px;font-size:17px">${rf.edit?'Guardar cambio':'Agregar a la cuenta'}</button></div></div>`;
+ const fila=(l,i)=>{const v=renLin(l);return `<tr><td class="mut">${i+1}</td><td><b>${esc(l.cli||{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[l.tipo])}</b><div class="mut">${{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[l.tipo]} · ${l.dni?'DNI/RUC '+esc(l.dni):'<span class="tag w" style="font-size:11px">SIN DNI</span>'}</div></td><td>${v.cant} de ${esc(l.prod)} kg</td><td class="r">${s(v.precio)}</td><td class="r">${v.fv?v.fv+' × '+s(v.penv):'—'}</td><td class="r">${v.f20+v.f43?(v.f20?v.f20+' de 20':'')+(v.f20&&v.f43?' · ':'')+(v.f43?v.f43+' de 43':''):'—'}</td><td class="r">${v.yape?s(v.yape):'—'}</td><td class="r"><b>${s(v.total)}</b></td><td class="r">${s(v.ef)}</td><td class="r" style="white-space:nowrap"><button class="btn" data-re="${i}" style="min-height:36px;padding:4px 10px">Editar</button> <button class="btn no" data-rx="${i}" style="min-height:36px;padding:4px 10px">Quitar</button></td></tr>`};
+ const lista=`<div class="card wrap"><h3 style="margin-top:0">Ventas anotadas · ${L.length}</h3>${L.length?`<table><thead><tr><th>#</th><th>Cliente</th><th>Balón</th><th class="r">Precio</th><th class="r">Completo</th><th class="r">Vales FISE</th><th class="r">Yape</th><th class="r">Total</th><th class="r">Efectivo</th><th></th></tr></thead><tbody>${L.map(fila).join('')}</tbody></table>`:'<div class="empty">Todavía no anotas ventas. Pídele al repartidor que te dicte la primera.</div>'}</div>`;
+ const k=(t,v,n)=>`<div><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
+ const resumen=`<div class="card"><h3 style="margin-top:0">Lo que dijo el repartidor</h3><div class="rn-k">
+   ${k('Tiendas con precio diferenciado',S.sDif.n,S.sDif.bal+' bal. · '+S.sDif.conDni+' con DNI, '+S.sDif.sinDni+' sin DNI')}
+   ${k('Tiendas a precio normal',S.sTn.n,S.sTn.bal+' bal. · '+S.sTn.conDni+' con DNI, '+S.sTn.sinDni+' sin DNI')}
+   ${k('Clientes finales',S.sFin.n,S.sFin.bal+' bal. · '+S.sFin.conDni+' con DNI, '+S.sFin.sinDni+' sin DNI')}
+   ${k('Con FISE',S.sTodo.conF,S.sTodo.balF+' balones')}${k('Sin FISE',S.sTodo.sinF,'')}
+   ${k('Balón completo',C.t.fv,C.t.env?s(C.t.env)+' por los vacíos':'')}${k('Balones vendidos',C.t.cant,'')}${k('Venta total',s(C.t.total),'')}</div>
+   ${S.dif.length?`<p class="mut" style="margin:12px 0 4px">Tiendas con precio diferenciado:</p><div class="wrap"><table class="cqc"><thead><tr><th>Tienda o distribuidor</th><th class="r">Balones</th><th class="r">Precio</th><th class="r">Importe gas</th><th>FISE</th></tr></thead><tbody>${S.dif.map(z=>`<tr><td><b>${esc(z.cliente)}</b><br>${S.P(z)}</td><td class="r">${z.cant}</td><td class="r">${Object.keys(z.precios).map(p=>s(+p)).join(' / ')}</td><td class="r">${s(z.total)}</td><td>${z.conFise?'Sí ('+z.vales+')':'No'}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`;
+ const G=renD.gastos||[];
+ const datos=`<div class="card rn-ed"><h3 style="margin-top:0">Sencillo y gastos de la ruta</h3>
+  <label class="lbl" for="rnVu" style="margin-top:0">Sencillo que se llevó para vueltos (S/)</label><input class="inp" id="rnVu" inputmode="decimal" value="${esc(renD.vuelto)}" placeholder="0" style="max-width:220px">
+  <span class="lbl">Gasto que reporta el repartidor</span><div class="row" style="gap:6px">${TGAS_R.map(t=>`<button class="chipf" data-rgt="${esc(t)}" aria-pressed="${rg.tipo===t}">${esc(t)}</button>`).join('')}</div>
+  <div class="g3" style="align-items:end"><div><label class="lbl" for="rgM">Monto S/</label><input class="inp" id="rgM" inputmode="decimal" value="${esc(rg.monto)}" placeholder="0.00"></div><div><label class="lbl" for="rgN">Detalle (opcional)</label><input class="inp" id="rgN" maxlength="80" value="${esc(rg.nota)}" placeholder="Ej.: menú en Pallpata"></div><div><button class="btn p" id="rgOk" style="width:100%;min-height:46px">Agregar gasto</button></div></div>
+  ${G.length?`<table class="cqc" style="margin-top:10px"><tbody>${G.map((g,i)=>`<tr><td>${esc(g.tipo)}${g.nota?' · <span class="mut">'+esc(g.nota)+'</span>':''}</td><td class="r">${sol(num(g.monto))}</td><td class="r" style="width:1%"><button class="btn no" data-rgx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}<tr class="b"><td>Total de gastos (se resta de lo que entrega)</td><td class="r">${sol(renGasto())}</td><td></td></tr></tbody></table>`:'<p class="mut" style="margin:10px 0 0">Sin gastos reportados.</p>'}</div>`;
+ const cuenta=`<div class="card"><h3 style="margin-top:0">Cuenta</h3>${CQC.html(C)}</div>`;
+ const vEsp=C.vales,v20=Math.round(num(renD.v20)),v43=Math.round(num(renD.v43)),hayV=String(renD.v20||'')!==''||String(renD.v43||'')!=='';
+ const res=`<div class="card rn-ed rn-fin"><h3 style="margin-top:0">Lo que entrega</h3>
+  <div class="g3" style="align-items:end"><div><label class="lbl" for="rnD">Dinero que entrega (contado)</label><input class="inp" id="rnD" inputmode="decimal" value="${esc(renD.dinero)}" placeholder="S/ 0.00" style="font-size:22px;font-weight:800"></div><div><label class="lbl" for="rn20">Vales de S/ 20 que entrega</label><input class="inp" id="rn20" inputmode="numeric" value="${esc(renD.v20)}" placeholder="0"></div><div><label class="lbl" for="rn43">Vales de S/ 43 que entrega</label><input class="inp" id="rn43" inputmode="numeric" value="${esc(renD.v43)}" placeholder="0"></div></div>
+  <table class="cqc" style="margin-top:12px"><tbody>
+   <tr class="b"><td>Debe entregar en efectivo</td><td class="r">${s(C.entregar)}</td></tr>
+   <tr><td>Entregó</td><td class="r">${hayD?s(ent):'—'}</td></tr>
+   <tr class="b"><td>Diferencia</td><td class="r ${!hayD?'':Math.abs(dif)<0.005?'good':'bad'}" id="rnDif">${!hayD?'—':Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))}</td></tr>
+   <tr><td>Vales FISE que debe entregar</td><td class="r" style="white-space:normal">${vEsp.n20} de S/ 20 · ${vEsp.n43} de S/ 43 = ${s(vEsp.soles)}</td></tr>
+   <tr><td>Vales que entregó</td><td class="r ${!hayV?'':v20===vEsp.n20&&v43===vEsp.n43?'good':'bad'}" style="white-space:normal">${hayV?v20+' de S/ 20 · '+v43+' de S/ 43'+(v20===vEsp.n20&&v43===vEsp.n43?' · cuadran':' · no cuadran'):'—'}</td></tr>
+   <tr><td>Yape / Plin (revisa en su celular)</td><td class="r">${s(C.yapeTot)} <label style="margin-left:8px;font-weight:600"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado</label></td></tr></tbody></table>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnP2">Rendición en PDF</button>${x.cuenta?`<span class="tag f">Cuenta recibida${x.cuentaPor?' por '+esc(x.cuentaPor):''}</span>`:`<button class="btn ok" id="rnR">Cuenta recibida</button>`}</div></div>`;
+ return cab+`<div class="rn-g"><div>${form}${datos}</div><div>${res}</div></div>`+lista+resumen+cuenta+renCmpHtml(C);
+}
+/* comparación con lo que llegó del celular del repartidor */
+function renCmp(C){if(!renR)return null;const A=renR.C,eq=(a,b)=>Math.abs((+a||0)-(+b||0))<0.01;
+ const F=[['Balones vendidos',C.t.cant,A.t.cant],['Venta total',C.t.total,A.t.total,1],['Efectivo cobrado (ventas y fiados cobrados)',C.t.ef+C.c.cobEf,A.t.ef+A.c.cobEf,1],['Gastos de ruta',C.gasto,A.gasto,1],['Vales FISE de S/ 20',C.vales.n20,A.vales.n20],['Vales FISE de S/ 43',C.vales.n43,A.vales.n43],['Yape / Plin',C.yapeTot,A.yapeTot,1],['Balones completos',C.t.fv,A.t.fv],['Debe entregar en efectivo',C.entregar,A.entregar,1]].map(f=>[...f.slice(0,3),eq(f[1],f[2]),f[3]]);
+ const key=z=>z.tipo==='F'&&!z.dni?'F|SIN DNI':z.tipo+'|'+(z.dni||String(z.cliente||'').trim().toUpperCase()),agg=L=>{const m={};for(const z of L){const k=key(z),o=m[k]=m[k]||{n:z.tipo==='F'&&!z.dni?'Clientes finales sin DNI':z.cliente+(z.dni?' ('+z.dni+')':''),c:0,t:0};o.c+=z.cant;o.t+=z.total}return m};
+ const a=agg(C.clientes),b=agg(A.clientes),cl=[...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[(a[k]||b[k]).n,a[k]?a[k].c:0,b[k]?b[k].c:0,a[k]?a[k].t:0,b[k]?b[k].t:0]).filter(r=>r[1]!==r[2]||Math.abs(r[3]-r[4])>0.005);
+ return {F,cl,ok:F.every(f=>f[3])&&!cl.length}}
+function renCmpHtml(C){const m=renCmp(C);if(!m)return '';const v=(x,d)=>d?sol(x):x;
+ return `<div class="card"><h3 style="margin-top:0">Comparación con lo que registró en su celular</h3>${!renR.C.t.cant&&!renR.C.c.monto?'<p class="mut">Del celular no llegó ninguna venta de esta ruta (o aún no tiene señal).</p>':''}
+  <div class="dif" style="padding:10px 14px;border-radius:12px;margin:0 0 10px;font-weight:700;background:${m.ok?'light-dark(#E4F4E9,#0f2e1b)':'light-dark(#FDE4E1,#3d1714)'};color:${m.ok?'#1E6B3A':'#B42318'}">${m.ok?'✓ Lo que anotaste cuadra con lo que registró en su celular.':'⚠ Hay diferencias con lo que registró en su celular: revísalas con el repartidor.'}</div>
+  <div class="wrap"><table class="cqc"><thead><tr><th>Dato</th><th class="r">Anotado</th><th class="r">Celular</th><th></th></tr></thead><tbody>${m.F.map(f=>`<tr><td>${f[0]}</td><td class="r">${v(f[1],f[4])}</td><td class="r">${v(f[2],f[4])}</td><td class="r ${f[3]?'good':'bad'}">${f[3]?'cuadra':'revisar'}</td></tr>`).join('')}</tbody></table></div>
+  ${m.cl.length?`<p class="mut" style="margin:12px 0 4px">Clientes que no coinciden:</p><div class="wrap"><table class="cqc"><thead><tr><th>Cliente</th><th class="r">Anotado</th><th class="r">Celular</th></tr></thead><tbody>${m.cl.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]} bal. · ${sol(r[3])}</td><td class="r">${r[2]} bal. · ${sol(r[4])}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
+async function renAbrir(id){renId=id;renR=null;renD=null;rf=null;renCarg=true;renEstado='';scrollTo(0,0);render();
+ const x=D.rutas.find(r=>r.id===id)||{};
+ const [a,b]=await Promise.all([CQ.get({accion:'cuentaRuta',id,token:ses.token}),CQ.get({accion:'rendLeer',id,token:ses.token})]);
+ renCarg=false;if(renId!==id)return;
+ if(a&&a.precios)D.precios=Object.assign({},a.precios,D.precios);
+ if(a&&a.ruta)renR={r:a.ruta,C:CQV.cuenta(a.ruta)};
+ let loc=null;try{loc=JSON.parse(localStorage.getItem('coquito_rend_'+id))}catch(e){}
+ if(b&&b.datos)renD=Object.assign(renVacio(),b.datos);else if(loc)renD=Object.assign(renVacio(),loc);
+ else{renD=renVacio(a&&a.ruta?a.ruta:x);if(renR)renD.gastos=(renR.r.ev||[]).filter(z=>z.t==='gasto'&&!z.anulada).map(z=>({id:z.id,tipo:z.tipo,monto:z.monto,nota:z.nota||''}))}
+ if(!Array.isArray(renD.gastos))renD.gastos=[];if(renD.gasto&&!renD.gastos.length){renD.gastos=[{id:'g0',tipo:'Otro',monto:num(renD.gasto),nota:renD.gastoTxt||''}]}delete renD.gasto;delete renD.gastoTxt;
+ if(!b)renEstado='Sin conexión: se guarda en esta computadora';else if(b.por)renEstado='Guardado por '+b.por;
+ render()}
+function renGuardar(){const id=renId,x=D.rutas.find(r=>r.id===id)||{};try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
+ renEstado='Guardando…';const st=$('#rnSt');if(st)st.textContent=renEstado;clearTimeout(renTimer);
+ renTimer=setTimeout(async()=>{const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD});if(renId!==id)return;renEstado=ok?'Guardado':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado},700)}
+function rfCuenta(){const v=renLin({...rf,id:'x'});return v}
+function rfUpd(){const c=dniOk(rf.dni)?dirCli(rf.dni):null,n=$('#rfNom');
+ n.innerHTML=!rf.dni?'':!dniOk(rf.dni)?'El DNI tiene 8 números (RUC 11).':c?`<b>${esc(c.nombre)}</b>${c.clase&&c.clase!=='general'?' · '+esc(c.clase):''}`:'No está en Clientes: escribe el nombre.';
+ if(!rf.pMan){const p=rfPrecio().p;rf.precio=p?String(p):'';const i=$('#rfPre');if(document.activeElement!==i)i.value=rf.precio}
+ $('#rfPh').textContent=rf.pMan?'Precio escrito a mano para esta venta.':rfPrecio().t;
+ const v=rfCuenta();$('#rfTot').textContent=sol(v.total);$('#rfEf').textContent=sol(Math.max(0,v.ef));$('#rfErr').textContent=v.ef<0?'Los vales y Yape pasan el total: revisa.':''}
 function bRen(){
  const f=$('#rnF');if(f)f.onchange=()=>{renDia=f.value||hoyL();render()};
- document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{renId=b.dataset.rn;scrollTo(0,0);renCargar()});
+ document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>renAbrir(b.dataset.rn));
  if(!renId)return;
- $('#rnV').onclick=()=>{renId='';renR=null;render()};$('#rnA').onclick=renCargar;
- if(!renR)return;
- const g=renLee(renId);g.ok=g.ok||{};g.e=g.e||{};const C=renR.C;
- document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;g.ok[k]=!g.ok[k];renGuarda(renId,g);const y=scrollY;render();scrollTo(0,y)});
- const dI=$('#rnD');dI.oninput=()=>{g.e.dinero=dI.value.replace(/[^\d.,]/g,'');renGuarda(renId,g);const r=$('#rnDr'),v=num(g.e.dinero),df=Math.round((v-C.entregar)*100)/100;
-  if(g.e.dinero===''){r.className='rn-dr';r.textContent='Escribe lo que entrega para comparar.'}else{r.className='rn-dr '+(Math.abs(df)<0.005?'good':'bad');r.textContent=Math.abs(df)<0.005?'✓ Cuadra':(df<0?'Falta ':'Sobra ')+sol(Math.abs(df))}};
- dI.onchange=()=>{const y=scrollY;render();scrollTo(0,y)};
- const vr=()=>{const a=$('#rnVr'),n20=Math.round(num(g.e.v20)),n43=Math.round(num(g.e.v43));if((g.e.v20||'')===''&&(g.e.v43||'')===''){a.className='rn-dr';a.textContent='';return}
-  const okV=n20===C.vales.n20&&n43===C.vales.n43;a.className='rn-dr '+(okV?'good':'bad');a.textContent=okV?'✓ Cuadran los vales':'Deben ser '+C.vales.n20+' de S/ 20 y '+C.vales.n43+' de S/ 43'};
- for(const [id,k] of [['#rn20','v20'],['#rn43','v43']]){const i=$(id);i.oninput=()=>{i.value=i.value.replace(/\D/g,'');g.e[k]=i.value;renGuarda(renId,g);vr()};i.onchange=()=>{const y=scrollY;render();scrollTo(0,y)}}vr();
+ $('#rnV').onclick=()=>{renId='';renR=null;renD=null;rf=null;render()};
+ if(!renD)return;
+ const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
+ document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{rf[b.dataset.rk]=b.dataset.rv;if(b.dataset.rk==='prod'){rf.pMan=false;rf.eMan=false}if(b.dataset.rk==='tipo')rf.pMan=false;keep()});
+ const bind=(id,k,fn)=>{const i=$(id);i.oninput=()=>{rf[k]=i.value;fn&&fn();rfUpd()}};
+ bind('#rfDni','dni',()=>{rf.dni=rf.dni.replace(/\D/g,'');const c=dniOk(rf.dni)?dirCli(rf.dni):null;if(!c&&rf.cliDir){rf.cli='';rf.cliDir=false;$('#rfCli').value=''}if(c){rf.cli=c.nombre;rf.cliDir=true;$('#rfCli').value=c.nombre;if(c.clase==='tienda'||c.clase==='distribuidor'){const t=c.clase==='tienda'?'T':'D';if(rf.tipo!==t){rf.tipo=t;rf.pMan=false;keep();const x=$('#rfDni');x.focus();x.setSelectionRange(x.value.length,x.value.length)}}}});
+ bind('#rfCli','cli');bind('#rfCant','cant');bind('#rfPre','precio',()=>rf.pMan=true);bind('#rfFv','fv');bind('#rfEnv','penv',()=>rf.eMan=true);bind('#rf20','f20');bind('#rf43','f43');bind('#rfY','yape');
+ rfUpd();
+ if($('#rfNo'))$('#rfNo').onclick=()=>{rf=renNuevo();keep()};
+ $('#rfOk').onclick=()=>{const v=rfCuenta(),e=t=>{$('#rfErr').textContent=t;toast(t)};
+  if(rf.dni&&!dniOk(rf.dni))return e('El DNI tiene 8 números (RUC 11)');
+  if(rf.tipo!=='F'&&!rf.dni&&!String(rf.cli).trim())return e('Escribe el nombre de la tienda o su DNI/RUC');
+  if(!(v.cant>0)||String(v.cant)!==String(num(rf.cant)))return e('Cantidad no válida');
+  if(!(v.precio>0))return e('Falta el precio por balón');
+  if(v.fv<0||v.fv>v.cant)return e('Los balones completos no pueden ser más que la cantidad');
+  if(v.fv>0&&!(v.penv>0))return e('Falta el precio del balón vacío');
+  if(v.ef<0)return e('Los vales y Yape pasan el total');
+  const c=dniOk(rf.dni)?dirCli(rf.dni):null;
+  const l={id:rf.edit||('rl-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),tipo:rf.tipo,dni:dniOk(rf.dni)?rf.dni:'',cli:(c?c.nombre:String(rf.cli).trim()).slice(0,80),prod:rf.prod,cant:v.cant,precio:v.precio,fv:v.fv,penv:v.fv?v.penv:0,f20:v.f20,f43:v.f43,yape:v.yape};
+  const i=renD.lin.findIndex(z=>z.id===l.id);if(i>=0)renD.lin[i]=l;else renD.lin.push(l);
+  const t=rf.tipo;rf=renNuevo();rf.tipo=t==='D'?'T':t;renGuardar();toast(i>=0?'Venta corregida':'Anotada: '+v.cant+' × '+l.prod+' kg · '+sol(v.total));keep();const d=$('#rfDni');if(d)d.focus()};
+ document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const l=renD.lin[+b.dataset.re];rf={...renNuevo(),...Object.fromEntries(Object.entries(l).map(([k,v])=>[k,String(v)])),pMan:true,eMan:true,edit:l.id};if(!l.fv)rf.fv='';if(!l.f20)rf.f20='';if(!l.f43)rf.f43='';if(!l.yape)rf.yape='';render();$('#rnForm').scrollIntoView({behavior:'smooth'})});
+ document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{const l=renD.lin[+b.dataset.rx];preguntar('¿Quitar esta venta anotada?',`${l.cant} de ${l.prod} kg a ${l.cli||'cliente final'}. Solo se quita de esta cuenta (no toca las ventas del celular).`,'Quitar',()=>{renD.lin.splice(+b.dataset.rx,1);renGuardar();keep()})});
+ const bindD=(id,k)=>{const i=$(id);i.oninput=()=>{renD[k]=i.value;renGuardar()};i.onchange=keep};
+ bindD('#rnVu','vuelto');bindD('#rnD','dinero');
+ document.querySelectorAll('[data-rgt]').forEach(b=>b.onclick=()=>{rg.tipo=b.dataset.rgt;rg.monto=$('#rgM').value;rg.nota=$('#rgN').value;keep();$('#rgM').focus()});
+ $('#rgOk').onclick=()=>{const m=Math.round(num($('#rgM').value)*100)/100;if(!(m>0))return toast('Pon el monto del gasto');if(m>5000)return toast('Revisa el monto');
+  renD.gastos.push({id:'rg-'+Date.now().toString(36),tipo:rg.tipo,monto:m,nota:$('#rgN').value.trim().slice(0,80)});rg={tipo:rg.tipo,monto:'',nota:''};renGuardar();toast('Gasto agregado: '+sol(m));keep()};
+ document.querySelectorAll('[data-rgx]').forEach(b=>b.onclick=()=>{renD.gastos.splice(+b.dataset.rgx,1);renGuardar();keep()});bindD('#rn20','v20');bindD('#rn43','v43');
+ $('#rnYo').onchange=()=>{renD.yapeOk=$('#rnYo').checked;renGuardar()};
  for(const id of ['#rnP','#rnP2'])if($(id))$(id).onclick=()=>pdfRen();
  if($('#rnR'))$('#rnR').onclick=async()=>{const b=$('#rnR');b.disabled=true;const ok=await post({accion:'cuenta',id:renId,recibida:true,por:ses.nombre});toast(ok?'Cuenta recibida':'No se pudo guardar');if(ok)await cargar();else b.disabled=false}}
-async function pdfRen(){if(!renR)return;const x=D.rutas.find(r=>r.id===renId)||{},C=renR.C,S=renStats(C),g=renLee(renId),e=g.e||{},s=sol,ok=k=>!!(g.ok||{})[k];
- const ent=num(e.dinero),dif=Math.round((ent-C.entregar)*100)/100,cmp=x.cierre?ctaCmp(x,C):null,hay=e.dinero!==undefined&&e.dinero!=='';
- const d=CQP.nuevo({titulo:'Rendición de cuenta · '+(x.ruta||'')+' · '+fP(x.fecha||hoyL()),sub:[(x.repartidor||'')+(x.placa?' · '+x.placa:'')+(x.cierre?' · cerró '+String(x.cierre).slice(-5):' · aún en ruta')+' · '+quien()]});
- d.kpis([['Balones vendidos',C.t.cant],['Venta total',s(C.t.total)],['Clientes atendidos',S.sTodo.n],['Debe entregar',s(C.entregar),hay?'Entregó '+s(ent):'',1]]);
- if(cmp)d.p(cmp.ok?'Lo que llegó a la hoja cuadra con lo que el repartidor reportó en su celular.':'NO CUADRA con el celular: '+cmp.dif.join(' · ')+'.',cmp.ok?'#1E6B3A':'#B42318',10);
- const marca=k=>ok(k)?'Conforme':'Sin marcar';
- const fz=x=>x.conFise?'Sí ('+x.vales+')':'No',pr=x=>Object.keys(x.precios).map(p=>s(+p)).join(' / '),dn=x=>x.dni||'SIN DNI';
- const cols=[{t:'Cliente',w:2},{t:'DNI/RUC',w:1},{t:'Balones',w:.7,al:'r'},{t:'Precio',w:.9,al:'r'},{t:'Importe gas',w:.9,al:'r'},{t:'FISE',w:.7},{t:'Completo',w:.7,al:'r'}];
- const fila=x=>({c:[x.cliente,dn(x),x.cant,pr(x),s(x.total),fz(x),x.fv||'-']});
- d.h('1. Dinero que trae',marca('din')).kv([['Debe entregar en efectivo (según la app)',s(C.entregar),1],['Entregó (contado en la mano)',hay?s(ent):'-'],['Diferencia',hay?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1],...CQC.cadena(C).map(r=>['   '+r[0],r[1]])]);
- d.h('2. Tiendas con precio diferenciado',marca('dif')+' · '+S.sDif.n+' cliente(s) · '+S.sDif.bal+' bal.').tabla(cols,S.dif.map(fila),{vacio:'No atendió a tiendas ni distribuidores con precio diferenciado.'});
- d.h('3. Tiendas a precio normal',marca('tie')+' · '+S.sTn.n+' tienda(s) · '+S.sTn.bal+' bal.').tabla(cols,S.tn.map(fila),{vacio:'No vendió a tiendas a precio normal.'});
- d.h('4. Clientes finales',marca('fin')).kv([['Clientes finales atendidos',S.sFin.n,1],['Balones',S.sFin.bal],['Con DNI / sin DNI',S.sFin.conDni+' / '+S.sFin.sinDni],['Con FISE / sin FISE',S.sFin.conF+' / '+S.sFin.sinF],['Importe (gas)',s(S.sFin.tot)]]);
- d.h('5. Vales FISE',marca('fis')).kv([['Clientes con FISE / sin FISE (todos)',S.sTodo.conF+' / '+S.sTodo.sinF],['Balones pagados con FISE',S.sTodo.balF],['Vales que debe entregar',C.vales.n20+' de S/ 20 · '+C.vales.n43+' de S/ 43'+(C.vales.fav?' · '+C.vales.fav+' a favor':'')+' = '+s(C.vales.soles),1],['Vales que entregó',e.v20===undefined&&e.v43===undefined?'-':Math.round(num(e.v20))+' de S/ 20 · '+Math.round(num(e.v43))+' de S/ 43']]);
- d.h('6. Balón completo (balón vacío vendido)',marca('com')).tabla([{t:'Cliente',w:2},{t:'DNI/RUC',w:1},{t:'Balones completos',w:1,al:'r'},{t:'Balón vacío',w:.9,al:'r'},{t:'Importe del vacío',w:1,al:'r'}],S.comp.map(x=>({c:[x.cliente,dn(x),x.fv,s(x.fv?x.env/x.fv:0),s(x.env)]})),{vacio:'No vendió balones completos.'});
- d.h('7. Yape, fiados y gastos',marca('otr')).kv([['Yape / Plin',s(C.yapeTot)],['Fiado del día',s(C.t.fiado)],['Fiado que cobró',s(C.c.monto)],C.fpend?['Fiado sin cobrar (lo pone el repartidor)',s(C.fpend),1]:0,['Gastos de ruta',s(C.gasto)],['Sencillo para vueltos',s(C.vuelto)]]);
- d.h('Los pasos suman la venta total').kv([['2. Precio diferenciado (gas)',s(S.sDif.tot)],['3. Tiendas a precio normal (gas)',s(S.sTn.tot)],['4. Clientes finales (gas)',s(S.sFin.tot)],C.t.env?['6. Balones vacíos (balón completo)',s(C.t.env)]:0,['Venta total',s(S.sDif.tot+S.sTn.tot+S.sFin.tot+C.t.env),1]]);
+async function pdfRen(){if(!renD)return;const x=D.rutas.find(r=>r.id===renId)||{},C=renCuenta(),S=renStats(C),s=sol,m=renCmp(C);
+ const ent=num(renD.dinero),hayD=String(renD.dinero||'')!=='',dif=Math.round((ent-C.entregar)*100)/100;
+ const d=CQP.nuevo({titulo:'Rendición de cuenta · '+(x.ruta||'')+' · '+fP(x.fecha||hoyL()),sub:[(x.repartidor||'')+(x.placa?' · '+x.placa:'')+' · anotado por la oficina con lo que dictó el repartidor · '+quien()],h:true});
+ d.kpis([['Ventas anotadas',renD.lin.length],['Balones vendidos',C.t.cant],['Venta total',s(C.t.total)],['Debe entregar',s(C.entregar),hayD?'Entregó '+s(ent):'',1]]);
+ if(hayD)d.p(Math.abs(dif)<0.005?'El dinero que entregó cuadra.':(dif<0?'FALTA ':'SOBRA ')+s(Math.abs(dif))+' en el dinero que entregó.',Math.abs(dif)<0.005?'#1E6B3A':'#B42318',10);
+ d.h('Ventas anotadas',renD.lin.length+' venta(s)').tabla([{t:'#',w:.3},{t:'Cliente',w:2},{t:'DNI/RUC',w:1},{t:'Balón',w:.9},{t:'Precio',w:.7,al:'r'},{t:'Completo',w:.9,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Yape',w:.7,al:'r'},{t:'Total',w:.8,al:'r'},{t:'Efectivo',w:.8,al:'r'}],
+  renD.lin.map((l,i)=>{const v=renLin(l);return {c:[i+1,(l.cli||'')+' · '+{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[l.tipo],l.dni||'SIN DNI',v.cant+' de '+l.prod+' kg',s(v.precio),v.fv?v.fv+' x '+s(v.penv):'-',v.f20+v.f43?v.f20+' de 20 / '+v.f43+' de 43':'-',v.yape?s(v.yape):'-',s(v.total),s(v.ef)]}}),{vacio:'No se anotaron ventas.'});
+ d.h('Lo que dijo el repartidor').kv([['Tiendas con precio diferenciado',S.sDif.n+' ('+S.sDif.bal+' bal.; '+S.sDif.conDni+' con DNI, '+S.sDif.sinDni+' sin DNI)'],['Tiendas a precio normal',S.sTn.n+' ('+S.sTn.bal+' bal.; '+S.sTn.conDni+' con DNI, '+S.sTn.sinDni+' sin DNI)'],['Clientes finales',S.sFin.n+' ('+S.sFin.bal+' bal.; '+S.sFin.conDni+' con DNI, '+S.sFin.sinDni+' sin DNI)'],['Con FISE / sin FISE',S.sTodo.conF+' / '+S.sTodo.sinF],['Balón completo',C.t.fv+(C.t.env?' (vacíos '+s(C.t.env)+')':'')]]);
  d.h('Cuenta por precio').tabla(CQC.pdfCols,CQC.pdfFilas(C));
+ d.h('Cuadre del dinero').kv([...CQC.cadena(C),...CQC.ademas(C),...(renD.gastos||[]).map(g=>['   · '+g.tipo+(g.nota?' ('+g.nota+')':''),s(num(g.monto))]),['Entregó',hayD?s(ent):'-',1],['Diferencia',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1],['Vales que entregó',String(renD.v20||'')!==''||String(renD.v43||'')!==''?Math.round(num(renD.v20))+' de S/ 20 · '+Math.round(num(renD.v43))+' de S/ 43':'-'],['Yape revisado en su celular',renD.yapeOk?'Sí':'No']]);
+ if(m){d.h('Comparación con lo que registró en su celular',m.ok?'Cuadra':'Hay diferencias').tabla([{t:'Dato',w:2},{t:'Anotado',w:1,al:'r'},{t:'Celular',w:1,al:'r'},{t:'',w:.7,al:'r'}],m.F.map(f=>({c:[f[0],f[4]?s(f[1]):f[1],f[4]?s(f[2]):f[2],f[3]?'cuadra':'revisar'],rojo:!f[3]})));
+  if(m.cl.length)d.tabla([{t:'Cliente que no coincide',w:2},{t:'Anotado',w:1,al:'r'},{t:'Celular',w:1,al:'r'}],m.cl.map(r=>({c:[r[0],r[1]+' bal. · '+s(r[3]),r[2]+' bal. · '+s(r[4])],rojo:1})))}
  d.p(' ');d.p('Entregó (repartidor): ______________________        Recibió (oficina): ______________________','#5B6675',9.5);
  await CQP.bajar(d,'Rendicion_'+(x.ruta||'ruta')+'_'+(x.fecha||hoyL()))}
 /* Sacar la cuenta de una ruta: misma cuenta por precio que el repartidor ve en su celular, armada con lo que llegó a la hoja */
@@ -1367,7 +1419,7 @@ async function cargar(){
   if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso'){cargando=false;return salir(j.error==='permiso'?'Tu cuenta no tiene permiso para este panel.':'Tu sesión terminó. Vuelve a entrar.')}
   if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];j.pedidos=j.pedidos||[];j.gastos=j.gastos||[];j.deposito=j.deposito||[];j.consignacion=j.consignacion||{movs:[],poder:[]};D=j;estado='';bajarDir(j.dirVer)}
  catch(e){estado=navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
- cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF'))&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.rn-p'))&&!depEnv&&!gasEnv)render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='cqm-st'+(estado?' e':'')}}
+ cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF'))&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.rn-ed'))&&!depEnv&&!gasEnv)render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='cqm-st'+(estado?' e':'')}}
 }
 setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
