@@ -52,6 +52,97 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:92vw}dialo
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1B2430;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw}
 @media (max-width:640px){.hd span{display:none}.hide-s{display:none}main{padding:12px 10px 60px}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>/*TEMA-INICIO*/
+/* ===== Tema Coquito: estilo moderno (tarjetas suaves, sombras finas, animaciones cortas) ===== */
+:root{--na:#F28C28;--r-card:18px;--ease:cubic-bezier(.22,1,.36,1);--sh1:0 1px 2px rgba(16,24,40,.05),0 12px 28px -16px rgba(16,24,40,.22);--sh2:0 2px 6px rgba(16,24,40,.07),0 22px 48px -20px rgba(16,24,40,.34)}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;
+ background:radial-gradient(1100px 520px at 105% -12%,color-mix(in srgb,var(--az) 9%,transparent),transparent 62%),radial-gradient(900px 480px at -12% 112%,color-mix(in srgb,#F28C28 8%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+img,svg,video{max-width:100%}
+/* tarjetas */
+.card{border-radius:var(--r-card)!important;border:1px solid color-mix(in srgb,var(--line) 75%,transparent)!important;box-shadow:var(--sh1);transition:box-shadow .3s var(--ease),transform .3s var(--ease),border-color .3s}
+button.card:hover,.rn-it:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+h1,h2,h3{letter-spacing:-.015em}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+/* números grandes y finos, como en los tableros de referencia */
+.kp b,.kpi b,.rn-k b,.cqv-k b,.kpis b{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+table,.r{font-variant-numeric:tabular-nums}
+table th{font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
+table tbody tr{transition:background-color .2s}
+table tbody tr:hover{background:color-mix(in srgb,var(--az) 4%,transparent)}
+/* botones */
+button,.btn,.big,.chip,.chipf,.cqm-i{transition:transform .18s var(--ease),box-shadow .25s var(--ease),background-color .2s,color .2s,border-color .2s,filter .2s,opacity .2s}
+.btn:not(:disabled):hover,.big:not(:disabled):hover{filter:brightness(1.06)}
+.btn:not(:disabled):active,.big:not(:disabled):active,.chip:active,.chipf:active,.seg button:active,.cqm-i:active{transform:scale(.97)}
+.btn.p,.btn.ok,.big,.cqb{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px -10px color-mix(in srgb,var(--az) 75%,transparent)}
+.big{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -10px rgba(242,140,40,.7)}
+.chip[aria-pressed=true],.chipf[aria-pressed=true],.seg button[aria-pressed=true]{box-shadow:0 6px 14px -8px color-mix(in srgb,var(--az) 80%,transparent)}
+/* campos */
+.inp,input:not([type=checkbox]):not([type=radio]),select,textarea{transition:border-color .2s,box-shadow .2s,background-color .2s}
+.inp:focus,input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{outline:none;border-color:var(--az)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--az) 15%,transparent)}
+:focus-visible{outline:3px solid color-mix(in srgb,#F28C28 70%,transparent);outline-offset:2px}
+input[type=checkbox],input[type=radio]{accent-color:var(--az)}
+.tag,.bdg{border-radius:999px}
+/* menú lateral */
+.cqm-side{backdrop-filter:saturate(1.4) blur(10px)}
+.cqm-i{border-radius:12px}
+.cqm-i[aria-current=page]{background:linear-gradient(135deg,var(--az),color-mix(in srgb,var(--az) 70%,#0b2142));box-shadow:0 8px 18px -10px color-mix(in srgb,var(--az) 90%,transparent)}
+.cqm-n{animation:cqLate 2.4s var(--ease) infinite}
+/* diálogos y hojas */
+dialog{border:0!important;border-radius:22px!important;box-shadow:0 30px 80px -24px rgba(16,24,40,.5)}
+dialog[open]{animation:cqPop .34s var(--ease)}
+dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(6px)}
+.modal{backdrop-filter:blur(5px)}
+.modal.on .sheet{animation:cqUp .38s var(--ease)}
+.sheet{box-shadow:0 -20px 50px -24px rgba(16,24,40,.45)}
+#toast{border-radius:14px!important;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+/* barras de desplazamiento finas */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 40%,transparent) transparent}
+/* tablas anchas: se desplazan dentro de su tarjeta y no rompen la pantalla */
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* entrada escalonada al cambiar de vista */
+@keyframes cqIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes cqPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes cqUp{from{transform:translateY(48px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes cqLate{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.cq-in .card,.cq-in .kp>div,.cq-in .kpis>div,.cq-in h2{animation:cqIn .6s var(--ease) both}
+.cq-in .card:nth-of-type(2),.cq-in .kp>div:nth-child(2),.cq-in .kpis>div:nth-child(2){animation-delay:.05s}
+.cq-in .card:nth-of-type(3),.cq-in .kp>div:nth-child(3),.cq-in .kpis>div:nth-child(3){animation-delay:.1s}
+.cq-in .card:nth-of-type(4),.cq-in .kp>div:nth-child(4),.cq-in .kpis>div:nth-child(4){animation-delay:.15s}
+.cq-in .card:nth-of-type(5),.cq-in .kp>div:nth-child(5){animation-delay:.2s}
+.cq-in .card:nth-of-type(n+6){animation-delay:.25s}
+.cq-in tbody tr{animation:cqIn .5s var(--ease) both}
+.cq-in tbody tr:nth-child(2){animation-delay:.03s}.cq-in tbody tr:nth-child(3){animation-delay:.06s}.cq-in tbody tr:nth-child(4){animation-delay:.09s}.cq-in tbody tr:nth-child(5){animation-delay:.12s}.cq-in tbody tr:nth-child(n+6){animation-delay:.15s}
+/* pantalla de entrada */
+body .cq{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box}
+body .cq .cqc{width:min(420px,100%);border-radius:24px;padding:28px 24px;border:1px solid color-mix(in srgb,#DCE2EA 80%,transparent);box-shadow:0 2px 6px rgba(16,24,40,.05),0 30px 70px -30px rgba(31,78,140,.45);animation:cqPop .5s var(--ease) both}
+body .cq .cqlogo{width:58px;height:58px;border-radius:16px;background:url(icon.svg) center/cover,#1F4E8C;color:transparent;box-shadow:0 12px 26px -12px rgba(31,78,140,.8)}
+body .cq h1{letter-spacing:-.02em}
+body .cq input,body .cq select{border-radius:12px!important;transition:border-color .2s,box-shadow .2s}
+body .cq .cqb{border-radius:14px;background:linear-gradient(135deg,#1F4E8C,#163A69)}
+/* animación de "verificado" al entrar */
+.cqok{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(244,247,251,.7);backdrop-filter:blur(8px);animation:cqPop .25s var(--ease)}
+.cqok>div{display:grid;justify-items:center;gap:14px;font:700 18px Inter,system-ui,sans-serif;color:#1B2430}
+.cqok i{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#1E8E4A,#16A34A);box-shadow:0 0 0 10px rgba(22,163,74,.12),0 0 60px 10px rgba(22,163,74,.35);animation:cqPop .4s var(--ease)}
+.cqok svg{width:40px;height:40px;stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:cqTrazo .45s .15s var(--ease) forwards}
+@keyframes cqTrazo{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* PC: la app del repartidor no se estira a todo el ancho */
+@media (min-width:900px){body:has(#nav) main#app{max-width:760px;margin-inline:auto}}
+/* tarjetas de números: blancas, con número grande y fino */
+.kp>div,.kpi:not(.main){background:var(--card)!important;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 1px 2px rgba(16,24,40,.04);border-radius:16px!important;padding:14px 16px!important;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.kp>div:hover{transform:translateY(-2px);box-shadow:var(--sh1)}
+.kp b{font-size:clamp(22px,2.4vw,30px)!important;font-weight:650;line-height:1.15;margin:4px 0 2px}
+.kp>div[style*="var(--az)"]{background:linear-gradient(140deg,var(--az),color-mix(in srgb,var(--az) 65%,#081a33))!important;border-color:transparent;box-shadow:0 14px 30px -16px color-mix(in srgb,var(--az) 90%,transparent)}
+.pend button{white-space:nowrap}
+/* logo de la empresa en los encabezados */
+.cqm-logo,header .logo:not(:has(svg)){background:url(icon.svg) center/cover!important;color:transparent!important;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.cqm-top{background:linear-gradient(100deg,var(--az),color-mix(in srgb,var(--az) 78%,#0a1f3d))}
+.pend>span{flex:1;min-width:0}.pend>button{flex:none}
+@media (max-width:640px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.kp>div{padding:11px 12px!important}.kp>div:last-child:nth-child(odd){grid-column:1/-1}.kp b{font-size:22px!important}}
+/*TEMA-FIN*/</style>
 </head>
 <body>
 <div id="root"></div>
@@ -94,7 +185,7 @@ const CQ={
   ver();setInterval(()=>{if(document.visibilityState==='visible')ver()},300000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ver()})},
  /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
- pantalla(el,o){let modo='entrar',temp=null,msg='',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ pantalla(el,o){let modo='entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
   const pinta=()=>{const m=msg?`<div class="cqm ${tipo}" role="alert">${E(msg)}</div>`:'';
    el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
@@ -120,14 +211,14 @@ const CQ={
    if(modo==='entrar'){const dni=val('cqD').trim(),pass=val('cqP');if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(!pass)return fallo('Escribe tu contraseña.');
     ok.disabled=true;ok.textContent='Entrando…';const r=await CQ.post({accion:'login',dni,pass,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
     if(!r.ok)return fallo(r.msg||'No se pudo entrar.');if(r.cambiar){temp={dni,pass,s:r};modo='cambiar';msg='';return pinta()}
-    o.onOk({token:r.token,dni:r.dni,nombre:r.nombre,rol:r.rol})}
+    CQ.expiro=false;CQA.exito(()=>o.onOk({token:r.token,dni:r.dni,nombre:r.nombre,rol:r.rol}))}
    else if(modo==='pedir'){const dni=val('cqD').trim(),n=val('cqN').trim(),p1=val('cqP'),p2=val('cqP2');
     if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
     ok.disabled=true;const r=await CQ.post({accion:'registro',dni,nombre:n,pass:p1,rol:val('cqR')||o.roles[0][0],app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
     if(!r.ok)return fallo(r.msg||'No se pudo enviar.');modo='entrar';msg=r.msg;tipo='o';pinta()}
    else{const p1=val('cqP'),p2=val('cqP2');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
     ok.disabled=true;const r=await CQ.post({accion:'cambiarClave',dni:temp.dni,pass:temp.pass,nueva:p1,app:o.app});if(!r.ok)return fallo(r.msg||'No se pudo cambiar.');
-    const s=temp.s;temp=null;o.onOk({token:s.token,dni:s.dni,nombre:s.nombre,rol:s.rol})}}
+    const s=temp.s;temp=null;CQA.exito(()=>o.onOk({token:s.token,dni:s.dni,nombre:s.nombre,rol:s.rol}))}}
   pinta()}
 };
 /* ---------- Instalar como app (PC y celular): botón "Instalar", y en iPhone los pasos ---------- */
@@ -147,6 +238,24 @@ const CQ={
  if(ios&&!instalada())setTimeout(()=>barra('Para tenerla como app en tu iPhone: toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>Agregar a inicio</b>.','',null),2500);
  window.CQInstalar=()=>{if(ev){ev.prompt();return true}return false};
 })();
+/* ---------- Animaciones y sesión ---------- */
+const CQA={k:{},
+ /* entrada escalonada solo cuando cambia la vista (no en cada redibujo) */
+ vista(el,key){if(!el||this.k[el.id||'x']===key)return;this.k[el.id||'x']=key;el.classList.remove('cq-in');void el.offsetWidth;el.classList.add('cq-in');clearTimeout(this.t);this.t=setTimeout(()=>el.classList.remove('cq-in'),900);this.contar(el)},
+ /* los montos grandes suben de 0 a su valor */
+ contar(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.querySelectorAll('.kp b,.kpi b,.kpis b').forEach(b=>{const t=b.textContent,m=t.match(/^(\D*?)(-?[\d,]+(?:\.\d+)?)(\D*)$/);if(!m||b.children.length)return;
+  const v=parseFloat(m[2].replace(/,/g,'')),dec=(m[2].split('.')[1]||'').length;if(!isFinite(v)||Math.abs(v)<2)return;const t0=performance.now(),f=n=>n.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  const paso=now=>{const p=Math.min(1,(now-t0)/700),e=1-Math.pow(1-p,3);b.textContent=m[1]+f(v*e)+m[3];if(p<1)requestAnimationFrame(paso);else b.textContent=t};requestAnimationFrame(paso)})},
+ /* "verificado" al entrar */
+ exito(fn){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return fn();const o=document.createElement('div');o.className='cqok';o.innerHTML='<div><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Listo, bienvenido</div>';document.body.appendChild(o);setTimeout(()=>{o.remove();fn()},750)}};
+/* Cierre de sesión: si la app estuvo cerrada más de 6 horas, hay que volver a entrar */
+(()=>{const H6=6*3600e3,K='coquito_vivo',ahora=Date.now();let ult=0;try{ult=+localStorage.getItem(K)||0}catch(e){}
+ const cerrar=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf('coquito_ses_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}CQ.expiro=true};
+ if(ult&&ahora-ult>H6)cerrar();
+ const marca=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}};marca();
+ setInterval(()=>{if(document.visibilityState==='visible')marca()},60000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')return marca();let u=0;try{u=+localStorage.getItem(K)||0}catch(e){}if(u&&Date.now()-u>H6){cerrar();marca();location.reload()}else marca()});
+ addEventListener('pagehide',marca)})();
 /*LOGIN-FIN*/
 /*MARCO-INICIO*/
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
@@ -211,7 +320,7 @@ const CQM={abierto:false,
 @media (prefers-reduced-motion:reduce){.cqm-side{transition:none}}`,
  init(){if(document.getElementById('cqm-css'))return;const s=document.createElement('style');s.id='cqm-css';s.textContent=this.css;document.head.appendChild(s)},
  /* o: {titulo, sub, estado, estadoE, tab, grupos:[{t, items:[{k,t,n,v}]}], extras:[{href|id,t,ic}], botones:html, contenido:html} */
- html(o){this.init();const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ html(o){this.init();this.tab=o.tab;const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let actual=null,grupo='';for(const g of o.grupos)for(const i of g.items)if(i.k===o.tab){actual=i;grupo=g.t}
   const it=i=>`<button class="cqm-i" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''}>${this.svg(i.ic||i.k)}<span>${e(i.t)}</span>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
   const ex=(o.extras||[]).map(x=>x.href?`<a class="cqm-i" href="${e(x.href)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></a>`:`<button class="cqm-i" id="${e(x.id)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></button>`).join('');
@@ -229,6 +338,7 @@ const CQM={abierto:false,
   const abrir=v=>{this.abierto=v;w.classList.toggle('cqm-open',v);const m=document.getElementById('cqmM');if(m)m.setAttribute('aria-expanded',v)};
   document.getElementById('cqmM').onclick=()=>abrir(true);document.getElementById('cqmX').onclick=()=>abrir(false);document.getElementById('cqmO').onclick=()=>abrir(false);
   w.querySelectorAll('.cqm-side [data-t]').forEach(b=>b.onclick=()=>{this.abierto=false;alElegir(b.dataset.t);scrollTo(0,0)});
+  const mn=w.querySelector('.cqm-main');if(mn&&window.CQA){const cargando=mn.querySelectorAll('.card').length<=1&&!!mn.querySelector('.card.empty');CQA.vista(mn,(this.tab||'')+(cargando?'c':'d'))}
   if(!this._esc){this._esc=1;addEventListener('keydown',ev=>{if(ev.key==='Escape'&&this.abierto){const x=document.getElementById('cqmX');if(x)x.click()}});addEventListener('resize',()=>{const hh=document.getElementById('cqmH');if(hh)document.documentElement.style.setProperty('--cqh',hh.offsetHeight+'px')})}}
 };
 /*MARCO-FIN*/
