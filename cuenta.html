@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1F4E8C">
 <title>Coquito · Mi cuenta</title>
@@ -37,6 +38,8 @@ select,input,textarea{width:100%;font:inherit;padding:11px;border:1.5px solid #C
 'use strict';
 /*LOGIN-INICIO*/
 /* ---------- Entrada con DNI y contraseña (compartido por todas las páginas) ---------- */
+/* Nadie puede meter estas páginas dentro de otra (para engañar con clics) */
+if(window.top!==window.self){try{window.top.location.replace(location.href)}catch(e){document.documentElement.innerHTML=''}}
 const CQ_API='https://script.google.com/macros/s/AKfycbz0vSHmstBO-fQAsKN9oTFUxAH75WqYlsOBCRO2HYdglXTmeWARWmhemubUq7PYYUbE/exec';
 const CQ={
  equipo(){let e='';try{e=localStorage.getItem('coquito_equipo')||''}catch(x){}
