@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Coquito · Administración</title>
@@ -76,6 +77,8 @@ dialog::backdrop{background:#0008}
 'use strict';
 /*LOGIN-INICIO*/
 /* ---------- Entrada con DNI y contraseña (compartido por todas las páginas) ---------- */
+/* Nadie puede meter estas páginas dentro de otra (para engañar con clics) */
+if(window.top!==window.self){try{window.top.location.replace(location.href)}catch(e){document.documentElement.innerHTML=''}}
 const CQ_API='https://script.google.com/macros/s/AKfycbz0vSHmstBO-fQAsKN9oTFUxAH75WqYlsOBCRO2HYdglXTmeWARWmhemubUq7PYYUbE/exec';
 const CQ={
  equipo(){let e='';try{e=localStorage.getItem('coquito_equipo')||''}catch(x){}
@@ -149,6 +152,7 @@ const CQ={
 const CQM={abierto:false,
  ic:{ini:'<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   viv:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  msj:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   dep:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   ren:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M14 11h2"/><path d="M8 15h2"/><path d="M14 15h2"/><path d="M8 19h8"/>',
   cie:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
@@ -406,7 +410,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
 .cqv-h{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}.cqv-h small{display:block;font-weight:600;font-size:11.5px;color:#B45309;line-height:1.25}
 .cqv-t{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;justify-self:start;background:var(--soft);color:var(--ink);white-space:nowrap}
 .cqv-t.venta{background:light-dark(#E3ECF8,#1B2C47);color:light-dark(#1F4E8C,#9CC3FF)}.cqv-t.cobro{background:var(--okb);color:var(--ok)}.cqv-t.gasto{background:var(--badb);color:var(--bad)}
-.cqv-t.mov{background:light-dark(#F1E8FB,#2b1f3d);color:light-dark(#6B3FA0,#D3B5FF)}.cqv-t.entrega{background:light-dark(#FFF1E0,#3a2a12);color:light-dark(#8a4b00,#FFC27A)}.cqv-t.ini{background:var(--soft)}
+.cqv-t.mov{background:light-dark(#F1E8FB,#2b1f3d);color:light-dark(#6B3FA0,#D3B5FF)}.cqv-t.entrega{background:light-dark(#FFF1E0,#3a2a12);color:light-dark(#8a4b00,#FFC27A)}.cqv-t.ini{background:var(--soft)}.cqv-t.pend{background:light-dark(#FDE8E8,#3a1717);color:light-dark(#B42318,#FFB4AB)}
 .cqv-tx b{font-size:15px}.cqv-tx div{font-size:13.5px;color:var(--mut);margin-top:2px}
 .cqv-m{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cqv-m.neg{color:var(--bad)}
 .cqv-ev.an .cqv-tx b,.cqv-ev.an .cqv-m{text-decoration:line-through;opacity:.55}
@@ -463,9 +467,11 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   if(x.t==='venta'){tag='Venta';tx=`${e(x.cliente||'Cliente')}`;
    const pg=[x.ef?`<span class="cqv-pg">Efectivo ${sol(x.ef)}</span>`:'',x.f20+x.f43?`<span class="cqv-pg">${x.f20+x.f43} vale${x.f20+x.f43>1?'s':''} FISE (${sol(x.fise)})</span>`:'',x.yape?`<span class="cqv-pg">Yape ${sol(x.yape)}</span>`:'',x.fiado?`<span class="cqv-pg fi">Fiado ${sol(x.fiado)}</span>`:''].join('');
    det=`${x.cant} × ${e(x.balon)} a ${sol(x.precio)} · ${e(x.tipo)}${x.dni?' · DNI '+e(x.dni):''}${x.enc?' · <b>encargo</b>':''}${x.fv?` · <b>${x.fv} balón${x.fv>1?'es':''} completo${x.fv>1?'s':''}</b>${x.penv?' (vacío a '+sol(x.penv)+')':''}`:''}${x.nota?' · '+e(x.nota):''}${x.anulada?' · <b class="bad">ANULADA por el repartidor</b>':''}<br>${pg}`;m=sol(x.total)}
-  else if(x.t==='cobro'){tag='Cobro';tx=`${e(x.cliente)} pagó su fiado`;det=[x.ef?'Efectivo '+sol(x.ef):'',x.f20+x.f43?(x.f20+x.f43)+' vale(s) FISE':'',x.yape?'Yape '+sol(x.yape):''].filter(Boolean).join(' · ')+(x.anulada?' · <b class="bad">ANULADO</b>':'');m=sol(x.monto)}
+  else if(x.t==='cobro'){tag='Cobro';tx=`${e(x.cliente)} pagó`;det=[x.ef?'Efectivo '+sol(x.ef):'',x.f20+x.f43?(x.f20+x.f43)+' vale(s) FISE':'',x.yape?'Yape '+sol(x.yape):''].filter(Boolean).join(' · ')+(x.anulada?' · <b class="bad">ANULADO</b>':'');m=sol(x.monto)}
   else if(x.t==='entrega'){tag='Entrega';tx=`${e(x.cliente)}`;det=`Entregó ${x.cant} balón${x.cant>1?'es':''} ya pagado${x.cant>1?'s':''} (encargo)${x.anulada?' · <b class="bad">QUITADA</b>':''}`}
   else if(x.t==='gasto'){tag='Gasto';tx=e(x.tipo);det=(x.nota?e(x.nota):'Lo asume la empresa')+(x.anulada?' · <b class="bad">QUITADO</b>':'');m='− '+sol(x.monto);neg=true}
+  else if(x.t==='pend'){const f=[x.entregar>x.entregado?'entregar '+(x.entregar-x.entregado)+' lleno(s)':'',x.recoger>x.recogido?'recoger '+(x.recoger-x.recogido)+' vacío(s)':'',x.cobrar>x.cobrado+0.005?'cobrar '+sol(x.cobrar-x.cobrado):''].filter(Boolean).join(', ');
+   tag='Pendiente';tx=`${e(x.cliente)}`;det=`DNI ${e(x.dni)} · ${f?'<b class="bad">Falta: '+e(f)+'</b>':'<b>Cumplido</b>'}${x.pagado?' · ya pagó '+sol(x.pagado):''}${x.fise?' · dejó '+x.fise+' vale(s) FISE':''}${x.nota?' · '+e(x.nota):''}${x.anulada?' · <b class="bad">QUITADO</b>':''}`}
   else if(x.t==='mov'){tag='A favor';tx=e(x.cliente);det=`${x.n>0?'Dejó a favor ':'Se le entregó o usó '}${this.cosa(x.tipo,x.n)} · <b>${e(x.estado)}</b>${x.nota?' · '+e(x.nota):''}`}
   return `<div class="cqv-ev${x.anulada?' an':''}"><div class="cqv-h">${e(x.hora)}${tarde}</div><span class="cqv-t ${x.t}">${tag}</span><div class="cqv-tx"><b>${tx}</b><div>${det}</div></div><div class="cqv-m${neg?' neg':''}">${m}</div></div>`},
  ruta(r){const e=this.e.bind(this),sol=this.sol.bind(this),o=this.tot(r),hoy=this.d.hoy,ab=this.abiertos.has(r.id),f=this.filtro[r.id]||'todo';
@@ -475,8 +481,8 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   const vend=Object.entries(o.vend).filter(([,n])=>n).map(([k,n])=>`${n} de ${k} kg`).join(' · ');
   const ev=r.ev.slice().sort((a,b)=>String(a.hora).localeCompare(String(b.hora),'es',{numeric:true})||String(a.rec).localeCompare(String(b.rec)));
   const cuenta={todo:ev.length,venta:0,cobro:0,gasto:0,otro:0};for(const x of ev){if(x.t==='venta'||x.t==='cobro'||x.t==='gasto')cuenta[x.t]++;else cuenta.otro++}
-  const L=ev.filter(x=>f==='todo'||x.t===f||(f==='otro'&&(x.t==='entrega'||x.t==='mov')));
-  const F=[['todo','Todo'],['venta','Ventas'],['cobro','Cobros'],['gasto','Gastos'],['otro','Entregas y a favor']].filter(([k])=>k==='todo'||cuenta[k]);
+  const L=ev.filter(x=>f==='todo'||x.t===f||(f==='otro'&&(x.t==='entrega'||x.t==='mov'||x.t==='pend')));
+  const F=[['todo','Todo'],['venta','Ventas'],['cobro','Cobros'],['gasto','Gastos'],['otro','Entregas y pendientes']].filter(([k])=>k==='todo'||cuenta[k]);
   return `<details class="cqv-r" data-r="${e(r.id)}" ${ab?'open':''}><summary>
   <span class="cqv-dot${r.cierre?' c':viejo?' w':''}"></span><span class="cqv-nm"><b>${e(r.ruta)}</b><span>${e(r.repartidor)}${r.placa?' · '+e(r.placa):''} · ${this.fe(r.fecha)}</span></span>${est}
   <div class="cqv-ch"><span>Salió <b>${e(r.salida||'—')}</b></span><span>Vendió <b>${o.n}</b>${carN?` de ${carN}`:''} balones</span><span>Venta <b>${sol(o.total)}</b></span><span>Efectivo <b>${sol(o.ef+o.cobEf)}</b></span>${o.vales+o.cobVales?`<span>Vales <b>${o.vales+o.cobVales}</b></span>`:''}${o.fiado?`<span>Fiado <b class="bad">${sol(o.fiado)}</b></span>`:''}</div>
@@ -579,20 +585,20 @@ async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEnco
 function render(){
  const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'oficina',titulo:'Administración',sub:'Entra con tu DNI y tu contraseña.',roles:[['admin','Administración']],onOk:x=>{ses=x;CQ.guardar('oficina',x);render();cargar()}});return}
- const pv=D?D.deudas.length:0;
- const nc=D?D.rutas.filter(x=>!x.cuenta).length:0;
+ const pv=D?D.deudas.length+(D.pendientes||[]).filter(p=>p.estado==='abierto').length:0;
+ const nc=D?D.rutas.filter(x=>!x.cuenta&&x.cierre&&x.fecha<D.corte).length:0,nr=D?D.rendAbiertas||0:0;
  const nn=D?Object.values(D.clientes).filter(c=>!c.revisado).length:0;
  const nf=D?D.fiados.filter(f=>f.estado==='por descontar').length:0;
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const ncon=D&&D.consignacion?D.consignacion.poder.length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
- const vistas={ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,con:vCon,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,pre:vPre};if(!vistas[tab])tab='ini';
+ const vistas={ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,con:vCon,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,pre:vPre,msj:vMsj};if(!vistas[tab])tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+' · Coquito Ruta',estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
-   {t:'Ventas y caja',items:[{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nc},{k:'cie',t:'Cierres de ruta'},{k:'con',t:'Consignación',n:ncon}]},
-   {t:'Por cobrar y entregar',items:[{k:'fia',t:'Fiados sin cobrar',n:nf},{k:'ped',t:'Pedidos',n:np},{k:'deu',t:'Deudas con clientes',n:pv}]},
-   {t:'Datos',items:[{k:'cli',t:'Clientes',n:nn},{k:'pre',t:'Precios'}]}],
+   {t:'Ventas y caja',items:[{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'con',t:'Consignación',n:ncon}]},
+   {t:'Por cobrar y entregar',items:[{k:'fia',t:'Fiados sin cobrar',n:nf},{k:'ped',t:'Pedidos',n:np},{k:'deu',t:'Deudas y pendientes',n:pv}]},
+   {t:'Datos',items:[{k:'cli',t:'Clientes',n:nn},{k:'pre',t:'Precios'},{k:'msj',t:'Mensajes'}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='con'&&conDni?'Estado de cuenta PDF':tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:vistas[tab]()});
@@ -600,7 +606,7 @@ function render(){
  $('#rf').onclick=()=>{cargar();if(tab==='viv')CQV.cargar()};const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='con'?bCon:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='ren'?bRen:bCie)();
+ if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='con'?bCon:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='ren'?bRen:tab==='msj'?bMsj:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 
@@ -757,7 +763,31 @@ function vDeu(){
  if(q)L=L.filter(z=>z.dni.includes(q)||norm(z.cliente).includes(norm(q))||norm(z.distrito).includes(norm(q))||norm(z.detalle).includes(norm(q)));
  return `<div class="card"><div class="row"><input id="dq" class="inp" placeholder="Buscar por DNI, nombre, distrito o detalle" value="${esc(qD)}" style="flex:2;min-width:200px"><button id="dN" class="btn p">+ Registrar deuda</button></div>
  <p class="mut" style="margin:10px 0 0">Lo que la empresa le debe a un cliente (balones pagados, vales FISE, fierros, anticipos…). Solo la oficina las registra. Cuando un repartidor llame, búscala aquí. Bórrala cuando quede saldada.</p></div>
- ${L.length?L.map(tarjDeu).join(''):`<div class="card empty">${q?'No hay deudas que coincidan.':'No hay deudas pendientes.'}</div>`}`}
+ <h2 style="margin:18px 0 8px">Deudas de la empresa con clientes</h2>
+ ${L.length?L.map(tarjDeu).join(''):`<div class="card empty">${q?'No hay deudas que coincidan.':'No hay deudas pendientes.'}</div>`}
+ ${vPen(q)}`}
+/* Pendientes que aceptan los repartidores en ruta (su responsabilidad: cumplirlos el mismo día) */
+function vPen(q){let L=(D.pendientes||[]).slice().reverse();if(q)L=L.filter(p=>p.dni.includes(q)||norm(p.cliente).includes(norm(q))||norm(p.repartidor).includes(norm(q)));
+ const A=L.filter(p=>p.estado==='abierto'),H=L.filter(p=>p.estado!=='abierto');
+ const fal=p=>[p.entregar>p.entregado?'entregar '+(p.entregar-p.entregado)+' lleno(s)':'',p.recoger>p.recogido?'recoger '+(p.recoger-p.recogido)+' vacío(s)':'',p.cobrar>p.cobrado+0.005?'cobrar '+sol(p.cobrar-p.cobrado):''].filter(Boolean).join(', ');
+ const row=p=>`<tr><td><b>${esc(p.cliente)}</b><div class="mut">DNI ${esc(p.dni)}</div></td><td>${esc(p.repartidor)}<div class="mut">${esc(p.ruta)} · ${fP(p.fecha)} ${esc(p.hora)}</div></td><td>${p.estado==='abierto'?`<span class="bad"><b>Falta:</b> ${esc(fal(p))}</span>`:'<span class="good">Cumplido</span>'}<div class="mut">${[p.pagado?'ya pagó '+sol(p.pagado):'',p.fise?'dejó '+p.fise+' vale(s) FISE':'',p.nota].filter(Boolean).map(esc).join(' · ')}</div></td></tr>`;
+ return `<h2 style="margin:18px 0 8px">Pendientes de los repartidores</h2><p class="mut" style="margin:0 0 8px">Lo que cada repartidor aceptó con un cliente. Es su responsabilidad cumplirlo el mismo día; aquí solo se mira.</p>
+ ${L.length?`<div class="card wrap"><table><thead><tr><th>Cliente</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>${A.map(row).join('')}${H.map(row).join('')}</tbody></table></div>`:'<div class="card empty">No hay pendientes de repartidores.</div>'}`}
+/* ---------- Mensajes y alertas a los repartidores ---------- */
+let msjPara='todos';
+function vMsj(){const R=D.repartidores||[],M=(D.mensajes||[]).slice().reverse();
+ return `<div class="card"><h3>Nuevo mensaje</h3><div class="row"><select id="mPa" class="inp" style="max-width:320px"><option value="todos">Todos los repartidores (${R.length})</option>${R.map(r=>`<option value="${esc(r.dni)}" ${msjPara===r.dni?'selected':''}>${esc(r.nombre)}</option>`).join('')}</select></div>
+ <textarea id="mTx" class="inp" rows="3" maxlength="600" placeholder="Escribe la alerta o el mensaje (le aparece al abrir la app)" style="margin-top:10px;width:100%"></textarea>
+ <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn p" id="mEn">Enviar</button></div></div>
+ <h3 style="margin:16px 0 8px">Enviados</h3>${M.length?M.map(m=>{const t=m.para==='todos',lei=t?R.filter(r=>m.leidos.includes(r.dni)):[];
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:200px"><p style="margin:0 0 6px;white-space:pre-wrap">${esc(m.texto)}</p><div class="mut">${fP(m.fecha)} ${esc(m.hora)} · ${esc(m.de)} → <b>${esc(m.paraNombre)}</b></div>
+  <div style="margin-top:6px">${t?`<span class="tag ${lei.length===R.length&&R.length?'f':''}">Leído por ${lei.length} de ${R.length}</span>${R.length?` <span class="mut">${R.map(r=>(m.leidos.includes(r.dni)?'✓ ':'· ')+esc(r.nombre)).join(' &nbsp; ')}</span>`:''}`:m.leidos.length?'<span class="tag f">Leído</span>':'<span class="tag w">Aún no lo lee</span>'}</div></div>
+  <button class="btn" data-mb="${esc(m.id)}">Borrar</button></div></div>`}).join(''):'<div class="card empty">Aún no enviaste mensajes.</div>'}`}
+function bMsj(){$('#mPa').onchange=e=>msjPara=e.target.value;
+ $('#mEn').onclick=async e=>{const tx=$('#mTx').value.trim();if(!tx)return toast('Escribe el mensaje');e.target.disabled=true;const para=$('#mPa').value;
+  const ok=await post({accion:'mensaje',id:'msg-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),para,texto:tx});
+  if(ok){toast('Mensaje enviado');await cargar()}else{e.target.disabled=false;toast('No se envió: revisa la conexión')}};
+ document.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>preguntar('¿Borrar el mensaje?','Deja de verse en los celulares.','Borrar',async()=>{await post({accion:'borrarMensaje',id:b.dataset.mb});cargar()}))}
 function bDeu(){
  $('#dq').oninput=e=>{qD=e.target.value;const p=e.target.selectionStart;render();const i=$('#dq');i.focus();i.setSelectionRange(p,p)};
  $('#dN').onclick=()=>formDeu(null,'');bindTarj(document,null)}
@@ -828,9 +858,9 @@ CQV.std=stdRuta;
 function vCie(){
  const L=D.rutas.filter(x=>x.cierre).slice().reverse();
  if(!L.length)return `<div class="card empty">Todavía no hay rutas cerradas.</div>`;
- return `<p class="mut">Cada repartidor cierra su ruta en el celular y luego entrega su cuenta aquí. Marca <b>Cuenta recibida</b> cuando cuadre el dinero.</p>`+L.map(x=>{const dif=x.diferencia;
+ return `<p class="mut">Es lo que cada repartidor anota en su celular: <b>solo es su control</b>. Lo oficial (caja y reportes) es lo que confirmas en <b>Rendir cuenta</b>. Puedes usar <b>Sacar cuenta</b> para comparar.</p>`+L.map(x=>{const dif=x.diferencia,nuevo=x.fecha>=D.corte;
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(x.ruta)}</h2><div class="mut">${esc(x.fecha)} · ${esc(x.repartidor)}${x.placa?' · '+esc(x.placa):''} · cerró ${esc(String(x.cierre).slice(-5))}</div></div>
- <div class="row"><button class="btn p" data-sc="${esc(x.id)}">Sacar cuenta</button>${x.pdf?`<button class="btn" data-pdf="${esc(x.id)}" data-nom="${esc(x.ruta+'_'+x.fecha)}">Reporte PDF</button>`:'<span class="mut" style="font-size:13px">PDF aún no llega</span>'}${x.cuenta?`<span class="tag f">Cuenta recibida${x.cuentaPor?' por '+esc(x.cuentaPor):''}</span>`:`<button class="btn ok" data-cu="${esc(x.id)}">Cuenta recibida</button>`}</div></div>
+ <div class="row"><button class="btn p" data-sc="${esc(x.id)}">Sacar cuenta</button>${x.pdf?`<button class="btn" data-pdf="${esc(x.id)}" data-nom="${esc(x.ruta+'_'+x.fecha)}">Reporte PDF</button>`:'<span class="mut" style="font-size:13px">PDF aún no llega</span>'}${nuevo?'<span class="tag">Control del repartidor</span>':x.cuenta?`<span class="tag f">Cuenta recibida${x.cuentaPor?' por '+esc(x.cuentaPor):''}</span>`:`<button class="btn ok" data-cu="${esc(x.id)}">Cuenta recibida</button>`}</div></div>
  <div class="wrap" style="margin-top:10px"><table><tbody>
  <tr><td>Vendidos</td><td class="r">${x.vendidos} balones · ${sol(x.total)}</td></tr>
  <tr><td>Vales FISE</td><td class="r">${x.vales} · ${sol(x.fise)}</td></tr>${x.yape?`<tr><td>Yape</td><td class="r">${sol(x.yape)}</td></tr>`:''}${x.gasto?`<tr><td>Gastos de ruta</td><td class="r">${sol(x.gasto)}</td></tr>${(D.gastos||[]).filter(g=>g.rutaId===x.id).map(g=>`<tr><td class="mut" style="padding-left:18px">${esc(g.tipo)}${g.nota?' · '+esc(g.nota):''} · ${esc(g.hora)}</td><td class="r mut">${sol(g.monto)}</td></tr>`).join('')}`:''}
@@ -839,12 +869,13 @@ function vCie(){
  ${x.contado?`<tr><td>Dinero contado / esperado</td><td class="r">${sol(x.contado)} / ${sol(x.esperado)} ${dif?`<span class="${dif<0?'bad':'good'}">(${dif<0?'falta ':'sobra '}${sol(Math.abs(dif))})</span>`:'<span class="good">cuadra</span>'}</td></tr>`:''}
  </tbody></table></div></div>`}).join('');
 }
-/* ---------- Rendir cuenta: la administradora anota, venta por venta, lo que el repartidor le dicta o le muestra ----------
-   Funciona como una venta en depósito, pero NO registra ventas (el repartidor ya las registró en su celular): solo arma
-   la cuenta para saber cuánto debe entregar. Al lado se compara con lo que llegó del celular. Se guarda en la hoja Rendiciones. */
-let renId='',renDia='',renR=null,renD=null,renCarg=false,renTimer=0,renEstado='',rf=null;
+/* ---------- Rendir cuenta: como Depósito. La oficina crea la rendición (repartidor, ruta, fecha) y anota, venta por venta,
+   lo que el repartidor le dicta. No depende de la app del repartidor ni toma nada de su celular, y NO registra ventas ni gastos
+   en la hoja de Ventas: solo arma la cuenta para saber cuánto debe entregar. Se guarda en la hoja Rendiciones. */
+let renId='',renDia='',renD=null,renCarg=false,renTimer=0,renEstado='',rf=null,renL=null,renNueva=null;
 const renNuevo=()=>({tipo:'F',dni:'',cli:'',prod:'10',cant:'1',precio:'',pMan:false,fv:'',penv:'',eMan:false,f20:'',f43:'',yape:'',edit:''});
-const renVacio=x=>({lin:[],gastos:[],vuelto:x&&x.vuelto?String(x.vuelto):'',dinero:'',v20:'',v43:'',yapeOk:false});
+const renVacio=m=>({meta:m||{},lin:[],gastos:[],vuelto:'',dinero:'',v20:'',v43:'',yapeOk:false,recibida:null});
+const renMeta=()=>(renD&&renD.meta)||{};
 const TGAS_R=['Almuerzo','Agua o bebida','Combustible','Peaje o cochera','Otro'];let rg={tipo:'Almuerzo',monto:'',nota:''};
 const renGasto=()=>(renD.gastos||[]).reduce((a,g)=>a+num(g.monto),0);
 function preRuta(n){const P=(D&&D.precios)||{},ok=q=>q&&(q.f10||q.m10),N=String(n||'').toUpperCase().trim();if(ok(P[N]))return P[N];for(const x of N.split(/, | Y /).map(x=>x.trim()).filter(Boolean))if(ok(P[x]))return P[x];return {}}
@@ -855,22 +886,28 @@ function renStats(C){const L=C.clientes||[],P=x=>x.dni?`<span class="mut">DNI/RU
 /* una línea anotada -> venta para el cálculo compartido */
 function renLin(l){const cant=Math.round(num(l.cant)),precio=num(l.precio),fv=Math.round(num(l.fv)),penv=fv>0?num(l.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,f20=Math.round(num(l.f20)),f43=Math.round(num(l.f43)),fise=f20*20+f43*43,yape=num(l.yape);
  return {id:l.id,tipo:l.tipo,cliente:l.cli||'',dni:l.dni||'',prod:l.prod,cant,precio,fv,penv,total,f20,f43,fise,yape,fiado:0,ef:Math.round((total-fise-yape)*100)/100}}
-function renCuenta(){const x=D.rutas.find(r=>r.id===renId)||{},std=stdRuta(x.ruta);
+function renCuenta(){const std=stdRuta(renMeta().ruta);
  return CQC.armar(renD.lin.map(renLin),{std,vuelto:num(renD.vuelto),gasto:renGasto()})}
-function rfPrecio(){const x=D.rutas.find(r=>r.id===renId)||{},c=dniOk(rf.dni)?dirCli(rf.dni):null,k='p'+rf.prod;
+function rfPrecio(){const x=renMeta(),c=dniOk(rf.dni)?dirCli(rf.dni):null,k='p'+rf.prod;
  if(c&&(c.clase==='tienda'||c.clase==='distribuidor')&&c.activo!==false&&c[k])return {p:c[k],t:'Precio propio de este cliente (ficha en Clientes)'};
  if(rf.tipo==='D'){const u=renD.lin.filter(l=>l.dni&&l.dni===rf.dni&&l.prod===rf.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la venta anterior a este distribuidor'}:{p:0,t:'Distribuidor: escribe el precio.'}}
  const p=stdRuta(x.ruta)(rf.tipo,rf.prod);return {p:p||0,t:p?'Precio normal de la ruta '+(rf.tipo==='F'?'(cliente final)':'(por mayor)'):'La ruta no tiene precio: escríbelo.'}}
-const rfEnv=()=>+(preRuta((D.rutas.find(r=>r.id===renId)||{}).ruta)['e'+rf.prod]||0);
+const rfEnv=()=>+(preRuta(renMeta().ruta)['e'+rf.prod]||0);
 function vRen(){
  if(!renDia)renDia=hoyL();
- if(!renId){const L=D.rutas.filter(x=>x.fecha===renDia).slice().reverse();
-  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Elige la ruta y <b>anota venta por venta</b> lo que el repartidor te dicta o te muestra, como en Depósito. La app suma todo y te dice cuánto efectivo y cuántos vales debe entregar, y lo compara con lo que registró en su celular. <b>Esto no registra ventas</b>: solo es la cuenta.</p></div><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"></div></div>
-  ${L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.ruta)}</b><div class="mut">${esc(x.repartidor)}${x.placa?' · '+esc(x.placa):''}</div></div><div class="rn-st">${x.cierre?`<span class="tag f">Cerró ${esc(String(x.cierre).slice(-5))}</span>`:'<span class="tag w">Aún en ruta</span>'}${x.cuenta?'<span class="tag f">Cuenta recibida</span>':''}<span class="mut">${x.vendidos?'Celular: '+x.vendidos+' bal. · '+sol(x.total):''}</span></div><span class="btn p" style="pointer-events:none">Rendir cuenta</span></button>`).join('')}</div>`:`<div class="card empty">No hay rutas el ${fP(renDia)}.</div>`}`}
- const x=D.rutas.find(r=>r.id===renId)||{};
- const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rutas</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button>':''}</div></div>
-  <h2 style="margin:12px 0 0">${esc(x.ruta||'Ruta')} · ${fP(x.fecha||hoyL())}</h2><div class="mut">${esc(x.repartidor||'')}${x.placa?' · '+esc(x.placa):''} · ${x.cierre?'cerró '+esc(String(x.cierre).slice(-5)):'aún en ruta'}</div></div>`;
- if(!renD)return cab+`<div class="card empty">${renCarg?'Cargando…':'No se pudo cargar. Vuelve a entrar a la ruta.'}</div>`;
+ if(!renId){const L=renL&&renL.fecha===renDia?renL.items:null;if(!L&&!renCarg)setTimeout(renListar,0);
+  const reps=[...new Set([...(D.rutas||[]).map(r=>r.repartidor),...((renL&&renL.items)||[]).map(r=>r.repartidor)].filter(Boolean))].sort();
+  const rutas=[...new Set([...LUGARES,...Object.keys(D.precios||{})])].sort();
+  const nv=renNueva?`<div class="card rn-ed" id="rnNew"><h3 style="margin-top:0">Nueva rendición</h3><div class="g3"><div><label class="lbl" for="rnRep">Repartidor</label><input class="inp" id="rnRep" list="rnRepL" maxlength="60" value="${esc(renNueva.repartidor)}" autocomplete="off"><datalist id="rnRepL">${reps.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
+   <div><label class="lbl" for="rnRu">Ruta o distrito</label><input class="inp" id="rnRu" list="rnRuL" maxlength="80" value="${esc(renNueva.ruta)}" autocomplete="off"><datalist id="rnRuL">${rutas.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
+   <div><label class="lbl" for="rnFe">Fecha</label><input class="inp" type="date" id="rnFe" value="${esc(renNueva.fecha)}"></div></div>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnNo">Cancelar</button><button class="btn p" id="rnSi">Crear y empezar a anotar</button></div></div>`:'';
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Funciona como Depósito: creas la rendición del repartidor y <b>anotas venta por venta lo que te dicta</b>, con sus gastos. No depende de que el repartidor haya usado la app. <b>No registra ventas ni gastos</b>: solo saca la cuenta de cuánto debe entregar.</p></div><div class="row" style="gap:8px"><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"><button class="btn p" id="rnN">+ Nueva rendición</button></div></div></div>${nv}
+  ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b><div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.n} venta(s) · ${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`:`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
+ const x=renMeta();
+ const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rendiciones</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button><button class="btn no" id="rnB">Borrar</button>':''}</div></div>
+  <h2 style="margin:12px 0 0">${esc(x.repartidor||'Repartidor')} · ${esc(x.ruta||'')}</h2><div class="mut">${fP(x.fecha||hoyL())}</div></div>`;
+ if(!renD)return cab+`<div class="card empty">${renCarg?'Cargando…':'No se pudo cargar. Vuelve a abrirla.'}</div>`;
  if(!rf)rf=renNuevo();
  if(!rf.pMan){const p=rfPrecio().p;rf.precio=p?String(p):''}
  if(!rf.eMan){const e=rfEnv();rf.penv=e?String(e):''}
@@ -915,33 +952,20 @@ function vRen(){
    <tr><td>Vales FISE que debe entregar</td><td class="r" style="white-space:normal">${vEsp.n20} de S/ 20 · ${vEsp.n43} de S/ 43 = ${s(vEsp.soles)}</td></tr>
    <tr><td>Vales que entregó</td><td class="r ${!hayV?'':v20===vEsp.n20&&v43===vEsp.n43?'good':'bad'}" style="white-space:normal">${hayV?v20+' de S/ 20 · '+v43+' de S/ 43'+(v20===vEsp.n20&&v43===vEsp.n43?' · cuadran':' · no cuadran'):'—'}</td></tr>
    <tr><td>Yape / Plin (revisa en su celular)</td><td class="r">${s(C.yapeTot)} <label style="margin-left:8px;font-weight:600"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado</label></td></tr></tbody></table>
-  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnP2">Rendición en PDF</button>${x.cuenta?`<span class="tag f">Cuenta recibida${x.cuentaPor?' por '+esc(x.cuentaPor):''}</span>`:`<button class="btn ok" id="rnR">Cuenta recibida</button>`}</div></div>`;
- return cab+`<div class="rn-g"><div>${form}${datos}</div><div>${res}</div></div>`+lista+resumen+cuenta+renCmpHtml(C);
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnP2">Rendición en PDF</button>${renD.recibida?`<span class="tag f">Cuenta recibida por ${esc(renD.recibida.por||'')} · ya es oficial</span><button class="btn" id="rnR0">Reabrir para corregir</button>`:`<button class="btn ok" id="rnR">Cuenta recibida</button>`}</div>
+  <p class="mut" style="margin:8px 0 0;font-size:13px">${renD.recibida?'Sus ventas y gastos ya están en la caja y en los reportes. Para cambiar algo, reábrela: se quitan de lo oficial hasta que la confirmes otra vez.':'Al tocar <b>Cuenta recibida</b> estas ventas y gastos pasan a la caja y a los reportes oficiales. Mientras tanto es solo un borrador.'}</p></div>`;
+ return cab+`<div class="rn-g"><div>${form}${datos}</div><div>${res}</div></div>`+lista+resumen+cuenta;
 }
-/* comparación con lo que llegó del celular del repartidor */
-function renCmp(C){if(!renR)return null;const A=renR.C,eq=(a,b)=>Math.abs((+a||0)-(+b||0))<0.01;
- const F=[['Balones vendidos',C.t.cant,A.t.cant],['Venta total',C.t.total,A.t.total,1],['Efectivo cobrado (ventas y fiados cobrados)',C.t.ef+C.c.cobEf,A.t.ef+A.c.cobEf,1],['Gastos de ruta',C.gasto,A.gasto,1],['Vales FISE de S/ 20',C.vales.n20,A.vales.n20],['Vales FISE de S/ 43',C.vales.n43,A.vales.n43],['Yape / Plin',C.yapeTot,A.yapeTot,1],['Balones completos',C.t.fv,A.t.fv],['Debe entregar en efectivo',C.entregar,A.entregar,1]].map(f=>[...f.slice(0,3),eq(f[1],f[2]),f[3]]);
- const key=z=>z.tipo==='F'&&!z.dni?'F|SIN DNI':z.tipo+'|'+(z.dni||String(z.cliente||'').trim().toUpperCase()),agg=L=>{const m={};for(const z of L){const k=key(z),o=m[k]=m[k]||{n:z.tipo==='F'&&!z.dni?'Clientes finales sin DNI':z.cliente+(z.dni?' ('+z.dni+')':''),c:0,t:0};o.c+=z.cant;o.t+=z.total}return m};
- const a=agg(C.clientes),b=agg(A.clientes),cl=[...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[(a[k]||b[k]).n,a[k]?a[k].c:0,b[k]?b[k].c:0,a[k]?a[k].t:0,b[k]?b[k].t:0]).filter(r=>r[1]!==r[2]||Math.abs(r[3]-r[4])>0.005);
- return {F,cl,ok:F.every(f=>f[3])&&!cl.length}}
-function renCmpHtml(C){const m=renCmp(C);if(!m)return '';const v=(x,d)=>d?sol(x):x;
- return `<div class="card"><h3 style="margin-top:0">Comparación con lo que registró en su celular</h3>${!renR.C.t.cant&&!renR.C.c.monto?'<p class="mut">Del celular no llegó ninguna venta de esta ruta (o aún no tiene señal).</p>':''}
-  <div class="dif" style="padding:10px 14px;border-radius:12px;margin:0 0 10px;font-weight:700;background:${m.ok?'light-dark(#E4F4E9,#0f2e1b)':'light-dark(#FDE4E1,#3d1714)'};color:${m.ok?'#1E6B3A':'#B42318'}">${m.ok?'✓ Lo que anotaste cuadra con lo que registró en su celular.':'⚠ Hay diferencias con lo que registró en su celular: revísalas con el repartidor.'}</div>
-  <div class="wrap"><table class="cqc"><thead><tr><th>Dato</th><th class="r">Anotado</th><th class="r">Celular</th><th></th></tr></thead><tbody>${m.F.map(f=>`<tr><td>${f[0]}</td><td class="r">${v(f[1],f[4])}</td><td class="r">${v(f[2],f[4])}</td><td class="r ${f[3]?'good':'bad'}">${f[3]?'cuadra':'revisar'}</td></tr>`).join('')}</tbody></table></div>
-  ${m.cl.length?`<p class="mut" style="margin:12px 0 4px">Clientes que no coinciden:</p><div class="wrap"><table class="cqc"><thead><tr><th>Cliente</th><th class="r">Anotado</th><th class="r">Celular</th></tr></thead><tbody>${m.cl.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]} bal. · ${sol(r[3])}</td><td class="r">${r[2]} bal. · ${sol(r[4])}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
-async function renAbrir(id){renId=id;renR=null;renD=null;rf=null;renCarg=true;renEstado='';scrollTo(0,0);render();
- const x=D.rutas.find(r=>r.id===id)||{};
- const [a,b]=await Promise.all([CQ.get({accion:'cuentaRuta',id,token:ses.token}),CQ.get({accion:'rendLeer',id,token:ses.token})]);
- renCarg=false;if(renId!==id)return;
- if(a&&a.precios)D.precios=Object.assign({},a.precios,D.precios);
- if(a&&a.ruta)renR={r:a.ruta,C:CQV.cuenta(a.ruta)};
+async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,token:ses.token});renCarg=false;
+ renL={fecha:f,items:j&&j.lista?j.lista.slice().reverse():[]};if(!j)toast('Sin conexión: no se pudo leer la lista');if(tab==='ren'&&!renId&&renDia===f)render()}
+async function renAbrir(id,nuevo){renId=id;renD=null;rf=null;renEstado='';scrollTo(0,0);
+ if(nuevo){renD=nuevo;render();renGuardar();return}
+ renCarg=true;render();const b=await CQ.get({accion:'rendLeer',id,token:ses.token});renCarg=false;if(renId!==id)return;
  let loc=null;try{loc=JSON.parse(localStorage.getItem('coquito_rend_'+id))}catch(e){}
- if(b&&b.datos)renD=Object.assign(renVacio(),b.datos);else if(loc)renD=Object.assign(renVacio(),loc);
- else{renD=renVacio(a&&a.ruta?a.ruta:x);if(renR)renD.gastos=(renR.r.ev||[]).filter(z=>z.t==='gasto'&&!z.anulada).map(z=>({id:z.id,tipo:z.tipo,monto:z.monto,nota:z.nota||''}))}
- if(!Array.isArray(renD.gastos))renD.gastos=[];if(renD.gasto&&!renD.gastos.length){renD.gastos=[{id:'g0',tipo:'Otro',monto:num(renD.gasto),nota:renD.gastoTxt||''}]}delete renD.gasto;delete renD.gastoTxt;
- if(!b)renEstado='Sin conexión: se guarda en esta computadora';else if(b.por)renEstado='Guardado por '+b.por;
- render()}
-function renGuardar(){const id=renId,x=D.rutas.find(r=>r.id===id)||{};try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
+ if(b&&b.datos)renD=Object.assign(renVacio(),b.datos);else if(loc)renD=Object.assign(renVacio(),loc);else renD=renVacio((renL&&renL.items.find(z=>z.id===id))||{});
+ if(!Array.isArray(renD.gastos))renD.gastos=[];
+ renEstado=!b?'Sin conexión: se guarda en esta computadora':b.por?'Guardado por '+b.por:'';render()}
+function renGuardar(){const id=renId,x=renMeta();{const C=renCuenta();renD.res={n:renD.lin.length,bal:C.t.cant,total:C.t.total,entregar:C.entregar}}try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
  renEstado='Guardando…';const st=$('#rnSt');if(st)st.textContent=renEstado;clearTimeout(renTimer);
  renTimer=setTimeout(async()=>{const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD});if(renId!==id)return;renEstado=ok?'Guardado':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado},700)}
 function rfCuenta(){const v=renLin({...rf,id:'x'});return v}
@@ -951,10 +975,16 @@ function rfUpd(){const c=dniOk(rf.dni)?dirCli(rf.dni):null,n=$('#rfNom');
  $('#rfPh').textContent=rf.pMan?'Precio escrito a mano para esta venta.':rfPrecio().t;
  const v=rfCuenta();$('#rfTot').textContent=sol(v.total);$('#rfEf').textContent=sol(Math.max(0,v.ef));$('#rfErr').textContent=v.ef<0?'Los vales y Yape pasan el total: revisa.':''}
 function bRen(){
- const f=$('#rnF');if(f)f.onchange=()=>{renDia=f.value||hoyL();render()};
+ const f=$('#rnF');if(f)f.onchange=()=>{renDia=f.value||hoyL();renL=null;render()};
  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>renAbrir(b.dataset.rn));
+ if($('#rnN'))$('#rnN').onclick=()=>{renNueva={repartidor:'',ruta:'',fecha:renDia};render();$('#rnRep').focus()};
+ if($('#rnNo'))$('#rnNo').onclick=()=>{renNueva=null;render()};
+ if($('#rnSi'))$('#rnSi').onclick=()=>{const m={repartidor:$('#rnRep').value.trim().replace(/\s+/g,' ').slice(0,60),ruta:$('#rnRu').value.trim().toUpperCase().slice(0,80),fecha:$('#rnFe').value||renDia};
+  if(!m.repartidor)return toast('Escribe el nombre del repartidor');if(!m.ruta)return toast('Escribe la ruta o el distrito');
+  renNueva=null;renDia=m.fecha;const id='rend-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+  if(renL&&renL.fecha===m.fecha)renL.items.unshift({id,...m,res:null,recibida:null});renAbrir(id,renVacio(m))};
  if(!renId)return;
- $('#rnV').onclick=()=>{renId='';renR=null;renD=null;rf=null;render()};
+ $('#rnV').onclick=()=>{renId='';renD=null;rf=null;renL=null;render()};
  if(!renD)return;
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
  document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{rf[b.dataset.rk]=b.dataset.rv;if(b.dataset.rk==='prod'){rf.pMan=false;rf.eMan=false}if(b.dataset.rk==='tipo')rf.pMan=false;keep()});
@@ -985,10 +1015,17 @@ function bRen(){
  document.querySelectorAll('[data-rgx]').forEach(b=>b.onclick=()=>{renD.gastos.splice(+b.dataset.rgx,1);renGuardar();keep()});bindD('#rn20','v20');bindD('#rn43','v43');
  $('#rnYo').onchange=()=>{renD.yapeOk=$('#rnYo').checked;renGuardar()};
  for(const id of ['#rnP','#rnP2'])if($(id))$(id).onclick=()=>pdfRen();
- if($('#rnR'))$('#rnR').onclick=async()=>{const b=$('#rnR');b.disabled=true;const ok=await post({accion:'cuenta',id:renId,recibida:true,por:ses.nombre});toast(ok?'Cuenta recibida':'No se pudo guardar');if(ok)await cargar();else b.disabled=false}}
-async function pdfRen(){if(!renD)return;const x=D.rutas.find(r=>r.id===renId)||{},C=renCuenta(),S=renStats(C),s=sol,m=renCmp(C);
+ const recibir=async(si,b)=>{b.disabled=true;clearTimeout(renTimer);const id=renId;
+  if(si){const C=renCuenta();renD.res={n:renD.lin.length,bal:C.t.cant,total:C.t.total,entregar:C.entregar};const g=await post({accion:'rendGuardar',id,fecha:renMeta().fecha,ruta:renMeta().ruta,repartidor:renMeta().repartidor,datos:{...renD,recibida:null}});if(!g&&post.ultimo!=='recibida'){b.disabled=false;return toast('Sin conexión: no se pudo confirmar')}}
+  const ok=await post({accion:'rendRecibir',id,recibir:si});if(!ok){b.disabled=false;return toast(post.ultimo&&post.ultimo.length>12?post.ultimo:'No se pudo: revisa la conexión')}
+  renL=null;toast(si?'Cuenta recibida: ya es oficial':'Reabierta: ya puedes corregir');await renAbrir(id);cargar()};
+ if($('#rnR'))$('#rnR').onclick=e=>preguntar('¿Confirmar la cuenta?','Sus ventas y gastos pasan a la caja y a los reportes oficiales.','Cuenta recibida',()=>recibir(true,e.target));
+ if($('#rnR0'))$('#rnR0').onclick=e=>preguntar('¿Reabrir la rendición?','Se quita de lo oficial hasta que la confirmes otra vez.','Reabrir',()=>recibir(false,e.target));
+ if(renD.recibida)document.querySelectorAll('.rn-g input,.rn-g select,.rn-g textarea,.rn-g button').forEach(x=>{if(!['rnP2','rnR0'].includes(x.id))x.disabled=true});
+ if($('#rnB'))$('#rnB').onclick=()=>preguntar('¿Borrar esta rendición?','Se quita de la lista. No toca ninguna venta.','Borrar',async()=>{renD.borrada=true;clearTimeout(renTimer);const x=renMeta(),id=renId;try{localStorage.removeItem('coquito_rend_'+id)}catch(e){}const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD});if(!ok){renD.borrada=false;return toast('No se pudo borrar: revisa la conexión')}toast('Rendición borrada');renId='';renD=null;rf=null;renL=null;render()})}
+async function pdfRen(){if(!renD)return;const x=renMeta(),C=renCuenta(),S=renStats(C),s=sol;
  const ent=num(renD.dinero),hayD=String(renD.dinero||'')!=='',dif=Math.round((ent-C.entregar)*100)/100;
- const d=CQP.nuevo({titulo:'Rendición de cuenta · '+(x.ruta||'')+' · '+fP(x.fecha||hoyL()),sub:[(x.repartidor||'')+(x.placa?' · '+x.placa:'')+' · anotado por la oficina con lo que dictó el repartidor · '+quien()],h:true});
+ const d=CQP.nuevo({titulo:'Rendición de cuenta · '+(x.repartidor||'')+' · '+fP(x.fecha||hoyL()),sub:['Ruta '+(x.ruta||'-')+' · anotado por la oficina con lo que dictó el repartidor · '+quien()+(renD.recibida?' · cuenta recibida por '+renD.recibida.por:'')],h:true});
  d.kpis([['Ventas anotadas',renD.lin.length],['Balones vendidos',C.t.cant],['Venta total',s(C.t.total)],['Debe entregar',s(C.entregar),hayD?'Entregó '+s(ent):'',1]]);
  if(hayD)d.p(Math.abs(dif)<0.005?'El dinero que entregó cuadra.':(dif<0?'FALTA ':'SOBRA ')+s(Math.abs(dif))+' en el dinero que entregó.',Math.abs(dif)<0.005?'#1E6B3A':'#B42318',10);
  d.h('Ventas anotadas',renD.lin.length+' venta(s)').tabla([{t:'#',w:.3},{t:'Cliente',w:2},{t:'DNI/RUC',w:1},{t:'Balón',w:.9},{t:'Precio',w:.7,al:'r'},{t:'Completo',w:.9,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Yape',w:.7,al:'r'},{t:'Total',w:.8,al:'r'},{t:'Efectivo',w:.8,al:'r'}],
@@ -996,10 +1033,8 @@ async function pdfRen(){if(!renD)return;const x=D.rutas.find(r=>r.id===renId)||{
  d.h('Lo que dijo el repartidor').kv([['Tiendas con precio diferenciado',S.sDif.n+' ('+S.sDif.bal+' bal.; '+S.sDif.conDni+' con DNI, '+S.sDif.sinDni+' sin DNI)'],['Tiendas a precio normal',S.sTn.n+' ('+S.sTn.bal+' bal.; '+S.sTn.conDni+' con DNI, '+S.sTn.sinDni+' sin DNI)'],['Clientes finales',S.sFin.n+' ('+S.sFin.bal+' bal.; '+S.sFin.conDni+' con DNI, '+S.sFin.sinDni+' sin DNI)'],['Con FISE / sin FISE',S.sTodo.conF+' / '+S.sTodo.sinF],['Balón completo',C.t.fv+(C.t.env?' (vacíos '+s(C.t.env)+')':'')]]);
  d.h('Cuenta por precio').tabla(CQC.pdfCols,CQC.pdfFilas(C));
  d.h('Cuadre del dinero').kv([...CQC.cadena(C),...CQC.ademas(C),...(renD.gastos||[]).map(g=>['   · '+g.tipo+(g.nota?' ('+g.nota+')':''),s(num(g.monto))]),['Entregó',hayD?s(ent):'-',1],['Diferencia',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1],['Vales que entregó',String(renD.v20||'')!==''||String(renD.v43||'')!==''?Math.round(num(renD.v20))+' de S/ 20 · '+Math.round(num(renD.v43))+' de S/ 43':'-'],['Yape revisado en su celular',renD.yapeOk?'Sí':'No']]);
- if(m){d.h('Comparación con lo que registró en su celular',m.ok?'Cuadra':'Hay diferencias').tabla([{t:'Dato',w:2},{t:'Anotado',w:1,al:'r'},{t:'Celular',w:1,al:'r'},{t:'',w:.7,al:'r'}],m.F.map(f=>({c:[f[0],f[4]?s(f[1]):f[1],f[4]?s(f[2]):f[2],f[3]?'cuadra':'revisar'],rojo:!f[3]})));
-  if(m.cl.length)d.tabla([{t:'Cliente que no coincide',w:2},{t:'Anotado',w:1,al:'r'},{t:'Celular',w:1,al:'r'}],m.cl.map(r=>({c:[r[0],r[1]+' bal. · '+s(r[3]),r[2]+' bal. · '+s(r[4])],rojo:1})))}
  d.p(' ');d.p('Entregó (repartidor): ______________________        Recibió (oficina): ______________________','#5B6675',9.5);
- await CQP.bajar(d,'Rendicion_'+(x.ruta||'ruta')+'_'+(x.fecha||hoyL()))}
+ await CQP.bajar(d,'Rendicion_'+String(x.repartidor||'repartidor').replace(/\s+/g,'_')+'_'+(x.fecha||hoyL()))}
 /* Sacar la cuenta de una ruta: misma cuenta por precio que el repartidor ve en su celular, armada con lo que llegó a la hoja */
 let ctaR=null;
 async function dlgCta(id){const x=D.rutas.find(r=>r.id===id);if(!x)return;const d=$('#dlg');d.className='w';
@@ -1301,18 +1336,21 @@ function bDep(){document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>
    toast('Gasto guardado: '+sol(m));gas={id:'',tipo:'',monto:'',fac:'no',factura:'',nota:''};depF=hoyL();render();cargar()}
   else{b.disabled=false;b.textContent='Guardar gasto';e(post.ultimo&&post.ultimo!=='datos incompletos'?'No se guardó: '+post.ultimo:'No se guardó. Revisa la conexión y vuelve a tocar (no se duplica).')}}}
 /* ---------- Inicio: lo de hoy y lo que falta atender ---------- */
+/* rutas oficiales de un día: antes del corte, los cierres del celular; desde el corte, las rendiciones confirmadas */
+function rutasDia(f){if(f<D.corte)return (D.rutas||[]).filter(x=>x.fecha===f&&x.cierre);
+ return (D.rendRec||[]).filter(x=>x.fecha===f).map(x=>({id:x.id,ruta:x.ruta,repartidor:x.repartidor,vendidos:x.bal,total:x.total,vales:x.vales,fise:x.fise,gasto:x.gasto,paraCaja:x.paraCaja,contado:x.dinero!=null,diferencia:x.diferencia||0,cuenta:true,cuentaPor:x.por,rend:true}))}
 function vIni(){const h=hoyL(),fe=h.split('-').reverse().join('/');
  const V=(D.deposito||[]).filter(v=>v.fecha===h&&v.estado!=='ANULADA'),gd=gastosDia(h).reduce((a,g)=>a+g.monto,0),efD=V.reduce((a,v)=>a+v.efectivo,0);
- const R=(D.rutas||[]).filter(x=>x.fecha===h&&x.cierre),pc=R.reduce((a,x)=>a+(x.paraCaja||0),0);
+ const R=rutasDia(h),pc=R.reduce((a,x)=>a+(x.paraCaja||0),0);
  const M=(D.consignacion&&D.consignacion.movs||[]).filter(m=>m.fecha===h&&m.estado==='ok'&&(m.tipo==='rendicion'||m.tipo==='pago'||m.tipo==='cuenta')),efC=M.reduce((a,m)=>a+(m.efectivo||0),0);
- const sinCuenta=(D.rutas||[]).filter(x=>!x.cuenta).length,np=D.pedidos.filter(x=>x.estado==='pendiente').length,nf=D.fiados.filter(f=>f.estado==='por descontar').length,nn=Object.values(D.clientes).filter(c=>!c.revisado).length;
+ const sinCuenta=D.rendAbiertas||0,npe=(D.pendientes||[]).filter(p=>p.estado==='abierto').length,np=D.pedidos.filter(x=>x.estado==='pendiente').length,nf=D.fiados.filter(f=>f.estado==='por descontar').length,nn=Object.values(D.clientes).filter(c=>!c.revisado).length;
  const abiertas=(D.consignacion&&D.consignacion.poder||[]).filter(u=>u.porCobrar>0||u.viajes>0).length,porCobrarC=(D.consignacion&&D.consignacion.poder||[]).reduce((a,u)=>a+(u.porCobrar||0),0);
  const enR=(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length;
- const P=[[enR,(enR===1?'repartidor está':'repartidores están')+' en ruta ahora: mira sus ventas en vivo','viv','Ver en vivo'],[sinCuenta,'cierres de ruta esperan que recibas la cuenta','cie','Recibir'],[np,'pedidos de tiendas y distribuidores por atender','ped','Ver pedidos'],[nf,'fiados de ruta sin cobrar','fia','Ver fiados'],[abiertas,`distribuidores con cuenta abierta (por cobrar ${sol(porCobrarC)})`,'con','Ver'],[nn,'clientes nuevos por revisar','cli','Revisar'],[D.deudas.length,'deudas de la empresa con clientes (vales, balones o vacíos)','deu','Ver']].filter(x=>x[0]>0);
+ const P=[[enR,(enR===1?'repartidor está':'repartidores están')+' en ruta ahora: mira sus ventas en vivo','viv','Ver en vivo'],[sinCuenta,'rendiciones esperan que confirmes la cuenta','ren','Ver'],[npe,'pendientes de repartidores con clientes (entregar, recoger o cobrar)','deu','Ver'],[np,'pedidos de tiendas y distribuidores por atender','ped','Ver pedidos'],[nf,'fiados de ruta sin cobrar','fia','Ver fiados'],[abiertas,`distribuidores con cuenta abierta (por cobrar ${sol(porCobrarC)})`,'con','Ver'],[nn,'clientes nuevos por revisar','cli','Revisar'],[D.deudas.length,'deudas de la empresa con clientes (vales, balones o vacíos)','deu','Ver']].filter(x=>x[0]>0);
  return `<div class="card"><h2 style="margin:0 0 10px">Hoy · ${fe}</h2><div class="kp">
  <div><span class="mut">Venta en depósito</span><b>${sol(V.reduce((a,v)=>a+v.total,0))}</b><span class="mut">${V.reduce((a,v)=>a+v.cantidad,0)} balones</span></div>
  <div><span class="mut">Gastos del depósito</span><b class="${gd?'bad':''}">− ${sol(gd)}</b></div>
- <div><span class="mut">Rutas cerradas hoy</span><b>${R.length}</b><span class="mut">para caja ${sol(pc)}</span></div>
+ <div><span class="mut">Rutas con cuenta recibida hoy</span><b>${R.length}</b><span class="mut">para caja ${sol(pc)}</span></div>
  <div><span class="mut">Consignación (efectivo hoy)</span><b>${sol(efC)}</b></div>
  <div style="background:var(--az);color:#fff"><span style="opacity:.85;font-size:13px">Efectivo que debe haber en caja</span><b>${sol(efD-gd+pc+efC)}</b><span style="opacity:.85;font-size:13px">depósito + rutas + consignación</span></div></div></div>
  <div class="card"><h3>Para atender</h3>${P.length?P.map(x=>`<div class="pend"><span><b class="n2">${x[0]}</b> ${x[1]}</span><button class="btn" data-go="${x[2]}">${x[3]}</button></div>`).join(''):'<p class="good" style="margin:6px 0">Todo al día: no hay pendientes.</p>'}</div>
@@ -1326,18 +1364,18 @@ const PDFS={ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',
 const fP=f=>String(f||'').split('-').reverse().join('/');
 const quien=()=>'Preparado por '+ses.nombre;
 function pdfDia(f){const V=(D.deposito||[]).filter(v=>v.fecha===f),Va=V.filter(v=>v.estado!=='ANULADA'),Gs=gastosDia(f),gd=Gs.reduce((a,g)=>a+g.monto,0);
- const efD=Va.reduce((a,v)=>a+v.efectivo,0),R=(D.rutas||[]).filter(x=>x.fecha===f&&x.cierre),pc=R.reduce((a,x)=>a+(x.paraCaja||0),0);
+ const efD=Va.reduce((a,v)=>a+v.efectivo,0),R=rutasDia(f),pc=R.reduce((a,x)=>a+(x.paraCaja||0),0);
  const M=(D.consignacion&&D.consignacion.movs||[]).filter(m=>m.fecha===f&&m.estado==='ok'),Mc=M.filter(m=>m.tipo==='rendicion'||m.tipo==='pago'||m.tipo==='cuenta'),efC=Mc.reduce((a,m)=>a+(m.efectivo||0),0);
  const d=CQP.nuevo({titulo:'Reporte del día '+fP(f),sub:['Depósito, rutas cerradas y consignación · '+quien()]});
- d.kpis([['Venta en depósito',sol(Va.reduce((a,v)=>a+v.total,0)),Va.reduce((a,v)=>a+v.cantidad,0)+' balones'],['Gastos del depósito','- '+sol(gd),Gs.length+' gasto(s)'],['Rutas cerradas',R.length,'para caja '+sol(pc)],['Consignación (efectivo)',sol(efC),Mc.length+' movimiento(s)']]);
+ d.kpis([['Venta en depósito',sol(Va.reduce((a,v)=>a+v.total,0)),Va.reduce((a,v)=>a+v.cantidad,0)+' balones'],['Gastos del depósito','- '+sol(gd),Gs.length+' gasto(s)'],['Rutas (cuenta recibida)',R.length,'para caja '+sol(pc)],['Consignación (efectivo)',sol(efC),Mc.length+' movimiento(s)']]);
  d.kpis([['Efectivo que debe haber en caja',sol(efD-gd+pc+efC),'depósito '+sol(efD-gd)+' + rutas '+sol(pc)+' + consignación '+sol(efC),1]],1);
  d.h('Ventas en el depósito',V.length+' venta(s)').tabla([{t:'Hora',w:.55},{t:'Cliente',w:2},{t:'Balones',w:1.3},{t:'Total',w:.9,al:'r'},{t:'Efectivo',w:.9,al:'r'},{t:'Yape',w:.75,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Registró',w:1.1}],
   V.map(v=>({c:[v.hora,v.cliente+(v.dni?' · '+v.dni:''),v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' vacío(s) a '+sol(v.penv):''),sol(v.total),sol(v.efectivo),v.yape?sol(v.yape):'-',v.fise?(v.f20+v.f43)+' ('+sol(v.fise)+')':'-',v.por],gris:v.estado==='ANULADA',nota:[v.estado==='ANULADA'?'ANULADA':'',v.tipo,v.fv?v.fv+' balón(es) completo(s)':'',v.nota].filter(Boolean).join(' · ')})),{vacio:'No hubo ventas en el depósito este día.'});
  d.h('Gastos del depósito','Total '+sol(gd)).tabla([{t:'Hora',w:.55},{t:'Gasto',w:1.6},{t:'Detalle',w:2.2},{t:'Factura o boleta',w:1.4},{t:'Monto',w:.9,al:'r'},{t:'Registró',w:1.1}],
   Gs.map(g=>({c:[g.hora,g.tipo,g.nota||'-',g.factura||'Sin comprobante',sol(g.monto),g.por]})),{vacio:'No hubo gastos en el depósito este día.'});
- d.h('Rutas cerradas',R.length+' ruta(s)').tabla([{t:'Ruta',w:1.4},{t:'Repartidor',w:1.6},{t:'Balones',w:.8,al:'r'},{t:'Venta',w:.95,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Gastos',w:.8,al:'r'},{t:'Para caja',w:.95,al:'r'},{t:'Cuadre',w:.95,al:'r'}],
+ d.h(f<D.corte?'Rutas cerradas':'Rutas con cuenta recibida',R.length+' ruta(s)').tabla([{t:'Ruta',w:1.4},{t:'Repartidor',w:1.6},{t:'Balones',w:.8,al:'r'},{t:'Venta',w:.95,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Gastos',w:.8,al:'r'},{t:'Para caja',w:.95,al:'r'},{t:'Cuadre',w:.95,al:'r'}],
   R.map(x=>({c:[x.ruta,x.repartidor,x.vendidos,sol(x.total),x.vales+' ('+sol(x.fise)+')',sol(x.gasto),sol(x.paraCaja),!x.contado?'-':Math.abs(x.diferencia)<0.005?'Cuadra':(x.diferencia<0?'Falta ':'Sobra ')+sol(Math.abs(x.diferencia))],rojo:x.diferencia<-0.004,
-   nota:[x.cuenta?'Cuenta recibida'+(x.cuentaPor?' por '+x.cuentaPor:''):'Cuenta por recibir',x.fiadoSinCobrar?'Fiado sin cobrar '+sol(x.fiadoSinCobrar):'',...(D.gastos||[]).filter(g=>g.rutaId===x.id).map(g=>g.tipo+' '+sol(g.monto))].filter(Boolean).join(' · ')})),{vacio:'Ninguna ruta se cerró este día.'});
+   nota:[x.cuenta?'Cuenta recibida'+(x.cuentaPor?' por '+x.cuentaPor:''):'Cuenta por recibir',x.fiadoSinCobrar?'Fiado sin cobrar '+sol(x.fiadoSinCobrar):'',...(D.gastos||[]).filter(g=>g.rutaId===(x.rend?'REN:'+x.id:x.id)).map(g=>g.tipo+' '+sol(g.monto))].filter(Boolean).join(' · ')})),{vacio:f<D.corte?'Ninguna ruta se cerró este día.':'No se recibió la cuenta de ninguna ruta este día.'});
  d.h('Consignación',M.length+' movimiento(s)').tabla([{t:'Hora',w:.55},{t:'Distribuidor',w:1.8},{t:'Unidad',w:.9},{t:'Movimiento',w:2.2},{t:'Valor',w:.9,al:'r'},{t:'Entregó',w:.9,al:'r'}],
   M.map(m=>({c:[m.hora,m.nombre,m.unidad||'-',{salida:'Cargó '+nBal(m.s),conteo:'Reporte de viaje: entregó '+nBal(m.c||[])+' vacíos, quedan '+nBal(m.l||[])+' llenos',cuenta:'Cuenta final: vendió '+nBal(m.v),rendicion:'Viaje: vendió '+nBal(m.v),pago:'Pago final',cierre:'Cerró la cuenta: vendió '+nBal(m.v)}[m.tipo]||m.tipo,m.tipo==='rendicion'||m.tipo==='cierre'||m.tipo==='cuenta'?sol(m.total):'-',m.tipo==='rendicion'||m.tipo==='pago'||m.tipo==='cuenta'?sol(pagadoM(m)):'-']})),{vacio:'No hubo movimientos de consignación este día.'});
  return [d,'Reporte_del_dia_'+f]}
