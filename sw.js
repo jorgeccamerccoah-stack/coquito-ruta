@@ -1,6 +1,7 @@
-const C='coquito-ruta-v3';
-const F=['./','index.html','manifest.json','icon.svg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
+const C='coquito-ruta-v4';
+const F=['./','index.html','admin.html','dueno.html','cuenta.html','manifest.json','manifest-oficina.json','manifest-dueno.json','manifest-cuenta.json','icon.svg'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+// Primero la red (siempre la versión nueva); sin señal, lo guardado. Nunca guarda las respuestas de la hoja.
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin&&!u.host.includes('fonts.g'))return;
- e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||(u.pathname.endsWith('admin.html')?Response.error():caches.match('index.html')))))});
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match(u.pathname.split('/').pop()||'index.html').then(x=>x||caches.match('index.html')))))});

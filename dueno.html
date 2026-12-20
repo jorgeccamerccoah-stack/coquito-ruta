@@ -2,6 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest-dueno.json">
+<link rel="apple-touch-icon" href="ic/dueno-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dueño">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon.svg">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -123,6 +130,23 @@ const CQ={
     const s=temp.s;temp=null;o.onOk({token:s.token,dni:s.dni,nombre:s.nombre,rol:s.rol})}}
   pinta()}
 };
+/* ---------- Instalar como app (PC y celular): botón "Instalar", y en iPhone los pasos ---------- */
+(()=>{if(window.__cqInst)return;window.__cqInst=1;
+ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+ const app=(document.querySelector('link[rel=manifest]')||{}).getAttribute?.('href')||'manifest.json',K='coquito_inst_'+app;
+ const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let ev=null;
+ const cerrado=()=>{try{return Date.now()-(+localStorage.getItem(K)||0)<7*864e5}catch(e){return false}};
+ function barra(txt,btn,fn){if(instalada()||cerrado()||document.getElementById('cqInst'))return;const b=document.createElement('div');b.id='cqInst';b.setAttribute('role','region');b.setAttribute('aria-label','Instalar la app');
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + '+(document.getElementById('nav')?'150':'12')+'px);z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 20px));background:#1F4E8C;color:#fff;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font:600 14px/1.35 system-ui,sans-serif';
+  b.innerHTML='<img src="icon.svg" alt="" width="34" height="34" style="flex:none;border-radius:8px"><span style="flex:1">'+txt+'</span>'+(btn?'<button id="cqInstSi" style="flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#F28C28;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer">'+btn+'</button>':'')+'<button id="cqInstNo" aria-label="Cerrar" style="flex:none;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer">×</button>';
+  document.body.appendChild(b);b.querySelector('#cqInstNo').onclick=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}b.remove()};if(btn)b.querySelector('#cqInstSi').onclick=fn}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;barra('Instala esta app en tu equipo: se abre con un toque, en su propia ventana.','Instalar',async()=>{const b=document.getElementById('cqInst');if(b)b.remove();ev.prompt();try{await ev.userChoice}catch(x){}ev=null})});
+ addEventListener('appinstalled',()=>{const b=document.getElementById('cqInst');if(b)b.remove()});
+ if(ios&&!instalada())setTimeout(()=>barra('Para tenerla como app en tu iPhone: toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>Agregar a inicio</b>.','',null),2500);
+ window.CQInstalar=()=>{if(ev){ev.prompt();return true}return false};
+})();
 /*LOGIN-FIN*/
 /*MARCO-INICIO*/
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
@@ -533,11 +557,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sol=n=>{n=Math.round((Number(n)||0)*100)/100;const a=Math.abs(n),e=Math.floor(a),d=Math.round((a-e)*100);return (n<0?'−':'')+'S/ '+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+String(d).padStart(2,'0'):'')};
 const nf=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const ROL={dueno:'Dueño',admin:'Administración',repartidor:'Repartidor',tienda:'Tienda',distribuidor:'Distribuidor'};
+const ROL={dueno:'Dueño',subdueno:'Sub dueño',admin:'Administración',repartidor:'Repartidor',tienda:'Tienda',distribuidor:'Distribuidor'};
 const EST={activo:['Activo','f'],pendiente:['Pendiente','w'],bloqueado:['Bloqueado','u'],rechazado:['Rechazado',''],eliminado:['Eliminado','']};
 /* Roles con nivel (como Discord): el nivel más alto abre también los paneles de abajo */
-const NIV={dueno:4,admin:3,repartidor:2,tienda:1,distribuidor:1};
-const ABRE={dueno:'Todo: panel del dueño, oficina y app del repartidor (entra solo desde equipos aprobados)',admin:'Panel de administración y app del repartidor',repartidor:'App del repartidor',tienda:'Mi cuenta (tienda)',distribuidor:'Mi cuenta (distribuidor)'};
+const RO_CSS='.ro [data-ap],.ro [data-re],.ro [data-ro],.ro [data-el],.ro [data-rc],.ro [data-bl],.ro [data-db],.ro [data-cs],.ro [data-eq],.ro [data-br],.ro [data-rr],.ro select[id^=r]{display:none!important}';
+const NIV={dueno:4,subdueno:'solo ver',admin:3,repartidor:2,tienda:1,distribuidor:1};
+const ABRE={subdueno:'Ver todo lo del dueño y la oficina, y bajar PDF. No puede cambiar ni borrar nada (si además tiene Administración, trabaja en la oficina).',dueno:'Todo: panel del dueño, oficina y app del repartidor (entra solo desde equipos aprobados)',admin:'Panel de administración y app del repartidor',repartidor:'App del repartidor',tienda:'Mi cuenta (tienda)',distribuidor:'Mi cuenta (distribuidor)'};
 const rolesU=u=>(u.roles&&u.roles.length?u.roles:[u.rol]).filter(Boolean);
 const rolesTxt=u=>rolesU(u).map(r=>ROL[r]||r).join(' + ')||'Sin rol';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
@@ -547,7 +572,8 @@ function periodo(p){per=p;const h=hoyISO();if(p==='hoy'){desde=hasta=h}else if(p
 periodo('mes');
 
 function salir(m){CQ.guardar('dueno',null);ses=null;D=R=RU=null;render();if(m)toast(m)}
-async function post(o){const r=await CQ.post({...o,token:ses.token});if(r.error==='sesion'||r.error==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return{ok:false}}return r}
+const soloVer=()=>!!(D&&D.yo&&!(D.yo.roles||[D.yo.rol]).includes('dueno'));
+async function post(o){if(soloVer()){toast('Eres Sub dueño: puedes ver y bajar PDF, pero no cambiar nada.');return{ok:false,msg:'Solo lectura'}}const r=await CQ.post({...o,token:ses.token});if(r.error==='sesion'||r.error==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return{ok:false}}return r}
 async function cargar(){if(!ses)return;const j=await CQ.get({accion:'dueno',token:ses.token});
  if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')return salir(j.error==='permiso'?'Esta cuenta no es de dueño.':'Tu sesión terminó. Vuelve a entrar.');
  if(j.error){estado=j.error==='red'?'Sin conexión':'No se pudo leer la hoja';return render()}D=j;estado='';render();
@@ -557,7 +583,7 @@ async function cargarRes(){const j=await CQ.get({accion:'resumen',desde,hasta,to
 async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',token:ses.token});if(!j.error){RU=j.rutas;if(tab==='rut')render()}}
 
 function render(){const r=$('#root');
- if(!ses){CQ.pantalla(r,{app:'dueno',titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
+ if(!ses){CQ.pantalla(r,{app:'dueno',titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño'],['subdueno','Sub dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
  const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
  if(!{res:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1}[tab])tab='res';
  r.innerHTML=CQM.html({titulo:'Panel del dueño',sub:ses.nombre+' · '+(estado||(D?'Al día':'Cargando…')),tab,
@@ -567,8 +593,9 @@ function render(){const r=$('#root');
    {t:'Seguridad',items:[{k:'equ',t:'Mis equipos',n:eqP.length},{k:'acc',t:'Accesos'}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:tab==='viv'?CQV.html():{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc}[tab]()});
+  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no aprobar, cambiar ni borrar nada.</span></div>':'')+(tab==='viv'?CQV.html():{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc}[tab]())});
  CQM.bind(t=>{tab=t;render();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
+ r.classList.toggle('ro',soloVer());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar();if(tab==='viv')CQV.cargar()};$('#sl').onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
@@ -637,7 +664,7 @@ function bUsu(){$('#uq').oninput=e=>{qU=e.target.value;const p=e.target.selectio
  document.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fU=b.dataset.fu;render()});
  document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>{const u=D.usuarios.find(x=>x.dni===b.dataset.ro),cur=rolesU(u),d=$('#dlg');
   d.innerHTML=`<h2>Roles de ${esc(u.nombre)}</h2><p class="mut">Marca uno o más. El nivel más alto le abre también los paneles de abajo.</p>
-  ${['dueno','admin','repartidor','tienda','distribuidor'].map(r=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--ln,#ddd)"><input type="checkbox" value="${r}" ${cur.includes(r)?'checked':''} style="width:20px;height:20px;margin-top:2px"><span><b>${ROL[r]}</b> <span class="tag">nivel ${NIV[r]}</span><div class="mut" style="font-size:13px">Abre: ${ABRE[r]}</div></span></label>`).join('')}
+  ${['dueno','subdueno','admin','repartidor','tienda','distribuidor'].map(r=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--ln,#ddd)"><input type="checkbox" value="${r}" ${cur.includes(r)?'checked':''} style="width:20px;height:20px;margin-top:2px"><span><b>${ROL[r]}</b> <span class="tag">${typeof NIV[r]==='number'?'nivel '+NIV[r]:NIV[r]}</span><div class="mut" style="font-size:13px">Abre: ${ABRE[r]}</div></span></label>`).join('')}
   <p class="mut" style="font-size:13px">Al guardar se le cierra la sesión y entra de nuevo con su misma contraseña.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="roNo">Cancelar</button><button class="btn p" id="roSi">Guardar roles</button></div>`;
   $('#roNo').onclick=()=>d.close();$('#roSi').onclick=async()=>{const roles=[...d.querySelectorAll('input:checked')].map(i=>i.value);if(!roles.length)return toast('Marca al menos un rol');if(roles.includes('dueno')&&!cur.includes('dueno')&&!confirm('¿Dar el rol de DUEÑO a '+u.nombre+'? Tendrá control total: usuarios, contraseñas y todo el negocio.'))return;$('#roSi').disabled=true;
    const r=await post({accion:'rolUsuario',dni:u.dni,roles});d.close();toast(r.ok?'Roles guardados':(r.msg||'No se pudo'));cargar()};d.showModal()});
