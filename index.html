@@ -869,7 +869,7 @@ function vAgente(){const j=agJ(),tabs=[['antes','Antes'],['durante','Durante'],[
  return head+v+pie}
 function agAntes(){const j=agJ();if(!j)return `<h2>Agente FISE</h2><div class="card"><p style="margin-top:0">Aquí <b>no anotas cliente por cliente</b>. Anotas lo que recibes, si quieres vas contando durante el día, y al final cuentas lo que te queda y tu dinero: la app saca tu cuenta y la manda a la oficina.</p>
   <button class="big ag-big" id="agNueva">Empezar jornada</button></div>`;
- const P=preciosDe(j.punto)||{},R=fueraEsp()?lugares():[...new Set([...(PLAN[new Date().getDay()]||[]),...RUTAS,'Depósito / puesto fijo'])];
+ const P=preciosDe(j.punto)||{},R=fueraEsp()?[...lugares(),'Depósito / puesto fijo']:[...new Set([...(PLAN[new Date().getDay()]||[]),...RUTAS,'Depósito / puesto fijo'])];
  return `<h2>Antes de vender</h2><div class="card"><label class="lbl" for="agP">¿Dónde vendes hoy?</label><select class="inp" id="agP">${R.map(r=>`<option ${r===j.punto?'selected':''}>${esc(r)}</option>`).join('')}</select>
   <p class="note" style="margin:8px 0 0">Precios de hoy: 10 kg ${sol(P.f10||0)} · por mayor ${sol(P.m10||P.f10||0)} · 5 kg ${sol(P.f5||0)} · 45 kg ${sol(P.f45||0)}</p></div>
  <div class="card"><h3>Balones llenos que recibes</h3>${agTam('ini.ll',j.ini.ll,'Llenos que recibes')}</div>

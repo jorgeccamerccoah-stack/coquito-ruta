@@ -1104,11 +1104,11 @@ function render(){
  const nf=D?D.fiados.filter(f=>f.estado==='por descontar').length:0;
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
- const vistas={ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab]||(tab==='dep'&&!conDep()))tab='ini';
+ const vistas={ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab])tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
-   {t:'Día a día',items:[...(conDep()?[{k:'dep',t:'Depósito'}]:[]),{k:'ren',t:'Rendir cuenta',n:nr},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc}]},
+   {t:'Día a día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc}]},
    {t:'Clientes y cobros',items:[{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'ped',t:'Pedidos',n:np},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf},{k:'cli',t:'Clientes',n:nn}]},
    {t:'Ajustes',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
@@ -1312,7 +1312,8 @@ let ZA='';try{ZA=localStorage.getItem('coquito_zona_ver')||''}catch(e){}window.C
 const zonaMia=()=>ZI().veTodas?ZA:(ZI().zona||'ESPINAR');
 /* barra de zona arriba de cada módulo (dueño, sub dueño y superadmin); la oficina de una zona solo ve la suya */
 const zBar=()=>ZI().veTodas?`<div class="card zbar"><span class="lbl">Zona</span><div class="seg">${[['','Todas'],...ZI().zonas.map(z=>[z,ZNOM[z]||z])].map(([v,t])=>`<button data-za="${v}" aria-pressed="${ZA===v}">${esc(t)}</button>`).join('')}</div></div>`:'';
-const conDep=()=>!zonaMia()||zonaMia()==='ESPINAR';
+/* un solo depósito para Espinar y Chumbivilcas */
+const conDep=()=>true;
 const ordNat=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
 const zonasVistas=()=>zonaMia()?[zonaMia()]:ZI().zonas;
 const rutasLista=()=>{const Z=zonasVistas(),L=LUGZ();return [...new Set([...Z.flatMap(z=>[...(z!=='ESPINAR'?[z]:[]),...(L[z]||[])]),...Object.keys((D&&D.precios)||{}).filter(k=>Z.includes(zonaRuta(k)))])].sort((a,b)=>(a===zonaRuta(a)&&a!=='ESPINAR'?-1:0)-(b===zonaRuta(b)&&b!=='ESPINAR'?-1:0)||ordNat(a,b))};
@@ -1851,7 +1852,7 @@ function vDep(){if(!depF)depF=hoyL();
  return `<div class="card"><span class="lbl" style="margin-top:0">¿Qué vas a registrar?</span><div class="seg"><button data-dm="venta" aria-pressed="${depModo==='venta'}" style="min-height:52px;font-size:17px">Venta de gas</button><button data-dm="gasto" aria-pressed="${depModo==='gasto'}" style="min-height:52px;font-size:17px">Gasto</button><button data-dm="rep" aria-pressed="${depModo==='rep'}" style="min-height:52px;font-size:17px">Reporte</button></div></div>
  ${depModo==='rep'?vDepRep():(depModo==='venta'?vDepVenta():vGasto())+resumenDep()+(depModo==='venta'?listaVentas()+listaGastos():listaGastos()+listaVentas())}`}
 /* caja única: para el día de hoy se usan los datos de todas las zonas */
-function conCaja(f,fn){const D0=D,CT=D.cajaTodo&&D.cajaTodo.fecha===f?D.cajaTodo:null;try{if(CT)D=Object.assign({},D0,{deposito:CT.deposito,gastos:CT.gastos,rendRec:CT.rendRec,rutas:CT.rutas});return fn()}finally{D=D0}}
+function conCaja(f,fn){const D0=D,CT=D.cajaTodo&&f>=(D.cajaTodo.desde||D.cajaTodo.fecha)&&f<=D.cajaTodo.fecha?D.cajaTodo:null;try{if(CT)D=Object.assign({},D0,{deposito:CT.deposito,gastos:CT.gastos,rendRec:CT.rendRec,rutas:CT.rutas});return fn()}finally{D=D0}}
 /* movimientos válidos del día (sin anulados ni quitados), en orden de hora */
 function movDia(f){return conCaja(f,()=>{const M=[];
  for(const v of (D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA'))M.push({h:v.hora,t:'Venta',q:(v.cliente||'Cliente')+(v.dni?' · '+v.dni:''),d:v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' completo(s)':'')+[v.yape?' · Yape '+sol(v.yape):'',v.fise?' · FISE '+sol(v.fise):''].join(''),m:v.total,ef:v.efectivo,por:v.por});
@@ -1860,7 +1861,7 @@ function movDia(f){return conCaja(f,()=>{const M=[];
  return M.sort((a,b)=>String(a.h).localeCompare(String(b.h)))})}
 function vDepRep(){const f=depF||hoyL(),M=movDia(f),sm=t=>M.filter(x=>x.t===t),tot=a=>a.reduce((s,x)=>s+x.ef,0),V=sm('Venta'),G=sm('Gasto'),Ru=sm('Ruta');
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Reporte del día · ${fP(f)}</h2><input class="inp" type="date" id="xF" value="${f}" style="max-width:190px" aria-label="Día"></div>
- <p class="mut" style="margin:6px 0 10px">Todo lo registrado que vale: no se muestran ventas anuladas ni gastos quitados.${f===hoyL()&&D.cajaTodo?' Incluye las rutas de todas las zonas (una sola caja).':''}</p>
+ <p class="mut" style="margin:6px 0 10px">Todo lo registrado que vale: no se muestran ventas anuladas ni gastos quitados.${D.cajaTodo&&f>=(D.cajaTodo.desde||'')?' Suma el depósito y las rutas de Espinar y Chumbivilcas (una sola caja).':''}</p>
  <div class="kp rp-k"><div><span class="mut">Ventas en depósito</span><b>${V.length}</b><span class="mut">${sol(tot(V))} en efectivo</span></div><div><span class="mut">Rutas recibidas</span><b>${Ru.length}</b><span class="mut">${sol(tot(Ru))} para caja</span></div><div><span class="mut">Gastos</span><b class="${G.length?'bad':''}">${G.length}</b><span class="mut">− ${sol(-tot(G))}</span></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(tot(M))}</b></div></div></div>
  <div class="card"><h3>Movimientos (${M.length})</h3>${M.length?`<div class="rp-l">${M.map(x=>`<div class="rp-i"><span class="rp-h">${esc(x.h||'—')}</span><span class="tag rp-${x.t}">${x.t}</span><div class="rp-tx"><b>${esc(x.q)}</b><div class="mut">${esc(x.d)}${x.por?' · '+esc(x.por):''}</div></div><b class="rp-m${x.m<0?' bad':''}">${x.m<0?'− ':''}${sol(Math.abs(x.m))}</b></div>`).join('')}</div>`:'<div class="empty">No hay movimientos este día.</div>'}</div>`}
 function bDep(){document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{depModo=b.dataset.dm;render()});
@@ -1886,7 +1887,7 @@ function rutasDia(f){if(f<D.corte)return (D.rutas||[]).filter(x=>x.fecha===f&&x.
  return (D.rendRec||[]).filter(x=>x.fecha===f).map(x=>({id:x.id,hora:String(x.cuando||'').slice(-5),ruta:x.ruta,repartidor:x.repartidor,vendidos:x.bal,total:x.total,vales:x.vales,fise:x.fise,gasto:x.gasto,paraCaja:x.paraCaja,contado:x.dinero!=null,diferencia:x.diferencia||0,cuenta:true,cuentaPor:x.por,rend:true}))}
 function vIni(){const h=hoyL(),fe=(x=>x.charAt(0).toUpperCase()+x.slice(1))(new Date(h+'T12:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}));
  /* la caja es una sola (Espinar): el dinero de todas las zonas se suma aquí, sin importar la zona elegida */
- const D0=D,CT=D.cajaTodo&&D.cajaTodo.fecha===h?D.cajaTodo:null;let V,gd,efD,R,GD;
+ const D0=D,CT=D.cajaTodo&&h>=(D.cajaTodo.desde||D.cajaTodo.fecha)?D.cajaTodo:null;let V,gd,efD,R,GD;
  try{if(CT)D=Object.assign({},D0,{deposito:CT.deposito,gastos:CT.gastos,rendRec:CT.rendRec,rutas:CT.rutas});
   V=(D.deposito||[]).filter(v=>v.fecha===h&&v.estado!=='ANULADA');GD=gastosDia(h);gd=GD.reduce((a,g)=>a+g.monto,0);efD=V.reduce((a,v)=>a+v.efectivo,0);R=rutasDia(h)}finally{D=D0}
  const pc=R.reduce((a,x)=>a+(x.paraCaja||0),0),balR=R.reduce((a,x)=>a+(x.vendidos||0),0),balD=V.reduce((a,v)=>a+v.cantidad,0);
