@@ -1615,9 +1615,11 @@ async function renAbrir(id,nuevo){if(renId&&renId!==id){renFlush();renSoltar()}r
 function renGuardar(){const id=renId,x=renMeta();renSync();{const C=renCuenta();renD.res={n:renD.lin.length,bal:C.t.cant,total:C.t.total,entregar:C.entregar}}try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
  renEstado='Guardando…';const st=$('#rnSt');if(st)st.textContent=renEstado;clearTimeout(renTimer);
  if(renSolo){renEstado='Solo mirar: la tiene '+renSolo;return}
- const dd=renD;renPend=async()=>{renPend=null;const nv=Math.random().toString(36).slice(2,9)+Date.now().toString(36),base=dd._ver||'';const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:dd,base,ver:nv});if(ok)dd._ver=nv;if(renId!==id)return;
+ const dd=renD;renPend=()=>{renPend=null;return renCola=renCola.then(async()=>{const nv=Math.random().toString(36).slice(2,9)+Date.now().toString(36),base=dd._ver||'';const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:dd,base,ver:nv});if(ok)dd._ver=nv;if(renId!==id)return;
   if(!ok&&/^(cambiado|en uso) por /.test(post.ultimo||'')){toast((post.ultimo.startsWith('en uso')?'La está atendiendo ':'La cambió ')+post.ultimo.replace(/^(cambiado|en uso) por /,'')+'. Te muestro lo último.');try{localStorage.removeItem('coquito_rend_'+id)}catch(e){}renAbrir(id);return}
-  renEstado=ok?'Guardado':post.ultimo==='recibida'?'Ya está recibida':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado};renTimer=setTimeout(renPend,700)}
+  renEstado=ok?'Guardado':post.ultimo==='recibida'?'Ya está recibida':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado}).catch(()=>{})};renTimer=setTimeout(renPend,700)}
+/* los guardados van uno detrás de otro: así uno nuevo nunca sale con la versión vieja */
+let renCola=Promise.resolve();
 /* guarda ya lo que falte antes de salir de la rendición */
 let renPend=null;const renFlush=()=>{if(renPend){clearTimeout(renTimer);renPend()}};
 function bRen(){
