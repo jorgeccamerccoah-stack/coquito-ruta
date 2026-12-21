@@ -110,7 +110,7 @@ dialog::backdrop{background:#0008}
 /* ---------- 1. Colores ---------- */
 :root{
  --ease:cubic-bezier(.22,1,.36,1);--r-card:20px;--na:#F28C28;
- --bg:light-dark(#F6E9EE,#0D1120);
+ --bg:light-dark(#EDF2F8,#0B1220);
  --card:light-dark(rgba(255,255,255,.55),rgba(26,32,56,.55));
  --card2:light-dark(rgba(255,255,255,.82),rgba(34,42,70,.92));      /* menús y campos: más sólido */
  --line:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.10));
@@ -118,14 +118,14 @@ dialog::backdrop{background:#0008}
  --soft:light-dark(rgba(255,255,255,.48),rgba(255,255,255,.06));
  --ink:light-dark(#111111,#F2F4F9);
  --mut:light-dark(#555555,#B9C1D1);                                    /* nunca gris claro: se lee al sol */
- --az:light-dark(#111111,#F2F4F9);                                     /* principal: negro de día, claro de noche */
+ --az:light-dark(#1F4E8C,#F2F4F9);                                     /* principal: azul Coquito de día, claro de noche */
  --on:light-dark(#FFFFFF,#111111);                                     /* texto sobre el principal */
- --azt:light-dark(#111111,#DCE3F2);
+ --azt:light-dark(#1F4E8C,#DCE3F2);
  --ok:light-dark(#15803D,#4ADE80);--okb:light-dark(rgba(22,163,74,.14),rgba(74,222,128,.14));
  --bad:light-dark(#B42318,#FF8A80);--badb:light-dark(rgba(220,38,38,.12),rgba(255,138,128,.14));
  --w:light-dark(#9A4A00,#FFB866);--wb:light-dark(rgba(242,140,40,.16),rgba(255,184,102,.14));
- --sh1:0 1px 1px rgba(17,17,17,.03),0 10px 30px -14px rgba(60,30,80,.22);
- --sh2:0 2px 4px rgba(17,17,17,.05),0 22px 50px -20px rgba(60,30,80,.32);
+ --sh1:0 1px 1px rgba(17,17,17,.03),0 10px 30px -14px rgba(20,45,85,.20);
+ --sh2:0 2px 4px rgba(17,17,17,.05),0 22px 50px -20px rgba(20,45,85,.30);
  --blur:blur(18px) saturate(1.3);
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
@@ -135,10 +135,10 @@ img,svg,video{max-width:100%}
 /* ---------- 2. Fondo: degradado fijo con manchas difuminadas ---------- */
 body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
  background:
-  radial-gradient(38% 34% at 12% 18%,light-dark(rgba(255,217,194,.95),rgba(255,140,90,.16)),transparent 70%),
-  radial-gradient(34% 30% at 88% 22%,light-dark(rgba(217,204,245,.95),rgba(140,110,230,.20)),transparent 70%),
-  radial-gradient(40% 36% at 70% 92%,light-dark(rgba(199,227,247,.95),rgba(70,150,230,.16)),transparent 70%),
-  linear-gradient(135deg,light-dark(#FFD9C2,#1A1124) 0%,light-dark(#F9C9D9,#1A1530) 34%,light-dark(#D9CCF5,#141A36) 67%,light-dark(#C7E3F7,#0D1E33) 100%)}
+  radial-gradient(30% 28% at 10% 14%,light-dark(rgba(255,214,170,.75),rgba(242,140,40,.13)),transparent 70%),
+  radial-gradient(38% 34% at 90% 20%,light-dark(rgba(170,200,238,.85),rgba(31,78,140,.30)),transparent 70%),
+  radial-gradient(42% 38% at 68% 94%,light-dark(rgba(190,214,240,.90),rgba(40,110,190,.18)),transparent 70%),
+  linear-gradient(135deg,light-dark(#F4F1EC,#111826) 0%,light-dark(#E6EEF7,#0F1A2E) 40%,light-dark(#DCE7F4,#0E1B33) 70%,light-dark(#D2E1F2,#0B1A30) 100%)}
 
 /* ---------- 3. Tarjetas de vidrio ---------- */
 .card,.kp>div,.kpi,.cqm-side,.cqv-k>div,.rn-k>div,.pend,.sheet,body .cq .cqc{
@@ -161,7 +161,8 @@ table,.r{font-variant-numeric:tabular-nums}
 
 /* ---------- 4. Botones (píldora) y campos ---------- */
 button,.btn,.big,.chip,.chipf,.cqm-i,.seg button{transition:transform .15s var(--ease),background-color .15s,color .15s,border-color .15s,box-shadow .2s}
-.btn,.big,.chip,.chipf,.seg,.seg button,.cqm-hb,.hb,.qa-b,.pend-i{border-radius:999px!important}
+.btn,.big,.chip,.chipf,.seg button,.cqm-hb,.hb,.qa-b,.pend-i{border-radius:999px!important}
+.seg{border-radius:24px!important}
 .btn,.hb,.cqm-hb{min-height:44px}
 .btn{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .btn.p,.btn.ok,.big,.cqb,.cqmsg-ok{background:var(--az)!important;color:var(--on)!important;border-color:var(--az)!important;box-shadow:0 10px 22px -12px rgba(0,0,0,.55)}
@@ -173,6 +174,7 @@ button,.btn,.big,.chip,.chipf,.cqm-i,.seg button{transition:transform .15s var(-
 .chip[aria-pressed=true],.chipf[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--az)!important;color:var(--on)!important;border-color:var(--az)!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.5)}
 .inp,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:var(--card2)!important;color:var(--ink);border:1.5px solid var(--line2)!important;border-radius:14px!important;transition:border-color .15s,box-shadow .15s}
 .inp:focus,input:focus,select:focus,textarea:focus{outline:none;border-color:var(--az)!important;box-shadow:0 0 0 4px light-dark(rgba(17,17,17,.10),rgba(255,255,255,.14))}
+textarea{font-family:inherit}
 input::placeholder,textarea::placeholder{color:var(--mut);opacity:.85}
 :focus-visible{outline:3px solid light-dark(rgba(17,17,17,.45),rgba(255,255,255,.6));outline-offset:2px}
 input[type=checkbox],input[type=radio]{accent-color:var(--az)}
@@ -222,7 +224,7 @@ dialog{border:1px solid var(--line)!important;border-radius:24px!important;backg
  max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto;box-sizing:border-box}
 dialog img{height:auto}
 dialog[open]{animation:cqPop .3s var(--ease)}
-dialog::backdrop{background:rgba(15,15,30,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog::backdrop{background:rgba(12,24,44,.32);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);animation:cqFade .3s var(--ease)}
 .modal{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .modal.on .sheet{animation:cqUp .35s var(--ease)}
 .sheet{border-radius:24px 24px 0 0!important;max-height:92dvh!important;background:var(--card2)!important}
@@ -282,8 +284,8 @@ html[data-tema=oscuro]{color-scheme:dark}
 .cqt-b .luna{transform:rotate(-90deg) scale(.3);opacity:0}
 html.cq-osc .cqt-b .sol{transform:rotate(90deg) scale(.3);opacity:0}html.cq-osc .cqt-b .luna{transform:none;opacity:1}
 .cqt-b.flot{position:fixed;right:14px;top:14px;z-index:50;box-shadow:var(--sh1);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-new(root){animation:cqCirc .55s var(--ease)}
+html.cq-vt-tema::view-transition-old(root),html.cq-vt-tema::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.cq-vt-tema::view-transition-new(root){animation:cqCirc .55s var(--ease)}
 @keyframes cqCirc{from{clip-path:circle(0 at var(--cx,50%) var(--cy,0))}to{clip-path:circle(var(--cr,150vmax) at var(--cx,50%) var(--cy,0))}}
 *{scrollbar-width:thin;scrollbar-color:light-dark(rgba(17,17,17,.22),rgba(255,255,255,.2)) transparent}
 
@@ -312,6 +314,78 @@ header .hd:not(.cqt-b){flex:1;min-width:0}header .hd b,header .hd span{display:b
 .pay .in{background:rgba(22,26,40,.92)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.08)}
 .pay .big,.pay .btn.p{background:#fff!important;color:#111!important;border-color:#fff!important}
 .pend>span{flex:1;min-width:0}.pend>button{flex:none;white-space:nowrap}
+
+/* ---------- 12. Tablas en celular: cada fila es una ficha, sin zoom ni scroll lateral ---------- */
+@media (max-width:640px){
+ .wrap table.cq-tc{min-width:0!important;width:100%}
+ .wrap table.cq-tc thead{display:none}
+ .wrap table.cq-tc,.wrap table.cq-tc tbody{display:block}
+ .wrap table.cq-tc tr{display:block;padding:10px 2px;border-bottom:1px solid var(--line2)}
+ .wrap table.cq-tc tr:last-child{border-bottom:0}
+ .wrap table.cq-tc td{display:flow-root;padding:4px 0;border:0;text-align:right;min-width:0;overflow-wrap:anywhere}
+ .wrap table.cq-tc td.hide-s{display:flow-root!important}
+ .wrap table.cq-tc td::before{content:attr(data-l);float:left;width:40%;margin-right:10px;text-align:left;color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.35;padding-top:2px}
+ .wrap table.cq-tc td:first-child,.wrap table.cq-tc td[data-l=""]{padding-left:0;text-align:left}
+ .wrap table.cq-tc td:first-child{font-size:15px;padding-bottom:6px}
+ .wrap table.cq-tc td:first-child::before,.wrap table.cq-tc td[data-l=""]::before{display:none}
+ .wrap table.cq-tc td[data-l=""]{padding-top:8px}
+ .wrap table.cq-tc td>*{min-width:0}
+}
+
+/* ---------- 13. Que ningún texto se salga de su burbuja ---------- */
+.seg{display:flex!important;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.2;text-wrap:balance;padding-left:14px;padding-right:14px}
+.btn,.big,.chip,.chipf,.qa-b,.pend-i,.tag{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.btn,.chip,.chipf{white-space:normal;line-height:1.2}
+.cqv-info>span:first-child{flex:none}
+.kpi span,.kp span,.kpi b,.kp b{overflow-wrap:anywhere}
+h1,h2,h3,.cqm-tt b{overflow-wrap:anywhere}
+
+/* ---------- 14. Movimiento premium (los dos videos) ---------- */
+/* crossfade: la pantalla vieja se desvanece mientras la nueva aparece (200 ms, sale suave) */
+html.cq-vt-nav::view-transition-old(root){animation:cqFadeOut .2s cubic-bezier(.4,0,1,1) both}
+html.cq-vt-nav::view-transition-new(root){animation:cqFade .24s var(--ease) both}
+/* elemento compartido: el título viaja de la lista al detalle */
+html.cq-vt-nav::view-transition-group(cq-sh){animation-duration:.36s;animation-timing-function:var(--ease)}
+html.cq-vt-nav::view-transition-old(cq-sh),html.cq-vt-nav::view-transition-new(cq-sh){height:100%;object-fit:none;object-position:left center}
+@keyframes cqFade{from{opacity:0}to{opacity:1}}
+@keyframes cqFadeOut{from{opacity:1}to{opacity:0}}
+/* magnificación: el JS pone --lupa según la distancia al ratón o al dedo */
+.cqm-side .cqm-i,#nav button,#nav a,.cq-tile{transform-origin:center;transition:transform .18s var(--ease),background-color .15s,box-shadow .2s}
+.cqm-side .cqm-i{transform-origin:left center;transform:scale(var(--lupa,1))}
+#nav button,#nav a{transform:scale(var(--lupa,1)) translateY(calc((var(--lupa,1) - 1) * -40px))}
+.cq-tile{transform:scale(var(--lupa,1))}
+.cq-tile:active{transform:scale(calc(var(--lupa,1) * .97))}
+/* desenfoque del entorno: al señalar una cifra, las demás pasan a segundo plano */
+@media (hover:hover) and (pointer:fine){
+ .kpis>div,.kp>div,.gra-r>div,.cq-tc tr{transition:filter .25s var(--ease),opacity .25s var(--ease),transform .2s var(--ease),box-shadow .2s}
+ .kpis:has(>div:hover)>div:not(:hover),.kp:has(>div:hover)>div:not(:hover){filter:blur(1.6px);opacity:.62}
+ /* elevar al pasar el ratón (solo lo que se puede tocar o leer como ficha) */
+ .kpis>div:hover,.kp>div:hover,.cq-tile:hover,.rn-it:hover,.pend:hover{transform:translateY(-3px) scale(var(--lupa,1));box-shadow:var(--sh2)}
+}
+/* anticipación: las ventanas retroceden un poquito antes de abrirse; los avisos entran con fundido y suben */
+dialog[open]{animation:cqAnt .34s var(--ease)}
+@keyframes cqAnt{0%{opacity:0;transform:scale(.97)}30%{opacity:.7;transform:scale(.955)}100%{opacity:1;transform:none}}
+.cqmsg[open],.cqr[open]{animation:cqSube .32s var(--ease)}
+@keyframes cqSube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* aplastar y estirar al soltar un botón principal */
+.cq-sq{animation:cqSq .4s var(--ease)}
+@keyframes cqSq{0%{transform:scale(1.05,.9)}40%{transform:scale(.97,1.05)}70%{transform:scale(1.01,.99)}100%{transform:none}}
+/* microinteracción: guardando… y luego ✓ */
+.cq-busy,.cq-hecho{position:relative;color:transparent!important}
+.cq-busy::after,.cq-hecho::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%}
+.cq-busy::after{border:2.5px solid currentColor;border-color:var(--on) var(--on) transparent transparent;animation:cqGira .7s linear infinite;color:var(--on)}
+.big.cq-busy::after,.btn.na.cq-busy::after{border-color:#111 #111 transparent transparent}
+.cq-hecho::after{background:no-repeat center/20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803D' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"),#fff;box-shadow:0 0 0 4px rgba(21,128,61,.18);animation:cqPopOk .45s var(--ease)}
+@keyframes cqGira{to{transform:rotate(360deg)}}
+@keyframes cqPopOk{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
+/* temblor: dato equivocado */
+.cq-tiembla{animation:cqTiembla .45s cubic-bezier(.36,.07,.19,.97) both;border-color:var(--bad)!important}
+@keyframes cqTiembla{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+/* arco: un punto naranja vuela al logo cuando algo se guardó */
+.cq-arco{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--na);box-shadow:0 0 0 4px rgba(242,140,40,.25),0 6px 14px rgba(242,140,40,.45);z-index:100000;pointer-events:none}
+.cq-late{animation:cqLate .45s var(--ease)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.cq-tile,.cqm-side .cqm-i,#nav button,#nav a{transform:none!important}}
 /*TEMA-FIN*/@media(max-width:640px){.rn-ed .g3{grid-template-columns:1fr 1fr!important}.rn-ed .g3>div:nth-child(3){grid-column:1/-1}}
 </style>
 </head>
@@ -377,7 +451,7 @@ const CQ={
    const p=el.querySelector('#cqPedir');if(p)p.onclick=()=>{modo='pedir';msg='';pinta()};
    const ok=el.querySelector('#cqOk');ok.onclick=go;el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
    setTimeout(()=>{const f=el.querySelector(d&&!d.value?'#cqD':'#cqP');if(f)f.focus()},30)};
-  const fallo=t=>{msg=t;tipo='e';pinta()};
+  const fallo=t=>{msg=t;tipo='e';pinta();if(typeof CQMov!=='undefined')CQMov.temblar(el.querySelector(/DNI/.test(t)?'#cqD':'#cqP')||el.querySelector('#cqOk'))};
   async function go(){const ok=el.querySelector('#cqOk');const val=id=>(el.querySelector('#'+id)||{}).value||'';
    if(modo==='entrar'){const dni=val('cqD').trim(),pass=val('cqP');if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(!pass)return fallo('Escribe tu contraseña.');
     ok.disabled=true;ok.textContent='Entrando…';const r=await CQ.post({accion:'login',dni,pass,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
@@ -424,7 +498,7 @@ const CQT=(()=>{const K='coquito_tema',mq=matchMedia('(prefers-color-scheme: dar
   try{localStorage.setItem(K,nuevo)}catch(e){}const ap=()=>marcar();
   const x=ev&&ev.clientX?ev.clientX:innerWidth-30,y=ev&&ev.clientY?ev.clientY:30;
   h.style.setProperty('--cx',x+'px');h.style.setProperty('--cy',y+'px');h.style.setProperty('--cr',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)))+'px');
-  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(ap);else{h.classList.add('cq-fade');ap();setTimeout(()=>h.classList.remove('cq-fade'),500)}}
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('cq-vt-tema');const vt=document.startViewTransition(ap);vt.finished.finally(()=>h.classList.remove('cq-vt-tema'))}else{h.classList.add('cq-fade');ap();setTimeout(()=>h.classList.remove('cq-fade'),500)}}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tema-b]');if(b){e.preventDefault();e.stopPropagation();cambiar(e)}},true);
  const g=document.getElementById('gear');if(g&&!g.parentNode.querySelector('[data-tema-b]'))g.insertAdjacentHTML('beforebegin',boton('enc'));
  return {boton,cambiar,oscuro,marcar}})();
@@ -485,6 +559,48 @@ const CQA={k:{},
  setInterval(()=>{if(document.visibilityState==='visible')marca()},60000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')return marca();let u=0;try{u=+localStorage.getItem(K)||0}catch(e){}if(u&&Date.now()-u>H6){cerrar();marca();location.reload()}else marca()});
  addEventListener('pagehide',marca)})();
+
+/* ===== Movimiento "premium" (solo apariencia; no cambia lo que hace cada botón) =====
+   1 crossfade al cambiar de pantalla · 2 elemento compartido (el título viaja de la lista al detalle)
+   3 magnificación del menú · 4 desenfoque del entorno · aplastar y estirar · arco · temblor · guardando → ✓ */
+const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,raton=matchMedia('(hover:hover) and (pointer:fine)');
+ const NAV='[data-t],.cq-tile,[data-agt],[data-rn],#rnV,[data-ver],[data-cqnav]',ABRE='[data-rn],[data-ver]',PRIM='.big,.btn.p,.btn.na,button.p,.cqr-si,.cqmsg-ok,#cqOk,[type=submit]';
+ const h=document.documentElement;let ultimo=null,tUlt=0,rUlt=null,pasando=false;
+ const esFiltro=b=>{const sg=b.closest('.seg');if(!sg)return false;const c=sg.closest('.card,.cqm-h1,section')||sg.parentElement;return !c.querySelector('input:not([type=checkbox]):not([type=search]),select,textarea')};
+ /* 1 y 2: crossfade + elemento compartido con la API de transiciones del navegador */
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=button],a');if(b){ultimo=b;tUlt=Date.now();rUlt=b.getBoundingClientRect()}
+  if(pasando||quieto()||!document.startViewTransition||!b||b.disabled)return;
+  if(!(b.matches(NAV)||(b.matches('.seg button')&&esFiltro(b)))||b.getAttribute('aria-current')==='page'||b.getAttribute('aria-pressed')==='true')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  let tit=null,txt='';if(b.matches(ABRE)){tit=b.querySelector('b,strong,h3')||b;txt=(tit.textContent||'').trim().slice(0,40);tit.style.viewTransitionName='cq-sh'}
+  h.classList.add('cq-vt-nav');
+  const vt=document.startViewTransition(()=>{if(tit)tit.style.viewTransitionName='';pasando=true;try{b.click()}finally{pasando=false}
+   if(txt){const zona=document.querySelector('.cqm-main,#app,main')||document.body;const n=[...zona.querySelectorAll('h1,h2,h3,b,strong')].find(x=>x.offsetParent&&!x.closest(ABRE)&&(x.textContent||'').trim().slice(0,40)===txt&&x.getBoundingClientRect().top<innerHeight);if(n){n.style.viewTransitionName='cq-sh';setTimeout(()=>n.style.viewTransitionName='',700)}}});
+  vt.finished.finally(()=>h.classList.remove('cq-vt-nav'))},true);
+ /* aplastar y estirar al soltar el botón principal */
+ document.addEventListener('pointerup',e=>{if(quieto())return;const b=e.target.closest&&e.target.closest(PRIM);if(!b||b.disabled)return;b.classList.remove('cq-sq');void b.offsetWidth;b.classList.add('cq-sq');setTimeout(()=>b.classList.remove('cq-sq'),420)},true);
+ /* 3: magnificación — en PC el menú lateral y los cuadros crecen al acercar el ratón; en celular, la barra de abajo al deslizar el dedo */
+ function lupa(cont,sel,ev,eje,amp){const its=cont.querySelectorAll(sel);its.forEach(i=>{const r=i.getBoundingClientRect(),c=eje==='y'?r.top+r.height/2:r.left+r.width/2,p=eje==='y'?ev.clientY:ev.clientX,d=p-c,s=1+amp*Math.exp(-(d*d)/(2*55*55));i.style.setProperty('--lupa',s.toFixed(3))})}
+ const suelta=(cont,sel)=>cont.querySelectorAll(sel).forEach(i=>i.style.removeProperty('--lupa'));
+ document.addEventListener('pointermove',e=>{if(quieto())return;const t=e.target.closest?e.target:null;if(!t)return;
+  const side=raton.matches&&t.closest('.cqm-side');if(side){lupa(side,'.cqm-i',e,'y',.06);return}
+  const nav=t.closest('#nav');if(nav&&(raton.matches||e.buttons)){lupa(nav,'button,a',e,'x',.16);return}
+  const tl=raton.matches&&t.closest('.cq-tiles');if(tl){tl.querySelectorAll('.cq-tile').forEach(i=>{const r=i.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d2=dx*dx+dy*dy;i.style.setProperty('--lupa',(1+.05*Math.exp(-d2/(2*110*110))).toFixed(3))})}},{passive:true});
+ document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.cqm-side,#nav,.cq-tiles');if(c&&!c.contains(e.relatedTarget))suelta(c,'.cqm-i,button,a,.cq-tile')},{passive:true});
+ document.addEventListener('pointerup',e=>{const c=e.target.closest&&e.target.closest('#nav');if(c&&!raton.matches)setTimeout(()=>suelta(c,'button,a'),180)},{passive:true});
+ /* temblor: dato equivocado */
+ function temblar(x){if(!x||quieto())return;x.classList.remove('cq-tiembla');void x.offsetWidth;x.classList.add('cq-tiembla');setTimeout(()=>x.classList.remove('cq-tiembla'),520);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
+ /* arco: un punto vuela del botón al logo cuando algo se guardó */
+ function arco(r){if(!r||quieto())return;const dst=document.querySelector('header .logo,.cqm-logo,.sync');if(!dst)return;const q=dst.getBoundingClientRect();if(!q.width)return;
+  const x0=r.left+r.width/2,y0=r.top+r.height/2,x1=q.left+q.width/2,y1=q.top+q.height/2,cx=(x0+x1)/2+(x1>x0?-1:1)*60,cy=Math.min(y0,y1)-120,P=[];
+  for(let i=0;i<=16;i++){const t=i/16,x=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,y=(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1;P.push({transform:`translate(${x-7}px,${y-7}px) scale(${1-t*.45})`,opacity:t>.9?0:1})}
+  const d=document.createElement('i');d.className='cq-arco';document.body.appendChild(d);d.animate(P,{duration:620,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{d.remove();dst.classList.remove('cq-late');void dst.offsetWidth;dst.classList.add('cq-late');setTimeout(()=>dst.classList.remove('cq-late'),450)}}
+ /* microinteracción: el botón que guardó muestra "guardando" y luego ✓ (o tiembla si falló) */
+ if(window.fetch&&!window.fetch.cqm){const f0=window.fetch.bind(window);const f=function(u,o){const b=ultimo,r=rUlt,post=o&&o.method==='POST'&&/script\.google/.test(String(u))&&b&&Date.now()-tUlt<700&&b.matches(PRIM);
+   if(post&&b.isConnected&&!quieto())b.classList.add('cq-busy');const pr=f0(u,o);
+   if(post)pr.then(x=>x.clone().text()).then(t=>{let j={};try{j=JSON.parse(t)}catch(e){}b.classList.remove('cq-busy');if(j.error||j.ok===false)temblar(b.isConnected?b:null);else{if(b.isConnected&&!quieto()){b.classList.add('cq-hecho');setTimeout(()=>b.classList.remove('cq-hecho'),1100)}arco(r)}}).catch(()=>b.classList.remove('cq-busy'));
+   return pr};f.cqm=1;window.fetch=f}
+ return {temblar,arco}})();
 /*LOGIN-FIN*/
 /*MARCO-INICIO*/
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
@@ -532,11 +648,11 @@ const CQM={abierto:false,
 .cqm-i .cqm-n.v{background:var(--ok);color:#fff}
 .cqm-i[aria-current=page] .cqm-n{background:var(--card,light-dark(#fff,#15233A));color:var(--az)}
 .cqm-pie{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
-.cqm-main{width:100%;max-width:1180px;margin:0 auto;padding:22px 26px 70px}
+.cqm-main{width:100%;min-width:0;max-width:1180px;margin:0 auto;padding:22px 26px 70px}
 .cqm-h1{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 16px}.cqm-ac{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.cqm-h1 h1{font-size:24px;margin:0;line-height:1.2}.cqm-h1 span{color:var(--mut);font-size:14px;font-weight:600}
 .cqm-ov{display:none}
 @media (max-width:899px){
- .cqm{grid-template-columns:1fr}.cqm-mb{display:inline-flex}.cqm-top{padding:8px 10px;gap:8px}.cqm-tt span{font-size:12px}.cqm-hide{display:none}
+ .cqm{grid-template-columns:minmax(0,1fr)}.cqm-mb{display:inline-flex}.cqm-top{padding:8px 10px;gap:8px}.cqm-tt span{font-size:12px}.cqm-hide{display:none}
  .cqm-side{position:fixed;top:0;left:0;bottom:0;height:100%;width:min(310px,86vw);z-index:60;transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 10px 40px #0005;padding-top:calc(8px + env(safe-area-inset-top));border-right:0}
  .cqm-open .cqm-side{transform:none}
  .cqm-open .cqm-ov{display:block;position:fixed;inset:0;background:#0007;z-index:55}
@@ -567,7 +683,7 @@ const CQM={abierto:false,
   let actual=null,grupo='';for(const g of o.grupos)for(const i of g.items)if(i.k===o.tab){actual=i;grupo=g.t}
   const it=i=>`<button class="cqm-i" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''}>${this.svg(i.ic||i.k)}<span>${e(i.t)}</span>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
   // cuadros de colores suaves para el celular: uno por módulo
-  const PAL=['#BFE8D5','#E3D2F7','#CDE5F7','#FAD2DC','#D7EDC0','#FFE0C4','#C6E8EA','#F5D3EC','#E6E1C6','#D3DAF7'];
+  const PAL=['#CFE0F5','#FFE0C2','#CDEBDD','#DCE3EE','#C9E6EC','#FCE9C8','#D6E4F8','#E2E8D2','#F7DCC8','#D3DDEB'];
   const tl=(i,k)=>`<button class="cq-tile" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''} style="--c:${PAL[k%PAL.length]}">${this.svg(i.ic||i.k)}<b>${e(i.t)}</b>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
   const IT=o.grupos.flatMap(g=>g.items);this.cuadros=`<div class="cq-tiles">${IT.map(tl).join('')}</div>`;
   const home=`<div class="cq-tiles">${IT.map((i,k)=>i.k===o.tab?'':tl(i,k)).join('')}</div>`;
@@ -586,6 +702,7 @@ const CQM={abierto:false,
   const abrir=v=>{this.abierto=v;w.classList.toggle('cqm-open',v);const m=document.getElementById('cqmM');if(m)m.setAttribute('aria-expanded',v)};
   document.getElementById('cqmM').onclick=()=>abrir(true);document.getElementById('cqmX').onclick=()=>abrir(false);document.getElementById('cqmO').onclick=()=>abrir(false);
   w.querySelectorAll('.cqm-side [data-t],.cqm-main .cq-tile[data-t]').forEach(b=>b.onclick=()=>{this.abierto=false;alElegir(b.dataset.t);scrollTo(0,0)});
+  w.querySelectorAll('.cqm-main .wrap table').forEach(t=>{if(t.querySelector('input,select,textarea')||t.classList.contains('cqc'))return;const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(!h.length)return;t.classList.add('cq-tc');t.querySelectorAll('tbody tr').forEach(r=>{let i=0;[...r.children].forEach(c=>{c.dataset.l=h[i]||'';i+=+(c.getAttribute('colspan')||1)})})});
   const mn=w.querySelector('.cqm-main');if(mn&&window.CQA){const cargando=mn.querySelectorAll('.card').length<=1&&!!mn.querySelector('.card.empty');CQA.vista(mn,(this.tab||'')+(cargando?'c':'d'))}
   if(!this._esc){this._esc=1;addEventListener('keydown',ev=>{if(ev.key==='Escape'&&this.abierto){const x=document.getElementById('cqmX');if(x)x.click()}});addEventListener('resize',()=>{const hh=document.getElementById('cqmH');if(hh)document.documentElement.style.setProperty('--cqh',hh.offsetHeight+'px')})}}
 };
@@ -1333,15 +1450,22 @@ function vRen(){
    <div><label class="lbl" for="rnFe">Fecha</label><input class="inp" type="date" id="rnFe" value="${esc(renNueva.fecha)}"></div></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnNo">Cancelar</button><button class="btn p" id="rnSi">Crear y empezar</button></div></div>`:'';
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Le preguntas al repartidor, en orden: cuántos balones vendió a <b>tiendas por mayor</b>, a <b>tiendas con precio diferenciado</b> y a <b>clientes finales</b>, los <b>balones completos</b>, los <b>FISE procesados</b>, el <b>Yape</b>, sus <b>gastos</b> y el <b>dinero</b> que entrega. Sale la cuenta al momento. Al tocar <b>Cuenta recibida</b> pasa a lo oficial.</p></div><div class="row" style="gap:8px"><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"><button class="btn p" id="rnN">+ Nueva rendición</button></div></div></div>${nv}
-  ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b><div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`:`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
+  ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`:`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
  const x=renMeta();
  const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rendiciones</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button><button class="btn no" id="rnB">Borrar</button>':''}</div></div>
   <h2 style="margin:12px 0 0">${esc(x.repartidor||'Repartidor')} · ${esc(x.ruta||'')}</h2><div class="mut">${fP(x.fecha||hoyL())}</div></div>`;
  if(!renD)return cab+`<div class="card empty">${renCarg?'Cargando…':'No se pudo cargar. Vuelve a abrirla.'}</div>`;
  const g=renG(),std=stdRuta(x.ruta);renSync();
+ /* cuenta que mandó un Agente FISE: se muestra lo que él contó para que la oficina lo compare */
+ const AGx=renD.origen==='agente'&&renD.agente?renD.agente:null,AR=AGx?AGx.resumen||{}:{};
+ const agCard=AGx?`<div class="card" style="border-left:5px solid #7C5CE0"><h3 style="margin-top:0">Lo que contó el agente FISE <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">· enviado ${esc(AGx.enviado||'')}</span></h3>
+  <div class="kp" style="margin:0"><div><span class="mut">Vendió</span><b>${AR.vendidos||0}</b><span class="mut">${sol(AR.venta||0)}</span></div><div><span class="mut">FISE</span><b>${sol(AR.fise||0)}</b><span class="mut">${AR.v20||0} de S/ 20 · ${AR.v43||0} de S/ 43</span></div><div><span class="mut">Debía tener</span><b>${sol(AR.esperado||0)}</b><span class="mut">contó ${sol(AR.contado||0)}${AR.adelantos?' + entregó antes '+sol(AR.adelantos):''}</span></div><div><span class="mut">Su diferencia</span><b class="${Math.abs(AR.diferencia||0)<0.05?'good':'bad'}">${Math.abs(AR.diferencia||0)<0.05?'Cuadra':sol(AR.diferencia)}</b><span class="mut">${AR.porCobrar?'por cobrar '+sol(AR.porCobrar):'&nbsp;'}</span></div></div>
+  ${AR.fallados||AR.rechazados?`<p class="mut" style="margin:10px 0 0">${AR.fallados?AR.fallados+' balón(es) con falla devueltos · ':''}${AR.rechazados?AR.rechazados+' vale(s) FISE rechazados':''}</p>`:''}${AR.envases?`<p class="mut" style="margin:6px 0 0">Envases: ${esc(AR.envases)}</p>`:''}
+  ${(AGx.eventos||[]).length?`<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Lo que anotó durante el día (${AGx.eventos.length})</summary>${AGx.eventos.map(e=>`<div class="mut" style="padding:4px 0;font-size:13px">${esc(e.h)} · ${esc(e.txt)}</div>`).join('')}</details>`:''}
+  ${AGx.nota?`<p style="margin:8px 0 0"><b>Nota:</b> ${esc(AGx.nota)}</p>`:''}<p class="mut" style="margin:8px 0 0;font-size:13px">Los grupos de abajo ya vienen llenos con su conteo. Revísalos con él y toca <b>Cuenta recibida</b>.</p></div>`:'';
  const inp=(k,t,ph,w)=>`<input class="inp rn-q" id="g-${k}-${t}" data-gk="${k}" data-gt="${t}" inputmode="decimal" value="${esc(g[k][t])}" placeholder="${esc(ph)}" aria-label="${esc(k+' '+t+' kg')}" style="${w||''}">`;
  const fila=(n,txt,k,pk,phP)=>`<tr><td><b>${n}. ${txt}</b></td>${TAMS.map(t=>`<td>${inp(k,t,'0')}${pk?inp(pk,t,phP(t)?'S/ '+phP(t):'precio','margin-top:4px;font-size:13px;min-height:34px'):''}</td>`).join('')}</tr>`;
- const tabla=`<div class="card rn-ed"><h3 style="margin-top:0">Pregúntale al repartidor</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
+ const tabla=agCard+`<div class="card rn-ed"><h3 style="margin-top:0">Pregúntale al repartidor</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
   ${fila(1,'Balones que llevó (llenos)','carga')}
   ${fila(2,'Tiendas por mayor <span class="mut" style="font-weight:400">(precio normal)</span>','tie','tiePre',t=>std('T',t))}
   <tr><td colspan="4"><b>3. Tiendas distribuidoras con precio diferenciado</b> <span class="mut">· abajo, una por una</span></td></tr>
