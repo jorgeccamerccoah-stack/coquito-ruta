@@ -166,6 +166,19 @@ dialog.cqr .cqr-ch button{border:1px solid var(--line)!important;background:var(
 .cqr-b{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 dialog.cqr .cqr-b button{border-radius:12px;padding:11px 16px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid var(--line)!important;background:var(--card,#fff)!important;color:var(--ink)!important}
 dialog.cqr .cqr-b .cqr-si{background:#DC2626!important;border-color:#DC2626!important;color:#fff!important}
+
+/* mensaje emergente */
+dialog.cqmsg{width:min(440px,calc(100vw - 28px));padding:0!important;overflow:hidden;background:var(--card,#fff);color:var(--ink)}
+.cqmsg-h{display:flex;gap:12px;align-items:center;padding:18px 20px;background:linear-gradient(120deg,var(--az),color-mix(in srgb,var(--az) 70%,#0a1f3d));color:#fff}
+dialog.cqmsg.urg .cqmsg-h{background:linear-gradient(120deg,#DC2626,#B91C1C)}
+.cqmsg-h b{display:block;font-size:17px}.cqmsg-h span{font-size:13px;opacity:.85}
+.cqmsg-i{width:42px;height:42px;flex:none;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.cqmsg-i svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog.cqmsg.urg .cqmsg-i{animation:cqLate 1.2s var(--ease) infinite}
+.cqmsg-t{margin:0;padding:18px 20px 6px;font-size:17px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.cqmsg-n{margin:0;padding:0 20px;color:var(--mut);font-size:13px}
+.cqmsg-ok{display:block;width:calc(100% - 40px);margin:14px 20px 20px;min-height:48px;border:0;border-radius:14px;background:var(--az);color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+dialog.cqmsg.urg .cqmsg-ok{background:#DC2626}
 /*TEMA-FIN*/</style>
 </head>
 <body>
@@ -292,6 +305,16 @@ const CQR={ej:['Se registró dos veces por error','Me equivoqué en la cantidad 
   d.querySelector('#cqrNo').onclick=()=>d.close();
   d.querySelector('#cqrSi').onclick=()=>{const m=t.value.replace(/\s+/g,' ').trim();if(m.length<5){er.textContent='Escribe el motivo (mínimo 5 letras). Ejemplo: '+ej[0];t.focus();return}d.close();fn(m)};
   d.showModal();setTimeout(()=>t.focus(),60)}};
+/* Mensajes emergentes (del dueño o la oficina): se muestran uno por uno hasta tocar "Entendido"; queda marcado como leído. */
+const CQMsg={vistos:{},
+ mostrar(L,token){const P=(L||[]).filter(m=>!m.leido&&!this.vistos[m.id]);let d=document.getElementById('cqmD');if(!P.length||(d&&d.open)||document.querySelector('dialog[open]'))return;
+  const m=P[0],E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),urg=m.nivel==='urgente';this.vistos[m.id]=1;
+  if(!d){d=document.createElement('dialog');d.id='cqmD';document.body.appendChild(d);d.addEventListener('cancel',e=>e.preventDefault())}
+  d.className='cqmsg'+(urg?' urg':'');
+  d.innerHTML=`<div class="cqmsg-h"><span class="cqmsg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${urg?'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z':'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'}"/></svg></span><div><b>${urg?'Mensaje urgente':'Mensaje'}</b><span>De ${E(m.de)} · ${E(String(m.fecha).split('-').reverse().join('/'))} ${E(m.hora)}</span></div></div>
+  <p class="cqmsg-t">${E(m.texto)}</p>${P.length>1?`<p class="cqmsg-n">Tienes ${P.length-1} mensaje${P.length>2?'s':''} más</p>`:''}<button type="button" class="cqmsg-ok" id="cqmOk">Entendido</button>`;
+  d.querySelector('#cqmOk').onclick=()=>{d.close();m.leido=true;CQ.post({accion:'leido',id:m.id,token}).catch(()=>{});setTimeout(()=>this.mostrar(L,token),300)};
+  d.showModal();if(urg&&navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}}};
 const CQA={k:{},
  /* entrada escalonada solo cuando cambia la vista (no en cada redibujo) */
  vista(el,key){if(!el||this.k[el.id||'x']===key)return;this.k[el.id||'x']=key;el.classList.remove('cq-in');void el.offsetWidth;el.classList.add('cq-in');clearTimeout(this.t);this.t=setTimeout(()=>el.classList.remove('cq-in'),900);this.contar(el)},
@@ -392,7 +415,7 @@ let ses=CQ.leer('cuenta'),C=null,ped={k10:0,k5:0,k45:0},dist='',enviando=false;
 function salir(m){CQ.guardar('cuenta',null);ses=null;C=null;render();if(m)toast(m)}
 async function cargar(){if(!ses)return;const j=await CQ.get({accion:'cuenta',token:ses.token});
  if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')return salir('Tu sesión terminó. Vuelve a entrar.');if(j.error){toast('Sin conexión');return}
- C=j;if(!dist)dist=(j.distrito||'').toUpperCase();render()}
+ C=j;if(!dist)dist=(j.distrito||'').toUpperCase();render();setTimeout(()=>CQMsg.mostrar(C.mensajes,ses.token),600)}
 const kg=x=>[x.k10?x.k10+' de 10 kg':'',x.k5?x.k5+' de 5 kg':'',x.k45?x.k45+' de 45 kg':''].filter(Boolean).join(' · ');
 function precioVer(){const p=C.precio||{},d=(C.precios||{})[dist]||{};const may=C.rol==='tienda'||C.rol==='distribuidor';
  return {p10:p.p10||(may?d.m10:d.f10)||0,p5:p.p5||d.f5||0,p45:p.p45||d.f45||0,listas:Array.isArray(p.listas)&&p.listas.length>1?p.listas:[],propio:!!(p.p10||p.p5||p.p45)}}
