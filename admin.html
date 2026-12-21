@@ -77,6 +77,9 @@ dialog::backdrop{background:#0008}
 .rp-h{font-variant-numeric:tabular-nums;color:var(--mut,#667)}.rp-tx{min-width:0}.rp-tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-tx .mut{font-size:13px}.rp-m{white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag.rp-Venta{background:color-mix(in srgb,var(--az) 14%,transparent);color:var(--az)}.tag.rp-Gasto{background:rgba(200,40,40,.12);color:#b42318}.tag.rp-Ruta{background:rgba(242,140,40,.16);color:#a85b10}
 @media(max-width:640px){.rp-i{grid-template-columns:44px minmax(0,1fr) auto;gap:8px}.rp-i .tag{grid-column:2;justify-self:start;order:-1}.rp-tx{grid-column:2}.rp-h{grid-row:1/3}.rp-m{grid-row:1/3;grid-column:3}}
+.rp-b{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;cursor:pointer;width:100%}.rp-b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-ch{display:flex;flex-wrap:wrap;gap:6px;max-height:46vh;overflow:auto;padding:2px}.rp-n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--or,#F28C28);color:#fff;font-size:12px}
+.rp-hc{border:2px solid var(--or,#F28C28)}
 .zbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}.zbar .lbl{margin:0}
 tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 12%,transparent);letter-spacing:.3px;text-transform:uppercase;font-size:13px}
 .zfila td{background:color-mix(in srgb,var(--az) 7%,transparent)}
@@ -1113,7 +1116,7 @@ function render(){
   contenido:(tab==='ini'?'':zBar())+(!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
  CQM.bind(t=>{tab=t;render()});
  $('#rf').onclick=()=>{cargar();if(tab==='viv')CQV.cargar()};
- document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
+ document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
  if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:bCie)();
@@ -1490,13 +1493,38 @@ function renResHtml(){const r=renSync(),C=renCuenta(),s=sol,g=renG(),B=renBal();
 function renPinta(){const a=$('#rnRes');if(a)a.innerHTML=renResHtml();renPorRuta().forEach((p,i)=>{const e=$('#rnRT'+i);if(e)e.textContent=p.bal+' bal. · '+sol(p.total)});const c=$('#rnCta');if(c)c.innerHTML=CQC.html(renCuenta())}
 let rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false,lista:0};
 function difPre(){const c=dniOk(rd.dni)?dirCli(rd.dni):null,O=listasTam(c,rd.prod);if(O.length){const x=O.find(o=>o.i===rd.lista)||O[0];return {p:x.p,t:'Precio «'+x.n+'» de su ficha',n:x.n}}const u=ra().dif.filter(z=>z.dni&&z.dni===rd.dni&&z.prod===rd.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la anterior'}:{p:0,t:'Escribe el precio que le cobró'}}
+/* Elegir ruta como en la app del repartidor: zona → un distrito o ruta larga (en orden), o la que reportó desde su celular, o escrita a mano */
+let rp=null;
+const rpZonas=()=>zonaMia()?[zonaMia()]:ZI().zonas;
+const rpLista=z=>{const L=LUGZ()[z]||[],P=(D&&D.precios)||{},num=Object.keys(P).filter(k=>!k.includes(',')&&k!==z&&zDe(k)===z&&!L.includes(k)).sort(ordNat);return [...num,...[...L].sort(ordNat)]};
+function rutaElegir(o,cb){const z0=zDe(String(o.actual||'').split(',')[0])||'';const Z=rpZonas();
+ const hechas=o.rep?[...new Set((D.rutas||[]).filter(r=>r.repartidor===o.rep&&(!o.fecha||r.fecha===o.fecha)).map(r=>String(r.ruta||'').toUpperCase()).filter(Boolean))]:[];
+ rp={titulo:o.titulo||'Elegir ruta',z:Z.includes(z0)?z0:Z[0],modo:'ind',sel:[],libre:'',hechas,cb};pintaRP();$('#dlg').showModal()}
+function pintaRP(){const d=$('#dlg'),Z=rpZonas(),L=rpLista(rp.z),nm=ZNOM[rp.z]||rp.z;
+ d.innerHTML=`<h2 style="margin-top:0">${esc(rp.titulo)}</h2>
+ ${rp.hechas.length?`<span class="lbl">La que reportó desde su celular</span><div class="row" style="gap:6px;margin-bottom:6px">${rp.hechas.map(h=>`<button class="chip rp-hc" data-rph="${esc(h)}">${esc(h)}</button>`).join('')}</div>`:''}
+ ${Z.length>1?`<span class="lbl">Zona</span><div class="seg">${Z.map(z=>`<button data-rpz="${z}" aria-pressed="${rp.z===z}">${esc(ZNOM[z]||z)}</button>`).join('')}</div>`:''}
+ <div class="seg" style="margin-top:8px"><button data-rpm="ind" aria-pressed="${rp.modo==='ind'}">Un distrito</button><button data-rpm="larga" aria-pressed="${rp.modo==='larga'}">Ruta larga</button><button data-rpm="libre" aria-pressed="${rp.modo==='libre'}">Escribir</button></div>
+ ${rp.modo==='libre'?`<label class="lbl" for="rpLi">Escribe la ruta</label><input class="inp" id="rpLi" maxlength="80" value="${esc(rp.libre)}" placeholder="Ej.: PALLPATA Y OCORURO" autocomplete="off">`:
+ `<p class="mut" style="margin:8px 0 4px">${rp.modo==='larga'?'Marca los distritos de '+esc(nm)+' en el orden en que fue.':'Toca el distrito de '+esc(nm)+'.'}</p>
+ <div class="rp-ch">${L.map(x=>{const i=rp.sel.indexOf(x);return `<button class="chip" data-rpl="${esc(x)}" aria-pressed="${i>=0}">${rp.modo==='larga'&&i>=0?`<b class="rp-n">${i+1}</b> `:''}${esc(x)}</button>`}).join('')}</div>
+ ${rp.modo==='larga'?`<div class="mut" style="margin-top:8px;min-height:20px"><b>${rp.sel.length?esc(rp.sel.join(' → ')):'Aún no marcaste distritos'}</b></div>`:''}`}
+ <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" id="rpNo">Cancelar</button>${rp.modo!=='ind'?'<button class="btn p" id="rpOk">Listo</button>':''}</div>`;
+ const fin=v=>{v=String(v||'').trim().toUpperCase().replace(/\s+/g,' ').slice(0,80);if(!v)return toast('Elige o escribe la ruta');d.close();const cb=rp.cb;rp=null;cb(v)};
+ d.querySelectorAll('[data-rph]').forEach(b=>b.onclick=()=>fin(b.dataset.rph));
+ d.querySelectorAll('[data-rpz]').forEach(b=>b.onclick=()=>{rp.z=b.dataset.rpz;rp.sel=[];pintaRP()});
+ d.querySelectorAll('[data-rpm]').forEach(b=>b.onclick=()=>{rp.modo=b.dataset.rpm;if(rp.modo==='ind')rp.sel=[];pintaRP();if(rp.modo==='libre')$('#rpLi').focus()});
+ d.querySelectorAll('[data-rpl]').forEach(b=>b.onclick=()=>{const x=b.dataset.rpl;if(rp.modo==='ind')return fin(x);const i=rp.sel.indexOf(x);if(i>=0)rp.sel.splice(i,1);else rp.sel.push(x);pintaRP()});
+ if($('#rpLi'))$('#rpLi').oninput=e=>rp.libre=e.target.value;
+ $('#rpNo').onclick=()=>{d.close();rp=null};
+ if($('#rpOk'))$('#rpOk').onclick=()=>rp.modo==='libre'?fin(rp.libre):rp.sel.length<2?toast('Marca dos o más distritos (si es uno, usa «Un distrito»)'):fin(rp.sel.join(', '))}
+const rpBtn=(id,v,ph)=>`<button type="button" class="inp rp-b" id="${id}"><span class="${v?'':'mut'}">${esc(v||ph)}</span><span aria-hidden="true">▾</span></button>`;
 function vRen(){
  if(!renDia)renDia=hoyL();
  if(!renId){const L=renL&&renL.fecha===renDia?renL.items:null;if(!L&&!renCarg)setTimeout(renListar,0);
   const reps=[...new Set([...(D.rutas||[]).map(r=>r.repartidor),...(D.repartidores||[]).map(r=>r.nombre),...((renL&&renL.items)||[]).map(r=>r.repartidor)].filter(Boolean))].sort();
-  const rutas=rutasLista();
   const nv=renNueva?`<div class="card rn-ed" id="rnNew"><h3 style="margin-top:0">Nueva rendición</h3><div class="g3"><div><label class="lbl" for="rnRep">Repartidor o distribuidor <span class="mut" style="font-weight:400">(DNI o nombre)</span></label><input class="inp" id="rnRep" list="rnRepL" maxlength="60" value="${esc(renNueva.repartidor)}" autocomplete="off" placeholder="Ej.: 12345678"><div class="mut" id="rnRepN" style="min-height:18px;font-size:13px"></div><datalist id="rnRepL">${reps.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
-   <div><label class="lbl" for="rnRu">Primera ruta <span class="mut" style="font-weight:400">(luego agregas más)</span></label><input class="inp" id="rnRu" list="rnRuL" maxlength="80" value="${esc(renNueva.ruta)}" autocomplete="off"><datalist id="rnRuL">${rutas.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
+   <div><span class="lbl">Primera ruta <span class="mut" style="font-weight:400">(luego agregas más)</span></span>${rpBtn('rnRu',renNueva.ruta,'Elegir ruta…')}</div>
    <div><label class="lbl" for="rnFe">Fecha</label><input class="inp" type="date" id="rnFe" value="${esc(renNueva.fecha)}"></div></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnNo">Cancelar</button><button class="btn p" id="rnSi">Crear y empezar</button></div></div>`:'';
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Pon su DNI: sale el repartidor o el distribuidor con sus precios. Si hizo <b>varias rutas</b>, anota cada una por separado. Al repartidor le preguntas, en orden: cuántos balones vendió a <b>tiendas por mayor</b>, a <b>tiendas con precio diferenciado</b> y a <b>clientes finales</b>, los <b>balones completos</b>, los <b>FISE procesados</b>, el <b>Yape</b>, sus <b>gastos</b> y el <b>dinero</b> que entrega. Sale la cuenta al momento. Al tocar <b>Cuenta recibida</b> pasa a lo oficial.</p></div><div class="row" style="gap:8px"><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"><button class="btn p" id="rnN">+ Nueva rendición</button></div></div></div>${nv}
@@ -1518,8 +1546,8 @@ function vRen(){
  const fila=(n,txt,k,pk,phP)=>`<tr><td><b>${n}. ${txt}</b></td>${TAMS.map(t=>`<td>${inp(k,t,'0')}${pk?inp(pk,t,phP(t)?'S/ '+phP(t):'precio','margin-top:4px;font-size:13px;min-height:34px'):''}</td>`).join('')}</tr>`;
  const carga=agCard+`<div class="card rn-ed"><h3 style="margin-top:0">1. Balones que llevó <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(llenos, de todas sus rutas)</span></h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>${fila(1,'Llevó','carga')}</tbody></table></div></div>`;
  const rutasC=`<div class="card rn-ed rn-rutas"><h3 style="margin-top:0">Rutas que hizo</h3><div class="rn-rl">${g.R.map((R,i)=>`<button class="rn-rb" data-rra="${i}" aria-pressed="${i===renRA}"><b>${esc(R.ruta||'Ruta sin nombre')}</b><span id="rnRT${i}">${(PR[i]||{}).bal||0} bal. · ${sol((PR[i]||{}).total||0)}</span></button>`).join('')}</div>
-  <div class="g3" style="align-items:end;margin-top:10px"><div><label class="lbl" for="rnRuN">Nombre de esta ruta</label><input class="inp" id="rnRuN" list="rnRuL2" maxlength="40" value="${esc(RA.ruta)}" autocomplete="off"></div><div><label class="lbl" for="rnAddI">Agregar otra ruta</label><input class="inp" id="rnAddI" list="rnRuL2" maxlength="40" placeholder="Ej.: PALLPATA" autocomplete="off"></div><div class="row" style="gap:6px"><button class="btn p" id="rnAdd" style="flex:1;min-height:46px">+ Agregar ruta</button>${g.R.length>1?'<button class="btn no" id="rnRuX" style="min-height:46px">Quitar esta</button>':''}</div></div>
-  <datalist id="rnRuL2">${[...new Set([...rutasLista(),...misListas().map(l=>String(l.n).toUpperCase())])].sort().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>`;
+  <div class="g3" style="align-items:end;margin-top:10px"><div><span class="lbl">Esta ruta</span>${rpBtn('rnRuN',RA.ruta,'Elegir ruta…')}</div><div class="row" style="gap:6px"><button class="btn p" id="rnAdd" style="flex:1;min-height:46px">+ Agregar otra ruta</button>${g.R.length>1?'<button class="btn no" id="rnRuX" style="min-height:46px">Quitar esta</button>':''}</div></div>
+  </div>`;
  const RN=esc(RA.ruta||'esta ruta');
  const L10=disLista(RA,'10'),pR=std('T','10')||std('F','10');
  const selCob=tienePropio()?`<div class="card rn-ed rn-cob"><span class="lbl" style="margin-top:0">¿Con qué precio se le cobra en ${RN}?</span><div class="seg">
@@ -1571,7 +1599,7 @@ async function renTomar(){const id=renId;if(!id)return;clearInterval(renHB);cons
  if(renSolo){renSolo='';render()}renHB=setInterval(()=>{if(renId!==id){clearInterval(renHB);return}post({accion:'rendUso',id})},30000)}
 const renSoltar=()=>{clearInterval(renHB);if(renId&&!renSolo)post({accion:'rendUso',id:renId,libre:true});renSolo=''};
 addEventListener('pagehide',()=>{if(renId&&!renSolo&&ses)try{fetch(CQ_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'rendUso',id:renId,libre:true,token:ses.token})})}catch(e){}});
-async function renAbrir(id,nuevo){if(renId&&renId!==id)renSoltar();renId=id;renD=null;renRA=0;rg.ruta='';renSolo='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
+async function renAbrir(id,nuevo){if(renId&&renId!==id){renFlush();renSoltar()}renId=id;renD=null;renRA=0;rg.ruta='';renSolo='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
  if(nuevo){renD=nuevo;render();await renTomar();renGuardar();return}
  renCarg=true;render();const b=await CQ.get({accion:'rendLeer',id,token:ses.token});renCarg=false;if(renId!==id)return;
  let loc=null;try{loc=JSON.parse(localStorage.getItem('coquito_rend_'+id))}catch(e){}
@@ -1581,9 +1609,11 @@ async function renAbrir(id,nuevo){if(renId&&renId!==id)renSoltar();renId=id;renD
 function renGuardar(){const id=renId,x=renMeta();renSync();{const C=renCuenta();renD.res={n:renD.lin.length,bal:C.t.cant,total:C.t.total,entregar:C.entregar}}try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
  renEstado='Guardando…';const st=$('#rnSt');if(st)st.textContent=renEstado;clearTimeout(renTimer);
  if(renSolo){renEstado='Solo mirar: la tiene '+renSolo;return}
- renTimer=setTimeout(async()=>{const nv=Math.random().toString(36).slice(2,9)+Date.now().toString(36),base=renD._ver||'';const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD,base,ver:nv});if(renId!==id)return;if(ok)renD._ver=nv;
+ const dd=renD;renPend=async()=>{renPend=null;const nv=Math.random().toString(36).slice(2,9)+Date.now().toString(36),base=dd._ver||'';const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:dd,base,ver:nv});if(ok)dd._ver=nv;if(renId!==id)return;
   if(!ok&&/^(cambiado|en uso) por /.test(post.ultimo||'')){toast((post.ultimo.startsWith('en uso')?'La está atendiendo ':'La cambió ')+post.ultimo.replace(/^(cambiado|en uso) por /,'')+'. Te muestro lo último.');try{localStorage.removeItem('coquito_rend_'+id)}catch(e){}renAbrir(id);return}
-  renEstado=ok?'Guardado':post.ultimo==='recibida'?'Ya está recibida':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado},700)}
+  renEstado=ok?'Guardado':post.ultimo==='recibida'?'Ya está recibida':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado};renTimer=setTimeout(renPend,700)}
+/* guarda ya lo que falte antes de salir de la rendición */
+let renPend=null;const renFlush=()=>{if(renPend){clearTimeout(renTimer);renPend()}};
 function bRen(){
  const f=$('#rnF');if(f)f.onchange=()=>{renDia=f.value||hoyL();renL=null;render()};
  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>renAbrir(b.dataset.rn));
@@ -1592,12 +1622,13 @@ function bRen(){
    const u=[...(D.personas||[]),...(D.repartidores||[])].find(x=>x.dni===v),c=dirCli(v),r=u||c,Ls=c?listasCli(c):[],dis=u?Ls.length>0:!!c&&(c.clase!=='general'||Ls.length>0);
    if(r){i.value=r.nombre;rnPick={dni:v,nombre:r.nombre,modo:dis?'dis':'rep'};h.innerHTML='<span class="good">✓ DNI '+esc(v)+(u?(Ls.length?' · tiene precio propio':esRepDni(v)?' · repartidor (puedes cobrarle a su precio)':''):dis?' · distribuidor':' · registrado como cliente')+'</span>'+(Ls.length?'<div class="mut" style="font-size:12.5px;margin-top:2px">Sus precios: '+Ls.map(l=>esc(l.n)+' '+sol(+l['10']||+l['5']||+l['45']||0)).join(' · ')+'</div>':'');const ru=$('#rnRu');if(ru&&!ru.value)ru.focus()}else h.innerHTML=v.length>11?'<span class="bad">El DNI tiene 8 números (RUC 11).</span>':v.length===8||v.length===11?'<span class="bad">Ese DNI no está registrado en Coquito. Escribe el nombre.</span>':'Sigue escribiendo…'}else{h.textContent='';if(rnPick&&i.value.trim()!==rnPick.nombre)rnPick=null}}}
  if($('#rnNo'))$('#rnNo').onclick=()=>{renNueva=null;render()};
- if($('#rnSi'))$('#rnSi').onclick=()=>{const m={repartidor:$('#rnRep').value.trim().replace(/\s+/g,' ').slice(0,60),ruta:$('#rnRu').value.trim().toUpperCase().slice(0,80),fecha:$('#rnFe').value||renDia};if(rnPick&&rnPick.nombre===m.repartidor){m.dni=rnPick.dni;m.modo=rnPick.modo}
-  if(!m.repartidor)return toast('Escribe el DNI o el nombre del repartidor');if(/^\d+$/.test(m.repartidor))return toast('Ese DNI no está registrado: escribe el nombre');if(!m.ruta)return toast('Escribe la ruta o el distrito');
+ if($('#rnRu'))$('#rnRu').onclick=()=>{renNueva.repartidor=$('#rnRep').value.trim();renNueva.fecha=$('#rnFe').value||renDia;const pk=rnPick;rutaElegir({titulo:'Primera ruta',rep:renNueva.repartidor,fecha:renNueva.fecha,actual:renNueva.ruta},v=>{renNueva.ruta=v;rnPick=pk;render();const h=$('#rnRepN');if(h&&pk)h.innerHTML='<span class="good">✓ DNI '+esc(pk.dni)+'</span>'})};
+ if($('#rnSi'))$('#rnSi').onclick=()=>{const m={repartidor:$('#rnRep').value.trim().replace(/\s+/g,' ').slice(0,60),ruta:String(renNueva.ruta||'').trim().toUpperCase().slice(0,80),fecha:$('#rnFe').value||renDia};if(rnPick&&rnPick.nombre===m.repartidor){m.dni=rnPick.dni;m.modo=rnPick.modo}
+  if(!m.repartidor)return toast('Escribe el DNI o el nombre del repartidor');if(/^\d+$/.test(m.repartidor))return toast('Ese DNI no está registrado: escribe el nombre');if(!m.ruta)return toast('Elige la ruta o el distrito');
   renNueva=null;renDia=m.fecha;const id='rend-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
   if(renL&&renL.fecha===m.fecha)renL.items.unshift({id,...m,res:null,recibida:null});renAbrir(id,renVacio(m))};
  if(!renId)return;
- $('#rnV').onclick=()=>{renSoltar();renId='';renD=null;renL=null;render()};
+ $('#rnV').onclick=()=>{renFlush();renSoltar();renId='';renD=null;renL=null;render()};
  if(!renD)return;
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)},g=renG();
  /* números: se guardan y la cuenta se actualiza sin perder el cursor */
@@ -1626,13 +1657,12 @@ function bRen(){
  document.querySelectorAll('[data-rgr]').forEach(b=>b.onclick=()=>{rg.ruta=b.dataset.rgr;rg.monto=$('#rgM').value;rg.nota=$('#rgN').value;keep()});
  /* rutas: cambiar, renombrar, agregar, quitar */
  document.querySelectorAll('[data-rra]').forEach(b=>b.onclick=()=>{renRA=+b.dataset.rra;rg.ruta='';rd={dni:'',cli:'',prod:rd.prod,cant:'',precio:'',pMan:false,lista:0};keep()});
- const nomR=v=>String(v||'').trim().toUpperCase().replace(/\s+/g,' ').slice(0,40);
- $('#rnAdd').onclick=()=>{const v=nomR($('#rnAddI').value);if(!v)return toast('Escribe el nombre de la otra ruta');if(g.R.some(r=>sinTilde(r.ruta)===sinTilde(v)))return toast('Esa ruta ya está en esta rendición');
-  g.R.push(rutaNueva(v));renRA=g.R.length-1;rg.ruta='';renRutaTxt();renGuardar();toast('Agregada la ruta '+v);keep()};
- $('#rnAddI').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#rnAdd').click()}};
- $('#rnRuN').onchange=()=>{const R=ra(),v=nomR($('#rnRuN').value),ant=R.ruta;if(!v){$('#rnRuN').value=ant;return toast('La ruta necesita nombre')}if(v===ant)return;
-  if(g.R.some(r=>r!==R&&sinTilde(r.ruta)===sinTilde(v))){$('#rnRuN').value=ant;return toast('Esa ruta ya está en esta rendición')}
-  R.ruta=v;for(const q of renD.gastos)if(q.ruta===ant)q.ruta=v;renRutaTxt();renGuardar();keep()};
+ const nomR=v=>String(v||'').trim().toUpperCase().replace(/\s+/g,' ').slice(0,80);
+ $('#rnAdd').onclick=()=>rutaElegir({titulo:'Agregar otra ruta',rep:renMeta().repartidor,fecha:renMeta().fecha},v=>{v=nomR(v);if(g.R.some(r=>sinTilde(r.ruta)===sinTilde(v)))return toast('Esa ruta ya está en esta rendición');
+  g.R.push(rutaNueva(v));renRA=g.R.length-1;rg.ruta='';renRutaTxt();renGuardar();toast('Agregada la ruta '+v);keep()});
+ $('#rnRuN').onclick=()=>{const R=ra(),ant=R.ruta;rutaElegir({titulo:'Cambiar esta ruta',rep:renMeta().repartidor,fecha:renMeta().fecha,actual:ant},v=>{v=nomR(v);if(v===ant)return;
+  if(g.R.some(r=>r!==R&&sinTilde(r.ruta)===sinTilde(v)))return toast('Esa ruta ya está en esta rendición');
+  R.ruta=v;for(const q of renD.gastos)if(q.ruta===ant)q.ruta=v;renRutaTxt();renGuardar();keep()})};
  if($('#rnRuX'))$('#rnRuX').onclick=()=>{const R=ra();preguntar('¿Quitar la ruta '+(R.ruta||'')+'?','Se borra lo anotado en esa ruta. Lo demás queda igual.','Quitar ruta',()=>{g.R.splice(renRA,1);for(const q of renD.gastos)if(q.ruta===R.ruta)q.ruta='';renRA=0;rg.ruta='';renRutaTxt();renGuardar();keep()})};
  document.querySelectorAll('[data-rgt]').forEach(b=>b.onclick=()=>{rg.tipo=b.dataset.rgt;rg.monto=$('#rgM').value;rg.nota=$('#rgN').value;keep();$('#rgM').focus()});
  $('#rgOk').onclick=()=>{const m=Math.round(num($('#rgM').value)*100)/100;if(!(m>0))return toast('Pon el monto del gasto');if(m>5000)return toast('Revisa el monto');
