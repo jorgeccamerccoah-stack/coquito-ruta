@@ -80,7 +80,7 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
   linear-gradient(135deg,light-dark(#F4F1EC,#111826) 0%,light-dark(#E6EEF7,#0F1A2E) 40%,light-dark(#DCE7F4,#0E1B33) 70%,light-dark(#D2E1F2,#0B1A30) 100%)}
 
 /* ---------- 3. Tarjetas de vidrio ---------- */
-.card,.kp>div,.kpi,.cqm-side,.cqv-k>div,.rn-k>div,.pend,.sheet,body .cq .cqc{
+.card,.kp>div,.kpi,.cqm-side,.cqv-k>div,.pend,.sheet,body .cq .cqc{
  background:var(--card)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
  border:1px solid var(--line)!important;box-shadow:var(--sh1)}
 .card{border-radius:var(--r-card)!important;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
@@ -137,7 +137,7 @@ header .hb,header button:not(.cqt-b),.cqm-hb,.cqm-st{background:var(--soft)!impo
 #nav button[aria-current=page]{color:var(--ink)!important;font-weight:800}
 
 /* ---------- 6. Cifras (bento) y gráficas ---------- */
-.kp b,.kpi b,.rn-k b,.cqv-k b,.kpis b,.big-n{font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:800}
+.kp b,.kpi b,.cqv-k b,.kpis b,.big-n{font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:800}
 .kp b{font-size:clamp(26px,3vw,38px)!important;line-height:1.1;margin:4px 0 2px}
 .kp>div,.kpi{border-radius:var(--r-card)!important;padding:16px 18px!important}
 .kp>div span,.kpi span{color:var(--mut)}
@@ -351,7 +351,7 @@ h3{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:700}
 .chip[aria-pressed=true]{border-color:var(--az);background:var(--az);color:var(--on,#fff)}
 #hoy{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .seg{margin:10px 0 4px}.lug{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.lug .chip{min-height:46px;font-size:14px}
-.fav{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#E4F4E9,#123824);font-size:14px}.lnk{color:var(--az);font-weight:700;text-decoration:underline;min-height:32px}
+.fav{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#E4F4E9,#123824);font-size:14px}
 .elig{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
 .inp{width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,light-dark(#fff,#15233A));font-size:16px}
 .inp:focus{border-color:var(--az);outline:none}
@@ -666,7 +666,7 @@ const lugares=()=>fueraEsp()?Object.keys(S.srv.precios||{}).sort(ordN):[...new S
 const planDe=dw=>fueraEsp()?null:PLAN[dw];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const PLAN={1:['PALLPATA, ALTO PICHIGUA Y OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2:['HUAYHUAHUASI'],3:[],4:['PALLPATA'],5:['COPORAQUE Y URINSAYA']};
-const ordenRutas=o=>Object.keys(o).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+
 function base(){return{cfg:{conductor:'',placa:'',url:URL0,clave:CLAVE0,pin:'1234',rutas:Object.fromEntries(RUTAS.map(n=>[n,n==='HUAYHUAHUASI'?{f10:67,m10:65,f5:0,f45:0}:{f10:0,m10:0,f5:0,f45:0}]))},ruta:null,ventas:[],cobros:[],entregas:[],gastos:[],movs:[],srv:{saldos:{},estados:{},t:0},cola:[],clientes:{},hist:[],pends:[],leidos:{},pedHechos:{}}}
 let S;try{S=JSON.parse(localStorage.getItem(K))||base()}catch(e){S=base()}
 /* Limpieza única antes del testeo 02: borra pruebas guardadas en el celular; conserva hoja, clave, PIN, repartidor y placa */
@@ -747,7 +747,7 @@ function ponMovs(ventaId,nuevos){const viejos=S.movs.filter(m=>m.venta===ventaId
  for(const m of viejos)if(!ids.has(m.id))encolar('anularMov',{id:m.id});
  S.movs=S.movs.filter(m=>m.venta!==ventaId);
  for(const m of nuevos){const x={...m,rutaId:S.ruta.id,ruta:S.ruta.nombre,fecha:S.ruta.fecha};S.movs.push(x);encolar('mov',{id:x.id,dni:x.dni,cliente:x.cliente,tipo:x.tipo,n:x.n,venta:x.venta||'',hora:x.hora,nota:x.nota||''})}}
-function quitarMov(id){if(S.movs.some(m=>m.id===id)){S.movs=S.movs.filter(m=>m.id!==id);encolar('anularMov',{id})}}
+
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.token||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
@@ -756,7 +756,7 @@ async function bajar(force){if(bajando||!S.cfg.token||!navigator.onLine)return;i
   avisos();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()}}catch(e){}bajando=false}
 addEventListener('online',()=>bajar(true));setInterval(()=>bajar(),300000);
-const haceTxt=t=>{if(!t)return'nunca';const m=Math.round((Date.now()-t)/60000);return m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'};
+
 
 /* ---------- envío a Google Sheets ---------- */
 function encolar(accion,data){if(S.ruta?.ejemplo)return;S.cola.push({accion,id:data.id,data:{...data,accion,conductor:S.cfg.conductor,placa:S.cfg.placa,ruta:S.ruta?.nombre||'',rutaId:S.ruta?.id||'',fecha:S.ruta?.fecha||hoy()}});save();pintaSync();enviar()}
@@ -967,7 +967,7 @@ function vInicio(){const dw=new Date().getDay(),hoyP=planDe(dw);const hayHoy=!!(
  ${S.ultimo?`<button class="btn sec" id="ult" style="margin-top:12px">Enviar último reporte (${esc(S.ultimo.nombre)}, ${esc(S.ultimo.fechaTxt)})</button>`:''}
  ${last?`<p class="note" style="margin-top:16px">Última ruta: ${esc(last.nombre)}, ${esc(last.fecha)} · ${last.vendidos} balones · ${sol(last.total)}</p>`:''}`}
 const prTxt=p=>p.f10||p.m10?`Precios: ${p.m10?sol(p.m10)+' por mayor':''}${p.m10&&p.f10?' · ':''}${p.f10?sol(p.f10)+' cliente final':''}${p.f5?' · 5 kg '+sol(p.f5):''}${p.f45?' · 45 kg '+sol(p.f45):''}`:'Esta ruta no tiene precios. Llama a la oficina.';
-const prIn=p=>`<label><span class="lbl">10 kg cliente final</span><input class="inp" id="pf10" inputmode="decimal" value="${p.f10||''}"></label><label><span class="lbl">10 kg por mayor</span><input class="inp" id="pm10" inputmode="decimal" value="${p.m10||''}"></label><label><span class="lbl">5 kg</span><input class="inp" id="pf5" inputmode="decimal" value="${p.f5||''}"></label><label><span class="lbl">45 kg</span><input class="inp" id="pf45" inputmode="decimal" value="${p.f45||''}"></label>`;
+
 function preciosDe(n){const sp=S.srv.precios||{},ok=q=>q&&(q.f10||q.m10);if(ok(sp[n]))return{...sp[n]};for(const x of partes(n))if(ok(sp[x]))return{...sp[x]};const r=S.cfg.rutas[n];if(r&&(r.f10||r.m10))return r;for(const x of partes(n)){const q=S.cfg.rutas[x];if(q&&(q.f10||q.m10))return{...q}}return r||{f10:0,m10:0,f5:0,f45:0}}
 function bindInicio(){const am=$('#agModo');if(am)am.onclick=()=>{S.cfg.modo='agente';save();agTab='';render()};const u=$('#ult');if(u)u.onclick=()=>compartirPDF(S.ultimo);const rc=$('#repC');if(rc)rc.onclick=()=>{$('#repF').hidden=false;$('#repL').hidden=true;$('#iCond').focus()};
  const pinta=()=>{const all=(q,f)=>document.querySelectorAll(q).forEach(f);
@@ -1087,7 +1087,7 @@ function vVentas(){const t=tot();if(!S.ventas.length&&!S.cobros.length&&!S.entre
 function bindVentas(){document.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>CQR.pedir({titulo:'¿Quitar esta entrega?',texto:'El encargo vuelve a quedar por entregar.',boton:'Quitar entrega',ej:['El cliente no estaba, se entregará otro día','La marqué por error','Se entregó a otra persona o dirección']},m=>{S.entregas=S.entregas.filter(e=>e.id!==b.dataset.de);ponMovs(b.dataset.de,[]);encolar('anularEntrega',{id:b.dataset.de,motivo:m});render()}));document.querySelectorAll('.it[data-id]').forEach(b=>b.onclick=()=>{const v=S.ventas.find(x=>x.id===b.dataset.id);draft={favF:0,useF:0,favV:0,useV:0,useE:0,dni:'',dist:'',...v,enc:encDe(v),pManual:false};view='vender';render()})}
 
 /* Pendientes: fiado del día y lo que la empresa debe a los clientes */
-let busca='';
+
 function vCobrar(){const s=saldos();const ks=Object.keys(s).filter(k=>s[k]>0).sort((a,b)=>s[b]-s[a]);const P=pendHoy(),pk=Object.keys(P);
  const PA=(S.pends=S.pends||[]).filter(p=>!p.anulado&&!penHecho(p)),PH=S.pends.filter(p=>!p.anulado&&penHecho(p)&&p.rutaId===S.ruta?.id),M=(S.srv.mensajes||[]);
  return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Pendientes con clientes</h2><button class="btn" style="width:auto" id="penN">+ Nuevo</button></div>
@@ -1358,8 +1358,8 @@ function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='
    nl.forEach((l,k)=>T(l.map(w=>w[0]).join(' '),cx(1),by-11-k*10,7.5,0,GR));y-=h;hr(y)}};
  // encabezado
  y-=20;T('Reporte de ruta '+R.nombre,X1,y,22,1,AZ);y-=13;T(R.sub1,X1,y,8.5,0,GR);y-=11;T(R.sub2,X1,y,8.5,0,GR);y-=10;
- const fiadoTxt=R.fiado?[['con',0],[sol(R.fiado),1],['de fiado sin cobrar que cubre el repartidor',0]]:[['sin nada fiado',0]];
- const devTxt=R.dev>=0.005?[['y sobran',0],[sol(R.dev)+'.',1]]:R.dev<=-0.005?[['y faltan',0],[sol(-R.dev),1],['en el conteo.',0]]:[['y el dinero cuadra.',0]];
+ 
+ 
  y-=6;para([['Vendiste',0],[R.vendidos+' balones',1],['por',0],[sol(R.total)+',',1],...fiadoTxt.map((x,i,a)=>i===a.length-1?[x[0]+'.',x[1]]:x),['A caja van',0],[sol(R.caja),1],...devTxt],10.5,'#111827',10);
  // tarjetas
  const K=[['Balones vendidos',R.vendidos,R.enc?R.enc+(R.enc===1?' encargo por entregar':' encargos por entregar'):'Todo entregado'],['Total vendido',sol(R.total),R.fiado?'Fiado sin cobrar: '+sol(R.fiado):'Fiado: S/ 0'],['Efectivo de ventas',sol(R.efTot),R.yape?'Yape: '+sol(R.yape):'Cobrado en billetes'],['Vales FISE',R.vales,'Valen '+sol(R.valesS)],[R.dev>=0?'Sobra':'Falta',sol(Math.abs(R.dev)),R.dev>=0.005?'Revisar el conteo':R.dev>-0.005?'Cuadra':'Revisar el conteo']];

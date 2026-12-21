@@ -133,7 +133,7 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
   linear-gradient(135deg,light-dark(#F4F1EC,#111826) 0%,light-dark(#E6EEF7,#0F1A2E) 40%,light-dark(#DCE7F4,#0E1B33) 70%,light-dark(#D2E1F2,#0B1A30) 100%)}
 
 /* ---------- 3. Tarjetas de vidrio ---------- */
-.card,.kp>div,.kpi,.cqm-side,.cqv-k>div,.rn-k>div,.pend,.sheet,body .cq .cqc{
+.card,.kp>div,.kpi,.cqm-side,.cqv-k>div,.pend,.sheet,body .cq .cqc{
  background:var(--card)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
  border:1px solid var(--line)!important;box-shadow:var(--sh1)}
 .card{border-radius:var(--r-card)!important;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
@@ -190,7 +190,7 @@ header .hb,header button:not(.cqt-b),.cqm-hb,.cqm-st{background:var(--soft)!impo
 #nav button[aria-current=page]{color:var(--ink)!important;font-weight:800}
 
 /* ---------- 6. Cifras (bento) y gráficas ---------- */
-.kp b,.kpi b,.rn-k b,.cqv-k b,.kpis b,.big-n{font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:800}
+.kp b,.kpi b,.cqv-k b,.kpis b,.big-n{font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:800}
 .kp b{font-size:clamp(26px,3vw,38px)!important;line-height:1.1;margin:4px 0 2px}
 .kp>div,.kpi{border-radius:var(--r-card)!important;padding:16px 18px!important}
 .kp>div span,.kpi span{color:var(--mut)}
@@ -913,7 +913,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
  pintar(){const el=document.getElementById('vivo');if(!el)return;
   el.innerHTML=this.vista();this.bind(el)},
  pintarBarra(){const b=document.getElementById('cqvBar');if(b)b.innerHTML=this.barra()},
- barra(){const hace=this.t?Math.round((Date.now()-this.t)/1000):null;
+ barra(){
   return `<span class="cqv-live${this.err?' off':''}"><i></i>${this.err?'Sin actualizar':'En vivo'}</span><span class="mut" style="font-size:14px">${this.cargando?'Actualizando…':this.t?'Actualizado a las '+new Date(this.t).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · se actualiza solo cada 20 s':'Cargando…'}</span>
   <button class="btn" id="cqvRf" style="margin-left:auto" ${this.cargando?'disabled':''}>Actualizar ahora</button>`},
  /* "hace cuánto" llegó lo último de este repartidor, medido con el reloj de la hoja */
