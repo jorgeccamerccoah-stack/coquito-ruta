@@ -74,6 +74,7 @@ dialog::backdrop{background:#0008}
 .rn-q{font-size:17px;font-weight:800}
 
 .da{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line,rgba(0,0,0,.15))}.da-on{border:2px solid #F28C28;background:rgba(242,140,40,.08)}.da-w{margin:8px 0 2px;font-size:15px}
+.ptd{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.08))}.ptd .kp>div{border-left:4px solid var(--az)}.ptd .kp>.ptd-t{border-left-color:#F28C28}.ptd .kp>.ptd-d{border-left-color:#7A5AF8}
 .rp-l{display:flex;flex-direction:column}.rp-i{display:grid;grid-template-columns:52px 70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--ln,rgba(0,0,0,.08))}.rp-i:last-child{border-bottom:0}
 .rp-h{font-variant-numeric:tabular-nums;color:var(--mut,#667)}.rp-tx{min-width:0}.rp-tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-tx .mut{font-size:13px}.rp-m{white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag.rp-Venta{background:color-mix(in srgb,var(--az) 14%,transparent);color:var(--az)}.tag.rp-Gasto{background:rgba(200,40,40,.12);color:#b42318}.tag.rp-Ruta{background:rgba(242,140,40,.16);color:#a85b10}
@@ -1855,11 +1856,19 @@ const z3=()=>({'10':0,'5':0,'45':0});
 let depVerAn=false,depModo='venta',gas={id:'',tipo:'',monto:'',fac:'no',factura:'',nota:''},gasEnv=false;
 const TGAS=['Almuerzo','Agua o bebida','Combustible','Transporte o flete','Mantenimiento','Útiles y limpieza','Servicios (luz, agua, internet)','Otro'];
 const gastosDia=f=>(D.gastos||[]).filter(g=>g.ruta==='Depósito'&&g.fecha===f);
+/* Depósito: lo vendido separado por tipo de cliente (sin anuladas) */
+const TIPOS_DEP=[['Cliente final','Cliente final'],['Tienda','Tiendas'],['Distribuidor','Distribuidores']];
+function porTipoDep(V){const o={};for(const [k] of TIPOS_DEP)o[k]={n:0,t:0,ef:0,b:{}};
+ for(const v of V){const x=o[v.tipo]||(o[v.tipo]={n:0,t:0,ef:0,b:{}});x.n+=v.cantidad;x.t+=v.total;x.ef+=v.efectivo;x.b[v.balon]=(x.b[v.balon]||0)+v.cantidad}return o}
+function htmlPorTipo(V){const o=porTipoDep(V);
+ return `<div class="ptd"><span class="lbl" style="margin:0 0 6px">Vendido por tipo de cliente</span><div class="kp">${TIPOS_DEP.map(([k,nom])=>{const x=o[k];const p10=x.b['10 kg']?V.filter(v=>v.tipo===k&&v.balon==='10 kg').reduce((a,v)=>a+v.cantidad*v.precio,0)/x.b['10 kg']:0;
+  return `<div class="ptd-${k==='Cliente final'?'f':k==='Tienda'?'t':'d'}"><span class="mut">${nom}</span><b>${sol(x.t)}</b><span class="mut">${x.n} balón(es)${Object.keys(x.b).length?' · '+Object.entries(x.b).map(([b,n])=>n+' de '+b).join(' · '):''}${p10?' · 10 kg a '+sol(Math.round(p10*100)/100)+' prom.':''}</span></div>`}).join('')}</div></div>`}
 function resumenDep(){const fe=depF.split('-').reverse().join('/'),V=(D.deposito||[]).filter(v=>v.fecha===depF&&v.estado!=='ANULADA'),Gs=gastosDia(depF);
  const s=V.reduce((a,v)=>{a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.f+=v.fise;a.n+=v.cantidad;a.fv+=v.fv||0;a.env+=(v.fv||0)*(v.penv||0);return a},{b:{},t:0,ef:0,y:0,f:0,n:0,fv:0,env:0}),gt=Gs.reduce((a,g)=>a+g.monto,0);
  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Caja del depósito · ${fe}</h2><input class="inp" type="date" id="xF" value="${depF}" style="max-width:190px" aria-label="Día"></div>
  <div class="kp" style="margin-top:10px"><div><span class="mut">Balones vendidos</span><b>${s.n}</b><span class="mut">${Object.entries(s.b).map(([k,v])=>v+' de '+k).join(' · ')||'—'}${s.fv?` · ${s.fv} completo${s.fv>1?'s':''}`:''}</span></div><div><span class="mut">Venta</span><b>${sol(s.t)}</b><span class="mut">Yape ${sol(s.y)} · FISE ${sol(s.f)}${s.env?' · balones vacíos '+sol(s.env):''}</span></div>
- <div><span class="mut">Efectivo de ventas</span><b>${sol(s.ef)}</b></div><div><span class="mut">Gastos (${Gs.length})</span><b class="${gt?'bad':''}">− ${sol(gt)}</b></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(s.ef-gt)}</b></div></div></div>`}
+ <div><span class="mut">Efectivo de ventas</span><b>${sol(s.ef)}</b></div><div><span class="mut">Gastos (${Gs.length})</span><b class="${gt?'bad':''}">− ${sol(gt)}</b></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(s.ef-gt)}</b></div></div>
+ ${V.length?htmlPorTipo(V):''}</div>`}
 function vGasto(){const seg=(v)=>`<button class="chipf" data-gt="${esc(v)}" aria-pressed="${gas.tipo===v}">${esc(v)}</button>`;
  return `<div class="card" id="depF"><h2>Nuevo gasto del depósito</h2><p class="mut" style="margin:-4px 0 6px">Dinero que sale de la caja del depósito. Se resta del efectivo para caja.</p>
  <span class="lbl">¿En qué se gastó?</span><div class="row" style="gap:6px">${TGAS.map(seg).join('')}</div>
@@ -1883,10 +1892,10 @@ function movDia(f){return conCaja(f,()=>{const M=[];
  for(const g of gastosDia(f))M.push({h:g.hora,t:'Gasto',q:g.tipo,d:(g.nota||'')+(g.factura?' · '+g.factura:''),m:-g.monto,ef:-g.monto,por:g.por,ta:esTarde(g.nota)});
  for(const x of rutasDia(f))M.push({h:x.hora||'',t:'Ruta',q:x.ruta+' · '+x.repartidor,d:(x.vendidos||0)+' balones · venta '+sol(x.total||0)+(x.gasto?' · gastos '+sol(x.gasto):''),m:x.total||0,ef:x.paraCaja||0,por:x.cuentaPor||''});
  return M.sort((a,b)=>String(a.h).localeCompare(String(b.h)))})}
-function vDepRep(){const f=depF||hoyL(),M=movDia(f),sm=t=>M.filter(x=>x.t===t),tot=a=>a.reduce((s,x)=>s+x.ef,0),V=sm('Venta'),G=sm('Gasto'),Ru=sm('Ruta');
+function vDepRep(){const f=depF||hoyL(),VT=conCaja(f,()=>(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA')),M=movDia(f),sm=t=>M.filter(x=>x.t===t),tot=a=>a.reduce((s,x)=>s+x.ef,0),V=sm('Venta'),G=sm('Gasto'),Ru=sm('Ruta');
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Reporte del día · ${fP(f)}</h2><input class="inp" type="date" id="xF" value="${f}" style="max-width:190px" aria-label="Día"></div>
  <p class="mut" style="margin:6px 0 10px">Todo lo registrado que vale: no se muestran ventas anuladas ni gastos quitados.${D.cajaTodo&&f>=(D.cajaTodo.desde||'')?' Suma el depósito y las rutas de Espinar y Chumbivilcas (una sola caja).':''}</p>
- <div class="kp rp-k"><div><span class="mut">Ventas en depósito</span><b>${V.length}</b><span class="mut">${sol(tot(V))} en efectivo</span></div><div><span class="mut">Rutas recibidas</span><b>${Ru.length}</b><span class="mut">${sol(tot(Ru))} para caja</span></div><div><span class="mut">Gastos</span><b class="${G.length?'bad':''}">${G.length}</b><span class="mut">− ${sol(-tot(G))}</span></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(tot(M))}</b></div></div></div>
+ <div class="kp rp-k"><div><span class="mut">Ventas en depósito</span><b>${V.length}</b><span class="mut">${sol(tot(V))} en efectivo</span></div><div><span class="mut">Rutas recibidas</span><b>${Ru.length}</b><span class="mut">${sol(tot(Ru))} para caja</span></div><div><span class="mut">Gastos</span><b class="${G.length?'bad':''}">${G.length}</b><span class="mut">− ${sol(-tot(G))}</span></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(tot(M))}</b></div></div>${VT.length?htmlPorTipo(VT):''}</div>
  <div class="card"><h3>Movimientos (${M.length})</h3>${M.length?`<div class="rp-l">${M.map(x=>`<div class="rp-i"><span class="rp-h">${esc(x.h||'—')}</span><span class="tag rp-${x.t}">${x.t}</span><div class="rp-tx"><b>${esc(x.q)}</b>${x.ta?'<span class="tag w" style="font-size:11px">Agregado después</span>':''}<div class="mut">${esc(x.d)}${x.por?' · '+esc(x.por):''}</div></div><b class="rp-m${x.m<0?' bad':''}">${x.m<0?'− ':''}${sol(Math.abs(x.m))}</b></div>`).join('')}</div>`:'<div class="empty">No hay movimientos este día.</div>'}</div>`}
 function bDep(){document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{depModo=b.dataset.dm;render()});
  $('#xF').onchange=e=>{depF=e.target.value||hoyL();render()};
@@ -2013,6 +2022,7 @@ function pdfDia_(f){const Va=(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!==
  const d=CQP.nuevo({titulo:'Reporte del día '+fP(f),sub:['Depósito y rutas · '+quien()]});
  d.kpis([['Venta en depósito',sol(Va.reduce((a,v)=>a+v.total,0)),Va.reduce((a,v)=>a+v.cantidad,0)+' balones'],['Gastos del depósito','- '+sol(gd),Gs.length+' gasto(s)'],['Rutas (cuenta recibida)',R.length,'para caja '+sol(pc)]]);
  d.kpis([['Efectivo que debe haber en caja',sol(efD-gd+pc),'depósito '+sol(efD-gd)+' + rutas '+sol(pc),1]],1);
+ {const o=porTipoDep(Va);d.h('Depósito: vendido por tipo de cliente').tabla([{t:'Tipo de cliente',w:1.6},{t:'Balones',w:2},{t:'Venta',w:1,al:'r'},{t:'Efectivo',w:1,al:'r'}],TIPOS_DEP.map(([k,nom])=>({c:[nom,o[k].n?o[k].n+' ('+Object.entries(o[k].b).map(([b,n])=>n+' de '+b).join(', ')+')':'0',sol(o[k].t),sol(o[k].ef)]})))}
  d.h('Ventas en el depósito',V.length+' venta(s)').tabla([{t:'Hora',w:.55},{t:'Cliente',w:2},{t:'Balones',w:1.3},{t:'Total',w:.9,al:'r'},{t:'Efectivo',w:.9,al:'r'},{t:'Yape',w:.75,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Registró',w:1.1}],
   V.map(v=>({c:[v.hora,v.cliente+(v.dni?' · '+v.dni:''),v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' vacío(s) a '+sol(v.penv):''),sol(v.total),sol(v.efectivo),v.yape?sol(v.yape):'-',v.fise?(v.f20+v.f43)+' ('+sol(v.fise)+')':'-',v.por],nota:[v.tipo,v.fv?v.fv+' balón(es) completo(s)':'',v.nota].filter(Boolean).join(' · ')})),{vacio:'No hubo ventas en el depósito este día.'});
  d.h('Gastos del depósito','Total '+sol(gd)).tabla([{t:'Hora',w:.55},{t:'Gasto',w:1.6},{t:'Detalle',w:2.2},{t:'Factura o boleta',w:1.4},{t:'Monto',w:.9,al:'r'},{t:'Registró',w:1.1}],
