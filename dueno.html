@@ -383,6 +383,11 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cq-arco{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--na);box-shadow:0 0 0 4px rgba(242,140,40,.25),0 6px 14px rgba(242,140,40,.45);z-index:100000;pointer-events:none}
 .cq-late{animation:cqLate .45s var(--ease)}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.cq-tile,.cqm-side .cqm-i,#nav button,#nav a{transform:none!important}}
+
+/* selector de zona en la cabecera (dueño, sub dueño y superadmin) */
+.cqm-zs{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.cqm-zs select{min-height:38px;padding:4px 28px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+@media (max-width:640px){.cqm-zs span{display:none}.cqm-zs select{min-height:34px;padding:2px 24px 2px 10px;font-size:13px}}
 /*TEMA-FIN*/</style>
 </head>
 <body>
@@ -908,7 +913,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   if(!this.d||Date.now()-this.t>15000)this.cargar();
   if(!this.timer)this.timer=setInterval(()=>{if(!document.getElementById('vivo')){clearInterval(this.timer);this.timer=0;return}if(document.visibilityState==='visible')this.cargar()},20000)},
  async cargar(){if(this.cargando||!this.token)return;this.cargando=true;this.pintarBarra();
-  const j=await CQ.get({accion:'enVivo',token:this.token});this.cargando=false;
+  const j=await CQ.get({accion:'enVivo',zona:window.CQZ||'',token:this.token});this.cargando=false;
   if(j.error==='sesion'||j.error==='cambiar'){if(this.onSesion)this.onSesion();return}
   if(j.error)this.err=j.error==='red'?'Sin conexión. Se vuelve a intentar solo.':j.error==='permiso'?'Esta cuenta no puede ver las rutas en vivo.':'No se pudo leer la hoja. Se vuelve a intentar solo.';
   else{this.d=j;this.err='';this.t=Date.now();this.dif=Date.now()-new Date(j.hora).getTime()}
@@ -1058,7 +1063,7 @@ async function cargar(){if(!ses)return;for(const k in GRA)delete GRA[k];if(tab==
  if(j.error){estado=j.error==='red'?'Sin conexión':'No se pudo leer la hoja';return render()}D=j;estado='';render();if(!D.solo)setTimeout(()=>CQMsg.mostrar(D.misMensajes,ses.token),600);
  CQV.token=ses.token;CQV.onSesion=()=>salir('Tu sesión terminó. Vuelve a entrar.');CQV.cargar();
  if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()}
-let ZV='';const ZNOM={ESPINAR:'Espinar',CHUMBIVILCAS:'Chumbivilcas'},ZONAS=()=>(D&&D.zona&&D.zona.zonas)||['ESPINAR','CHUMBIVILCAS'];
+let ZV='';window.CQZ='';const ZNOM={ESPINAR:'Espinar',CHUMBIVILCAS:'Chumbivilcas'},ZONAS=()=>(D&&D.zona&&D.zona.zonas)||['ESPINAR','CHUMBIVILCAS'];
 const zChips=()=>`<div class="card zv"><span class="lbl" style="margin:0 0 6px">Zona</span><div class="row" style="gap:6px">${[['','Todas'],...ZONAS().map(z=>[z,ZNOM[z]||z])].map(([v,t])=>`<button class="chip" data-zv="${v}" aria-pressed="${ZV===v}">${t}</button>`).join('')}</div></div>`;
 async function cargarRes(){const j=await CQ.get({accion:'resumen',desde,hasta,zona:ZV,token:ses.token});if(!j.error){R=j;if(tab==='res')render()}}
 async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',zona:ZV,token:ses.token});if(!j.error){RU=j.rutas;if(tab==='rut')render()}}
@@ -1076,9 +1081,9 @@ function render(){const r=$('#root');
    {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no aprobar, cambiar ni borrar nada.</span></div>':'')+(tab==='viv'?CQV.html():({res:1,gra:1,rut:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra}[tab]())});
+  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no aprobar, cambiar ni borrar nada.</span></div>':'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra}[tab]())});
  CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem()});
- document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
+ document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;window.CQZ=ZV;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='viv')CQV.cargar();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  r.classList.toggle('ro',soloVer()&&!soloRes());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar();if(tab==='viv')CQV.cargar()};$('#sl').onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();

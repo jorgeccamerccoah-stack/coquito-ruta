@@ -330,6 +330,11 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cq-arco{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--na);box-shadow:0 0 0 4px rgba(242,140,40,.25),0 6px 14px rgba(242,140,40,.45);z-index:100000;pointer-events:none}
 .cq-late{animation:cqLate .45s var(--ease)}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.cq-tile,.cqm-side .cqm-i,#nav button,#nav a{transform:none!important}}
+
+/* selector de zona en la cabecera (dueño, sub dueño y superadmin) */
+.cqm-zs{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.cqm-zs select{min-height:38px;padding:4px 28px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+@media (max-width:640px){.cqm-zs span{display:none}.cqm-zs select{min-height:34px;padding:2px 24px 2px 10px;font-size:13px}}
 /*TEMA-FIN*/</style>
 </head>
 <body>

@@ -394,6 +394,11 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cq-arco{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--na);box-shadow:0 0 0 4px rgba(242,140,40,.25),0 6px 14px rgba(242,140,40,.45);z-index:100000;pointer-events:none}
 .cq-late{animation:cqLate .45s var(--ease)}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.cq-tile,.cqm-side .cqm-i,#nav button,#nav a{transform:none!important}}
+
+/* selector de zona en la cabecera (dueño, sub dueño y superadmin) */
+.cqm-zs{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.cqm-zs select{min-height:38px;padding:4px 28px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+@media (max-width:640px){.cqm-zs span{display:none}.cqm-zs select{min-height:34px;padding:2px 24px 2px 10px;font-size:13px}}
 /*TEMA-FIN*/@media(max-width:640px){.rn-ed .g3{grid-template-columns:1fr 1fr!important}.rn-ed .g3>div:nth-child(3){grid-column:1/-1}}
 </style>
 </head>
@@ -920,7 +925,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   if(!this.d||Date.now()-this.t>15000)this.cargar();
   if(!this.timer)this.timer=setInterval(()=>{if(!document.getElementById('vivo')){clearInterval(this.timer);this.timer=0;return}if(document.visibilityState==='visible')this.cargar()},20000)},
  async cargar(){if(this.cargando||!this.token)return;this.cargando=true;this.pintarBarra();
-  const j=await CQ.get({accion:'enVivo',token:this.token});this.cargando=false;
+  const j=await CQ.get({accion:'enVivo',zona:window.CQZ||'',token:this.token});this.cargando=false;
   if(j.error==='sesion'||j.error==='cambiar'){if(this.onSesion)this.onSesion();return}
   if(j.error)this.err=j.error==='red'?'Sin conexión. Se vuelve a intentar solo.':j.error==='permiso'?'Esta cuenta no puede ver las rutas en vivo.':'No se pudo leer la hoja. Se vuelve a intentar solo.';
   else{this.d=j;this.err='';this.t=Date.now();this.dif=Date.now()-new Date(j.hora).getTime()}
@@ -1081,16 +1086,17 @@ function render(){
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
  const vistas={ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab]||(tab==='dep'&&!conDep()))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
-  botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
+  botones:zSel()+`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
    {t:'Día a día',items:[...(conDep()?[{k:'dep',t:'Depósito'}]:[]),{k:'ren',t:'Rendir cuenta',n:nr},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc}]},
    {t:'Clientes y cobros',items:[{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'ped',t:'Pedidos',n:np},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf},{k:'cli',t:'Clientes',n:nn}]},
-   {t:'Ajustes',items:[{k:'pre',t:'Precios'},{k:'msj',t:'Mensajes'}]}],
+   {t:'Ajustes',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Resumen general',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]()});
  CQM.bind(t=>{tab=t;render()});
- $('#rf').onclick=()=>{cargar();if(tab==='viv')CQV.cargar()};const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
+ $('#rf').onclick=()=>{cargar();if(tab==='viv')CQV.cargar()};
+ if($('#zSel'))$('#zSel').onchange=e=>{ZA=e.target.value;window.CQZ=ZA;try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()};const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
  if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:bCie)();
@@ -1266,7 +1272,10 @@ const ICO={hist:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" str
  del:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'};
 const bIco=(cls,attr,ic,nom)=>`<button class="btn ico ${cls}" ${attr} title="${nom}" aria-label="${nom}">${ICO[ic]}</button>`;
 const ZI=()=>(D&&D.zona)||{zona:'ESPINAR',veTodas:true,zonas:['ESPINAR','CHUMBIVILCAS']};
-const zonaMia=()=>ZI().veTodas?'':(ZI().zona||'ESPINAR');
+/* dueño, sub dueño y superadmin eligen qué zona mirar (vacío = todas) */
+let ZA='';try{ZA=localStorage.getItem('coquito_zona_ver')||''}catch(e){}window.CQZ=ZA;
+const zonaMia=()=>ZI().veTodas?ZA:(ZI().zona||'ESPINAR');
+const zSel=()=>ZI().veTodas?`<label class="cqm-zs" title="Zona que estás viendo"><span>Zona</span><select id="zSel" aria-label="Zona">${[['','Todas'],...ZI().zonas.map(z=>[z,ZNOM[z]||z])].map(([v,t])=>`<option value="${v}" ${ZA===v?'selected':''}>${t}</option>`).join('')}</select></label>`:'';
 const conDep=()=>!zonaMia()||zonaMia()==='ESPINAR';
 const ordNat=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
 const rutasLista=()=>[...new Set([...(conDep()?LUGARES:[]),...Object.keys((D&&D.precios)||{})])].sort(ordNat);
@@ -1296,7 +1305,7 @@ function bPre(){
   $('#nrOk').disabled=true;const z=ZI().veTodas?(ZI().zonas.includes(nrZ)?nrZ:ZI().zonas[0]):'';const ok=await post({accion:'precio',ruta:n,f10,m10,detalle:$('#nrD').value.trim(),zona:z,por:ses.nombre});
   toast(ok?'Registrada la ruta '+n:'No se pudo registrar');$('#nrOk').disabled=false;if(ok)cargar()};
  document.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>{const k=b.dataset.qr;CQR.pedir({titulo:'¿Quitar la ruta '+k+'?',texto:'Deja de salir para elegir en los celulares. Sus ventas y reportes ya hechos no se tocan.',boton:'Quitar ruta',ej:['Ya no se sale a esta ruta','Se registró por error','Se juntó con otra ruta']},async m=>{const ok=await post({accion:'rutaQuitar',ruta:k,id:k,motivo:m});toast(ok?'Quitada la ruta '+k:'No se pudo quitar');if(ok)cargar()})})}
-let nrZ='';
+let nrZ='';if(ZA)nrZ=ZA;
 
 /* ---------- Fiados que el repartidor no cobró (se le descuentan) ---------- */
 const tablaFia=L=>`<table><thead><tr><th>Fecha</th><th>Cliente</th><th class="r">Monto</th><th class="hide-s">Ruta / repartidor</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(f=>`<tr><td class="mut" style="white-space:nowrap">${esc(fDia(f.fecha))}</td><td><b>${esc(f.cliente)}</b>${f.dni?`<div class="mut">DNI ${esc(f.dni)}</div>`:'<div class="bad" style="font-size:13px">sin DNI</div>'}</td><td class="r"><b>${sol(f.monto)}</b></td><td class="hide-s">${esc(f.ruta)}<div class="mut">${esc(f.repartidor)}</div></td>
@@ -1511,7 +1520,7 @@ function vRen(){
   <p class="mut" style="margin:8px 0 0;font-size:13px">${renD.recibida?'Ya está en la caja y en los reportes. Para cambiar algo, reábrela.':'Al tocar <b>Cuenta recibida</b> pasa a la caja y a los reportes oficiales. Mientras tanto es un borrador.'}</p></div>`;
  return cab+`<div class="rn-g"><div>${carga}${rutasC}${selCob}${tabla}${difC}${pagos}${datos}${vuelta}</div><div>${res}</div></div><div class="card"><div id="rnCta">${CQC.html(renCuenta())}</div></div>`;
 }
-async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,token:ses.token});renCarg=false;
+async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,zona:ZA,token:ses.token});renCarg=false;
  renL={fecha:f,items:j&&j.lista?j.lista.slice().reverse():[]};if(!j)toast('Sin conexión: no se pudo leer la lista');if(tab==='ren'&&!renId&&renDia===f)render()}
 let rnPick=null;
 async function renAbrir(id,nuevo){renId=id;renD=null;renRA=0;rg.ruta='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
@@ -1928,7 +1937,7 @@ async function post(o){if(!ses)return false;if(soloVer()){toast('Eres Sub dueño
  return t==='ok'}catch(e){estado='Sin conexión';if(!['rendGuardar','leido'].includes(o.accion)||Date.now()-(post.av||0)>20000){post.av=Date.now();CQAv.show('Sin conexión: no se guardó. Revisa tu internet y vuelve a intentar.','error')}return false}}
 async function cargar(){
  if(cargando||!ses)return;cargando=true;
- try{const r=await fetch(CQ_API+'?accion=panel&token='+encodeURIComponent(ses.token)+'&t='+Date.now(),{redirect:'follow'});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('hoja')}
+ try{const r=await fetch(CQ_API+'?accion=panel&token='+encodeURIComponent(ses.token)+'&zona='+encodeURIComponent(ZA)+'&t='+Date.now(),{redirect:'follow'});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('hoja')}
   if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso'){cargando=false;return salir(j.error==='permiso'?'Tu cuenta no tiene permiso para este panel.':'Tu sesión terminó. Vuelve a entrar.')}
   if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];j.pedidos=j.pedidos||[];j.gastos=j.gastos||[];j.deposito=j.deposito||[];D=j;setTimeout(()=>CQMsg.mostrar(D.misMensajes,ses.token),600);estado='';bajarDir(j.dirVer)}
  catch(e){estado=navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
