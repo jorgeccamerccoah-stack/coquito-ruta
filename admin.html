@@ -239,7 +239,8 @@ dialog.cqmsg.urg .cqmsg-i{animation:cqLate 1.2s var(--ease) infinite}
 .cqmsg-n{margin:0;padding:0 20px;color:var(--mut);font-size:13px}
 .cqmsg-ok{display:block;width:calc(100% - 40px);margin:14px 20px 20px;min-height:48px;border:0;border-radius:14px;background:var(--az);color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
 dialog.cqmsg.urg .cqmsg-ok{background:#DC2626}
-/*TEMA-FIN*/</style>
+/*TEMA-FIN*/@media(max-width:640px){.rn-ed .g3{grid-template-columns:1fr 1fr!important}.rn-ed .g3>div:nth-child(3){grid-column:1/-1}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1206,14 +1207,14 @@ function renResHtml(){const r=renSync(),C=renCuenta(),s=sol,g=renG(),B=renBal();
   <tr class="b"><td>Diferencia</td><td class="r ${!hayD?'':Math.abs(dif)<0.005?'good':'bad'}">${!hayD?'—':Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))}</td></tr></tbody></table>
  ${filasB?`<h3 style="margin:14px 0 6px">Balones</h3><div class="wrap"><table class="cqc"><thead><tr><th></th><th class="r">Llevó</th><th class="r">Vendió</th><th class="r">Llenos que debe traer</th><th class="r">Vacíos que debe traer</th></tr></thead><tbody>${filasB}</tbody></table></div>`:''}`}
 function renPinta(){const a=$('#rnRes');if(a)a.innerHTML=renResHtml();const c=$('#rnCta');if(c)c.innerHTML=CQC.html(renCuenta())}
-let rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};
-function difPre(){const c=dniOk(rd.dni)?dirCli(rd.dni):null;if(c&&c['p'+rd.prod])return {p:c['p'+rd.prod],t:'Precio de su ficha'};const u=renG().dif.filter(z=>z.dni&&z.dni===rd.dni&&z.prod===rd.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la anterior'}:{p:0,t:'Escribe el precio que le cobró'}}
+let rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false,lista:0};
+function difPre(){const c=dniOk(rd.dni)?dirCli(rd.dni):null,O=listasTam(c,rd.prod);if(O.length){const x=O.find(o=>o.i===rd.lista)||O[0];return {p:x.p,t:'Precio «'+x.n+'» de su ficha',n:x.n}}const u=renG().dif.filter(z=>z.dni&&z.dni===rd.dni&&z.prod===rd.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la anterior'}:{p:0,t:'Escribe el precio que le cobró'}}
 function vRen(){
  if(!renDia)renDia=hoyL();
  if(!renId){const L=renL&&renL.fecha===renDia?renL.items:null;if(!L&&!renCarg)setTimeout(renListar,0);
   const reps=[...new Set([...(D.rutas||[]).map(r=>r.repartidor),...(D.repartidores||[]).map(r=>r.nombre),...((renL&&renL.items)||[]).map(r=>r.repartidor)].filter(Boolean))].sort();
   const rutas=[...new Set([...LUGARES,...Object.keys(D.precios||{})])].sort();
-  const nv=renNueva?`<div class="card rn-ed" id="rnNew"><h3 style="margin-top:0">Nueva rendición</h3><div class="g3"><div><label class="lbl" for="rnRep">Repartidor</label><input class="inp" id="rnRep" list="rnRepL" maxlength="60" value="${esc(renNueva.repartidor)}" autocomplete="off"><datalist id="rnRepL">${reps.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
+  const nv=renNueva?`<div class="card rn-ed" id="rnNew"><h3 style="margin-top:0">Nueva rendición</h3><div class="g3"><div><label class="lbl" for="rnRep">Repartidor <span class="mut" style="font-weight:400">(DNI o nombre)</span></label><input class="inp" id="rnRep" list="rnRepL" maxlength="60" value="${esc(renNueva.repartidor)}" autocomplete="off" placeholder="Ej.: 44556677"><div class="mut" id="rnRepN" style="min-height:18px;font-size:13px"></div><datalist id="rnRepL">${reps.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
    <div><label class="lbl" for="rnRu">Ruta o distrito</label><input class="inp" id="rnRu" list="rnRuL" maxlength="80" value="${esc(renNueva.ruta)}" autocomplete="off"><datalist id="rnRuL">${rutas.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
    <div><label class="lbl" for="rnFe">Fecha</label><input class="inp" type="date" id="rnFe" value="${esc(renNueva.fecha)}"></div></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnNo">Cancelar</button><button class="btn p" id="rnSi">Crear y empezar</button></div></div>`:'';
@@ -1239,8 +1240,9 @@ function vRen(){
   <div class="g3"><div><label class="lbl" for="rdDni">DNI o RUC</label><input class="inp" id="rdDni" inputmode="numeric" maxlength="11" value="${esc(rd.dni)}" autocomplete="off"><div class="mut" id="rdNom" style="min-height:20px">${!rd.dni?'':!dniOk(rd.dni)?'8 números (RUC 11)':c?esc(c.nombre):'No está en Clientes: escribe el nombre'}</div></div>
   <div><label class="lbl" for="rdCli">Nombre de la tienda</label><input class="inp" id="rdCli" maxlength="80" value="${esc(c?c.nombre:rd.cli)}" ${c?'readonly':''} autocomplete="off"></div>
   <div><span class="lbl">Balón</span><div class="seg">${TAMS.map(t=>`<button data-rdp="${t}" aria-pressed="${rd.prod===t}">${t} kg</button>`).join('')}</div></div></div>
+  <div id="rdLis"></div>
   <div class="g3" style="align-items:end"><div><label class="lbl" for="rdCa">Cantidad</label><input class="inp" id="rdCa" inputmode="numeric" value="${esc(rd.cant)}"></div><div><label class="lbl" for="rdPr">Precio por balón</label><input class="inp" id="rdPr" inputmode="decimal" value="${esc(rd.precio)}"><div class="mut" style="font-size:12px">${esc(rd.pMan?'Escrito a mano':difPre().t)}</div></div><div><button class="btn p" id="rdOk" style="width:100%;min-height:46px">Agregar</button></div></div>
-  ${g.dif.length?`<table class="cqc" style="margin-top:10px"><tbody>${g.dif.map((z,i)=>`<tr><td><b>${esc(z.cli||'Tienda')}</b>${z.dni?' <span class="mut">· '+esc(z.dni)+'</span>':' <span class="tag w" style="font-size:11px">SIN DNI</span>'}</td><td>${ent0(z.cant)} de ${esc(z.prod)} kg × ${sol(num(z.precio))}</td><td class="r">${sol(ent0(z.cant)*num(z.precio))}</td><td class="r" style="width:1%"><button class="btn no" data-rdx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:10px 0 0">Ninguna todavía.</p>'}</div>`;
+  ${g.dif.length?`<table class="cqc" style="margin-top:10px"><tbody>${g.dif.map((z,i)=>`<tr><td><b>${esc(z.cli||'Tienda')}</b>${z.dni?' <span class="mut">· '+esc(z.dni)+'</span>':' <span class="tag w" style="font-size:11px">SIN DNI</span>'}</td><td>${ent0(z.cant)} de ${esc(z.prod)} kg × ${sol(num(z.precio))}${z.lista?` <span class="pl" style="font-size:12px;padding:2px 7px">${esc(z.lista)}</span>`:''}</td><td class="r">${sol(ent0(z.cant)*num(z.precio))}</td><td class="r" style="width:1%"><button class="btn no" data-rdx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:10px 0 0">Ninguna todavía.</p>'}</div>`;
  const G=renD.gastos||[];
  const datos=`<div class="card rn-ed"><h3 style="margin-top:0">8. Sencillo y gastos de la ruta</h3>
   <label class="lbl" for="rnVu" style="margin-top:0">Sencillo que la empresa le dio para vueltos (S/)</label><input class="inp rn-q" id="rnVu" data-gd="vuelto" inputmode="decimal" value="${esc(renD.vuelto)}" placeholder="0" style="max-width:220px">
@@ -1258,7 +1260,7 @@ function vRen(){
 }
 async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,token:ses.token});renCarg=false;
  renL={fecha:f,items:j&&j.lista?j.lista.slice().reverse():[]};if(!j)toast('Sin conexión: no se pudo leer la lista');if(tab==='ren'&&!renId&&renDia===f)render()}
-async function renAbrir(id,nuevo){renId=id;renD=null;rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);
+async function renAbrir(id,nuevo){renId=id;renD=null;rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
  if(nuevo){renD=nuevo;render();renGuardar();return}
  renCarg=true;render();const b=await CQ.get({accion:'rendLeer',id,token:ses.token});renCarg=false;if(renId!==id)return;
  let loc=null;try{loc=JSON.parse(localStorage.getItem('coquito_rend_'+id))}catch(e){}
@@ -1272,9 +1274,11 @@ function bRen(){
  const f=$('#rnF');if(f)f.onchange=()=>{renDia=f.value||hoyL();renL=null;render()};
  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>renAbrir(b.dataset.rn));
  if($('#rnN'))$('#rnN').onclick=()=>{renNueva={repartidor:'',ruta:'',fecha:renDia};render();$('#rnRep').focus()};
+ if($('#rnRep')){const i=$('#rnRep'),h=$('#rnRepN');i.oninput=()=>{const v=i.value.trim();if(/^\d+$/.test(v)){if(v.length<8){h.textContent='Sigue escribiendo el DNI…';return}
+   const r=(D.repartidores||[]).find(x=>x.dni===v);if(r){i.value=r.nombre;h.innerHTML='<span class="good">✓ DNI '+esc(v)+'</span>';const ru=$('#rnRu');if(ru&&!ru.value)ru.focus()}else h.innerHTML='<span class="bad">Ese DNI no es de un repartidor registrado.</span>'}else h.textContent=''}}
  if($('#rnNo'))$('#rnNo').onclick=()=>{renNueva=null;render()};
  if($('#rnSi'))$('#rnSi').onclick=()=>{const m={repartidor:$('#rnRep').value.trim().replace(/\s+/g,' ').slice(0,60),ruta:$('#rnRu').value.trim().toUpperCase().slice(0,80),fecha:$('#rnFe').value||renDia};
-  if(!m.repartidor)return toast('Escribe el nombre del repartidor');if(!m.ruta)return toast('Escribe la ruta o el distrito');
+  if(!m.repartidor)return toast('Escribe el DNI o el nombre del repartidor');if(/^\d+$/.test(m.repartidor))return toast('No encontré ese DNI entre los repartidores');if(!m.ruta)return toast('Escribe la ruta o el distrito');
   renNueva=null;renDia=m.fecha;const id='rend-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
   if(renL&&renL.fecha===m.fecha)renL.items.unshift({id,...m,res:null,recibida:null});renAbrir(id,renVacio(m))};
  if(!renId)return;
@@ -1288,14 +1292,17 @@ function bRen(){
  document.querySelectorAll('.rn-q').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const L=[...document.querySelectorAll('.rn-q:not([disabled])')],k=L.indexOf(i);if(L[k+1])L[k+1].focus()}});
  $('#rnYo').onchange=()=>{renD.yapeOk=$('#rnYo').checked;renGuardar()};
  /* precio diferenciado */
- const rdUpd=()=>{const c=dniOk(rd.dni)?dirCli(rd.dni):null;$('#rdNom').textContent=!rd.dni?'':!dniOk(rd.dni)?'8 números (RUC 11)':c?c.nombre:'No está en Clientes: escribe el nombre';const n=$('#rdCli');if(c){n.value=c.nombre;n.readOnly=true}else n.readOnly=false;if(!rd.pMan){const p=difPre().p;rd.precio=p?String(p):'';$('#rdPr').value=rd.precio}};
+ const rdLis=()=>{const B=$('#rdLis');if(!B)return;const c=dniOk(rd.dni)?dirCli(rd.dni):null,O=listasTam(c,rd.prod);if(O.length&&!O.some(o=>o.i===rd.lista))rd.lista=O[0].i;
+  B.innerHTML=O.length?`<span class="lbl">Precios registrados de ${esc(c.nombre)} (${rd.prod} kg)</span><div class="seg pq-s">${O.map(o=>`<button data-rdl="${o.i}" aria-pressed="${!rd.pMan&&rd.lista===o.i}">${esc(o.n)} · ${sol(o.p)}</button>`).join('')}</div>`:(c&&listasCli(c).length?`<p class="mut" style="margin:4px 0 0">No tiene precio registrado para ${rd.prod} kg: escribe el precio.</p>`:'');
+  B.querySelectorAll('[data-rdl]').forEach(b=>b.onclick=()=>{rd.lista=+b.dataset.rdl;rd.pMan=false;rdUpd()})};
+ const rdUpd=()=>{const c=dniOk(rd.dni)?dirCli(rd.dni):null;$('#rdNom').textContent=!rd.dni?'':!dniOk(rd.dni)?'8 números (RUC 11)':c?c.nombre:'No está en Clientes: escribe el nombre';const n=$('#rdCli');if(c){n.value=c.nombre;n.readOnly=true}else n.readOnly=false;if(!rd.pMan){const p=difPre().p;rd.precio=p?String(p):'';$('#rdPr').value=rd.precio}rdLis();const ph=$('#rdPr').nextElementSibling;if(ph)ph.textContent=rd.pMan?'Escrito a mano':difPre().t};rdLis();
  $('#rdDni').oninput=e=>{rd.dni=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=rd.dni;rdUpd()};
- $('#rdCli').oninput=e=>rd.cli=e.target.value;$('#rdCa').oninput=e=>rd.cant=e.target.value;$('#rdPr').oninput=e=>{rd.precio=e.target.value;rd.pMan=true};
+ $('#rdCli').oninput=e=>rd.cli=e.target.value;$('#rdCa').oninput=e=>rd.cant=e.target.value;$('#rdPr').oninput=e=>{rd.precio=e.target.value;rd.pMan=true;rdLis()};
  document.querySelectorAll('[data-rdp]').forEach(b=>b.onclick=()=>{rd.prod=b.dataset.rdp;rd.pMan=false;keep()});
  $('#rdOk').onclick=()=>{const c=dniOk(rd.dni)?dirCli(rd.dni):null,n=ent0(rd.cant),p=num(rd.precio),nom=(c?c.nombre:String($('#rdCli').value||'').trim()).slice(0,80);
   if(rd.dni&&!dniOk(rd.dni))return toast('El DNI tiene 8 números (RUC 11)');if(!nom)return toast('Escribe el nombre de la tienda o su DNI');if(!(n>0))return toast('Pon la cantidad');if(!(p>0))return toast('Pon el precio');
-  g.dif.push({id:'gd-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dni:dniOk(rd.dni)?rd.dni:'',cli:nom,prod:rd.prod,cant:n,precio:p});
-  rd={dni:'',cli:'',prod:rd.prod,cant:'',precio:'',pMan:false};renGuardar();toast('Agregada: '+n+' de '+g.dif[g.dif.length-1].prod+' kg a '+nom);keep();$('#rdDni').focus()};
+  g.dif.push({id:'gd-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),dni:dniOk(rd.dni)?rd.dni:'',cli:nom,prod:rd.prod,cant:n,precio:p,lista:!rd.pMan&&difPre().n||''});
+  rd={dni:'',cli:'',prod:rd.prod,cant:'',precio:'',pMan:false,lista:0};renGuardar();toast('Agregada: '+n+' de '+g.dif[g.dif.length-1].prod+' kg a '+nom);keep();$('#rdDni').focus()};
  document.querySelectorAll('[data-rdx]').forEach(b=>b.onclick=()=>{g.dif.splice(+b.dataset.rdx,1);renGuardar();keep()});
  document.querySelectorAll('[data-rgt]').forEach(b=>b.onclick=()=>{rg.tipo=b.dataset.rgt;rg.monto=$('#rgM').value;rg.nota=$('#rgN').value;keep();$('#rgM').focus()});
  $('#rgOk').onclick=()=>{const m=Math.round(num($('#rgM').value)*100)/100;if(!(m>0))return toast('Pon el monto del gasto');if(m>5000)return toast('Revisa el monto');
@@ -1414,7 +1421,7 @@ function listaVentas(){const L=(D.deposito||[]).filter(v=>v.fecha===depF).slice(
 function updDep(){const c=dniOk(dep.dni)?dirCli(dep.dni):null,n=$('#xNom');
  n.innerHTML=!dep.dni?(dep.tipo==='F'?'':'<span class="bad">Escribe el DNI o RUC del '+(dep.tipo==='D'?'distribuidor':'dueño de la tienda')+'.</span>'):!dniOk(dep.dni)?'El DNI tiene 8 números (RUC 11).':c?`<b>${esc(c.nombre)}</b>${c.distrito?' · '+esc(c.distrito):''}${c.clase&&c.clase!=='general'?' · '+esc(c.clase):''}`:'<span class="bad">No está registrado. Regístralo en Clientes'+(dep.tipo==='F'?' o deja el DNI vacío.':'.')+'</span>';
  if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):'';const i=$('#xPre');if(document.activeElement!==i)i.value=dep.precio}
- {const L=$('#xLis'),O=listasTam(c,dep.prod);if(L){if(O.length&&!O.some(o=>o.i===dep.lista))dep.lista=O[0].i;L.innerHTML=O.length>1?`<span class="lbl">¿Qué precio le cobras?</span><div class="seg pq-s">${O.map(o=>`<button data-xl="${o.i}" aria-pressed="${dep.lista===o.i}">${esc(o.n)} · ${sol(o.p)}</button>`).join('')}</div>`:'';
+ {const L=$('#xLis'),O=listasTam(c,dep.prod);if(L){if(O.length&&!O.some(o=>o.i===dep.lista))dep.lista=O[0].i;L.innerHTML=O.length?`<span class="lbl">${O.length>1?'¿Qué precio le cobras?':'Precio registrado'} (${dep.prod} kg)</span><div class="seg pq-s">${O.map(o=>`<button data-xl="${o.i}" aria-pressed="${!dep.pMan&&dep.lista===o.i}">${esc(o.n)} · ${sol(o.p)}</button>`).join('')}</div>`:'';
   L.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>{dep.lista=+b.dataset.xl;dep.pMan=false;updDep()})}}
  $('#xPh').textContent=dep.pMan?'Precio escrito a mano para esta venta.':precioDep().t;
  if(!dep.eMan){const e=envDep();dep.penv=e?String(e):'';const i=$('#xEnv');if(i&&document.activeElement!==i)i.value=dep.penv}
