@@ -551,6 +551,10 @@ const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)'
    if(post)pr.then(x=>x.clone().text()).then(t=>{let j={};try{j=JSON.parse(t)}catch(e){}b.classList.remove('cq-busy');if(j.error||j.ok===false)temblar(b.isConnected?b:null);else{if(b.isConnected&&!quieto()){b.classList.add('cq-hecho');setTimeout(()=>b.classList.remove('cq-hecho'),1100)}arco(r)}}).catch(()=>b.classList.remove('cq-busy'));
    return pr};f.cqm=1;window.fetch=f}
  return {temblar,arco}})();
+
+/* Formularios a medio llenar: lo que se escribe y aún no se guarda no se debe borrar con la actualización automática */
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input:not([type=search]):not([type=date]):not([type=checkbox]),textarea,select')&&!t.closest('.cq'))t.dataset.sucio='1'},true);
+const CQSucio=()=>[...document.querySelectorAll('[data-sucio]')].some(i=>i.isConnected&&i.offsetParent&&String(i.value||'').trim()!=='');
 /*LOGIN-FIN*/
 /*PDF-INICIO*/
 /* ---------- Reportes PDF (compartido): se arman en el mismo equipo, sin internet ni programas ---------- */
