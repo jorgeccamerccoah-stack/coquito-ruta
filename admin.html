@@ -1433,7 +1433,11 @@ function renRutas(g){if(!Array.isArray(g.R)||!g.R.length){g.R=[{id:'r0',ruta:Str
  for(const R of g.R){for(const k of RK)if(!R[k]||typeof R[k]!=='object')R[k]=g3();if(!Array.isArray(R.dif))R.dif=[]}return g}
 const rutaNueva=n=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),ruta:n,tie:g3(),tiePre:g3(),fin:g3(),finPre:g3(),comp:g3(),compPre:g3(),dif:[],dis:g3(),disPre:g3()});
 const ra=()=>{const g=renG();if(renRA>=g.R.length)renRA=g.R.length-1;if(renRA<0)renRA=0;return g.R[renRA]};
-const esDis=()=>renMeta().modo==='dis';
+/* con qué precio se cobra en cada ruta: 'ruta' (precios de la ruta: tiendas, finales…) o 'suyo' (su precio propio por balón) */
+const misListas=()=>{const dn=renMeta().dni||'';return dniOk(dn)?listasCli(dirCli(dn)):[]};
+const tienePropio=()=>misListas().length>0;
+const cob=R=>tienePropio()&&(R.cobro==='suyo'||(R.cobro!=='ruta'&&renMeta().modo==='dis'))?'suyo':(renMeta().modo==='dis'&&!tienePropio()&&R.cobro!=='ruta'?'suyo':'ruta');
+const esDis=()=>{const g=renD&&renD.g;return !!(g&&g.R&&g.R.length&&g.R.every(R=>cob(R)==='suyo'))};
 const renRutaTxt=()=>{renD.meta.ruta=renG().R.map(r=>r.ruta).filter(Boolean).join(', ').slice(0,80)};
 const sinTilde=v=>String(v||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 /* distribuidor: su precio para esa ruta sale de su ficha (precio con el nombre de la ruta) */
@@ -1449,7 +1453,7 @@ const renEnvPre=(R,t)=>{const v=String(R.compPre[t]||'').trim();return v!==''?nu
 function renDerivar(){const g=renG(),L=[],err=[],M=renMeta();
  g.R.forEach((R,i)=>{const ru=R.ruta||'',nm=ru||('la ruta '+(i+1)),A=[],ln=o=>A.push(Object.assign({fv:0,penv:0,f20:0,f43:0,yape:0,ruta:ru},o)),sf='-'+i;
   if(!ru)err.push('Falta el nombre de la ruta '+(i+1));
-  if(esDis()){for(const t of TAMS){const n=ent0(R.dis[t]);if(n){const p=renDisPre(R,t);if(!(p>0))err.push(`Falta el precio de ${t} kg en ${nm}`);ln({id:'gd'+t+sf,tipo:'D',dni:M.dni||'',cli:M.repartidor||'Distribuidor',prod:t,cant:n,precio:p})}}}
+  if(cob(R)==='suyo'){for(const t of TAMS){const n=ent0(R.dis[t]);if(n){const p=renDisPre(R,t);if(!(p>0))err.push(`Falta el precio de ${t} kg en ${nm}`);ln({id:'gd'+t+sf,tipo:'D',dni:M.dni||'',cli:M.repartidor||'Distribuidor',prod:t,cant:n,precio:p})}}}
   else{
    for(const t of TAMS){const n=ent0(R.fin[t]);if(n){const p=renPre(R,'fin',t);if(!(p>0))err.push(`Falta el precio de cliente final de ${t} kg en ${nm}`);ln({id:'gf'+t+sf,tipo:'F',dni:'',cli:'Clientes finales',prod:t,cant:n,precio:p})}}
    for(const t of TAMS){const n=ent0(R.tie[t]);if(n){const p=renPre(R,'tie',t);if(!(p>0))err.push(`Falta el precio por mayor de ${t} kg en ${nm}`);ln({id:'gt'+t+sf,tipo:'T',dni:'',cli:'Tiendas (precio por mayor)',prod:t,cant:n,precio:p})}}
@@ -1501,9 +1505,9 @@ function vRen(){
   ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`:`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
  const x=renMeta();
  const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rendiciones</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button><button class="btn no" id="rnB">Borrar</button>':''}</div></div>
-  <h2 style="margin:12px 0 0">${esc(x.repartidor||'Repartidor')} · ${esc(x.ruta||'')}</h2><div class="mut">${fP(x.fecha||hoyL())}${x.modo==='dis'?' · <span class="tag" style="font-size:12px">Distribuidor · paga a su precio de cada ruta</span>':''}</div></div>`;
+  <h2 style="margin:12px 0 0">${esc(x.repartidor||'Repartidor')} · ${esc(x.ruta||'')}</h2><div class="mut">${fP(x.fecha||hoyL())}${tienePropio()?' · <span class="tag" style="font-size:12px">Tiene precio propio: eliges en cada ruta</span>':''}</div></div>`;
  if(!renD)return cab+`<div class="card empty">${renCarg?'Cargando…':'No se pudo cargar. Vuelve a abrirla.'}</div>`;
- const g=renG(),RA=ra(),std=stdRuta(RA.ruta||x.ruta),DIS=x.modo==='dis';renSync();const PR=renPorRuta();
+ const g=renG(),RA=ra(),std=stdRuta(RA.ruta||x.ruta),DIS=cob(RA)==='suyo';renSync();const PR=renPorRuta();
  /* cuenta que mandó un Agente FISE: se muestra lo que él contó para que la oficina lo compare */
  const AGx=renD.origen==='agente'&&renD.agente?renD.agente:null,AR=AGx?AGx.resumen||{}:{};
  const agCard=AGx?`<div class="card" style="border-left:5px solid #7C5CE0"><h3 style="margin-top:0">Lo que contó el agente FISE <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">· enviado ${esc(AGx.enviado||'')}</span></h3>
@@ -1516,8 +1520,13 @@ function vRen(){
  const carga=agCard+`<div class="card rn-ed"><h3 style="margin-top:0">1. Balones que llevó <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(llenos, de todas sus rutas)</span></h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>${fila(1,'Llevó','carga')}</tbody></table></div></div>`;
  const rutasC=`<div class="card rn-ed rn-rutas"><h3 style="margin-top:0">Rutas que hizo</h3><div class="rn-rl">${g.R.map((R,i)=>`<button class="rn-rb" data-rra="${i}" aria-pressed="${i===renRA}"><b>${esc(R.ruta||'Ruta sin nombre')}</b><span id="rnRT${i}">${(PR[i]||{}).bal||0} bal. · ${sol((PR[i]||{}).total||0)}</span></button>`).join('')}</div>
   <div class="g3" style="align-items:end;margin-top:10px"><div><label class="lbl" for="rnRuN">Nombre de esta ruta</label><input class="inp" id="rnRuN" list="rnRuL2" maxlength="40" value="${esc(RA.ruta)}" autocomplete="off"></div><div><label class="lbl" for="rnAddI">Agregar otra ruta</label><input class="inp" id="rnAddI" list="rnRuL2" maxlength="40" placeholder="Ej.: PALLPATA" autocomplete="off"></div><div class="row" style="gap:6px"><button class="btn p" id="rnAdd" style="flex:1;min-height:46px">+ Agregar ruta</button>${g.R.length>1?'<button class="btn no" id="rnRuX" style="min-height:46px">Quitar esta</button>':''}</div></div>
-  <datalist id="rnRuL2">${[...new Set([...rutasLista(),...(DIS?listasCli(dniOk(x.dni||'')?dirCli(x.dni):null).map(l=>String(l.n).toUpperCase()):[])])].sort().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>`;
+  <datalist id="rnRuL2">${[...new Set([...rutasLista(),...misListas().map(l=>String(l.n).toUpperCase())])].sort().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>`;
  const RN=esc(RA.ruta||'esta ruta');
+ const L10=disLista(RA,'10'),pR=std('T','10')||std('F','10');
+ const selCob=tienePropio()?`<div class="card rn-ed rn-cob"><span class="lbl" style="margin-top:0">¿Con qué precio se le cobra en ${RN}?</span><div class="seg">
+  <button data-cob="ruta" aria-pressed="${!DIS}">Precio de la ruta${pR?' · '+sol(pR):''}</button>
+  <button data-cob="suyo" aria-pressed="${DIS}">Su precio${L10?' «'+esc(L10.n)+'» · '+sol(L10.p):''}</button></div>
+  <p class="mut" style="margin:6px 0 0;font-size:13px">${DIS?'Paga cada balón a su precio propio (de su ficha).':'Entrega todo lo vendido a los precios de la ruta: tiendas, clientes finales y precio diferenciado.'}</p></div>`:'';
  const tabla=DIS?`<div class="card rn-ed"><h3 style="margin-top:0">Lo que sacó en ${RN}</h3><p class="mut" style="margin:-4px 0 8px;font-size:13px">Paga cada balón al precio de esta ruta. El precio sale de su ficha; si ese día fue otro, cámbialo.</p><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
   <tr><td><b>Balones y precio</b></td>${TAMS.map(t=>{const L=disLista(RA,t);return `<td>${inp('dis',t,'0')}${inp('disPre',t,L?'S/ '+L.p:'precio','margin-top:4px;font-size:13px;min-height:34px')}<div class="mut" style="font-size:11.5px;line-height:1.2;margin-top:3px">${L?'«'+esc(L.n)+'»':'sin precio en su ficha'}</div></td>`}).join('')}</tr></tbody></table></div></div>`
  :`<div class="card rn-ed"><h3 style="margin-top:0">Lo que vendió en ${RN}</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
@@ -1549,7 +1558,7 @@ function vRen(){
   <div id="rnRes" style="margin-top:12px">${renResHtml()}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnP2">Rendición en PDF</button>${renD.recibida?`<span class="tag f">Cuenta recibida por ${esc(renD.recibida.por||'')} · ya es oficial</span><button class="btn" id="rnR0">Reabrir para corregir</button>`:`<button class="btn ok" id="rnR">Cuenta recibida</button>`}</div>
   <p class="mut" style="margin:8px 0 0;font-size:13px">${renD.recibida?'Ya está en la caja y en los reportes. Para cambiar algo, reábrela.':'Al tocar <b>Cuenta recibida</b> pasa a la caja y a los reportes oficiales. Mientras tanto es un borrador.'}</p></div>`;
- return cab+`<div class="rn-g"><div>${carga}${rutasC}${tabla}${difC}${pagos}${datos}${vuelta}</div><div>${res}</div></div><div class="card"><div id="rnCta">${CQC.html(renCuenta())}</div></div>`;
+ return cab+`<div class="rn-g"><div>${carga}${rutasC}${selCob}${tabla}${difC}${pagos}${datos}${vuelta}</div><div>${res}</div></div><div class="card"><div id="rnCta">${CQC.html(renCuenta())}</div></div>`;
 }
 async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,token:ses.token});renCarg=false;
  renL={fecha:f,items:j&&j.lista?j.lista.slice().reverse():[]};if(!j)toast('Sin conexión: no se pudo leer la lista');if(tab==='ren'&&!renId&&renDia===f)render()}
@@ -1569,8 +1578,8 @@ function bRen(){
  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>renAbrir(b.dataset.rn));
  if($('#rnN'))$('#rnN').onclick=()=>{renNueva={repartidor:'',ruta:'',fecha:renDia};rnPick=null;render();$('#rnRep').focus()};
  if($('#rnRep')){const i=$('#rnRep'),h=$('#rnRepN');i.oninput=()=>{const v=i.value.trim();if(/^\d+$/.test(v)){if(v.length<8){h.textContent='Sigue escribiendo el DNI…';return}
-   const u=[...(D.personas||[]),...(D.repartidores||[])].find(x=>x.dni===v),c=u?null:dirCli(v),r=u||c,Ls=c?listasCli(c):[],dis=!!c&&(c.clase!=='general'||Ls.length>0);
-   if(r){i.value=r.nombre;rnPick={dni:v,nombre:r.nombre,modo:dis?'dis':'rep'};h.innerHTML='<span class="good">✓ DNI '+esc(v)+(u?'':dis?' · distribuidor':' · registrado como cliente')+'</span>'+(dis&&Ls.length?'<div class="mut" style="font-size:12.5px;margin-top:2px">Sus precios: '+Ls.map(l=>esc(l.n)+' '+sol(+l['10']||+l['5']||+l['45']||0)).join(' · ')+'</div>':'');const ru=$('#rnRu');if(ru&&!ru.value)ru.focus()}else h.innerHTML=v.length>11?'<span class="bad">El DNI tiene 8 números (RUC 11).</span>':v.length===8||v.length===11?'<span class="bad">Ese DNI no está registrado en Coquito. Escribe el nombre.</span>':'Sigue escribiendo…'}else{h.textContent='';if(rnPick&&i.value.trim()!==rnPick.nombre)rnPick=null}}}
+   const u=[...(D.personas||[]),...(D.repartidores||[])].find(x=>x.dni===v),c=dirCli(v),r=u||c,Ls=c?listasCli(c):[],dis=u?Ls.length>0:!!c&&(c.clase!=='general'||Ls.length>0);
+   if(r){i.value=r.nombre;rnPick={dni:v,nombre:r.nombre,modo:dis?'dis':'rep'};h.innerHTML='<span class="good">✓ DNI '+esc(v)+(u?(Ls.length?' · tiene precio propio':''):dis?' · distribuidor':' · registrado como cliente')+'</span>'+(Ls.length?'<div class="mut" style="font-size:12.5px;margin-top:2px">Sus precios: '+Ls.map(l=>esc(l.n)+' '+sol(+l['10']||+l['5']||+l['45']||0)).join(' · ')+'</div>':'');const ru=$('#rnRu');if(ru&&!ru.value)ru.focus()}else h.innerHTML=v.length>11?'<span class="bad">El DNI tiene 8 números (RUC 11).</span>':v.length===8||v.length===11?'<span class="bad">Ese DNI no está registrado en Coquito. Escribe el nombre.</span>':'Sigue escribiendo…'}else{h.textContent='';if(rnPick&&i.value.trim()!==rnPick.nombre)rnPick=null}}}
  if($('#rnNo'))$('#rnNo').onclick=()=>{renNueva=null;render()};
  if($('#rnSi'))$('#rnSi').onclick=()=>{const m={repartidor:$('#rnRep').value.trim().replace(/\s+/g,' ').slice(0,60),ruta:$('#rnRu').value.trim().toUpperCase().slice(0,80),fecha:$('#rnFe').value||renDia};if(rnPick&&rnPick.nombre===m.repartidor){m.dni=rnPick.dni;m.modo=rnPick.modo}
   if(!m.repartidor)return toast('Escribe el DNI o el nombre del repartidor');if(/^\d+$/.test(m.repartidor))return toast('Ese DNI no está registrado: escribe el nombre');if(!m.ruta)return toast('Escribe la ruta o el distrito');
@@ -1601,6 +1610,7 @@ function bRen(){
   rd={dni:'',cli:'',prod:rd.prod,cant:'',precio:'',pMan:false,lista:0};renGuardar();toast('Agregada: '+n+' de '+rd.prod+' kg a '+nom);keep();$('#rdDni').focus()};
  }
  document.querySelectorAll('[data-rdx]').forEach(b=>b.onclick=()=>{ra().dif.splice(+b.dataset.rdx,1);renGuardar();keep()});
+ document.querySelectorAll('[data-cob]').forEach(b=>b.onclick=()=>{const R=ra();if(cob(R)===b.dataset.cob)return;R.cobro=b.dataset.cob;renGuardar();keep()});
  document.querySelectorAll('[data-rgr]').forEach(b=>b.onclick=()=>{rg.ruta=b.dataset.rgr;rg.monto=$('#rgM').value;rg.nota=$('#rgN').value;keep()});
  /* rutas: cambiar, renombrar, agregar, quitar */
  document.querySelectorAll('[data-rra]').forEach(b=>b.onclick=()=>{renRA=+b.dataset.rra;rg.ruta='';rd={dni:'',cli:'',prod:rd.prod,cant:'',precio:'',pMan:false,lista:0};keep()});
@@ -1630,12 +1640,12 @@ async function pdfRen(){if(!renD)return;renSync();const x=renMeta(),C=renCuenta(
  const ent=num(renD.dinero),hayD=String(renD.dinero||'')!=='',dif=Math.round((ent-C.entregar)*100)/100;
  const d=CQP.nuevo({titulo:'Rendición de cuenta · '+(x.repartidor||'')+' · '+fP(x.fecha||hoyL()),sub:['Ruta '+(x.ruta||'-')+' · '+quien()+(renD.recibida?' · cuenta recibida por '+renD.recibida.por:' · borrador')],h:true});
  d.kpis([['Balones vendidos',C.t.cant],['Venta total',s(C.t.total)],['Debe entregar',s(C.entregar)],['Entregó',hayD?s(ent):'-',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'',1]]);
- const PR=renPorRuta(),DIS=x.modo==='dis';
+ const PR=renPorRuta(),DIS=esDis();
  if(PR.length>1)d.h('Por ruta').tabla([{t:'Ruta',w:2.4},{t:'Balones',w:.8,al:'r'},{t:DIS?'A su precio':'Venta',w:1,al:'r'}],PR.map(p=>({c:[p.ruta,p.bal,s(p.total)]})));
  d.h(DIS?'Lo que sacó el distribuidor':'Lo que dijo el repartidor').tabla([{t:'Concepto',w:2.4},{t:'10 kg',w:.8,al:'r'},{t:'5 kg',w:.8,al:'r'},{t:'45 kg',w:.8,al:'r'}],[
   {c:['1. Balones que llevó (todas las rutas)',...TAMS.map(t=>ent0(g.carga[t]))]},
   ...g.R.flatMap(R=>{const q=(k,t)=>ent0(R[k][t]),n=R.ruta||'Ruta';
-   if(DIS)return [{c:[n+': balones x su precio',...TAMS.map(t=>q('dis',t)?q('dis',t)+' x '+s(renDisPre(R,t)):'-')]}];
+   if(cob(R)==='suyo')return [{c:[n+': balones x su precio',...TAMS.map(t=>q('dis',t)?q('dis',t)+' x '+s(renDisPre(R,t)):'-')]}];
    return [{c:[n+': tiendas por mayor',...TAMS.map(t=>q('tie',t)?q('tie',t)+' x '+s(renPre(R,'tie',t)):'-')]},
     {c:[n+': precio diferenciado',...TAMS.map(t=>R.dif.filter(z=>z.prod===t).reduce((a,z)=>a+ent0(z.cant),0)||'-')]},
     {c:[n+': clientes finales',...TAMS.map(t=>q('fin',t)?q('fin',t)+' x '+s(renPre(R,'fin',t)):'-')]},
