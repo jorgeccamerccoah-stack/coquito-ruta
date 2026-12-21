@@ -388,6 +388,9 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cqm-zs{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13px;font-weight:600;color:var(--mut)}
 .cqm-zs select{min-height:38px;padding:4px 28px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
 @media (max-width:640px){.cqm-zs span{display:none}.cqm-zs select{min-height:34px;padding:2px 24px 2px 10px;font-size:13px}}
+
+/* Rutas en vivo agrupadas por zona */
+.cqv-zona{margin:22px 2px 4px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}.cqv-zona::after{content:'';flex:1;height:1px;background:var(--line)}
 /*TEMA-FIN*/</style>
 </head>
 <body>
@@ -990,9 +993,11 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   h+=`<div class="cqv-info"><span>ⓘ</span><span>Cada venta, cobro, entrega y gasto aparece aquí apenas el celular del repartidor tiene señal. Si estuvo sin señal, lo que registró llega todo junto cuando la recupera (se marca con <b>“llegó”</b> y la hora).</span></div>`;
   const ab=d.rutas.filter(r=>!r.cierre).sort((a,b)=>String(b.fecha+b.salida).localeCompare(a.fecha+a.salida)),ce=d.rutas.filter(r=>r.cierre).sort((a,b)=>String(b.cierre).localeCompare(a.cierre));
   if(!d.rutas.length)return h+'<div class="cqv-vacio"><b>Ningún repartidor ha salido a ruta hoy.</b>Cuando un repartidor empiece su ruta en la app, aparece aquí al momento.</div>';
-  h+=`<div class="cqv-sec">En ruta ahora · ${ab.length}</div>`+(ab.length?ab.map(r=>this.ruta(r)).join(''):'<div class="cqv-vacio">No hay repartidores en ruta en este momento.</div>');
-  if(ce.length)h+=`<div class="cqv-sec">Cerradas hoy · ${ce.length}</div>`+ce.map(r=>this.ruta(r)).join('');
-  return h},
+  const G=typeof window.CQZgrupos==='function'?window.CQZgrupos():null;
+  const sec=(A,C,pre)=>`<div class="cqv-sec">${pre}En ruta ahora · ${A.length}</div>`+(A.length?A.map(r=>this.ruta(r)).join(''):'<div class="cqv-vacio">No hay repartidores en ruta en este momento.</div>')+(C.length?`<div class="cqv-sec">${pre}Cerradas hoy · ${C.length}</div>`+C.map(r=>this.ruta(r)).join(''):'');
+  /* viendo todas las zonas: una sección por zona */
+  if(G)return h+G.map(([nom,f])=>`<div class="cqv-zona">${this.e(nom)}</div>`+sec(ab.filter(r=>f(r.ruta)),ce.filter(r=>f(r.ruta)),'')).join('');
+  return h+sec(ab,ce,'')},
 
  /* ---- PDF ---- */
  txtEv(x){const sol=this.sol.bind(this);
@@ -1063,7 +1068,8 @@ async function cargar(){if(!ses)return;for(const k in GRA)delete GRA[k];if(tab==
  if(j.error){estado=j.error==='red'?'Sin conexión':'No se pudo leer la hoja';return render()}D=j;estado='';render();if(!D.solo)setTimeout(()=>CQMsg.mostrar(D.misMensajes,ses.token),600);
  CQV.token=ses.token;CQV.onSesion=()=>salir('Tu sesión terminó. Vuelve a entrar.');CQV.cargar();
  if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()}
-let ZV='';window.CQZ='';const ZNOM={ESPINAR:'Espinar',CHUMBIVILCAS:'Chumbivilcas'},ZONAS=()=>(D&&D.zona&&D.zona.zonas)||['ESPINAR','CHUMBIVILCAS'];
+let ZV='';window.CQZ='';
+window.CQZgrupos=()=>{if(ZV||!D||!D.zona)return null;const P=D.precios||{},zd=ru=>{const n=String(ru||'').toUpperCase().trim();if(P[n]&&P[n].zona)return P[n].zona;const q=n.split(/, | Y /)[0].trim();return (P[q]&&P[q].zona)||'ESPINAR'};return ZONAS().map(z=>[ZNOM[z]||z,ru=>zd(ru)===z])};const ZNOM={ESPINAR:'Espinar',CHUMBIVILCAS:'Chumbivilcas'},ZONAS=()=>(D&&D.zona&&D.zona.zonas)||['ESPINAR','CHUMBIVILCAS'];
 const zChips=()=>`<div class="card zv"><span class="lbl" style="margin:0 0 6px">Zona</span><div class="row" style="gap:6px">${[['','Todas'],...ZONAS().map(z=>[z,ZNOM[z]||z])].map(([v,t])=>`<button class="chip" data-zv="${v}" aria-pressed="${ZV===v}">${t}</button>`).join('')}</div></div>`;
 async function cargarRes(){const j=await CQ.get({accion:'resumen',desde,hasta,zona:ZV,token:ses.token});if(!j.error){R=j;if(tab==='res')render()}}
 async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',zona:ZV,token:ses.token});if(!j.error){RU=j.rutas;if(tab==='rut')render()}}

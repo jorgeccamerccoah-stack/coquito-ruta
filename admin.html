@@ -73,6 +73,7 @@ dialog::backdrop{background:#0008}
 
 .rn-q{font-size:17px;font-weight:800}
 
+.zgr{margin:0 0 6px}.zgr-h{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}.zgr-n{font-weight:800;font-size:15px;letter-spacing:.02em}.zgr-c{min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--az);color:var(--on);font-size:12.5px;font-weight:800;display:inline-grid;place-items:center}
 .rn-g .wrap,#rnCta,#rnRes{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 @media(max-width:640px){.nr-f .g3{grid-template-columns:1fr!important}.nr-f .seg{flex-wrap:wrap}}
 .rn-pr{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}.rn-pr th{font-size:12px;color:var(--mut);text-align:left;padding:6px}.rn-pr td{padding:7px 6px;border-top:1px solid var(--line2,#E6EAF0);overflow-wrap:anywhere}.rn-pr .r{text-align:right;white-space:nowrap}
@@ -399,6 +400,9 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cqm-zs{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13px;font-weight:600;color:var(--mut)}
 .cqm-zs select{min-height:38px;padding:4px 28px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
 @media (max-width:640px){.cqm-zs span{display:none}.cqm-zs select{min-height:34px;padding:2px 24px 2px 10px;font-size:13px}}
+
+/* Rutas en vivo agrupadas por zona */
+.cqv-zona{margin:22px 2px 4px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}.cqv-zona::after{content:'';flex:1;height:1px;background:var(--line)}
 /*TEMA-FIN*/@media(max-width:640px){.rn-ed .g3{grid-template-columns:1fr 1fr!important}.rn-ed .g3>div:nth-child(3){grid-column:1/-1}}
 </style>
 </head>
@@ -1002,9 +1006,11 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   h+=`<div class="cqv-info"><span>ⓘ</span><span>Cada venta, cobro, entrega y gasto aparece aquí apenas el celular del repartidor tiene señal. Si estuvo sin señal, lo que registró llega todo junto cuando la recupera (se marca con <b>“llegó”</b> y la hora).</span></div>`;
   const ab=d.rutas.filter(r=>!r.cierre).sort((a,b)=>String(b.fecha+b.salida).localeCompare(a.fecha+a.salida)),ce=d.rutas.filter(r=>r.cierre).sort((a,b)=>String(b.cierre).localeCompare(a.cierre));
   if(!d.rutas.length)return h+'<div class="cqv-vacio"><b>Ningún repartidor ha salido a ruta hoy.</b>Cuando un repartidor empiece su ruta en la app, aparece aquí al momento.</div>';
-  h+=`<div class="cqv-sec">En ruta ahora · ${ab.length}</div>`+(ab.length?ab.map(r=>this.ruta(r)).join(''):'<div class="cqv-vacio">No hay repartidores en ruta en este momento.</div>');
-  if(ce.length)h+=`<div class="cqv-sec">Cerradas hoy · ${ce.length}</div>`+ce.map(r=>this.ruta(r)).join('');
-  return h},
+  const G=typeof window.CQZgrupos==='function'?window.CQZgrupos():null;
+  const sec=(A,C,pre)=>`<div class="cqv-sec">${pre}En ruta ahora · ${A.length}</div>`+(A.length?A.map(r=>this.ruta(r)).join(''):'<div class="cqv-vacio">No hay repartidores en ruta en este momento.</div>')+(C.length?`<div class="cqv-sec">${pre}Cerradas hoy · ${C.length}</div>`+C.map(r=>this.ruta(r)).join(''):'');
+  /* viendo todas las zonas: una sección por zona */
+  if(G)return h+G.map(([nom,f])=>`<div class="cqv-zona">${this.e(nom)}</div>`+sec(ab.filter(r=>f(r.ruta)),ce.filter(r=>f(r.ruta)),'')).join('');
+  return h+sec(ab,ce,'')},
 
  /* ---- PDF ---- */
  txtEv(x){const sol=this.sol.bind(this);
@@ -1222,7 +1228,7 @@ function vPen(q){let L=(D.pendientes||[]).slice().reverse();if(q)L=L.filter(p=>p
  const fal=p=>[p.entregar>p.entregado?'entregar '+(p.entregar-p.entregado)+' lleno(s)':'',p.recoger>p.recogido?'recoger '+(p.recoger-p.recogido)+' vacío(s)':'',p.cobrar>p.cobrado+0.005?'cobrar '+sol(p.cobrar-p.cobrado):''].filter(Boolean).join(', ');
  const row=p=>`<tr><td><b>${esc(p.cliente)}</b><div class="mut">DNI ${esc(p.dni)}</div></td><td>${esc(p.repartidor)}<div class="mut">${esc(p.ruta)} · ${fP(p.fecha)} ${esc(p.hora)}</div></td><td>${p.estado==='abierto'?`<span class="bad"><b>Falta:</b> ${esc(fal(p))}</span>`:'<span class="good">Cumplido</span>'}<div class="mut">${[p.pagado?'ya pagó '+sol(p.pagado):'',p.fise?'dejó '+p.fise+' vale(s) FISE':'',p.nota].filter(Boolean).map(esc).join(' · ')}</div></td></tr>`;
  return `<h2 style="margin:18px 0 8px">Pendientes de los repartidores</h2><p class="mut" style="margin:0 0 8px">Lo que cada repartidor aceptó con un cliente. Es su responsabilidad cumplirlo el mismo día; aquí solo se mira.</p>
- ${L.length?`<div class="card wrap"><table><thead><tr><th>Cliente</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>${A.map(row).join('')}${H.map(row).join('')}</tbody></table></div>`:'<div class="card empty">No hay pendientes de repartidores.</div>'}`}
+ ${L.length?enZonas([...A,...H],p=>p.ruta,Z=>`<div class="card wrap"><table><thead><tr><th>Cliente</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>${Z.map(row).join('')}</tbody></table></div>`,'Sin pendientes'):'<div class="card empty">No hay pendientes de repartidores.</div>'}`}
 /* ---------- Mensajes y alertas a los repartidores ---------- */
 let msjPara='todos';
 function vMsj(){const R=D.repartidores||[],M=(D.mensajes||[]).slice().reverse();
@@ -1280,6 +1286,12 @@ const conDep=()=>!zonaMia()||zonaMia()==='ESPINAR';
 const ordNat=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
 const rutasLista=()=>[...new Set([...(conDep()?LUGARES:[]),...Object.keys((D&&D.precios)||{})])].sort(ordNat);
 const zonaRuta=k=>((D&&D.precios&&D.precios[k])||{}).zona||'ESPINAR';
+/* separar por zonas: la zona de una ruta (si es "A, B y C" manda la primera) */
+const zDe=ru=>{const P=(D&&D.precios)||{},n=String(ru||'').toUpperCase().trim();if(P[n]&&P[n].zona)return P[n].zona;const q=n.split(/, | Y /)[0].trim();return (P[q]&&P[q].zona)||'ESPINAR'};
+const verTodas=()=>ZI().veTodas&&!ZA;
+/* pinta una lista agrupada por zona cuando se ven todas; si no, solo la zona actual */
+const enZonas=(L,rf,pinta,vacio)=>verTodas()?ZI().zonas.map(z=>{const A=L.filter(x=>zDe(rf(x))===z);return `<div class="zgr"><div class="zgr-h"><span class="zgr-n">${esc(ZNOM[z]||z)}</span><span class="zgr-c">${A.length}</span></div>${A.length?pinta(A,z):`<div class="card empty" style="padding:14px">${vacio||'Nada'} en ${esc(ZNOM[z]||z)}.</div>`}</div>`}).join(''):pinta(L,zonaMia());
+window.CQZgrupos=()=>verTodas()?ZI().zonas.map(z=>[ZNOM[z]||z,ru=>zDe(ru)===z]):null;
 /* siguiente número libre: RUTA 1, RUTA 2… */
 const sigRuta=()=>{let n=1;const K=Object.keys((D&&D.precios)||{});while(K.includes('RUTA '+n))n++;return 'RUTA '+n};
 function vPre(){const ks=rutasLista().sort((a,b)=>ZI().veTodas?(zonaRuta(a)===zonaRuta(b)?ordNat(a,b):zonaRuta(a)==='ESPINAR'?-1:1):ordNat(a,b));const P=k=>D.precios[k]||{};const iv=(k,c,ph)=>`<input class="inp" data-pk="${esc(k)}" data-pc="${c}" inputmode="decimal" value="${P(k)[c]||''}" placeholder="${ph}" aria-label="${ph} ${esc(k)}" style="min-width:76px">`;
@@ -1315,7 +1327,7 @@ function vFia(){let L=D.fiados.slice().reverse();const q=qF.trim();if(q)L=L.filt
  const P=L.filter(f=>f.estado!=='descontado'),H=L.filter(f=>f.estado==='descontado').slice(0,100),tot=P.reduce((a,f)=>a+f.monto,0);
  return `<div class="card"><input id="xq" class="inp" placeholder="Buscar por DNI, cliente, repartidor o ruta" value="${esc(qF)}">
  <p class="mut" style="margin:10px 0 0">Lo que un cliente quedó debiendo al repartidor y este no cobró el mismo día. Se le descuenta al repartidor (ya entró en su cuenta de caja) y no lo recupera. Márcalo cuando se haya descontado.</p></div>
- <div class="card wrap"><h3>Por descontar${P.length?` · ${P.length} · ${sol(tot)}`:''}</h3>${P.length?tablaFia(P):'<div class="empty">Nada por descontar.</div>'}</div>
+ ${P.length?enZonas(P,f=>f.ruta,A=>`<div class="card wrap"><h3>Por descontar · ${A.length} · ${sol(A.reduce((a,f)=>a+f.monto,0))}</h3>${tablaFia(A)}</div>`,'Nada por descontar'):'<div class="card wrap"><h3>Por descontar</h3><div class="empty">Nada por descontar.</div></div>'}
  ${H.length?`<div class="card wrap"><h3>Historial</h3>${tablaFia(H)}</div>`:''}`}
 function bFia(){$('#xq').oninput=e=>{qF=e.target.value;const p=e.target.selectionStart;render();const i=$('#xq');i.focus();i.setSelectionRange(p,p)};bindFia(document)}
 function bindFia(root){
@@ -1339,7 +1351,7 @@ CQV.std=stdRuta;
 function vCie(){
  const L=D.rutas.filter(x=>x.cierre).slice().reverse();
  if(!L.length)return `<div class="card empty">Todavía no hay rutas cerradas.</div>`;
- return `<p class="mut">Es lo que cada repartidor anota en su celular: <b>solo es su control</b>. Lo oficial (caja y reportes) es lo que confirmas en <b>Rendir cuenta</b>. Puedes usar <b>Sacar cuenta</b> para comparar.</p>`+L.map(x=>{const dif=x.diferencia,nuevo=x.fecha>=D.corte;
+ return `<p class="mut">Es lo que cada repartidor anota en su celular: <b>solo es su control</b>. Lo oficial (caja y reportes) es lo que confirmas en <b>Rendir cuenta</b>. Puedes usar <b>Sacar cuenta</b> para comparar.</p>`+enZonas(L,x=>x.ruta,A=>A.map(x=>{const dif=x.diferencia,nuevo=x.fecha>=D.corte;
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(x.ruta)}</h2><div class="mut">${esc(x.fecha)} · ${esc(x.repartidor)}${x.placa?' · '+esc(x.placa):''} · cerró ${esc(String(x.cierre).slice(-5))}</div></div>
  <div class="row"><button class="btn p" data-sc="${esc(x.id)}">Sacar cuenta</button>${x.pdf?`<button class="btn" data-pdf="${esc(x.id)}" data-nom="${esc(x.ruta+'_'+x.fecha)}">Reporte PDF</button>`:'<span class="mut" style="font-size:13px">PDF aún no llega</span>'}${nuevo?'<span class="tag">Control del repartidor</span>':x.cuenta?`<span class="tag f">Cuenta recibida${x.cuentaPor?' por '+esc(x.cuentaPor):''}</span>`:`<button class="btn ok" data-cu="${esc(x.id)}">Cuenta recibida</button>`}</div></div>
  <div class="wrap" style="margin-top:10px"><table><tbody>
@@ -1348,7 +1360,7 @@ function vCie(){
  ${x.fiadoSinCobrar?`<tr><td class="bad">Fiado sin cobrar (lo cubre el repartidor)</td><td class="r bad">${sol(x.fiadoSinCobrar)}</td></tr>`:''}
  <tr><td><b>Para caja</b></td><td class="r"><b>${x.paraCaja?sol(x.paraCaja):'—'}</b></td></tr>
  ${x.contado?`<tr><td>Dinero contado / esperado</td><td class="r">${sol(x.contado)} / ${sol(x.esperado)} ${dif?`<span class="${dif<0?'bad':'good'}">(${dif<0?'falta ':'sobra '}${sol(Math.abs(dif))})</span>`:'<span class="good">cuadra</span>'}</td></tr>`:''}
- </tbody></table></div></div>`}).join('');
+ </tbody></table></div></div>`}).join(''),'Sin reportes');
 }
 /* ---------- Rendir cuenta: como Depósito. La oficina crea la rendición (repartidor, ruta, fecha) y anota, venta por venta,
    lo que el repartidor le dicta. No depende de la app del repartidor ni toma nada de su celular, y NO registra ventas ni gastos
@@ -1459,7 +1471,7 @@ function vRen(){
    <div><label class="lbl" for="rnFe">Fecha</label><input class="inp" type="date" id="rnFe" value="${esc(renNueva.fecha)}"></div></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnNo">Cancelar</button><button class="btn p" id="rnSi">Crear y empezar</button></div></div>`:'';
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Pon su DNI: sale el repartidor o el distribuidor con sus precios. Si hizo <b>varias rutas</b>, anota cada una por separado. Al repartidor le preguntas, en orden: cuántos balones vendió a <b>tiendas por mayor</b>, a <b>tiendas con precio diferenciado</b> y a <b>clientes finales</b>, los <b>balones completos</b>, los <b>FISE procesados</b>, el <b>Yape</b>, sus <b>gastos</b> y el <b>dinero</b> que entrega. Sale la cuenta al momento. Al tocar <b>Cuenta recibida</b> pasa a lo oficial.</p></div><div class="row" style="gap:8px"><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"><button class="btn p" id="rnN">+ Nueva rendición</button></div></div></div>${nv}
-  ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?`<div class="rn-l">${L.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`:`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
+  ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?enZonas(L,x=>x.ruta,A=>`<div class="rn-l">${A.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`,'Sin rendiciones'):`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
  const x=renMeta();
  const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rendiciones</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button><button class="btn no" id="rnB">Borrar</button>':''}</div></div>
   <h2 style="margin:12px 0 0">${esc(x.repartidor||'Repartidor')} · ${esc(x.ruta||'')}</h2><div class="mut">${fP(x.fecha||hoyL())}${tienePropio()?' · <span class="tag" style="font-size:12px">Tiene precio propio: eliges en cada ruta</span>':''}</div></div>`;
