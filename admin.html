@@ -1213,9 +1213,9 @@ function ficha(dni){
   const nm=listas.map(x=>x.n.toLowerCase());if(new Set(nm).size<nm.length)return toast('Dos precios tienen el mismo nombre');
   const p10=listas[0]?listas[0]['10']:0,p5=listas[0]?listas[0]['5']:0,p45=listas[0]?listas[0]['45']:0;
   $('#kOk').disabled=true;
-  const ok=await post({accion:'clienteAdm',nuevo,dni:k,nombre:n,distrito:$('#kT').value.trim().toUpperCase(),clase,p10,p5,p45,listas,activo,cel:$('#kC').value.trim(),ref:$('#kR').value.trim(),por:ses.nombre});
+  const ok=await post({accion:'clienteAdm',nuevo,dni:k,nombre:n,distrito:$('#kT').value.trim().toUpperCase(),clase,p10,p5,p45,listas,activo,base:nuevo?'':((D.clientes[k]||{}).actualizado||''),cel:$('#kC').value.trim(),ref:$('#kR').value.trim(),por:ses.nombre});
   if(!ok&&post.ultimo==='ya existe'){estado='';toast('Ese DNI ya está registrado');await cargar();return ficha(k)}
-  toast(ok?(nuevo?'Cliente registrado':'Guardado'):'No se pudo guardar. Revisa la conexión.');await cargar();if(ok)ficha(k)};
+  const ch=/^cambiado por /.test(post.ultimo||'');toast(ok?(nuevo?'Cliente registrado':'Guardado'):ch?post.ultimo.replace('cambiado por ','La cambió ')+' hace un momento: te muestro lo último, revisa y vuelve a guardar.':'No se pudo guardar. Revisa la conexión.');await cargar();if(ok||ch)ficha(k)};
  if(!d.open)d.showModal();
 }
 
@@ -1323,7 +1323,7 @@ function vPre(){const ks=rutasLista().sort((a,b)=>ZI().veTodas?(zonaRuta(a)===zo
 function bPre(){
  $('#pinG').onclick=async()=>{const v=$('#pinN').value.trim();if(!/^\d{4,8}$/.test(v))return toast('El PIN debe tener de 4 a 8 números');if(v==='1234')return toast('Elige un PIN distinto de 1234');
   $('#pinG').disabled=true;const ok=await post({accion:'pin',hash:await hash(v),por:ses.nombre});toast(ok?'PIN cambiado. Los celulares lo toman al tener señal.':'No se pudo guardar');if(ok)limpioForm('#pinN');cargar()};document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gp,v={};document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>v[i.dataset.pc]=i.dataset.tx?i.value.trim():num(i.value));
- if(!v.f10&&!v.m10)return toast('Pon al menos el precio de 10 kg');b.disabled=true;const ok=await post({accion:'precio',ruta:k,...v,por:ses.nombre});toast(ok?'Precio guardado: '+k:'No se pudo guardar');if(ok)document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>delete i.dataset.sucio);else b.disabled=false;cargar()});
+ if(!v.f10&&!v.m10)return toast('Pon al menos el precio de 10 kg');b.disabled=true;const ok=await post({accion:'precio',ruta:k,...v,por:ses.nombre,base:(D.precios[k]||{}).fecha||''});toast(ok?'Precio guardado: '+k:/^cambiado por /.test(post.ultimo||'')?post.ultimo.replace('cambiado por ','La cambió ')+' hace un momento: te muestro su precio, revisa y vuelve a guardar.':'No se pudo guardar');if(!ok&&/^cambiado por /.test(post.ultimo||''))document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>delete i.dataset.sucio);if(ok)document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(i=>delete i.dataset.sucio);else b.disabled=false;cargar()});
  /* registrar una ruta nueva (en Chumbivilcas van con número) */
  document.querySelectorAll('[data-nrz]').forEach(b=>b.onclick=()=>{nrZ=b.dataset.nrz;document.querySelectorAll('[data-nrz]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#nrOk').onclick=async()=>{let n=$('#nrN').value.trim().toUpperCase().replace(/\s+/g,' ');if(!n&&zonaMia()&&zonaMia()!=='ESPINAR')n=sigRuta();if(/^\d+$/.test(n))n='RUTA '+n;
@@ -1488,6 +1488,7 @@ function vRen(){
   ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?enZonas(L,x=>x.ruta,A=>`<div class="rn-l">${A.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`,'Sin rendiciones'):`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
  const x=renMeta();
  const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rendiciones</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button><button class="btn no" id="rnB">Borrar</button>':''}</div></div>
+  ${renSolo?`<div class="dif no" style="margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span><b>La está atendiendo ${esc(renSolo)}.</b> Puedes mirarla; no se puede cambiar mientras ella la tenga abierta, así no se pisa su trabajo.</span><button class="btn" id="rnUso">Volver a intentar</button></div>`:''}
   <h2 style="margin:12px 0 0">${esc(x.repartidor||'Repartidor')} · ${esc(x.ruta||'')}</h2><div class="mut">${fP(x.fecha||hoyL())}${tienePropio()?' · <span class="tag" style="font-size:12px">Tiene precio propio: eliges en cada ruta</span>':''}</div></div>`;
  if(!renD)return cab+`<div class="card empty">${renCarg?'Cargando…':'No se pudo cargar. Vuelve a abrirla.'}</div>`;
  const g=renG(),RA=ra(),std=stdRuta(RA.ruta||x.ruta),DIS=cob(RA)==='suyo';renSync();const PR=renPorRuta();
@@ -1548,17 +1549,26 @@ function vRen(){
 }
 async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,zona:ZA,token:ses.token});renCarg=false;
  renL={fecha:f,items:j&&j.lista?j.lista.slice().reverse():[]};if(!j)toast('Sin conexión: no se pudo leer la lista');if(tab==='ren'&&!renId&&renDia===f)render()}
-let rnPick=null;
-async function renAbrir(id,nuevo){renId=id;renD=null;renRA=0;rg.ruta='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
- if(nuevo){renD=nuevo;render();renGuardar();return}
+let rnPick=null,renSolo='',renHB=0;
+/* "En uso": quien abre una rendición la toma; si otra administradora ya la tiene, se ve pero no se cambia */
+async function renTomar(){const id=renId;if(!id)return;clearInterval(renHB);const ok=await post({accion:'rendUso',id});if(renId!==id)return;
+ if(!ok&&/^en uso por /.test(post.ultimo||'')){renSolo=post.ultimo.slice(11);render();return}
+ if(renSolo){renSolo='';render()}renHB=setInterval(()=>{if(renId!==id){clearInterval(renHB);return}post({accion:'rendUso',id})},30000)}
+const renSoltar=()=>{clearInterval(renHB);if(renId&&!renSolo)post({accion:'rendUso',id:renId,libre:true});renSolo=''};
+addEventListener('pagehide',()=>{if(renId&&!renSolo&&ses)try{fetch(CQ_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'rendUso',id:renId,libre:true,token:ses.token})})}catch(e){}});
+async function renAbrir(id,nuevo){if(renId&&renId!==id)renSoltar();renId=id;renD=null;renRA=0;rg.ruta='';renSolo='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
+ if(nuevo){renD=nuevo;render();await renTomar();renGuardar();return}
  renCarg=true;render();const b=await CQ.get({accion:'rendLeer',id,token:ses.token});renCarg=false;if(renId!==id)return;
  let loc=null;try{loc=JSON.parse(localStorage.getItem('coquito_rend_'+id))}catch(e){}
  if(b&&b.datos)renD=Object.assign(renVacio(),b.datos);else if(loc)renD=Object.assign(renVacio(),loc);else renD=renVacio((renL&&renL.items.find(z=>z.id===id))||{});
  if(!Array.isArray(renD.gastos))renD.gastos=[];
- renEstado=!b?'Sin conexión: se guarda en esta computadora':b.por?'Guardado por '+b.por:'';render()}
+ renEstado=!b?'Sin conexión: se guarda en esta computadora':b.por?'Guardado por '+b.por:'';if(b&&b.uso){renSolo=b.uso;render()}else{render();renTomar()}}
 function renGuardar(){const id=renId,x=renMeta();renSync();{const C=renCuenta();renD.res={n:renD.lin.length,bal:C.t.cant,total:C.t.total,entregar:C.entregar}}try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
  renEstado='Guardando…';const st=$('#rnSt');if(st)st.textContent=renEstado;clearTimeout(renTimer);
- renTimer=setTimeout(async()=>{const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD});if(renId!==id)return;renEstado=ok?'Guardado':post.ultimo==='recibida'?'Ya está recibida':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado},700)}
+ if(renSolo){renEstado='Solo mirar: la tiene '+renSolo;return}
+ renTimer=setTimeout(async()=>{const nv=Math.random().toString(36).slice(2,9)+Date.now().toString(36),base=renD._ver||'';const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD,base,ver:nv});if(renId!==id)return;if(ok)renD._ver=nv;
+  if(!ok&&/^(cambiado|en uso) por /.test(post.ultimo||'')){toast((post.ultimo.startsWith('en uso')?'La está atendiendo ':'La cambió ')+post.ultimo.replace(/^(cambiado|en uso) por /,'')+'. Te muestro lo último.');try{localStorage.removeItem('coquito_rend_'+id)}catch(e){}renAbrir(id);return}
+  renEstado=ok?'Guardado':post.ultimo==='recibida'?'Ya está recibida':'Sin conexión: se guarda en esta computadora';const s=$('#rnSt');if(s)s.textContent=renEstado},700)}
 function bRen(){
  const f=$('#rnF');if(f)f.onchange=()=>{renDia=f.value||hoyL();renL=null;render()};
  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>renAbrir(b.dataset.rn));
@@ -1572,7 +1582,7 @@ function bRen(){
   renNueva=null;renDia=m.fecha;const id='rend-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
   if(renL&&renL.fecha===m.fecha)renL.items.unshift({id,...m,res:null,recibida:null});renAbrir(id,renVacio(m))};
  if(!renId)return;
- $('#rnV').onclick=()=>{renId='';renD=null;renL=null;render()};
+ $('#rnV').onclick=()=>{renSoltar();renId='';renD=null;renL=null;render()};
  if(!renD)return;
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)},g=renG();
  /* números: se guardan y la cuenta se actualiza sin perder el cursor */
@@ -1621,8 +1631,9 @@ function bRen(){
   renL=null;toast(si?'Cuenta recibida: ya es oficial':'Reabierta: ya puedes corregir');await renAbrir(id);cargar()};
  if($('#rnR'))$('#rnR').onclick=e=>preguntar('¿Confirmar la cuenta?','Sus ventas y gastos pasan a la caja y a los reportes oficiales.','Cuenta recibida',()=>recibir(true,e.target));
  if($('#rnR0'))$('#rnR0').onclick=e=>preguntar('¿Reabrir la rendición?','Se quita de lo oficial hasta que la confirmes otra vez.','Reabrir',()=>recibir(false,e.target));
- if(renD.recibida)document.querySelectorAll('.rn-g input,.rn-g select,.rn-g textarea,.rn-g button').forEach(x=>{if(!['rnP2','rnR0'].includes(x.id)&&!x.dataset.rra)x.disabled=true});
- if($('#rnB'))$('#rnB').onclick=()=>preguntar('¿Borrar esta rendición?','Se quita de la lista. No toca ninguna venta oficial.','Borrar',async()=>{if(renD.recibida)return toast('Primero reábrela');renD.borrada=true;clearTimeout(renTimer);const x=renMeta(),id=renId;try{localStorage.removeItem('coquito_rend_'+id)}catch(e){}const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD});if(!ok){renD.borrada=false;return toast('No se pudo borrar: revisa la conexión')}toast('Rendición borrada');renId='';renD=null;renL=null;render()})}
+ if($('#rnUso'))$('#rnUso').onclick=()=>renAbrir(renId);
+ if(renD.recibida||renSolo)document.querySelectorAll('.rn-g input,.rn-g select,.rn-g textarea,.rn-g button').forEach(x=>{if(!['rnP2','rnR0'].includes(x.id)&&!x.dataset.rra)x.disabled=true});
+ if($('#rnB'))$('#rnB').onclick=()=>renSolo?toast('La está atendiendo '+renSolo+': no se puede borrar ahora'):preguntar('¿Borrar esta rendición?','Se quita de la lista. No toca ninguna venta oficial.','Borrar',async()=>{if(renD.recibida)return toast('Primero reábrela');renD.borrada=true;clearTimeout(renTimer);const x=renMeta(),id=renId;try{localStorage.removeItem('coquito_rend_'+id)}catch(e){}const ok=await post({accion:'rendGuardar',id,fecha:x.fecha,ruta:x.ruta,repartidor:x.repartidor,datos:renD});if(!ok){renD.borrada=false;return toast('No se pudo borrar: revisa la conexión')}toast('Rendición borrada');renId='';renD=null;renL=null;render()})}
 async function pdfRen(){if(!renD)return;renSync();const x=renMeta(),C=renCuenta(),g=renG(),B=renBal(),s=sol;
  const ent=num(renD.dinero),hayD=String(renD.dinero||'')!=='',dif=Math.round((ent-C.entregar)*100)/100;
  const d=CQP.nuevo({titulo:'Rendición de cuenta · '+(x.repartidor||'')+' · '+fP(x.fecha||hoyL()),sub:['Ruta '+(x.ruta||'-')+' · '+quien()+(renD.recibida?' · cuenta recibida por '+renD.recibida.por:' · borrador')],h:true});
@@ -1958,8 +1969,8 @@ const esSuper=()=>!!(D&&D.yo&&(D.yo.roles||[]).includes('superadmin'));
 const soloVer=()=>!!(D&&D.yo&&(D.yo.nivel||0)<3);
 async function post(o){if(!ses)return false;if(soloVer()){toast('Eres Sub dueño: puedes ver y bajar PDF, pero no registrar ni cambiar nada.');post.ultimo='solo lectura';return false}try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,token:ses.token}),redirect:'follow'});const t=(await r.text()).trim();post.ultimo=t;
  if(t==='sesion'||t==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return false}
- const calla=['rendGuardar','leido'].includes(o.accion);
- if(t!=='ok'&&t!=='ya existe'){estado=t==='solo administración'?'Sin permiso':'Error: '+t.slice(0,40);CQAv.show('No se guardó: '+CQAv.amable(t.slice(0,80)),'error')}else if(!calla&&t==='ok')CQAv.show('Guardado','ok');
+ const calla=['rendGuardar','leido','rendUso'].includes(o.accion);
+ if(t!=='ok'&&t!=='ya existe'&&o.accion!=='rendUso'){estado=t==='solo administración'?'Sin permiso':'Error: '+t.slice(0,40);CQAv.show('No se guardó: '+CQAv.amable(t.slice(0,80)),'error')}else if(!calla&&t==='ok')CQAv.show('Guardado','ok');
  return t==='ok'}catch(e){estado='Sin conexión';if(!['rendGuardar','leido'].includes(o.accion)||Date.now()-(post.av||0)>20000){post.av=Date.now();CQAv.show('Sin conexión: no se guardó. Revisa tu internet y vuelve a intentar.','error')}return false}}
 async function cargar(){
  if(cargando||!ses)return;cargando=true;
