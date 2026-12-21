@@ -273,7 +273,7 @@ const CQT=(()=>{const K='coquito_tema',mq=matchMedia('(prefers-color-scheme: dar
  const SVG='<svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
  const boton=cls=>`<button type="button" class="cqt-b ${cls||''}" data-tema-b title="Modo día / noche" aria-label="Cambiar a modo ${oscuro()?'día':'noche'}">${SVG}</button>`;
  function cambiar(ev){const nuevo=oscuro()?'claro':'oscuro',h=document.documentElement;
-  const ap=()=>{try{localStorage.setItem(K,nuevo)}catch(e){}marcar()};
+  try{localStorage.setItem(K,nuevo)}catch(e){}const ap=()=>marcar();
   const x=ev&&ev.clientX?ev.clientX:innerWidth-30,y=ev&&ev.clientY?ev.clientY:30;
   h.style.setProperty('--cx',x+'px');h.style.setProperty('--cy',y+'px');h.style.setProperty('--cr',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)))+'px');
   if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(ap);else{h.classList.add('cq-fade');ap();setTimeout(()=>h.classList.remove('cq-fade'),500)}}
@@ -395,11 +395,12 @@ async function cargar(){if(!ses)return;const j=await CQ.get({accion:'cuenta',tok
  C=j;if(!dist)dist=(j.distrito||'').toUpperCase();render()}
 const kg=x=>[x.k10?x.k10+' de 10 kg':'',x.k5?x.k5+' de 5 kg':'',x.k45?x.k45+' de 45 kg':''].filter(Boolean).join(' · ');
 function precioVer(){const p=C.precio||{},d=(C.precios||{})[dist]||{};const may=C.rol==='tienda'||C.rol==='distribuidor';
- return {p10:p.p10||(may?d.m10:d.f10)||0,p5:p.p5||d.f5||0,p45:p.p45||d.f45||0,propio:!!(p.p10||p.p5||p.p45)}}
+ return {p10:p.p10||(may?d.m10:d.f10)||0,p5:p.p5||d.f5||0,p45:p.p45||d.f45||0,listas:Array.isArray(p.listas)&&p.listas.length>1?p.listas:[],propio:!!(p.p10||p.p5||p.p45)}}
+const dosP=(a,t)=>{const L=(precioVer().listas||[]).filter(x=>+x[t]>0);return L.length>1?L.map(x=>x.n+' '+sol(+x[t])).join(' · '):sol(a)};
 function pdfCuenta(){const fe=f=>String(f||'').split('-').reverse().join('/'),V=C.compras||[],pv=precioVer();
  const d=CQP.nuevo({titulo:'Estado de cuenta · '+C.nombre,sub:[(C.rol==='tienda'?'Tienda':'Distribuidor')+' · DNI o RUC '+C.dni+(C.distrito?' · '+C.distrito:'')]});
  d.kpis([['Compras registradas',V.length],['Balones comprados',V.reduce((a,v)=>a+v.cantidad,0)],['Total comprado',sol(V.reduce((a,v)=>a+v.total,0)),'',1],['La empresa te debe',(C.deudas||[]).length?(C.deudas.length+' pendiente(s)'):'Nada']]);
- d.h('Tu precio'+(pv.propio?' especial':'')).kv([pv.p10?['Balón de 10 kg',sol(pv.p10)]:0,pv.p5?['Balón de 5 kg',sol(pv.p5)]:0,pv.p45?['Balón de 45 kg',sol(pv.p45)]:0]);
+ d.h('Tu precio'+(pv.propio?' especial':'')).kv([pv.p10?['Balón de 10 kg',dosP(pv.p10,'10')]:0,pv.p5?['Balón de 5 kg',dosP(pv.p5,'5')]:0,pv.p45?['Balón de 45 kg',dosP(pv.p45,'45')]:0]);
  if(!pv.p10&&!pv.p5&&!pv.p45)d.p('Elige tu distrito en la app para ver tu precio.');
  d.h('Lo que la empresa te debe').tabla([{t:'Fecha',w:1},{t:'Detalle',w:4}],(C.deudas||[]).map(x=>({c:[fe(x.fecha),x.detalle]})),{vacio:'Nada pendiente.'});
  d.h('Mis compras',V.length+' registro(s)').tabla([{t:'Fecha',w:1},{t:'Dónde',w:1.4},{t:'Balones',w:1.6},{t:'Precio',w:.9,al:'r'},{t:'Total',w:1,al:'r'}],V.map(v=>({c:[fe(v.fecha),v.ruta,v.cantidad+' x '+v.balon,sol(v.precio),sol(v.total)]})),{vacio:'Todavía no hay compras con tu DNI.'});
@@ -410,7 +411,7 @@ function render(){const r=$('#root');
  if(!C){r.innerHTML=`<header><div class="logo">C</div><div class="hd"><b>Mi cuenta</b><span>${esc(ses.nombre)}</span></div>${CQT.boton()}</header><main><div class="card mut">Cargando…</div></main>`;return}
  const pv=precioVer(),P=C.pedidos||[];
  r.innerHTML=`<header><div class="logo">C</div><div class="hd"><b>Mi cuenta</b><span>${esc(C.nombre)} · ${C.rol==='tienda'?'Tienda':'Distribuidor'}</span></div>${CQT.boton()}<button class="hb" id="sl">Salir</button></header><main>
- <div class="card"><h2>Tu precio${pv.propio?' especial':''}</h2><div class="precio">${pv.p10?`<div><span>Balón 10 kg</span><b>${sol(pv.p10)}</b></div>`:''}${pv.p5?`<div><span>Balón 5 kg</span><b>${sol(pv.p5)}</b></div>`:''}${pv.p45?`<div><span>Balón 45 kg</span><b>${sol(pv.p45)}</b></div>`:''}</div>
+ <div class="card"><h2>Tu precio${pv.propio?' especial':''}</h2><div class="precio">${pv.p10?`<div><span>Balón 10 kg</span><b>${dosP(pv.p10,'10')}</b></div>`:''}${pv.p5?`<div><span>Balón 5 kg</span><b>${dosP(pv.p5,'5')}</b></div>`:''}${pv.p45?`<div><span>Balón 45 kg</span><b>${dosP(pv.p45,'45')}</b></div>`:''}</div>
   ${!pv.p10&&!pv.p5&&!pv.p45?'<p class="mut">Elige tu distrito abajo para ver el precio.</p>':''}<p class="mut" style="margin-bottom:0">El vale FISE se descuenta del precio del balón.</p></div>
  <div class="card"><h2>Pedir balones</h2><label for="pD">Distrito</label><select id="pD"><option value="">Elige tu distrito</option>${LUGARES.map(l=>`<option ${l===dist?'selected':''}>${l}</option>`).join('')}</select>
   ${[['k10','Balón de 10 kg'],['k5','Balón de 5 kg'],['k45','Balón de 45 kg']].map(([k,t])=>`<div class="step"><span>${t}</span><div><button data-m="${k}" aria-label="Menos">−</button><output>${ped[k]}</output><button data-p="${k}" aria-label="Más">+</button></div></div>`).join('')}
