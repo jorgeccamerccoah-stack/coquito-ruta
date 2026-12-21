@@ -1389,8 +1389,8 @@ function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='
    nl.forEach((l,k)=>T(l.map(w=>w[0]).join(' '),cx(1),by-11-k*10,7.5,0,GR));y-=h;hr(y)}};
  // encabezado
  y-=20;T('Reporte de ruta '+R.nombre,X1,y,22,1,AZ);y-=13;T(R.sub1,X1,y,8.5,0,GR);y-=11;T(R.sub2,X1,y,8.5,0,GR);y-=10;
- 
- 
+ const fiadoTxt=R.fiado?[['con',0],[sol(R.fiado),1],['de fiado sin cobrar que cubre el repartidor',0]]:[['sin nada fiado',0]];
+ const devTxt=R.dev>=0.005?[['y sobran',0],[sol(R.dev)+'.',1]]:R.dev<=-0.005?[['y faltan',0],[sol(-R.dev),1],['en el conteo.',0]]:[['y el dinero cuadra.',0]];
  y-=6;para([['Vendiste',0],[R.vendidos+' balones',1],['por',0],[sol(R.total)+',',1],...fiadoTxt.map((x,i,a)=>i===a.length-1?[x[0]+'.',x[1]]:x),['A caja van',0],[sol(R.caja),1],...devTxt],10.5,'#111827',10);
  // tarjetas
  const K=[['Balones vendidos',R.vendidos,R.enc?R.enc+(R.enc===1?' encargo por entregar':' encargos por entregar'):'Todo entregado'],['Total vendido',sol(R.total),R.fiado?'Fiado sin cobrar: '+sol(R.fiado):'Fiado: S/ 0'],['Efectivo de ventas',sol(R.efTot),R.yape?'Yape: '+sol(R.yape):'Cobrado en billetes'],['Vales FISE',R.vales,'Valen '+sol(R.valesS)],[R.dev>=0?'Sobra':'Falta',sol(Math.abs(R.dev)),R.dev>=0.005?'Revisar el conteo':R.dev>-0.005?'Cuadra':'Revisar el conteo']];

@@ -2005,6 +2005,7 @@ function pdfDis(){const L=listaDis(),S=statsDis();
 /* ---------- Reportes PDF de cada módulo ---------- */
 const PDFS={ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
 const fP=f=>String(f||'').split('-').reverse().join('/');
+const fe=f=>esc(fP(f));
 const quien=()=>'Preparado por '+ses.nombre;
 function pdfDia(f){return conCaja(f,()=>pdfDia_(f))}
 function pdfDia_(f){const Va=(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA'),V=Va,Gs=gastosDia(f),gd=Gs.reduce((a,g)=>a+g.monto,0);
