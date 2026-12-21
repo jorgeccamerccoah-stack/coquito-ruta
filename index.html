@@ -658,7 +658,12 @@ const RUTAS=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','COPORAQUE Y URINSAYA','ESP
 const LUGARES=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','ESPINAR','HUAYHUAHUASI','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','URINSAYA'];
 const partes=n=>String(n).split(/, | Y /).map(x=>x.trim()).filter(Boolean);
 const juntar=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' Y '+a[a.length-1];
-const lugares=()=>[...new Set([...LUGARES,...(S.cfg.extra||[])])].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+/* Zonas: el repartidor de otra zona (ej. Chumbivilcas) ve solo las rutas que registró su oficina (RUTA 1, RUTA 2…) */
+const zonaApp=()=>{const z=S.srv&&S.srv.zona;return z&&!z.veTodas?z.zona||'ESPINAR':''};
+const fueraEsp=()=>!!zonaApp()&&zonaApp()!=='ESPINAR';
+const ordN=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
+const lugares=()=>fueraEsp()?Object.keys(S.srv.precios||{}).sort(ordN):[...new Set([...LUGARES,...(S.cfg.extra||[]),...Object.keys((S.srv&&S.srv.precios)||{}).filter(k=>partes(k).length===1)])].sort(ordN);
+const planDe=dw=>fueraEsp()?null:PLAN[dw];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const PLAN={1:['PALLPATA, ALTO PICHIGUA Y OCORURO','SUYKUTAMBO Y MACHUPUENTE'],2:['HUAYHUAHUASI'],3:[],4:['PALLPATA'],5:['COPORAQUE Y URINSAYA']};
 const ordenRutas=o=>Object.keys(o).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
@@ -746,7 +751,7 @@ function quitarMov(id){if(S.movs.some(m=>m.id===id)){S.movs=S.movs.filter(m=>m.i
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.token||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
- try{const r=await fetch(S.cfg.url+'?accion=saldos&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')){S.syncErr='sesion';save();pintaSync()}if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},pedidos:j.pedidos||[],deudas:j.deudas||[],mensajes:j.mensajes||[],yo:j.yo||{},agente:j.agente||[],pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};if(S.syncErr==='sesion'){S.syncErr=''}for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
+ try{const r=await fetch(S.cfg.url+'?accion=saldos&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')){S.syncErr='sesion';save();pintaSync()}if(j&&j.saldos){S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},zona:j.zona||null,pedidos:j.pedidos||[],deudas:j.deudas||[],mensajes:j.mensajes||[],yo:j.yo||{},agente:j.agente||[],pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};if(S.syncErr==='sesion'){S.syncErr=''}for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
   const cur=S.ruta?.id;S.movs=S.movs.filter(m=>m.rutaId===cur||!['validado','rechazado','anulado'].includes(S.srv.estados[m.id]));save();
   avisos();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()}}catch(e){}bajando=false}
@@ -793,7 +798,7 @@ const puedeAgente=()=>{const R=rolesYo();return R.includes('agente')||['admin','
 const soloAgente=()=>{const R=rolesYo();return R.includes('agente')&&!R.includes('repartidor')&&!['admin','superadmin','dueno'].some(r=>R.includes(r))};
 const modoAgente=()=>!!S.cfg.token&&!S.ruta&&(soloAgente()||S.cfg.modo==='agente')&&puedeAgente();
 function agJ(){S.ag=S.ag||{j:null};return S.ag.j}
-function agNueva(){const R=(PLAN[new Date().getDay()]||[])[0]||S.cfg.ultRuta||'';S.ag={j:{id:'rend-ag-'+uid().replace(/[^a-z0-9]/g,'').slice(0,14),dia:hoy(),punto:R,ini:{ll:ag0(),va:ag0(),sencillo:''},ev:[],tal:{fin:ag0(),tie:ag0(),v20:0,v43:0,yape:0},fin:{ll:ag0(),va:ag0(),tie:ag0(),fin:null,dif:[],comp:null,v20:null,v43:null,yape:null,dinero:'',conteo:{},usaConteo:false,nota:''},estado:'antes',respuesta:''}};save()}
+function agNueva(){const R=fueraEsp()?(lugares().includes(S.cfg.ultRuta)?S.cfg.ultRuta:lugares()[0]||''):(PLAN[new Date().getDay()]||[])[0]||S.cfg.ultRuta||'';S.ag={j:{id:'rend-ag-'+uid().replace(/[^a-z0-9]/g,'').slice(0,14),dia:hoy(),punto:R,ini:{ll:ag0(),va:ag0(),sencillo:''},ev:[],tal:{fin:ag0(),tie:ag0(),v20:0,v43:0,yape:0},fin:{ll:ag0(),va:ag0(),tie:ag0(),fin:null,dif:[],comp:null,v20:null,v43:null,yape:null,dinero:'',conteo:{},usaConteo:false,nota:''},estado:'antes',respuesta:''}};save()}
 /* la cuenta: todo sale de aquí */
 function agCalc(j){const P=preciosDe(j.punto)||{},pF=t=>+(P['f'+t]||0),pM=t=>t==='10'?+(P.m10||P.f10||0):pF(t),pE=t=>+(P['e'+t]||0);
  const sumEv=(t,k)=>j.ev.filter(e=>e.t===t).reduce((a,e)=>a+agN((e.c||{})[k]),0),sumM=t=>j.ev.filter(e=>e.t===t).reduce((a,e)=>a+agM(e.monto),0);
@@ -840,7 +845,7 @@ function vAgente(){const j=agJ(),tabs=[['antes','Antes'],['durante','Durante'],[
  return head+v+pie}
 function agAntes(){const j=agJ();if(!j)return `<h2>Agente FISE</h2><div class="card"><p style="margin-top:0">Aquí <b>no anotas cliente por cliente</b>. Anotas lo que recibes, si quieres vas contando durante el día, y al final cuentas lo que te queda y tu dinero: la app saca tu cuenta y la manda a la oficina.</p>
   <button class="big ag-big" id="agNueva">Empezar jornada</button></div>`;
- const P=preciosDe(j.punto)||{},R=[...new Set([...(PLAN[new Date().getDay()]||[]),...RUTAS,'Depósito / puesto fijo'])];
+ const P=preciosDe(j.punto)||{},R=fueraEsp()?lugares():[...new Set([...(PLAN[new Date().getDay()]||[]),...RUTAS,'Depósito / puesto fijo'])];
  return `<h2>Antes de vender</h2><div class="card"><label class="lbl" for="agP">¿Dónde vendes hoy?</label><select class="inp" id="agP">${R.map(r=>`<option ${r===j.punto?'selected':''}>${esc(r)}</option>`).join('')}</select>
   <p class="note" style="margin:8px 0 0">Precios de hoy: 10 kg ${sol(P.f10||0)} · por mayor ${sol(P.m10||P.f10||0)} · 5 kg ${sol(P.f5||0)} · 45 kg ${sol(P.f45||0)}</p></div>
  <div class="card"><h3>Balones llenos que recibes</h3>${agTam('ini.ll',j.ini.ll,'Llenos que recibes')}</div>
@@ -942,14 +947,14 @@ function agEvento(t){const j=agJ(),tam=AG_T.map(x=>`<div><span class="lbl">${x} 
 
 /* Inicio de ruta */
 let rSel='',modo='ind',multi=[];
-function vInicio(){const dw=new Date().getDay(),hoyP=PLAN[dw];const hayHoy=!!(hoyP&&hoyP.length);const ult=S.cfg.ultRuta&&S.cfg.ultRuta!=='Huayhuahuasi'?S.cfg.ultRuta:'';
- rSel=hayHoy&&!hoyP.includes(ult)?hoyP[0]:ult||(hayHoy?hoyP[0]:'');const ps=partes(rSel);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];
+function vInicio(){const dw=new Date().getDay(),hoyP=planDe(dw);const hayHoy=!!(hoyP&&hoyP.length);const ult=S.cfg.ultRuta&&S.cfg.ultRuta!=='Huayhuahuasi'?S.cfg.ultRuta:'';
+ rSel=hayHoy&&!hoyP.includes(ult)?hoyP[0]:ult||(hayHoy?hoyP[0]:'');if(fueraEsp()&&!partes(rSel).every(x=>lugares().includes(x)))rSel=lugares()[0]||'';const ps=partes(rSel);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];
  const p=preciosDe(rSel);const last=S.hist[S.hist.length-1];const L=lugares();const abierto=!(hayHoy&&hoyP.includes(rSel));
  return `${S.cfg.rol==='dueno'?'<p class="note" style="margin:0 0 8px">Entraste como dueño · <a href="dueno.html">Volver a mi panel</a></p>':''}${puedeAgente()?`<div class="card ag-pase"><div><b>Agente FISE</b><p class="note" style="margin:2px 0 0">Sin anotar cliente por cliente: cuentas todo al final.</p></div><button class="btn" id="agModo">Entrar</button></div>`:''}<h2>Empezar ruta</h2>
  <div class="card">${hayHoy?`<span class="lbl">Rutas de hoy ${DIAS[dw]}</span><div class="chips" id="hoy">${hoyP.map(x=>`<button class="chip" data-r="${esc(x)}" aria-pressed="${x===rSel}">${esc(x)}</button>`).join('')}</div>${dw===1?'<p class="note" style="margin:8px 0 0">Lunes salen dos rutas: elige la tuya.</p>':''}`:hoyP?`<p class="note" style="margin:0 0 4px">Hoy ${DIAS[dw]} no hay ruta programada.</p>`:''}
   <details id="otra" ${abierto?'open':''}><summary>${hayHoy?'Elegir otra ruta':'Elegir la ruta'}</summary>
    <div class="chips seg" id="modo"><button class="chip" data-m="ind" aria-pressed="${modo==='ind'}">Ruta individual</button><button class="chip" data-m="larga" aria-pressed="${modo==='larga'}">Ruta larga</button></div>
-   <div id="pInd" ${modo==='ind'?'':'hidden'}><p class="note">Un solo distrito.</p><div class="chips lug">${L.map(x=>`<button class="chip" data-i="${esc(x)}" aria-pressed="${x===rSel}">${esc(x)}</button>`).join('')}<button class="chip" data-i="__n" aria-pressed="false">+ OTRO</button></div><input class="inp" id="iRutaN" placeholder="Nombre del distrito" hidden style="margin-top:10px"></div>
+   <div id="pInd" ${modo==='ind'?'':'hidden'}><p class="note">${fueraEsp()?'Elige tu ruta. Si no está, pídele a la oficina que la registre.':'Un solo distrito.'}</p><div class="chips lug">${L.map(x=>{const d=((S.srv.precios||{})[x]||{}).detalle;return `<button class="chip" data-i="${esc(x)}" aria-pressed="${x===rSel}">${esc(x)}${d?`<small style="display:block;font-weight:500;opacity:.8;font-size:11.5px">${esc(d)}</small>`:''}</button>`}).join('')}${fueraEsp()?'':'<button class="chip" data-i="__n" aria-pressed="false">+ OTRO</button>'}</div><input class="inp" id="iRutaN" placeholder="Nombre del distrito" hidden style="margin-top:10px"></div>
    <div id="pLar" ${modo==='larga'?'':'hidden'}><p class="note">Marca dos o más distritos, en el orden en que irás.</p><div class="chips lug">${L.map(x=>`<button class="chip" data-l="${esc(x)}" aria-pressed="${multi.includes(x)}">${multi.includes(x)?(multi.indexOf(x)+1)+'. ':''}${esc(x)}</button>`).join('')}</div></div>
   </details>
   <p class="elig" id="rEl"></p></div>
@@ -957,7 +962,7 @@ function vInicio(){const dw=new Date().getDay(),hoyP=PLAN[dw];const hayHoy=!!(ho
   <div class="stack" id="repF" ${S.cfg.conductor?'hidden':''}><label><span class="lbl">Repartidor</span><input class="inp" id="iCond" value="${esc(S.cfg.conductor)}" placeholder="Tu nombre" autocomplete="name"></label><label><span class="lbl">Placa del carro</span><input class="inp" id="iPlaca" value="${esc(S.cfg.placa)}" placeholder="Ej. ABC-123"></label></div></div>
  <div class="card"><div class="grid2"><label><span class="lbl">Balones de 10 kg (tuyos)</span><input class="inp" id="c10" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Sencillo de la empresa (para vueltos)</span><input class="inp" id="cVu" inputmode="decimal" placeholder="S/ 0"></label></div>
   <details id="mas"><summary>Más: 5 kg, 45 kg, ajenos, puesto fijo</summary><div class="grid2"><label><span class="lbl">5 kg</span><input class="inp" id="c5" inputmode="numeric" placeholder="0"></label><label><span class="lbl">45 kg</span><input class="inp" id="c45" inputmode="numeric" placeholder="0"></label><label><span class="lbl">De otros (no tuyos)</span><input class="inp" id="cAj" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Dejados en puesto fijo</span><input class="inp" id="cPf" inputmode="numeric" placeholder="0"></label></div></details></div>
- <div class="card" id="prD"><b id="prS">${prTxt(p)}</b><div id="pr"></div><p class="note" style="margin:6px 0 0">Los precios los fija la oficina. Tienda y distribuidor pagan "por mayor" solo en el balón de 10 kg.</p></div>
+ <div class="card" id="prD"><b id="prS">${rSel?prTxt(p):'Elige tu ruta para ver sus precios.'}</b><div id="pr"></div><p class="note" style="margin:6px 0 0">Los precios los fija la oficina. Tienda y distribuidor pagan "por mayor" solo en el balón de 10 kg.</p></div>
  <button class="btn na" id="go" style="min-height:58px;font-size:18px">Salir a la ruta</button>
  ${S.ultimo?`<button class="btn sec" id="ult" style="margin-top:12px">Enviar último reporte (${esc(S.ultimo.nombre)}, ${esc(S.ultimo.fechaTxt)})</button>`:''}
  ${last?`<p class="note" style="margin-top:16px">Última ruta: ${esc(last.nombre)}, ${esc(last.fecha)} · ${last.vendidos} balones · ${sol(last.total)}</p>`:''}`}
@@ -971,7 +976,7 @@ function bindInicio(){const am=$('#agModo');if(am)am.onclick=()=>{S.cfg.modo='ag
   all('[data-i]',x=>x.setAttribute('aria-pressed',modo==='ind'&&(x.dataset.i===rSel||(x.dataset.i==='__n'&&!$('#iRutaN').hidden))));
   all('[data-l]',x=>{const k=multi.indexOf(x.dataset.l);x.setAttribute('aria-pressed',k>=0);x.textContent=(k>=0?(k+1)+'. ':'')+x.dataset.l});
   const el=$('#rEl');el.innerHTML=rSel?`Ruta: <b>${esc(rSel)}</b>`:(modo==='larga'?'Marca al menos dos distritos':'Elige una ruta');
-  const np=preciosDe(rSel);$('#prS').textContent=prTxt(np)};
+  const np=preciosDe(rSel);$('#prS').textContent=rSel?prTxt(np):'Elige tu ruta para ver sus precios.'};
  window.coquitoRuta=n=>{rSel=n;const ps=partes(n);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];$('#iRutaN').hidden=true;pinta()};
  document.querySelectorAll('#hoy [data-r]').forEach(b=>b.onclick=()=>window.coquitoRuta(b.dataset.r));
  document.querySelectorAll('#modo [data-m]').forEach(b=>b.onclick=()=>{if(modo===b.dataset.m)return;modo=b.dataset.m;$('#iRutaN').hidden=true;rSel=modo==='larga'?(multi.length>1?juntar(multi):''):(partes(rSel).length===1?rSel:'');pinta()});
