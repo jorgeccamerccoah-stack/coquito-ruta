@@ -338,8 +338,13 @@ header .hd:not(.cqt-b){flex:1;min-width:0}header .hd b,header .hd span{display:b
 /* ---------- 13. Que ningún texto se salga de su burbuja ---------- */
 .seg{display:flex!important;flex-wrap:wrap}
 .seg button{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.2;text-wrap:balance;padding-left:14px;padding-right:14px}
-.btn,.big,.chip,.chipf,.qa-b,.pend-i,.tag{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
-.btn,.chip,.chipf{white-space:normal;line-height:1.2}
+.btn,.big,.chip,.chipf,.qa-b,.pend-i{max-width:100%;text-wrap:balance}
+.btn,.chip,.chipf,.tag,.pl{white-space:nowrap;overflow-wrap:normal}
+.tag,.pl{max-width:none}
+@media (max-width:640px){.btn,.chip,.chipf,.tag,.pl{white-space:normal;line-height:1.2;overflow-wrap:break-word}.tag,.pl{max-width:100%}.wrap table.cq-tc td.acc{width:auto;text-align:left}}
+/* botón de ícono: cuadrado, del mismo alto que los demás */
+.btn.ico{width:44px;min-width:44px;height:44px;min-height:44px;padding:0!important;display:inline-grid;place-items:center;flex:none}
+td.acc{white-space:nowrap;width:1%}td.acc .btn.ico+.btn.ico{margin-left:6px}
 .cqv-info>span:first-child{flex:none}
 .kpi span,.kp span,.kpi b,.kp b{overflow-wrap:anywhere}
 h1,h2,h3,.cqm-tt b{overflow-wrap:anywhere}
@@ -651,7 +656,7 @@ const CQM={abierto:false,
 .cqm-i .cqm-n.v{background:var(--ok);color:#fff}
 .cqm-i[aria-current=page] .cqm-n{background:var(--card,light-dark(#fff,#15233A));color:var(--az)}
 .cqm-pie{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
-.cqm-main{width:100%;min-width:0;max-width:1180px;margin:0 auto;padding:22px 26px 70px}
+.cqm-main{width:100%;min-width:0;max-width:1560px;margin:0 auto;padding:22px clamp(18px,2.2vw,40px) 70px}
 .cqm-h1{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 16px}.cqm-ac{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.cqm-h1 h1{font-size:24px;margin:0;line-height:1.2}.cqm-h1 span{color:var(--mut);font-size:14px;font-weight:600}
 .cqm-ov{display:none}
 @media (max-width:899px){
@@ -1255,6 +1260,11 @@ function formDeu(id,dni0,volver){
 const LUGARES=['ALTO PICHIGUA','CONDOROMA','COPORAQUE','ESPINAR','HUAYHUAHUASI','MACHUPUENTE','OCORURO','PALLPATA','PICHIGUA','SUYKUTAMBO','URINSAYA'];
 /* Zonas: la oficina de una zona ve solo sus rutas; dueño y superadmin ven todas. El depósito es de Espinar. */
 const ZNOM={ESPINAR:'Espinar',CHUMBIVILCAS:'Chumbivilcas'};
+/* íconos para botones de tabla que no entran con texto */
+const ICO={hist:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+ del:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'};
+const bIco=(cls,attr,ic,nom)=>`<button class="btn ico ${cls}" ${attr} title="${nom}" aria-label="${nom}">${ICO[ic]}</button>`;
 const ZI=()=>(D&&D.zona)||{zona:'ESPINAR',veTodas:true,zonas:['ESPINAR','CHUMBIVILCAS']};
 const zonaMia=()=>ZI().veTodas?'':(ZI().zona||'ESPINAR');
 const conDep=()=>!zonaMia()||zonaMia()==='ESPINAR';
@@ -1271,7 +1281,7 @@ function vPre(){const ks=rutasLista().sort((a,b)=>ZI().veTodas?(zonaRuta(a)===zo
   ${ZI().veTodas?`<div><span class="lbl">Zona</span><div class="seg">${ZI().zonas.map((z,i)=>`<button data-nrz="${z}" aria-pressed="${i===(ZI().zonas.indexOf(nrZ)<0?0:ZI().zonas.indexOf(nrZ))}">${esc(ZNOM[z]||z)}</button>`).join('')}</div></div>`:`<div><span class="lbl">Zona</span><div class="inp" style="display:flex;align-items:center">${esc(ZNOM[zonaMia()]||zonaMia())}</div></div>`}</div>
   <div class="g3" style="align-items:end"><div><label class="lbl" for="nrF">10 kg cliente final</label><input class="inp" id="nrF" inputmode="decimal" placeholder="S/ 0"></div><div><label class="lbl" for="nrM">10 kg por mayor</label><input class="inp" id="nrM" inputmode="decimal" placeholder="S/ 0"></div><div><button class="btn p" id="nrOk" style="width:100%;min-height:46px">Registrar ruta</button></div></div></div>
  <div class="card wrap"><table><thead><tr><th>Ruta</th><th class="r">10 kg final</th><th class="r">10 kg por mayor</th><th class="r">5 kg</th><th class="r">45 kg</th><th class="r">Vacío 10 kg</th><th class="r">Vacío 5 kg</th><th class="r">Vacío 45 kg</th><th></th></tr></thead><tbody>
- ${ks.map(k=>`<tr><td><b>${esc(k)}</b>${ZI().veTodas&&D.precios[k]?` <span class="tag" style="font-size:11px">${esc(ZNOM[zonaRuta(k)]||zonaRuta(k))}</span>`:''}<input class="inp" data-pk="${esc(k)}" data-pc="detalle" data-tx="1" value="${esc(P(k).detalle||'')}" placeholder="Recorrido" maxlength="120" style="margin-top:4px;font-size:13px;min-height:34px;min-width:150px">${P(k).por?`<div class="mut" style="font-size:12px">${esc(P(k).por)}</div>`:''}</td><td class="r">${iv(k,'f10','Final')}</td><td class="r">${iv(k,'m10','Mayor')}</td><td class="r">${iv(k,'f5','5 kg')}</td><td class="r">${iv(k,'f45','45 kg')}</td><td class="r">${iv(k,'e10','Vacío 10')}</td><td class="r">${iv(k,'e5','Vacío 5')}</td><td class="r">${iv(k,'e45','Vacío 45')}</td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap"><button class="btn p" data-gp="${esc(k)}">Guardar</button>${D.precios[k]?`<button class="btn no" data-qr="${esc(k)}" title="Quitar ruta">Quitar</button>`:''}</div></td></tr>`).join('')}
+ ${ks.map(k=>`<tr><td><b>${esc(k)}</b>${ZI().veTodas&&D.precios[k]?` <span class="tag" style="font-size:11px">${esc(ZNOM[zonaRuta(k)]||zonaRuta(k))}</span>`:''}<input class="inp" data-pk="${esc(k)}" data-pc="detalle" data-tx="1" value="${esc(P(k).detalle||'')}" placeholder="Recorrido" maxlength="120" style="margin-top:4px;font-size:13px;min-height:34px;min-width:150px">${P(k).por?`<div class="mut" style="font-size:12px">${esc(P(k).por)}</div>`:''}</td><td class="r">${iv(k,'f10','Final')}</td><td class="r">${iv(k,'m10','Mayor')}</td><td class="r">${iv(k,'f5','5 kg')}</td><td class="r">${iv(k,'f45','45 kg')}</td><td class="r">${iv(k,'e10','Vacío 10')}</td><td class="r">${iv(k,'e5','Vacío 5')}</td><td class="r">${iv(k,'e45','Vacío 45')}</td><td class="r"><div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap"><button class="btn p" data-gp="${esc(k)}">Guardar</button>${D.precios[k]?bIco('no','data-qr="'+esc(k)+'"','del','Quitar ruta '+esc(k)):''}</div></td></tr>`).join('')}
  </tbody></table></div>
  <div class="card"><h3>PIN de Ajustes de los celulares</h3><p class="mut" style="margin:0 0 10px">Con este PIN se entra a Ajustes en el celular del repartidor (descartar ruta, borrar el celular). Solo la oficina debe saberlo. Los celulares lo reciben solos cuando tienen señal.${D.pin?` Último cambio: ${esc(D.pin)}.`:' Aún no se fijó: los celulares usan el de fábrica (1234).'}</p>
  <div class="row"><input id="pinN" class="inp" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Nuevo PIN (4 a 8 números)" style="max-width:260px"><button class="btn p" id="pinG">Cambiar PIN</button></div></div>`}
@@ -1812,7 +1822,7 @@ function vDis(){const T=Object.values(D.clientes).filter(c=>c.clase==='tienda'||
  <div class="card wrap">${L.length?`<table class="dis-t"><thead><tr><th>Cliente</th><th>Precios (10 · 5 · 45 kg)</th><th class="r">Este mes</th><th class="r hide-s">Prom. 10 kg</th><th>Última compra</th><th></th></tr></thead><tbody>
  ${L.map(c=>`<tr style="${c.activo?'':'opacity:.55'}"><td><b>${esc(c.nombre)}</b><div class="mut" style="font-size:12.5px">${c.clase==='tienda'?'Tienda':'Distribuidor'} · ${esc(c.d)}${c.distrito?' · '+esc(c.distrito):''}${c.activo?'':' · inactivo'}${c.cel?' · '+esc(c.cel):''}</div></td>
   <td>${txtListas(c)}</td><td class="r"><b>${c.s.mesB}</b> bal.<div class="mut" style="font-size:12.5px">${sol(c.s.mesT)}</div></td><td class="r hide-s">${c.s.b10?sol(Math.round(c.s.t10/c.s.b10*100)/100):'—'}</td><td>${dias(c.s)}</td>
-  <td class="r" style="white-space:nowrap"><button class="btn" data-dh="${esc(c.d)}">Historial</button> <button class="btn p" data-de="${esc(c.d)}">Editar</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No hay tiendas ni distribuidores con ese filtro. Regístralos con «+ Nuevo» y elige Tienda o Distribuidor.</p>'}</div>
+  <td class="r acc">${bIco('','data-dh="'+esc(c.d)+'"','hist','Historial de compras')}${bIco('p','data-de="'+esc(c.d)+'"','edit','Editar precios y datos')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">No hay tiendas ni distribuidores con ese filtro. Regístralos con «+ Nuevo» y elige Tienda o Distribuidor.</p>'}</div>
  <div class="card"><h3>Últimos cambios de precio</h3>${H.length?`<div class="wrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Antes → Ahora</th><th class="hide-s">Quién</th></tr></thead><tbody>${H.slice(0,15).map(x=>`<tr><td class="mut" style="white-space:nowrap">${esc(fP(x.fecha))} ${esc(x.hora)}</td><td><b>${esc(x.cliente)}</b>${x.motivo?`<div class="mut" style="font-size:12.5px">${esc(x.motivo)}</div>`:''}</td><td style="font-size:13px"><span class="mut">${esc(x.antes)}</span><br>→ ${esc(x.despues)}</td><td class="hide-s">${esc(x.quien)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Aún no hay cambios de precio registrados. Desde ahora queda anotado cada cambio.</p>'}</div>`}
 function bDis(){const q=$('#dq');q.oninput=()=>{disQ=q.value;const p=q.selectionStart;render();const n=$('#dq');n.focus();n.setSelectionRange(p,p)};
  $('#dO').onchange=e=>{disO=e.target.value;render()};
