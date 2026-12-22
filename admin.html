@@ -74,6 +74,13 @@ dialog::backdrop{background:#0008}
 .rn-q{font-size:17px;font-weight:800}
 
 .da{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line,rgba(0,0,0,.15))}.da-on{border:2px solid #F28C28;background:rgba(242,140,40,.08)}.da-w{margin:8px 0 2px;font-size:15px}
+details.dt{border:1px solid var(--line,rgba(0,0,0,.1));border-radius:14px;margin:8px 0}
+details.dt summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+details.dt summary::-webkit-details-marker{display:none}details.dt[open] summary{border-bottom:1px solid var(--line,rgba(0,0,0,.1))}
+.dt-q{display:flex;flex-direction:column;min-width:0}.dt-q b,.dt-q span{overflow:hidden;text-overflow:ellipsis}.dt-m{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.dt-t{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}.dt-c{margin-left:auto;color:var(--az,#1F4E8C)}
+@media(max-width:640px){.dt-c{margin-left:0}}
+.ad .ad-b{padding:4px 14px 12px}.ad h4{margin:12px 0 6px;font-size:14px}.ad-f{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,rgba(0,0,0,.12))}.ad-f>div{flex:1;min-width:120px}.ad-d{display:block;padding:12px 0;font-size:17px}
 .ptd{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.08))}.ptd .kp>div{border-left:4px solid var(--az)}.ptd .kp>.ptd-t{border-left-color:#F28C28}.ptd .kp>.ptd-d{border-left-color:#7A5AF8}
 .rp-l{display:flex;flex-direction:column}.rp-i{display:grid;grid-template-columns:52px 70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--ln,rgba(0,0,0,.08))}.rp-i:last-child{border-bottom:0}
 .rp-h{font-variant-numeric:tabular-nums;color:var(--mut,#667)}.rp-tx{min-width:0}.rp-tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-tx .mut{font-size:13px}.rp-m{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1106,11 +1113,11 @@ function render(){
  const nf=D?D.fiados.filter(f=>f.estado==='por descontar').length:0;
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
- const vistas={ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab])tab='ini';
+ const vistas={adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
-   {t:'Día a día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc}]},
+   {t:'Día a día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[])]},
    {t:'Clientes y cobros',items:[{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'ped',t:'Pedidos',n:np},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf},{k:'cli',t:'Clientes',n:nn}]},
    {t:'Ajustes',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
@@ -1121,7 +1128,7 @@ function render(){
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:bCie)();
+ if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 /* Lo escrito y no guardado sobrevive cuando la pantalla se vuelve a dibujar (al guardar otra fila o al actualizarse) */
@@ -1919,6 +1926,56 @@ function bDep(){document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>
   if(ok){const ah=new Date();D.gastos=D.gastos||[];if(!D.gastos.some(x=>x.id===gas.id))D.gastos.push({id:gas.id,ruta:'Depósito',fecha:ex.fecha||hoyL(),hora:ah.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}),tipo:gas.tipo,monto:m,nota:(ex.fecha?MARCA_T+' por '+ses.nombre+': '+ex.motivoFecha+' · ':'')+gas.nota.trim(),factura:fac,por:ses.nombre});
    toast('Gasto guardado: '+sol(m));gas={id:'',tipo:'',monto:'',fac:'no',factura:'',nota:''};depF=ex.fecha||hoyL();depAtras={f:'',mo:''};render();cargar()}
   else{b.disabled=false;b.textContent='Guardar gasto';e(post.ultimo&&post.ultimo!=='datos incompletos'?'No se guardó: '+post.ultimo:'No se guardó. Revisa la conexión y vuelve a tocar (no se duplica).')}}}
+/* ---------- Cuenta de administradoras (solo superadmin y dueño) ----------
+   Solo lee lo que cada administradora registró a su nombre: ventas y gastos del depósito y rendiciones que recibió.
+   No suma nada nuevo a la caja ni al resumen general; lo que se guarda es solo cuánto entregó cada una. */
+let admF='',admAb=new Set();
+function cuentaAdmDia(f){return conCaja(f,()=>{const V=(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA'),G=gastosDia(f),Rr=rutasDia(f).filter(x=>x.rend);
+ const nombres=[...new Set([...(D.admins||[]).map(a=>a.nombre),...V.map(v=>v.por),...G.map(g=>g.por),...Rr.map(x=>x.cuentaPor)].filter(Boolean))];
+ const filas=nombres.map(n=>{const a=(D.admins||[]).find(x=>x.nombre===n)||{nombre:n,dni:'',zona:'',fuera:true};const v=V.filter(x=>x.por===n),g=G.filter(x=>x.por===n),r=Rr.filter(x=>x.cuentaPor===n);
+  const efV=v.reduce((s,x)=>s+x.efectivo,0),gt=g.reduce((s,x)=>s+x.monto,0),pc=r.reduce((s,x)=>s+(x.paraCaja||0),0);
+  const c=(D.cuentasAdm||[]).find(x=>x.fecha===f&&x.dni===a.dni);
+  return {a,v,g,r,efV,gt,pc,debe:Math.round((efV-gt+pc)*100)/100,venta:v.reduce((s,x)=>s+x.total,0),bal:v.reduce((s,x)=>s+x.cantidad,0),c}});
+ const tot=V.reduce((s,x)=>s+x.efectivo,0)-G.reduce((s,x)=>s+x.monto,0)+Rr.reduce((s,x)=>s+(x.paraCaja||0),0);
+ return {filas:filas.sort((x,y)=>(y.v.length+y.g.length+y.r.length)-(x.v.length+x.g.length+x.r.length)||x.a.nombre.localeCompare(y.a.nombre)),tot:Math.round(tot*100)/100}})}
+function vAdm(){if(!admF)admF=hoyL();const f=admF,X=cuentaAdmDia(f),sumaAdm=Math.round(X.filas.reduce((s,x)=>s+x.debe,0)*100)/100;
+ const hechas=X.filas.filter(x=>x.c).length,conMov=X.filas.filter(x=>x.v.length||x.g.length||x.r.length).length;
+ const tarj=x=>{const id=x.a.dni||x.a.nombre,ab=admAb.has(id),mov=x.v.length+x.g.length+x.r.length,dif=x.c?Math.round((x.c.entrego-x.debe)*100)/100:null;
+  return `<details class="dt ad" data-adm="${esc(id)}" ${ab?'open':''}><summary><span class="dt-q"><b>${esc(x.a.nombre)}</b><span class="mut">${x.a.fuera?'No está en la lista de administradoras':(ZNOM[x.a.zona]||x.a.zona||'')+(x.a.roles&&x.a.roles.includes('superadmin')?' · superadmin':'')} · ${mov?mov+' registro(s)':'sin registros este día'}</span></span>
+  <span class="dt-m"><span class="mut" style="font-size:12px">debe entregar</span><b>${sol(x.debe)}</b>${x.c?`<span class="tag ${Math.abs(dif)<.005?'f':'w'}" style="font-size:11px">${Math.abs(dif)<.005?'Cuadra ✓':(dif>0?'Sobra ':'Falta ')+sol(Math.abs(dif))}</span>`:mov?'<span class="tag u" style="font-size:11px">Por cuadrar</span>':''}</span></summary>
+  <div class="ad-b">
+  ${x.v.length?`<h4>Ventas en el depósito (${x.v.length}) · ${x.bal} balón(es) · venta ${sol(x.venta)}</h4><div class="wrap"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Total</th><th class="r">Yape</th><th class="r">FISE</th><th class="r">Efectivo</th></tr></thead><tbody>${x.v.map(v=>`<tr><td>${esc(v.hora)}${tagT(v.nota)}</td><td>${esc(v.cliente||'—')}<div class="mut" style="font-size:12px">${esc(v.tipo)}</div></td><td>${esc(v.balon)}</td><td class="r">${v.cantidad}</td><td class="r">${sol(v.total)}</td><td class="r">${v.yape?sol(v.yape):'—'}</td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r"><b>${sol(v.efectivo)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${x.g.length?`<h4>Gastos del depósito (${x.g.length})</h4>${x.g.map(g=>`<div class="row" style="justify-content:space-between"><span>${esc(g.hora)} · ${esc(g.tipo)}${g.nota?' · <span class="mut">'+esc(g.nota)+'</span>':''}</span><b class="bad">− ${sol(g.monto)}</b></div>`).join('')}`:''}
+  ${x.r.length?`<h4>Rendiciones que recibió (${x.r.length})</h4>${x.r.map(r=>`<div class="row" style="justify-content:space-between;gap:8px"><span>${esc(r.hora)} · <b>${esc(r.ruta)}</b> · ${esc(r.repartidor)}<span class="mut"> · ${r.vendidos} bal. · venta ${sol(r.total)}${r.gasto?' · gastos '+sol(r.gasto):''}</span></span><b>${sol(r.paraCaja)}</b></div>`).join('')}`:''}
+  ${mov?'':'<p class="mut">No registró nada este día.</p>'}
+  <div class="dt-t"><span>Efectivo del depósito <b>${sol(x.efV)}</b></span><span>Gastos <b>− ${sol(x.gt)}</b></span><span>Rendiciones <b>+ ${sol(x.pc)}</b></span><span class="dt-c">Debe entregar <b>${sol(x.debe)}</b></span></div>
+  ${x.a.dni?`<div class="ad-f"><div><label class="lbl" for="ae-${esc(id)}">Entregó S/</label><input class="inp" id="ae-${esc(id)}" data-ae="${esc(id)}" inputmode="decimal" value="${x.c?x.c.entrego:''}" placeholder="${x.debe}"></div><div style="flex:2;min-width:160px"><label class="lbl" for="an-${esc(id)}">Nota (opcional)</label><input class="inp" id="an-${esc(id)}" maxlength="200" value="${esc(x.c?x.c.nota:'')}"></div>
+   <div><span class="lbl">Diferencia</span><b class="ad-d" id="ad-${esc(id)}">${x.c?(Math.abs(dif)<.005?'Cuadra':(dif>0?'Sobra ':'Falta ')+sol(Math.abs(dif))):'—'}</b></div><button class="btn p" data-ag="${esc(id)}" style="align-self:flex-end">${x.c?'Actualizar cuenta':'Guardar cuenta'}</button></div>
+   ${x.c?`<p class="mut" style="font-size:12px;margin:6px 0 0">Cuadrada por ${esc(x.c.por)} el ${esc(x.c.cuando)}${Math.abs(x.c.debe-x.debe)>.005?` · <b class="bad">Ojo: cuando se cuadró debía ${sol(x.c.debe)}; después se registró algo más. Revisa y actualiza.</b>`:''}</p>`:''}`:''}
+  </div></details>`};
+ return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Cuenta de administradoras · ${fP(f)}</h2><input class="inp" type="date" id="adF" value="${f}" max="${hoyL()}" style="max-width:190px" aria-label="Día"></div>
+ <p class="mut" style="margin:6px 0 10px">Lo que cada administradora registró a su nombre: ventas y gastos del depósito y rendiciones que recibió (de todas las zonas). Ábrela para ver el detalle y anota cuánto te entregó. <b>Esto no cambia la caja ni el resumen general.</b></p>
+ <div class="kp"><div><span class="mut">Administradoras con movimientos</span><b>${conMov}</b><span class="mut">${hechas} cuadrada(s)</span></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Total que deben entregar</span><b>${sol(sumaAdm)}</b><span style="font-size:12px;opacity:.85">${Math.abs(sumaAdm-X.tot)<.005?'= efectivo para caja del día ✓':'Caja del día '+sol(X.tot)}</span></div></div></div>
+ <div class="card">${X.filas.length?X.filas.map(tarj).join(''):'<div class="empty">No hay administradoras registradas.</div>'}</div>`}
+function bAdm(){$('#adF').onchange=e=>{admF=e.target.value&&e.target.value<=hoyL()?e.target.value:hoyL();render()};
+ document.querySelectorAll('details.ad').forEach(d=>d.ontoggle=()=>{d.open?admAb.add(d.dataset.adm):admAb.delete(d.dataset.adm)});
+ const X=()=>cuentaAdmDia(admF).filas;
+ document.querySelectorAll('[data-ae]').forEach(i=>i.oninput=()=>{const x=X().find(y=>(y.a.dni||y.a.nombre)===i.dataset.ae);if(!x)return;const v=i.value.trim();const o=document.getElementById('ad-'+i.dataset.ae);
+  if(!v){o.textContent='—';o.className='ad-d';return}const d=Math.round((num(v)-x.debe)*100)/100;o.textContent=Math.abs(d)<.005?'Cuadra':(d>0?'Sobra ':'Falta ')+sol(Math.abs(d));o.className='ad-d '+(Math.abs(d)<.005?'good':'bad')});
+ document.querySelectorAll('[data-ag]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ag,x=X().find(y=>(y.a.dni||y.a.nombre)===id);const v=$('#ae-'+CSS.escape(id)).value.trim();
+  if(v===''||!(num(v)>=0))return toast('Escribe cuánto entregó');b.disabled=true;const nota=$('#an-'+CSS.escape(id)).value.trim();
+  const ok=await post({accion:'cuentaAdm',fecha:admF,dni:x.a.dni,debe:x.debe,entrego:num(v),nota});b.disabled=false;
+  if(!ok)return toast('No se guardó: '+(post.ultimo||'revisa la conexión'));
+  D.cuentasAdm=(D.cuentasAdm||[]).filter(c=>!(c.fecha===admF&&c.dni===x.a.dni));D.cuentasAdm.push({fecha:admF,dni:x.a.dni,nombre:x.a.nombre,debe:x.debe,entrego:num(v),diferencia:Math.round((num(v)-x.debe)*100)/100,nota,por:ses.nombre,cuando:new Date().toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}).replace(',','')});
+  const d=num(v)-x.debe;toast(Math.abs(d)<.005?'Cuenta guardada: cuadra ✓':'Cuenta guardada: '+(d>0?'sobra ':'falta ')+sol(Math.abs(d)));render()})}
+function pdfAdm(){if(!admF)admF=hoyL();const X=cuentaAdmDia(admF);const d=CQP.nuevo({titulo:'Cuenta de administradoras '+fP(admF),sub:['Lo registrado a nombre de cada una · '+quien()]});
+ d.tabla([{t:'Administradora',w:2},{t:'Efectivo depósito',w:1,al:'r'},{t:'Gastos',w:.8,al:'r'},{t:'Rendiciones',w:1,al:'r'},{t:'Debe entregar',w:1,al:'r'},{t:'Entregó',w:.9,al:'r'},{t:'Diferencia',w:1,al:'r'}],
+  X.filas.filter(x=>x.v.length||x.g.length||x.r.length||x.c).map(x=>{const df=x.c?x.c.entrego-x.debe:null;return {c:[x.a.nombre,sol(x.efV),'- '+sol(x.gt),sol(x.pc),sol(x.debe),x.c?sol(x.c.entrego):'-',x.c?(Math.abs(df)<.005?'Cuadra':(df>0?'Sobra ':'Falta ')+sol(Math.abs(df))):'Por cuadrar'],rojo:x.c&&df<-.005}}),{vacio:'Nadie registró nada este día.'});
+ for(const x of X.filas.filter(y=>y.v.length||y.g.length||y.r.length)){d.h(x.a.nombre,'Debe entregar '+sol(x.debe));
+  if(x.v.length)d.tabla([{t:'Hora',w:.6},{t:'Cliente',w:2},{t:'Balones',w:1.2},{t:'Total',w:.9,al:'r'},{t:'Efectivo',w:.9,al:'r'}],x.v.map(v=>({c:[v.hora,v.cliente+' ('+v.tipo+')',v.cantidad+' de '+v.balon,sol(v.total),sol(v.efectivo)]})));
+  if(x.g.length)d.tabla([{t:'Gasto del depósito',w:3},{t:'Monto',w:1,al:'r'}],x.g.map(g=>({c:[g.hora+' · '+g.tipo+(g.nota?' · '+g.nota:''),'- '+sol(g.monto)]})));
+  if(x.r.length)d.tabla([{t:'Rendición recibida',w:3},{t:'Para caja',w:1,al:'r'}],x.r.map(r=>({c:[r.ruta+' · '+r.repartidor,sol(r.paraCaja)]})));}
+ return [d,'Cuenta_administradoras_'+admF]}
 /* ---------- Inicio: lo de hoy y lo que falta atender ---------- */
 /* rutas oficiales de un día: antes del corte, los cierres del celular; desde el corte, las rendiciones confirmadas */
 function rutasDia(f){if(f<D.corte)return (D.rutas||[]).filter(x=>x.fecha===f&&x.cierre);
@@ -2012,7 +2069,7 @@ function pdfDis(){const L=listaDis(),S=statsDis();
  return [d,'Tarifario_'+hoyL()]}
 
 /* ---------- Reportes PDF de cada módulo ---------- */
-const PDFS={ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
+const PDFS={adm:'Cuenta de administradoras',ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
 const fP=f=>String(f||'').split('-').reverse().join('/');
 const fe=f=>esc(fP(f));
 const quien=()=>'Preparado por '+ses.nombre;
@@ -2072,7 +2129,7 @@ function pdfPre(){const ks=rutasLista(),P=k=>D.precios[k]||{};
  d.h('Precios por distrito').tabla([{t:'Distrito',w:1.6},{t:'10 kg final',w:1,al:'r'},{t:'10 kg por mayor',w:1,al:'r'},{t:'5 kg',w:.9,al:'r'},{t:'45 kg',w:.9,al:'r'},{t:'Vacío 10 kg',w:.9,al:'r'},{t:'Vacío 5',w:.8,al:'r'},{t:'Vacío 45',w:.8,al:'r'},{t:'Actualizó',w:1.5}],ks.map(k=>({c:[k,v(P(k).f10),v(P(k).m10),v(P(k).f5),v(P(k).f45),v(P(k).e10),v(P(k).e5),v(P(k).e45),P(k).por?P(k).por+' '+String(P(k).fecha||'').slice(0,10):'-']})));
  d.h('Clientes con precio propio',L.length+' cliente(s)').tabla([{t:'Cliente',w:2.4},{t:'Distrito',w:1.2},{t:'10 kg',w:.8,al:'r'},{t:'5 kg',w:.8,al:'r'},{t:'45 kg',w:.8,al:'r'}],L.map(([k,c])=>({c:[c.nombre+' · '+k,c.distrito||'-',v(c.p10),v(c.p5),v(c.p45)]})),{vacio:'Ningún cliente tiene precio propio.'});
  return [d,'Lista_de_precios_'+hoyL()]}
-async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const f={ini:()=>pdfDia(hoyL()),dep:()=>pdfDia(depF||hoyL()),cie:pdfCie,fia:pdfFia,ped:pdfPed,deu:pdfDeu,cli:pdfCli,dis:pdfDis,pre:pdfPre}[tab];
+async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const f={adm:pdfAdm,ini:()=>pdfDia(hoyL()),dep:()=>pdfDia(depF||hoyL()),cie:pdfCie,fia:pdfFia,ped:pdfPed,deu:pdfDeu,cli:pdfCli,dis:pdfDis,pre:pdfPre}[tab];
  if(f){const [d,n]=f();await CQP.bajar(d,n);toast('PDF listo')}}catch(e){console.error(e);toast('No se pudo armar el PDF')}if(b)b.disabled=false}
 /* ---------- red ---------- */
 function preguntar(t,m,si,fn){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row"><button class="btn" id="pNo">Cancelar</button><button class="btn no" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
