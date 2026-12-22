@@ -911,6 +911,83 @@ dialog.cqi::backdrop{background:#000c}
  modulo(roles,todos){this._r=[roles,todos];return this.html(roles,todos)}
 };
 CQI.cargar();
+/* ===== Evaluación práctica (solo administración): 3 casos con pistas si demora ===== */
+const CQE={
+ CAT:{ventas:'Cálculo de ventas',fise:'Vales FISE y Yape',cuadre:'Cuadre del dinero',balones:'Control de balones',reglas:'Reglas de la empresa',precios:'Precios'},
+ VID:{ventas:'adm2',fise:'adm2',cuadre:'adm2',balones:'adm2',reglas:'adm1',precios:'adm3'},
+ CASOS:[
+  {id:'c1',t:'La rendición de Wilber',datos:['Llevó 40 balones de 10 kg y S/ 50 de sencillo de la empresa.','Vendió 12 balones a tiendas a S/ 65 y 20 a clientes finales a S/ 67.','Recibió 9 vales FISE de S/ 20 y 1 vale de S/ 43.','Le pagaron S/ 201 por Yape, en 3 operaciones.','Gastó S/ 30 en combustible.','Te entrega S/ 1,600 en efectivo.'],
+   pasos:[
+    {cat:'ventas',q:'¿Cuánto vendió en total, en soles?',n:2120,p:['Multiplica los balones por su precio: tiendas y clientes finales por separado.','12 × 65 = 780 y 20 × 67 = 1,340. Súmalos.']},
+    {cat:'fise',q:'¿Cuánto suman los vales FISE?',n:223,p:['Suma los vales de S/ 20 y el de S/ 43.','9 × 20 = 180, más 43.']},
+    {cat:'cuadre',q:'¿Cuánto efectivo debía entregar?',n:1716,p:['Venta total, menos vales, menos Yape, menos gastos.','No olvides sumar el sencillo de la empresa: 2,120 − 223 − 201 − 30 + 50.']},
+    {cat:'cuadre',q:'Entregó S/ 1,600. ¿Qué pasa?',o:['Cuadra','Sobra dinero','Falta dinero'],a:2,p:['Compara lo que entregó con lo que debía entregar.','1,600 es menos que 1,716.']},
+    {cat:'cuadre',q:'¿Cuánto falta?',n:116,p:['Resta lo que entregó de lo que debía entregar.','1,716 − 1,600.']},
+    {cat:'balones',q:'¿Cuántos balones llenos deben volver al depósito?',n:8,p:['Llevó 40 y vendió los de tiendas más los de clientes finales.','40 − 32.']},
+    {cat:'fise',q:'Los S/ 201 de Yape fueron 3 operaciones. ¿Dónde lo anotas?',o:['En el detalle de los Yape de la rendición','En la nota de un gasto','No se anota en ningún lado'],a:0,p:['Al poner un monto en Yape aparece una casilla nueva.','Esa casilla se llama "Detalle de los Yape / Plin".']}]},
+  {id:'c2',t:'Venta en el depósito con balón completo',datos:['Llega una tienda. El precio de planta del balón de 10 kg es S/ 65.','El balón vacío cuesta S/ 100.','Compra 6 balones de 10 kg; uno de ellos es balón completo (se lleva también el balón).','Paga con 2 vales FISE de S/ 20 y S/ 150 por Yape. El resto en efectivo.','Al final dice que S/ 50 los pagará mañana.'],
+   pasos:[
+    {cat:'ventas',q:'¿Cuál es el total de la venta?',n:490,p:['Son 6 balones de gas a S/ 65, más el precio del balón vacío.','6 × 65 = 390, más 100.']},
+    {cat:'fise',q:'¿Cuánto debe pagar en efectivo?',n:300,p:['Al total réstale los vales y el Yape.','2 vales de S/ 20 son S/ 40: 490 − 40 − 150.']},
+    {cat:'reglas',q:'La tienda quiere pagar S/ 50 mañana. ¿Qué haces?',o:['Le anoto la deuda para mañana','No se puede: el cliente nunca queda debiendo; se cobra todo hoy','Le descuento los S/ 50 del precio'],a:1,p:['Recuerda la regla de la empresa sobre las deudas de los clientes.','La empresa sí puede deberle al cliente, pero el cliente nunca a la empresa.']},
+    {cat:'precios',q:'Si en ruta el cliente final paga S/ 67, ¿cuánto paga un cliente final en el depósito por el balón de 10 kg?',n:65,p:['En el depósito se cobra precio de planta.','Es S/ 2 menos que el precio de ruta.']},
+    {cat:'precios',q:'¿Ese descuento de S/ 2 también se aplica al balón de 45 kg?',o:['Sí','No'],a:1,p:['El descuento es solo para un tamaño de balón.','Solo aplica al balón de 10 kg.']}]},
+  {id:'c3',t:'Cierre del día y la caja',datos:['En el depósito vendiste hoy S/ 1,200 en efectivo y hubo un gasto del depósito de S/ 80.','Recibiste 2 rendiciones: Wilber deja S/ 1,716 para caja y Jhon S/ 950 (ya restados sus gastos).','Al final entregas S/ 3,780 a la superadministradora.','Pedro, un repartidor, no cerró su ruta en su celular.','Un repartidor de Chumbivilcas viene a rendir a la caja de Espinar.'],
+   pasos:[
+    {cat:'cuadre',q:'¿Cuánto efectivo debe haber en caja?',n:3786,p:['Suma lo del depósito y lo de las rendiciones, y resta el gasto del depósito.','1,200 − 80 + 1,716 + 950.']},
+    {cat:'cuadre',q:'Entregaste S/ 3,780. ¿Cuál es el resultado?',o:['Cuadra','Sobra dinero','Falta dinero'],a:2,p:['Compara lo entregado con lo que debía haber.','3,780 es menos que 3,786.']},
+    {cat:'cuadre',q:'¿Cuánto falta?',n:6,p:['Resta lo entregado de lo que debía haber.','3,786 − 3,780.']},
+    {cat:'reglas',q:'Pedro no cerró su ruta. ¿Qué se hace?',o:['Se borra su ruta','Avisar al dueño: él la cierra en Historial de rutas y sus ventas siguen contando','Se deja abierta hasta fin de mes'],a:1,p:['Borrar quita sus ventas; no es lo correcto.','El dueño tiene un botón "Cerrar" para rutas olvidadas.']},
+    {cat:'reglas',q:'¿Puedes rendirle la cuenta al repartidor de Chumbivilcas?',o:['Sí: es una sola caja; en Rendir cuenta eliges la zona Chumbivilcas','No: solo la oficina de Chumbivilcas puede'],a:0,p:['Piensa en dónde llega todo el dinero.','Todo llega a la misma caja de Espinar.']}]}
+ ],
+ T1:45,T2:100,
+ num(v){v=String(v||'').replace(/s\/|\s/gi,'');if(/,\d{3}(\D|$)/.test(v))v=v.replace(/,/g,'');else v=v.replace(',','.');const n=parseFloat(v);return isNaN(n)?null:n},
+ puntos(r){if(r.salto)return 0;return Math.max(2,10-2*r.err-3*r.pis)},
+ /* o: {nombre, enviar(res)} */
+ empezar(o){CQI.css();let d=document.getElementById('cqiD');if(!d){d=document.createElement('dialog');d.id='cqiD';d.className='cqi';document.body.appendChild(d)}
+  const R={id:'ev-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ini:Date.now(),casos:this.CASOS.map(c=>({id:c.id,t:c.t,pasos:c.pasos.map(p=>({cat:p.cat,q:p.q,t:0,err:0,pis:0,salto:false,ok:false,mal:[]}))}))};
+  let ci=0,pi=0,tm=null,t0=0,idle=0;const self=this;
+  const cerrar=()=>{clearInterval(tm);d.close()};
+  const intro=()=>{d.innerHTML=`<div class="cqi-w"><div class="cqi-top"><b>Evaluación práctica<small>3 casos · solo administración</small></b><button class="cqi-x" id="evX" aria-label="Cerrar">✕</button></div><div class="cqi-q"><h3>Resuelve 3 casos reales del trabajo</h3><p>Lee los datos de cada caso y responde paso a paso. Puedes usar la calculadora de tu celular. Si te demoras, aparece una pista. El dueño verá tu resultado.</p>${this.CASOS.map((c,i)=>`<div style="padding:12px 14px;border-radius:14px;background:#10243f;margin:8px 0"><b>Caso ${i+1}: ${CQI.e(c.t)}</b><div style="color:#9fb4cf;font-size:14px">${c.pasos.length} preguntas</div></div>`).join('')}<button class="bt" id="evGo">Empezar</button></div></div>`;
+   d.querySelector('#evX').onclick=cerrar;d.querySelector('#evGo').onclick=()=>paso()};
+  const fin=async()=>{clearInterval(tm);const P=R.casos.flatMap(c=>c.pasos),pts=P.reduce((a,r)=>a+self.puntos(r),0),max=P.length*10;
+   R.fin=Date.now();R.puntaje=Math.round(pts/max*100);R.tiempo=Math.round((R.fin-R.ini)/1000);R.pistas=P.reduce((a,r)=>a+r.pis,0);R.errores=P.reduce((a,r)=>a+r.err,0);R.saltos=P.filter(r=>r.salto).length;
+   d.innerHTML=`<div class="cqi-w"><div class="cqi-top"><b>Evaluación terminada</b><button class="cqi-x" id="evX" aria-label="Cerrar">✕</button></div><div class="cqi-q" style="text-align:center"><div style="font-size:56px;font-weight:800;margin-top:20px;color:${R.puntaje>=80?'#4ADE80':R.puntaje>=60?'#E8A33D':'#F87171'}">${R.puntaje}%</div><h3>${R.puntaje>=80?'¡Muy bien!':R.puntaje>=60?'Bien, puedes mejorar':'Te conviene repasar la inducción'}</h3><p>Tiempo: ${Math.floor(R.tiempo/60)} min ${R.tiempo%60} s · Pistas usadas: ${R.pistas} · Respuestas equivocadas: ${R.errores}${R.saltos?' · Saltadas: '+R.saltos:''}</p><p id="evEnv">Enviando tu resultado…</p><button class="bt" id="evFin">Terminar</button></div></div>`;
+   d.querySelector('#evX').onclick=cerrar;d.querySelector('#evFin').onclick=cerrar;
+   let ok=false;try{ok=await o.enviar(R)}catch(e){}const m=d.querySelector('#evEnv');if(m)m.textContent=ok?'Resultado enviado al dueño ✓':'No se pudo enviar ahora; se guardó en este equipo y se enviará luego.';if(!ok){try{const Q=JSON.parse(localStorage.getItem('cq_eval_pend')||'[]');Q.push(R);localStorage.setItem('cq_eval_pend',JSON.stringify(Q.slice(-5)))}catch(e){}}};
+  const paso=()=>{clearInterval(tm);const C=self.CASOS[ci],P=C.pasos[pi],r=R.casos[ci].pasos[pi];t0=Date.now();idle=0;
+   const total=self.CASOS.reduce((a,c)=>a+c.pasos.length,0),hecho=self.CASOS.slice(0,ci).reduce((a,c)=>a+c.pasos.length,0)+pi;
+   d.innerHTML=`<div class="cqi-w"><div class="cqi-top"><b>Caso ${ci+1}: ${CQI.e(C.t)}<small>Pregunta ${pi+1} de ${C.pasos.length}</small></b><button class="cqi-x" id="evX" aria-label="Salir de la evaluación">✕</button></div>
+   <div class="cqi-seg">${Array.from({length:total},(_,k)=>`<i class="${k<hecho?'v':''}"><b ${k===hecho?'style="width:50%"':''}></b></i>`).join('')}</div>
+   <div class="cqi-q"><details ${pi===0?'open':''} style="background:#10243f;border-radius:14px;padding:10px 14px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">Datos del caso</summary><ul style="margin:8px 0 0;padding-left:18px;color:#dce6f3;line-height:1.5">${C.datos.map(x=>`<li>${CQI.e(x)}</li>`).join('')}</ul></details>
+   <h3>${CQI.e(P.q)}</h3>${P.o?P.o.map((t,j)=>`<button class="op" data-o="${j}">${CQI.e(t)}</button>`).join(''):`<div style="display:flex;gap:8px"><input id="evN" inputmode="decimal" autocomplete="off" placeholder="S/ 0" style="flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:2px solid #ffffff33;background:#0c1d33;color:#fff;font:700 20px system-ui"><button class="bt" id="evOk" style="width:auto;margin:0;padding:0 22px">Responder</button></div>`}
+   <div id="evMsg" style="margin-top:12px"></div><div id="evPis"></div><button id="evSal" class="bt" style="background:#ffffff1f;color:#fff" hidden>Saltar esta pregunta</button></div></div>`;
+   d.querySelector('#evX').onclick=()=>{if(confirm('¿Salir? Tu evaluación quedará incompleta.')){R.abandono=true;R.casos.forEach((c,i)=>c.pasos.forEach((x,j)=>{if(i>ci||(i===ci&&j>=pi))x.salto=true}));r.t+=Math.round((Date.now()-t0)/1000);fin()}};
+   const msg=(t,c)=>{d.querySelector('#evMsg').innerHTML=`<div style="padding:12px 14px;border-radius:12px;background:${c}">${t}</div>`};
+   const pista=n=>{if(r.pis>=n)return;r.pis=n;d.querySelector('#evPis').innerHTML=P.p.slice(0,n).map((t,k)=>`<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:#3b2a07;border-left:4px solid #E8A33D">💡 <b>Pista ${k+1}:</b> ${CQI.e(t)}</div>`).join('');if(n>=2)d.querySelector('#evSal').hidden=false};
+   const bien=()=>{clearInterval(tm);r.ok=true;r.t=Math.round((Date.now()-t0)/1000);d.querySelectorAll('.op,#evOk,#evN').forEach(x=>x.disabled=true);msg('✓ ¡Correcto!','#14532d');setTimeout(sig,900)};
+   const mal=v=>{r.err++;r.mal.push(String(v).slice(0,20));msg('✗ No es correcto. Revisa los datos e inténtalo otra vez.','#5b1a1a');if(r.err>=4)pista(2);else if(r.err>=2)pista(1)};
+   if(P.o)d.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;if(j===P.a){b.classList.add('si');bien()}else{b.classList.add('no');b.disabled=true;mal(P.o[j])}});
+   else{const inp=d.querySelector('#evN'),go=()=>{const v=self.num(inp.value);if(v===null)return msg('Escribe un número.','#1e3a5f');if(Math.abs(v-P.n)<0.01)bien();else mal(inp.value)};d.querySelector('#evOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),100)}
+   d.querySelector('#evSal').onclick=()=>{clearInterval(tm);r.salto=true;r.t=Math.round((Date.now()-t0)/1000);sig()};
+   tm=setInterval(()=>{const s=(Date.now()-t0)/1000;if(s>=self.T2)pista(2);else if(s>=self.T1)pista(1)},1000)};
+  const sig=()=>{const C=self.CASOS[ci];if(pi<C.pasos.length-1)pi++;else if(ci<self.CASOS.length-1){ci++;pi=0}else return fin();paso()};
+  d.oncancel=e=>{e.preventDefault()};if(!d.open)d.showModal();intro()},
+ /* para el panel del dueño: análisis del comportamiento */
+ analisis(R){const P=R.casos.flatMap(c=>c.pasos),C={};for(const r of P){const c=C[r.cat]=C[r.cat]||{n:0,pts:0,t:0,pis:0,err:0};c.n++;c.pts+=this.puntos(r);c.t+=r.t;c.pis+=r.pis;c.err+=r.err}
+  const cats=Object.entries(C).map(([k,c])=>({k,nom:this.CAT[k]||k,pct:Math.round(c.pts/(c.n*10)*100),t:Math.round(c.t/c.n),pis:c.pis,err:c.err})).sort((a,b)=>b.pct-a.pct);
+  const prom=Math.round(P.reduce((a,r)=>a+r.t,0)/Math.max(1,P.length)),txt=[];
+  const fuertes=cats.filter(c=>c.pct>=85).map(c=>c.nom),debiles=cats.filter(c=>c.pct<65);
+  if(fuertes.length)txt.push('Domina: '+fuertes.join(', ')+'.');
+  if(debiles.length)txt.push('Necesita reforzar: '+debiles.map(c=>c.nom).join(', ')+'.');
+  txt.push(prom<=25?`Responde rápido (${prom} s por pregunta en promedio).`:prom<=60?`Ritmo normal (${prom} s por pregunta).`:`Se demora (${prom} s por pregunta en promedio): le cuesta resolver sola.`);
+  if(R.pistas>=6)txt.push(`Usó muchas pistas (${R.pistas}): depende de la ayuda.`);else if(R.pistas===0)txt.push('No necesitó pistas.');
+  const lento=cats.slice().sort((a,b)=>b.t-a.t)[0];if(lento&&lento.t>40)txt.push(`Donde más tardó: ${lento.nom} (${lento.t} s por pregunta).`);
+  if(R.errores>=5)txt.push(`Se equivocó varias veces (${R.errores}): conviene que practique con un caso real acompañada.`);
+  if(R.saltos)txt.push(`Saltó ${R.saltos} pregunta${R.saltos>1?'s':''}.`);if(R.abandono)txt.push('Dejó la evaluación sin terminar.');
+  const rep=[...new Set(debiles.map(c=>this.VID[c.k]).filter(Boolean))];
+  return {cats,prom,txt,rep}}
+};
 /*IND-FIN*/
 /*PDF-INICIO*/
 /* ---------- Reportes PDF (compartido): se arman en el mismo equipo, sin internet ni programas ---------- */
@@ -1279,7 +1356,7 @@ function render(){
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
  const rolesInd=()=>{const R=(ses&&ses.roles)||[ses&&ses.rol];return esDueno()?['admin','superadmin']:R.includes('superadmin')?['admin','superadmin']:['admin']};
-const vistas={ind:()=>CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
+const vistas={ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
@@ -1296,7 +1373,7 @@ const vistas={ind:()=>CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:vAdm,ini:vIn
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='ind'?()=>CQI.bind():bCie)();
+ if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 /* Lo escrito y no guardado sobrevive cuando la pantalla se vuelve a dibujar (al guardar otra fila o al actualizarse) */
@@ -2173,6 +2250,10 @@ function pdfAdm(){if(!admF)admF=hoyL();const X=cuentaAdmDia(admF);const d=CQP.nu
 /* rutas oficiales de un día: antes del corte, los cierres del celular; desde el corte, las rendiciones confirmadas */
 function rutasDia(f){if(f<D.corte)return (D.rutas||[]).filter(x=>x.fecha===f&&x.cierre);
  return (D.rendRec||[]).filter(x=>x.fecha===f).map(x=>({id:x.id,hora:String(x.cuando||'').slice(-5),ruta:x.ruta,repartidor:x.repartidor,vendidos:x.bal,total:x.total,vales:x.vales,fise:x.fise,gasto:x.gasto,paraCaja:x.paraCaja,contado:x.dinero!=null,diferencia:x.diferencia||0,cuenta:true,cuentaPor:x.por,rend:true}))}
+const puedeEval=()=>{const R=(D&&D.yo&&D.yo.roles)||(ses&&ses.roles)||[ses&&ses.rol];return !esDueno()&&!soloVer()&&!R.includes('dueno')&&!R.includes('subdueno')&&(R.includes('admin')||R.includes('superadmin'))};
+function evalCard(){if(!puedeEval())return '';return `<div class="card" style="border-left:5px solid #E8A33D;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3 style="margin:0">Evaluación práctica</h3><p class="mut" style="margin:4px 0 0">3 casos reales del trabajo (rendición, depósito y cierre de caja). Si te demoras, aparece una pista. El dueño verá tu resultado. Puedes darla aunque no hayas visto todos los videos.</p></div><button class="btn p" id="evIni" style="min-height:48px">Empezar evaluación</button></div>`}
+async function evalEnviar(R){return !!(await post({accion:'evaluacion',id:R.id,datos:R}))}
+async function evalPendientes(){try{const Q=JSON.parse(localStorage.getItem('cq_eval_pend')||'[]');if(!Q.length)return;const resto=[];for(const R of Q){if(!(await evalEnviar(R)))resto.push(R)}localStorage.setItem('cq_eval_pend',JSON.stringify(resto))}catch(e){}}
 /* ---------- Estadísticas de la oficina: todo el dinero que entra a la caja (ambas zonas) ---------- */
 let estP='7';
 function vEst(){const h=hoyL(),D0=D,CT=D.cajaTodo||null,N=estP==='hoy'?1:+estP,dias=[];for(let i=N-1;i>=0;i--)dias.push(new Date(Date.parse(h+'T12:00:00')-i*864e5).toISOString().slice(0,10));
@@ -2353,7 +2434,7 @@ async function cargar(){
  if(cargando||!ses)return;cargando=true;
  try{const r=await fetch(CQ_API+'?accion=panel&token='+encodeURIComponent(ses.token)+'&zona='+encodeURIComponent(ZA)+'&t='+Date.now(),{redirect:'follow'});const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('hoja')}
   if(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso'){cargando=false;return salir(j.error==='permiso'?'Tu cuenta no tiene permiso para este panel.':'Tu sesión terminó. Vuelve a entrar.')}
-  if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];j.pedidos=j.pedidos||[];j.gastos=j.gastos||[];j.deposito=j.deposito||[];D=j;setTimeout(()=>CQMsg.mostrar(j.misMensajes,ses.token),600);estado='';bajarDir(j.dirVer)}
+  if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];j.pedidos=j.pedidos||[];j.gastos=j.gastos||[];j.deposito=j.deposito||[];D=j;setTimeout(()=>CQMsg.mostrar(j.misMensajes,ses.token),600);if(!window._evp){window._evp=1;setTimeout(evalPendientes,4000)}estado='';bajarDir(j.dirVer)}
  catch(e){estado=navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
  cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF'))&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.rn-ed'))&&!depEnv&&!gasEnv)render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='cqm-st'+(estado?' e':'')}}
 }
