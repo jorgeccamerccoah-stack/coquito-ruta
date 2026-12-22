@@ -724,8 +724,6 @@ const CQM={abierto:false,
 .cq-tile svg{width:32px;height:32px;stroke:#fff;opacity:.92;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cq-tile b{font-size:16.5px;line-height:1.2;font-weight:700;letter-spacing:.1px;text-shadow:0 1px 1px #0002}
 .cq-tile .cqm-n{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#fff;color:var(--c);font-size:12.5px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#fff;color:#15803D}
-.cq-tile.cq-lk{text-decoration:none}.cq-tile .cq-ir{position:absolute;top:12px;right:14px;font-size:12px;font-weight:700;opacity:.8}
-@media (max-width:899px){.cqm-pie a.cqm-i{display:none}}
 .cq-tile[aria-current=page]{outline:3px solid color-mix(in srgb,var(--c) 45%,#fff);outline-offset:2px}
 .cqm-open .cqm-side .cq-tile{animation:cqTileIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
 @keyframes cqTileIn{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
@@ -744,8 +742,8 @@ const CQM={abierto:false,
   // cuadros de colores suaves para el celular: uno por módulo
   const PAL=['#1F4E8C','#0F766E','#B4532A','#475569','#4D6B1F','#7A2E3A','#0E7490','#4338CA','#8C6420','#334155','#1D6A5A','#8B3A1E','#5B4B8A','#2F5D7C'];
   const tl=(i,k)=>`<button class="cq-tile" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''} style="--c:${PAL[k%PAL.length]};--i:${k}">${this.svg(i.ic||i.k)}<b>${e(i.t)}</b>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
-  const IT=o.grupos.flatMap(g=>g.items),LK=(o.extras||[]).filter(x=>x.href);this.cuadros=`<div class="cq-tiles">${IT.map(tl).join('')}${LK.map((x,j)=>`<a class="cq-tile cq-lk" href="${e(x.href)}" style="--c:#1E293B;--i:${IT.length+j}">${this.svg(x.ic||'ir')}<b>${e(x.t)}</b><span class="cq-ir">Abrir ›</span></a>`).join('')}</div>`;
-  const ex=(o.extras||[]).map(x=>x.href?`<a class="cqm-i" href="${e(x.href)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></a>`:`<button class="cqm-i" id="${e(x.id)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></button>`).join('');
+  const IT=o.grupos.flatMap(g=>g.items);this.cuadros=`<div class="cq-tiles">${IT.map(tl).join('')}</div>`;
+  const hayLk=(o.extras||[]).some(x=>x.href),ex=(hayLk?'<div class="cqm-g cqm-gp">Ir a otro panel</div>':'')+(o.extras||[]).map(x=>x.href?`<a class="cqm-i" href="${e(x.href)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></a>`:`<button class="cqm-i" id="${e(x.id)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></button>`).join('');
   return `<div class="cqm-wrap${this.abierto?' cqm-open':''}" id="cqmW"><header class="cqm-hd" id="cqmH"><div class="cqm-top">
  <button class="cqm-hb cqm-mb" id="cqmM" aria-label="Abrir el menú" aria-expanded="${this.abierto}">${this.svg('menu')}</button>
  <div class="cqm-logo">C</div><div class="cqm-tt"><b>${e(o.titulo)}</b><span>${e(o.sub)}</span></div>
