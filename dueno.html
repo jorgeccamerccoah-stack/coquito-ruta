@@ -620,7 +620,7 @@ const CQSucio=()=>[...document.querySelectorAll('[data-sucio]')].some(i=>i.isCon
 /*MARCO-INICIO*/
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
 const CQM={abierto:false,
- ic:{ini:'<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ ic:{ind:'<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',ini:'<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   viv:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   msj:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',mem:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   dep:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -723,6 +723,154 @@ const CQM={abierto:false,
   if(!this._esc){this._esc=1;addEventListener('keydown',ev=>{if(ev.key==='Escape'&&this.abierto){const x=document.getElementById('cqmX');if(x)x.click()}});addEventListener('resize',()=>{const hh=document.getElementById('cqmH');if(hh)document.documentElement.style.setProperty('--cqh',hh.offsetHeight+'px')})}}
 };
 /*MARCO-FIN*/
+/*IND-INICIO*/
+/* ===== Inducción: videos guiados con animación y voz (voz del propio celular), preguntas y "Mis dudas" ===== */
+const CQI={
+ datos:null,cargando:null,base:'ind/',
+ ROL:{repartidor:'Repartidor',agente:'Agente FISE',admin:'Administradora',superadmin:'Superadministradora',dueno:'Dueño',tienda:'Tienda o distribuidor'},
+ /* preguntas al final de cada video: [pregunta, opciones, índice correcto] */
+ Q:{
+  rep1:[['¿Qué dinero pones en "Sencillo de la empresa"?',['El que te dio la empresa para dar vueltos','Lo que vendiste ayer','Tu propio dinero'],0],['¿Qué tocas para empezar a vender?',['Reporte','Salir a la ruta','Mensajes'],1]],
+  rep2:[['Si el cliente paga con vales FISE, ¿qué haces?',['Los sumas en "Vales FISE" y se descuentan solos','Los anotas en un papel','No los aceptas'],0],['Si la venta quedó fiada, ¿hasta cuándo se cobra?',['Hasta fin de mes','El mismo día','Cuando el cliente quiera'],1]],
+  rep3:[['¿Puede un cliente quedar debiendo al terminar el día?',['Sí, si es de confianza','No, se cobra el mismo día','Solo las tiendas'],1],['¿Dónde buscas a un cliente por su DNI?',['En Clientes','En Reporte','En Carga y ruta'],0]],
+  rep4:[['¿Tienes que contar el dinero para hacer el Reporte?',['Sí, billete por billete','No, la app lo calcula con lo que registraste','Solo los vales'],1],['¿Dónde anotas el combustible que pagaste?',['En Gastos de ruta','En Vender','No se anota'],0]],
+  age1:[['¿Qué haces al llegar a tu punto?',['Empezar jornada y anotar lo que recibes','Cerrar la jornada','Nada hasta la tarde'],0],['¿Dónde ves si la oficina recibió tu cuenta?',['En Durante','En Cuentas','En Antes'],1]],
+  adm1:[['¿De dónde sale el precio de planta del depósito?',['De Rutas y precios','Lo inventa la administradora','Del repartidor'],0],['¿Dónde ves el resumen limpio del día del depósito?',['En Gasto','En Reporte','En Mensajes'],1]],
+  adm2:[['¿Qué escribes al final de la rendición?',['El dinero que te entrega','Su contraseña','La placa'],0],['¿Qué pasa al recibir la cuenta?',['Se borra la ruta','Se suma a la caja del día','No pasa nada'],1]],
+  adm3:[['¿"Poner en todas las rutas" cambia el precio del depósito?',['Sí','No, el depósito se cambia en su recuadro'],1],['Después de poner precios, ¿qué tocas?',['Guardar todos los cambios','Salir','Nada, se guarda solo'],0]],
+  adm4:[['¿Qué ves en Rutas en vivo?',['Dónde va cada repartidor y cuánto vendió','Los precios','Los usuarios'],0]],
+  sup1:[['¿Qué escribes en la cuenta de cada administradora?',['Lo que te entregó','Su DNI','El precio del gas'],0]],
+  due1:[['¿Qué te muestra el Resumen general?',['Lo vendido y el efectivo que debe haber en caja','Solo los precios','Los mensajes'],0]],
+  due2:[['¿Qué eliges al aprobar a alguien?',['Su rol y su zona','Su color favorito','Su ruta del día'],0]],
+  due3:[['Si un repartidor olvidó cerrar su ruta, ¿qué haces?',['Tocar "Cerrar" en Historial de rutas','Borrar la ruta','Nada'],0],['Al cerrarla, ¿sus ventas siguen contando?',['Sí','No'],0]],
+  tie1:[['¿Dónde ves si ya atendieron tu pedido?',['En Mis pedidos','En Mensajes','En Estadísticas'],0]]
+ },
+ /* Mis dudas: [pregunta, respuesta, lección] */
+ F:{
+  repartidor:[['Me olvidé de cerrar mi ruta ayer','Avisa al dueño: él puede cerrarla desde su panel y tu celular vuelve solo a la pantalla de salida. Lo que vendiste no se pierde.','rep4'],
+   ['¿Qué hago si no tengo señal?','Sigue registrando normal. Todo se guarda en tu celular y se envía solo cuando vuelva la señal. Arriba dice "Todo enviado" cuando ya llegó.','rep2'],
+   ['El cliente pagó con vales y Yape','En la venta suma los vales FISE y elige "Yape / Plin" para el resto. El efectivo a cobrar se calcula solo.','rep2'],
+   ['¿Cómo anoto un gasto?','Menú, Gastos de ruta, Agregar gasto: eliges en qué fue y el monto. Se descuenta solo en tu Reporte.','rep4'],
+   ['¿Cuánto dinero debo entregar?','Entra a Reporte: arriba, en el recuadro azul, sale el efectivo que debes entregar.','rep4'],
+   ['Me salió "entra otra vez con tu DNI"','Tu sesión se cerró. Toca el aviso de arriba o la pantalla que aparece y entra con tu DNI y contraseña. Lo vendido no se pierde.','rep1']],
+  agente:[['¿Cómo empiezo mi jornada?','En Antes toca "Empezar jornada" y anota los balones que recibes.','age1'],['¿Cuándo cuento?','Al final, en Cierre: cuentas lo que te queda y la app saca lo vendido.','age1']],
+  admin:[['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
+   ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta y le preguntas en orden lo que vendió. La cuenta sale sola.','adm2'],
+   ['¿Puedo rendir rutas de Chumbivilcas?','Sí. Al elegir la ruta, toca la zona Chumbivilcas y su distrito. Es una sola caja.','adm2'],
+   ['¿Cómo cambio el precio de todas las rutas?','Rutas y precios: escribe el precio en "Un precio para todas", toca "Poner en todas las rutas" y luego "Guardar todos los cambios".','adm3'],
+   ['¿Dónde cambio el precio del depósito?','En Rutas y precios, recuadro "Depósito · precio de planta".','adm3']],
+  superadmin:[['¿Cómo saco la cuenta de una administradora?','Cuenta de administradoras: abre su nombre, revisa lo que registró y escribe lo que te entregó.','sup1']],
+  dueno:[['¿Cuánto efectivo debe haber en caja?','Resumen general: el número grande "Efectivo que debe haber en caja", ya restados los gastos.','due1'],
+   ['¿Cómo apruebo a un trabajador nuevo?','Solicitudes: eliges su rol y zona y tocas Aprobar.','due2'],
+   ['Un repartidor no cerró su ruta','Historial de rutas: toca "Cerrar" en su ruta y escribe el motivo.','due3'],
+   ['¿Quién anuló una venta?','Anulaciones y motivos: ahí sale quién, cuándo y por qué.','due3']],
+  tienda:[['¿Cómo pido gas?','Pedir gas: eliges tu distrito, cuántos balones y tocas Enviar pedido.','tie1'],['¿Cómo sé si ya vienen?','En Mis pedidos ves si está pendiente o atendido.','tie1']]
+ },
+ async cargar(){if(this.datos)return this.datos;if(!this.cargando)this.cargando=fetch(this.base+'pasos.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>this.datos=j).catch(()=>{this.cargando=null;return null});return this.cargando},
+ hecho(id){try{return !!localStorage.getItem('cq_ind_'+id)}catch(e){return false}},
+ marcar(id){try{localStorage.setItem('cq_ind_'+id,'1')}catch(e){}},
+ lecc(roles){return (this.datos||[]).filter(l=>roles.includes(l.rol))},
+ pendientes(roles){return this.datos?this.lecc(roles).filter(l=>!this.hecho(l.id)).length:0},
+ e(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+ css(){if(document.getElementById('cqiCss'))return;const st=document.createElement('style');st.id='cqiCss';st.textContent=`
+.cqi-hd{display:flex;gap:14px;align-items:center}.cqi-hd .pr{flex:1}.cqi-bar{height:10px;border-radius:99px;background:var(--soft,#e9eef5);overflow:hidden;margin-top:8px}.cqi-bar i{display:block;height:100%;background:linear-gradient(90deg,#1F4E8C,#0F766E);border-radius:99px}
+.cqi-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cqi-it{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;box-shadow:0 0 0 1px var(--line,#e2e8f0)}
+.cqi-it .th{position:relative;flex:none;width:74px;height:110px;border-radius:12px;overflow:hidden;background:#0E2A4D}.cqi-it .th img{width:100%;height:100%;object-fit:cover;object-position:top;opacity:.85}
+.cqi-it .th:after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:#fffe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='%231F4E8C'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 4px 12px #0005}
+.cqi-it b{display:block;font-size:16px;line-height:1.25}.cqi-it span{display:block;font-size:13px;color:var(--mut,#64748b);margin-top:3px}.cqi-ok{color:#15803D!important;font-weight:700}
+.cqi-faq details{border-bottom:1px solid var(--line,#e2e8f0);padding:10px 0}.cqi-faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}.cqi-faq summary:after{content:"+";font-size:20px;line-height:1;color:var(--mut,#64748b)}.cqi-faq details[open] summary:after{content:"−"}
+.cqi-faq p{margin:8px 0}.cqi-faq button{border:0;background:none;color:#1F4E8C;font:inherit;font-weight:700;padding:4px 0;cursor:pointer}
+dialog.cqi{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#081627!important;color:#fff!important;overflow:hidden!important;box-shadow:none!important;opacity:1!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+dialog.cqi *{text-transform:none;letter-spacing:normal}
+dialog.cqi::backdrop{background:#000c}
+.cqi-w{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+.cqi-top{display:flex;align-items:center;gap:10px}.cqi-top b{flex:1;font-size:16px;line-height:1.2;color:#fff}.cqi-top small{display:block;color:#9fb4cf;font-weight:600;font-size:12.5px}
+.cqi-x{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff1a;color:#fff;font-size:22px;cursor:pointer}
+.cqi-seg{display:flex;gap:4px;margin:10px 0}.cqi-seg i{flex:1;height:4px;border-radius:9px;background:#ffffff33;overflow:hidden}.cqi-seg i b{display:block;height:100%;width:0;background:#E8A33D}.cqi-seg i.v b{width:100%}
+.cqi-st{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.cqi-ph{position:relative;height:100%;aspect-ratio:390/844;max-width:100%;border-radius:26px;overflow:hidden;box-shadow:0 0 0 6px #1b2f4a,0 20px 50px #0009;background:#fff}
+.cqi-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:var(--ox,50%) var(--oy,50%);animation:cqiIn .6s ease both,cqiZ 9s ease-out .6s both}
+@keyframes cqiIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}@keyframes cqiZ{to{transform:scale(1.06)}}
+.cqi-rg{position:absolute;border:3px solid #E8A33D;border-radius:14px;box-shadow:0 0 0 2000px #0006;animation:cqiRg .5s ease .5s both;pointer-events:none}
+@keyframes cqiRg{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
+.cqi-dd{position:absolute;width:46px;height:46px;margin:-6px 0 0 -14px;pointer-events:none;animation:cqiDd 1.1s cubic-bezier(.3,.7,.2,1) .7s both;filter:drop-shadow(0 4px 6px #0008)}
+@keyframes cqiDd{from{left:50%;top:105%;opacity:0}30%{opacity:1}to{left:var(--fx);top:var(--fy);opacity:1}}
+.cqi-tp{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#E8A33Daa;pointer-events:none;animation:cqiTp 1.4s ease-out 1.8s infinite;opacity:0}
+@keyframes cqiTp{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(3.2)}}
+.cqi-cap{margin-top:12px;min-height:84px;padding:14px 16px;border-radius:18px;background:#10243f;font-size:17px;line-height:1.45;box-shadow:inset 4px 0 0 #E8A33D}
+.cqi-cap span{opacity:.35;transition:opacity .15s}.cqi-cap span.y{opacity:1}
+.cqi-ct{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
+.cqi-ct button{width:50px;height:50px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;cursor:pointer;display:grid;place-items:center;font:700 14px system-ui}.cqi-ct button svg{width:24px;height:24px;fill:currentColor}
+.cqi-ct .pp{width:64px;height:64px;background:#E8A33D;color:#10243f}.cqi-ct [aria-pressed=false]{opacity:.45}
+.cqi-q{flex:1;overflow:auto;padding:10px 4px}.cqi-q h3{font-size:21px!important;margin:8px 0 6px!important;color:#fff!important;text-transform:none!important;letter-spacing:0!important;line-height:1.3}.cqi-q p{color:#c9d7ea;margin:0 0 14px}
+.cqi-q .op{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;border-radius:14px;border:2px solid #ffffff26;background:#10243f;color:#fff;font:inherit;font-size:16px;cursor:pointer}
+.cqi-q .op.si{border-color:#22C55E;background:#14532d}.cqi-q .op.no{border-color:#EF4444;background:#5b1a1a}
+.cqi-q .bt{display:block;width:100%;margin-top:14px;padding:15px;border-radius:14px;border:0;background:#E8A33D;color:#10243f;font:700 17px system-ui;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cqi-ph img,.cqi-rg,.cqi-dd,.cqi-tp{animation:none!important;opacity:1}.cqi-dd{left:var(--fx);top:var(--fy)}}`;document.head.appendChild(st)},
+ /* módulo: lista de videos del rol + Mis dudas */
+ html(roles,todos){this.css();if(!this.datos){this.cargar().then(()=>{const m=document.getElementById('cqiMod');if(m)m.outerHTML=this.html(roles,todos);this.bind()});return '<div id="cqiMod" class="card empty">Cargando la inducción…</div>'}
+  const L=this.lecc(roles),n=L.filter(l=>this.hecho(l.id)).length,F=roles.flatMap(r=>this.F[r]||[]);
+  const it=l=>`<button class="cqi-it" data-cqi="${l.id}"><span class="th"><img src="${this.base+l.pasos[0].img}" alt="" loading="lazy"></span><span style="margin:0;color:inherit"><b>${this.e(l.t)}</b><span>${l.pasos.length} pasos · ${Math.max(1,Math.round(l.pasos.length*9/60))} min aprox.</span><span class="${this.hecho(l.id)?'cqi-ok':''}">${this.hecho(l.id)?'✓ Visto':'Ver video'}</span></span></button>`;
+  const otros=todos?[...new Set((this.datos||[]).map(l=>l.rol))].filter(r=>!roles.includes(r)):[];
+  return `<div id="cqiMod"><div class="card"><div class="cqi-hd"><div class="pr"><h3 style="margin:0">Tu inducción · ${this.e(roles.map(r=>this.ROL[r]||r).join(' y '))}</h3><p class="mut" style="margin:4px 0 0">Videos cortos con voz: mira cómo se hace cada tarea en la app. Puedes pausar y repetir.</p><div class="cqi-bar"><i style="width:${L.length?Math.round(n/L.length*100):0}%"></i></div><small class="mut">${n} de ${L.length} vistos</small></div></div></div>
+  <div class="cqi-ls">${L.map(it).join('')}</div>
+  ${F.length?`<div class="card cqi-faq" style="margin-top:14px"><h3 style="margin-top:0">Mis dudas</h3><input class="inp" id="cqiQ" placeholder="Escribe tu duda, por ejemplo: gasto, vales, cerrar" autocomplete="off" style="margin-bottom:6px">${F.map(([q,a,l])=>`<details data-cqf="${this.e((q+' '+a).toLowerCase())}"><summary>${this.e(q)}</summary><p>${this.e(a)}</p>${l?`<button data-cqi="${l}">▶ Ver el video</button>`:''}</details>`).join('')}<p class="mut" id="cqiNo" hidden>No encontré esa duda. Pregunta a la oficina.</p></div>`:''}
+  ${otros.length?`<details class="card" style="margin-top:14px"><summary style="font-weight:700;cursor:pointer">Inducción de otros roles</summary><p class="mut">Para capacitar a tu personal.</p>${otros.map(r=>`<h4 style="margin:12px 0 8px">${this.e(this.ROL[r]||r)}</h4><div class="cqi-ls">${this.lecc([r]).map(it).join('')}</div>`).join('')}</details>`:''}</div>`},
+ bind(){document.querySelectorAll('[data-cqi]').forEach(b=>b.onclick=()=>this.ver(b.dataset.cqi));
+  const q=document.getElementById('cqiQ');if(q)q.oninput=()=>{const t=q.value.trim().toLowerCase();let n=0;document.querySelectorAll('[data-cqf]').forEach(d=>{const v=!t||t.split(/\s+/).every(w=>d.dataset.cqf.includes(w));d.hidden=!v;if(v)n++;if(t&&v)d.open=true});const no=document.getElementById('cqiNo');if(no)no.hidden=n>0}},
+ /* ---- voz del celular ---- */
+ voz:null,vozOn:true,vel:1,
+ elegirVoz(){try{const V=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));this.voz=V.find(v=>/es[-_](PE|419|MX|US|CO)/i.test(v.lang))||V.find(v=>/google|natural|neural/i.test(v.name))||V[0]||null}catch(e){this.voz=null}},
+ hablar(txt,palabra,fin){try{speechSynthesis.cancel()}catch(e){}
+  if(!this.vozOn||!('speechSynthesis' in window)){const t=setTimeout(fin,Math.max(3500,txt.length*62)/this.vel);return ()=>clearTimeout(t)}
+  if(!this.voz)this.elegirVoz();const u=new SpeechSynthesisUtterance(txt);u.lang=(this.voz&&this.voz.lang)||'es-PE';if(this.voz)u.voice=this.voz;u.rate=0.98*this.vel;
+  let ok=false;const t0=Date.now(),min=txt.length*45/this.vel;const done=()=>{if(ok)return;ok=true;clearTimeout(t2);const falta=min-(Date.now()-t0);if(falta>0)setTimeout(fin,falta);else fin()};u.onend=done;u.onerror=done;u.onboundary=e=>{if(e.name!=='sentence')palabra(e.charIndex)};
+  const t2=setTimeout(done,Math.max(6000,txt.length*120)/this.vel);speechSynthesis.speak(u);return ()=>{ok=true;clearTimeout(t2);try{speechSynthesis.cancel()}catch(e){}}},
+ /* ---- reproductor ---- */
+ async ver(id){await this.cargar();const L=(this.datos||[]).find(l=>l.id===id);if(!L)return;this.css();
+  let d=document.getElementById('cqiD');if(!d){d=document.createElement('dialog');d.id='cqiD';d.className='cqi';document.body.appendChild(d)}
+  try{if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>this.elegirVoz()}}catch(e){}
+  const S={i:0,play:true,stop:null,t:null};this.S=S;
+  const ic={pl:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',pa:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',pr:'<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',nx:'<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg>',re:'<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',vo:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none"/></svg>'};
+  const cerrar=()=>{if(S.stop)S.stop();clearTimeout(S.t);try{speechSynthesis.cancel()}catch(e){}d.close();this.refrescar()};
+  const pinta=()=>{const p=L.pasos[S.i],n=L.pasos.length;if(S.stop)S.stop();clearTimeout(S.t);
+   const fx=p.x!=null?p.x+p.w/2:50,fy=p.y!=null?p.y+p.h/2:50;
+   d.innerHTML=`<div class="cqi-w"><div class="cqi-top"><b>${this.e(L.t)}<small>${this.e(this.ROL[L.rol]||'')} · paso ${S.i+1} de ${n}</small></b><button class="cqi-x" id="cqiX" aria-label="Cerrar el video">✕</button></div>
+   <div class="cqi-seg">${L.pasos.map((_,k)=>`<i class="${k<S.i?'v':''}"><b ${k===S.i?'id="cqiB"':''}></b></i>`).join('')}</div>
+   <div class="cqi-st"><div class="cqi-ph" style="--ox:${fx}%;--oy:${fy}%"><img src="${this.base+p.img}" alt="Pantalla del paso ${S.i+1}">
+   ${p.x!=null?`<div class="cqi-rg" style="left:calc(${p.x}% - 6px);top:calc(${p.y}% - 6px);width:calc(${p.w}% + 12px);height:calc(${p.h}% + 12px)"></div><div class="cqi-tp" style="left:${fx}%;top:${fy}%"></div><svg class="cqi-dd" style="--fx:${fx}%;--fy:${fy}%" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.3l-1 5.4A2 2 0 0 1 15.8 20H10a2 2 0 0 1-1.6-.8L5 14.6a1.5 1.5 0 0 1 2.3-1.9z" fill="#fff" stroke="#10243f" stroke-width="1.2"/></svg>`:''}</div></div>
+   <div class="cqi-cap" id="cqiC" aria-live="polite">${p.txt.split(/(\s+)/).map(w=>w.trim()?`<span>${this.e(w)}</span>`:w).join('')}</div>
+   <div class="cqi-ct"><button id="cqiV" aria-label="Voz" aria-pressed="${this.vozOn}">${ic.vo}</button><button id="cqiP" aria-label="Paso anterior">${ic.pr}</button><button class="pp" id="cqiPP" aria-label="${S.play?'Pausar':'Reproducir'}">${S.play?ic.pa:ic.pl}</button><button id="cqiN" aria-label="Paso siguiente">${ic.nx}</button><button id="cqiR" aria-label="Repetir este paso">${ic.re}</button><button id="cqiS" aria-label="Velocidad">${this.vel}×</button></div></div>`;
+   const sp=[...d.querySelectorAll('#cqiC span')],ofs=[];let k=0;for(const w of p.txt.split(/(\s+)/)){if(w.trim())ofs.push(k);k+=w.length}
+   const marca=ci=>{sp.forEach((s,j)=>s.classList.toggle('y',ofs[j]<=ci))};
+   const bar=d.querySelector('#cqiB');
+   d.querySelector('#cqiX').onclick=cerrar;d.querySelector('#cqiP').onclick=()=>{if(S.i>0){S.i--;pinta()}};d.querySelector('#cqiN').onclick=sig;d.querySelector('#cqiR').onclick=pinta;
+   d.querySelector('#cqiPP').onclick=()=>{S.play=!S.play;if(!S.play){if(S.stop)S.stop();clearTimeout(S.t);try{speechSynthesis.cancel()}catch(e){}d.querySelector('#cqiPP').innerHTML=ic.pl;sp.forEach(s=>s.classList.add('y'))}else pinta()};
+   d.querySelector('#cqiV').onclick=()=>{this.vozOn=!this.vozOn;pinta()};d.querySelector('#cqiS').onclick=()=>{this.vel=this.vel>=1.25?0.85:this.vel>=1?1.25:1;pinta()};
+   if(!S.play){sp.forEach(s=>s.classList.add('y'));return}
+   const t0=Date.now(),est=Math.max(3500,p.txt.length*70)/this.vel;let anim=true;(function a(){if(!anim||!bar)return;bar.style.width=Math.min(100,(Date.now()-t0)/est*100)+'%';requestAnimationFrame(a)})();
+   if(!this.vozOn){let j=0;const iv=setInterval(()=>{if(j<sp.length)sp[j++].classList.add('y');else clearInterval(iv)},est/Math.max(1,sp.length));const st=this.hablar(p.txt,()=>{},()=>{anim=false;clearInterval(iv);if(bar)bar.style.width='100%';S.t=setTimeout(sig,900)});S.stop=()=>{anim=false;clearInterval(iv);st()};return}
+   S.stopV=null;S.t=setTimeout(()=>{S.stopV=this.hablar(p.txt,marca,()=>{anim=false;sp.forEach(s=>s.classList.add('y'));if(bar)bar.style.width='100%';S.t=setTimeout(sig,1100)})},500);S.stop=()=>{anim=false;clearTimeout(S.t);if(S.stopV)S.stopV();try{speechSynthesis.cancel()}catch(e){}}};
+  const sig=()=>{if(S.i<L.pasos.length-1){S.i++;pinta()}else preguntas()};
+  const preguntas=()=>{if(S.stop)S.stop();clearTimeout(S.t);const Q=this.Q[L.id]||[];let q=0,bien=0;
+   const fin=()=>{this.marcar(L.id);d.innerHTML=`<div class="cqi-w"><div class="cqi-top"><b>${this.e(L.t)}</b><button class="cqi-x" id="cqiX" aria-label="Cerrar">✕</button></div><div class="cqi-q" style="text-align:center"><div style="font-size:64px;margin-top:30px">✓</div><h3>¡Video completado!</h3><p>${Q.length?`Acertaste ${bien} de ${Q.length}.`:''} Puedes volver a verlo cuando quieras.</p><button class="bt" id="cqiOt">Ver otra vez</button><button class="bt" id="cqiFin" style="background:#ffffff1f;color:#fff">Terminar</button></div></div>`;
+    d.querySelector('#cqiX').onclick=cerrar;d.querySelector('#cqiFin').onclick=cerrar;d.querySelector('#cqiOt').onclick=()=>{S.i=0;S.play=true;pinta()};this.hablar('¡Muy bien! Terminaste este video.',()=>{},()=>{})};
+   const una=()=>{if(q>=Q.length)return fin();const [p,o,ok]=Q[q];
+    d.innerHTML=`<div class="cqi-w"><div class="cqi-top"><b>¿Qué aprendiste?<small>Pregunta ${q+1} de ${Q.length}</small></b><button class="cqi-x" id="cqiX" aria-label="Cerrar">✕</button></div><div class="cqi-q"><h3>${this.e(p)}</h3><p>Toca la respuesta correcta.</p>${o.map((t,j)=>`<button class="op" data-o="${j}">${this.e(t)}</button>`).join('')}<div id="cqiFb"></div></div></div>`;
+    d.querySelector('#cqiX').onclick=cerrar;this.hablar(p,()=>{},()=>{});
+    d.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;d.querySelectorAll('.op').forEach(x=>x.disabled=true);d.querySelector(`.op[data-o="${ok}"]`).classList.add('si');
+     if(j===ok){bien++;this.hablar('¡Correcto!',()=>{},()=>{})}else{b.classList.add('no');this.hablar('La respuesta correcta es: '+o[ok],()=>{},()=>{})}
+     d.querySelector('#cqiFb').innerHTML=`<button class="bt" id="cqiSg">${q<Q.length-1?'Siguiente pregunta':'Terminar'}</button>`;d.querySelector('#cqiSg').onclick=()=>{q++;una()}})};
+   una()};
+  d.onclose=()=>{if(S.stop)S.stop();clearTimeout(S.t);try{speechSynthesis.cancel()}catch(e){}};
+  d.oncancel=e=>{e.preventDefault();cerrar()};
+  if(!d.open)d.showModal();pinta()},
+ refrescar(){const m=document.getElementById('cqiMod');if(m&&this._r)m.outerHTML=this.html(...this._r),this.bind()},
+ modulo(roles,todos){this._r=[roles,todos];return this.html(roles,todos)}
+};
+CQI.cargar();
+/*IND-FIN*/
 /*PDF-INICIO*/
 /* ---------- Reportes PDF (compartido): se arman en el mismo equipo, sin internet ni programas ---------- */
 const CQP={
@@ -1090,24 +1238,25 @@ async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',zona:ZV,t
 function render(){const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'dueno',titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño'],['subdueno','Sub dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
  const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
- if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
+ if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
  r.innerHTML=CQM.html({titulo:soloRes()?'Resumen general':'Panel del dueño',sub:ses.nombre+' · '+(estado||(D?'Al día':'Cargando…')),tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'gra',t:'Estadísticas',ic:'res'},{k:'rut',t:'Historial de rutas'}]}]:
    [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'gra',t:'Estadísticas',ic:'res'},{k:'rut',t:'Historial de rutas'}]},
    {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'msj',t:'Mensajes'}]},
    {t:'Seguridad',items:[{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'anu',t:'Anulaciones y motivos',ic:'deu'},{k:'acc',t:'Accesos'}]},
-   {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]}],
+   {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]},
+   {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['dueno'])}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[...(!soloVer()||tieneR('admin','superadmin')?[{href:'admin.html',t:'Oficina y depósito',ic:'dep'}]:[]),...(!soloVer()||tieneR('repartidor','agente')?[{href:'index.html',t:'App del repartidor',ic:'rut'}]:[]),{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra}[tab]())});
+  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
  CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem()});
  document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;window.CQZ=ZV;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='viv')CQV.cargar();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  r.classList.toggle('ro',soloVer()&&!soloRes());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar();if(tab==='viv')CQV.cargar()};$('#sl').onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra})[tab]()}
+ if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,ind:()=>CQI.bind()})[tab]()}
 
 
 /* ---------- Gráficos: ventas, balones, pagos, rutas, repartidores y clientes por día, semana, mes o año ---------- */

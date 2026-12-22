@@ -1,0 +1,556 @@
+[
+{
+"id": "rep1",
+"rol": "repartidor",
+"t": "Salir a tu ruta",
+"pasos": [
+{
+"img": "rep1-1.webp",
+"txt": "Para empezar el día, elige tu ruta. Toca la ruta de hoy, o abre \"Elegir otra ruta\" para buscar otra.",
+"x": 7.44,
+"y": 18.46,
+"w": 85.13,
+"h": 6.16
+},
+{
+"img": "rep1-2.webp",
+"txt": "Escribe cuántos balones de diez kilos llevas en el carro.",
+"x": 7.44,
+"y": 47.09,
+"w": 41.03,
+"h": 5.92
+},
+{
+"img": "rep1-3.webp",
+"txt": "Pon el sencillo que te dio la empresa para dar vueltos. Ese dinero se devuelve al rendir.",
+"x": 51.54,
+"y": 47.07,
+"w": 41.03,
+"h": 5.92
+},
+{
+"img": "rep1-4.webp",
+"txt": "Revisa y toca \"Salir a la ruta\".",
+"x": 3.59,
+"y": 70.66,
+"w": 92.82,
+"h": 6.87
+},
+{
+"img": "rep1-5.webp",
+"txt": "Se abre tu menú. Cada cuadro es una tarea. Toca \"Vender\" cada vez que entregues gas.",
+"x": 3.59,
+"y": 8.77,
+"w": 44.87,
+"h": 13.27
+}
+]
+},
+{
+"id": "rep2",
+"rol": "repartidor",
+"t": "Registrar una venta",
+"pasos": [
+{
+"img": "rep2-1.webp",
+"txt": "Primero elige a quién le vendes: tienda, cliente final o distribuidor. Cada uno tiene su precio.",
+"x": 7.44,
+"y": 18.94,
+"w": 27.01,
+"h": 6.16
+},
+{
+"img": "rep2-2.webp",
+"txt": "Si el cliente tiene DNI registrado, escríbelo: su nombre y su precio salen solos.",
+"x": 7.44,
+"y": 26.28,
+"w": 85.13,
+"h": 5.92
+},
+{
+"img": "rep2-3.webp",
+"txt": "Con los botones más y menos pones cuántos balones le dejas.",
+"x": 78.21,
+"y": 46.63,
+"w": 14.36,
+"h": 6.64
+},
+{
+"img": "rep2-4.webp",
+"txt": "Si paga con vales FISE, súmalos aquí. Su valor se descuenta solo del total.",
+"x": 36.67,
+"y": 47.42,
+"w": 11.79,
+"h": 5.45
+},
+{
+"img": "rep2-5.webp",
+"txt": "Elige cómo paga el resto: efectivo, Yape o fiado de hoy. Lo fiado se cobra el mismo día.",
+"x": 36.49,
+"y": 60.79,
+"w": 27.01,
+"h": 6.16
+},
+{
+"img": "rep2-6.webp",
+"txt": "Abajo ves el total y lo que debes cobrar en efectivo. Revisa y toca \"Guardar venta\".",
+"x": 7.95,
+"y": 90.88,
+"w": 85.64,
+"h": 6.64
+}
+]
+},
+{
+"id": "rep3",
+"rol": "repartidor",
+"t": "Créditos y clientes",
+"pasos": [
+{
+"img": "rep3-1.webp",
+"txt": "En \"Créditos\" ves quién quedó debiendo y lo que la empresa le debe a cada cliente.",
+"x": 51.54,
+"y": 8.77,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "rep3-2.webp",
+"txt": "Aquí cobras lo pendiente y entregas lo que el cliente dejó pagado. Recuerda: el cliente nunca puede quedar debiendo al terminar el día.",
+"x": 3.59,
+"y": 9.83,
+"w": 41.03,
+"h": 5.45
+},
+{
+"img": "rep3-3.webp",
+"txt": "En \"Clientes\" buscas a cualquier cliente por nombre, DNI o distrito.",
+"x": 3.59,
+"y": 23.46,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "rep3-4.webp",
+"txt": "Escribe para buscar. Con \"Vender\" empiezas la venta con sus datos, y con \"Llamar\" lo llamas.",
+"x": 3.59,
+"y": 14.22,
+"w": 92.82,
+"h": 5.92
+}
+]
+},
+{
+"id": "rep4",
+"rol": "repartidor",
+"t": "Gastos y Reporte del día",
+"pasos": [
+{
+"img": "rep4-1.webp",
+"txt": "En \"Gastos de ruta\" anotas lo que pagas con el dinero de las ventas.",
+"x": 3.59,
+"y": 38.15,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "rep4-2.webp",
+"txt": "Toca \"Agregar gasto\" cada vez que pagues algo: combustible, almuerzo o peaje.",
+"x": 46.67,
+"y": 9.6,
+"w": 49.74,
+"h": 5.92
+},
+{
+"img": "rep4-3.webp",
+"txt": "Elige en qué fue el gasto, escribe el monto y guárdalo. Se descuenta solo de tu reporte.",
+"x": 4.36,
+"y": 56.55,
+"w": 91.28,
+"h": 13.27
+},
+{
+"img": "rep4-4.webp",
+"txt": "Al terminar el día, entra a \"Reporte\".",
+"x": 3.59,
+"y": 52.84,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "rep4-5.webp",
+"txt": "No tienes que contar nada: aquí sale el efectivo que debes entregar, calculado con lo que registraste.",
+"x": 3.59,
+"y": 19.63,
+"w": 92.82,
+"h": 15.24
+},
+{
+"img": "rep4-6.webp",
+"txt": "Revisa y toca \"Enviar reporte y cerrar ruta\". Luego ve a la oficina a rendir tu cuenta.",
+"x": 3.59,
+"y": 62.77,
+"w": 92.82,
+"h": 6.87
+}
+]
+},
+{
+"id": "age1",
+"rol": "agente",
+"t": "Tu jornada de Agente FISE",
+"pasos": [
+{
+"img": "age1-1.webp",
+"txt": "Al llegar a tu punto, toca \"Empezar jornada\" y anota los balones que recibes.",
+"x": 7.44,
+"y": 32.81,
+"w": 85.13,
+"h": 6.64
+},
+{
+"img": "age1-2.webp",
+"txt": "En \"Durante\" anotas lo que va pasando: más balones, vales y Yape.",
+"x": 51.54,
+"y": 8.77,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "age1-3.webp",
+"txt": "En \"Cierre\" cuentas lo que te queda y la app saca cuánto vendiste.",
+"x": 3.59,
+"y": 23.46,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "age1-4.webp",
+"txt": "En \"Cuentas\" ves tus jornadas enviadas y si la oficina ya las recibió.",
+"x": 51.54,
+"y": 23.46,
+"w": 44.87,
+"h": 13.27
+}
+]
+},
+{
+"id": "adm1",
+"rol": "admin",
+"t": "Vender en el depósito",
+"pasos": [
+{
+"img": "adm1-1.webp",
+"txt": "Este es tu menú. Toca \"Depósito\" para registrar lo que se vende en el local.",
+"x": 51.41,
+"y": 9.6,
+"w": 44.74,
+"h": 13.27
+},
+{
+"img": "adm1-2.webp",
+"txt": "Elige el tipo de cliente. El precio de planta sale solo según lo que pusiste en Rutas y precios.",
+"x": 33.17,
+"y": 44.34,
+"w": 24.11,
+"h": 5.21
+},
+{
+"img": "adm1-3.webp",
+"txt": "Si es tienda o distribuidor, escribe su DNI: sale su nombre y su precio.",
+"x": 6.41,
+"y": 47.28,
+"w": 87.18,
+"h": 5.45
+},
+{
+"img": "adm1-4.webp",
+"txt": "Pon la cantidad. El precio puedes cambiarlo solo si esa venta es distinta.",
+"x": 6.41,
+"y": 47.25,
+"w": 42.05,
+"h": 5.45
+},
+{
+"img": "adm1-5.webp",
+"txt": "Anota los vales FISE y el Yape. El efectivo se calcula solo.",
+"x": 36.32,
+"y": 47.23,
+"w": 27.35,
+"h": 5.45
+},
+{
+"img": "adm1-6.webp",
+"txt": "Toca \"Guardar venta\". Todo lo cobrado se suma a la caja del día.",
+"x": 6.41,
+"y": 46.9,
+"w": 87.18,
+"h": 6.16
+},
+{
+"img": "adm1-7.webp",
+"txt": "En \"Reporte\" ves el resumen limpio del día y bajas el PDF.",
+"x": 66.91,
+"y": 24.27,
+"w": 25.4,
+"h": 6.16
+}
+]
+},
+{
+"id": "adm2",
+"rol": "admin",
+"t": "Rendir la cuenta de una ruta",
+"pasos": [
+{
+"img": "adm2-1.webp",
+"txt": "Cuando llega el repartidor, toca \"Nueva rendición\".",
+"x": 6.41,
+"y": 47.4,
+"w": 45.16,
+"h": 5.21
+},
+{
+"img": "adm2-2.webp",
+"txt": "Escribe su DNI o nombre y elige la ruta: un distrito, ruta larga o la que reportó desde su celular.",
+"x": 6.41,
+"y": 67.34,
+"w": 42.31,
+"h": 5.45
+},
+{
+"img": "adm2-3.webp",
+"txt": "Pregúntale en orden: cuántos vendió a tiendas, a clientes finales y con precio diferenciado.",
+"x": 36.64,
+"y": 47.32,
+"w": 18.23,
+"h": 5.45
+},
+{
+"img": "adm2-4.webp",
+"txt": "Luego los vales FISE procesados, el Yape y sus gastos de ruta.",
+"x": 6.41,
+"y": 47.29,
+"w": 42.31,
+"h": 5.45
+},
+{
+"img": "adm2-5.webp",
+"txt": "Al final escribe el dinero que te entrega.",
+"x": 6.41,
+"y": 46.93,
+"w": 87.18,
+"h": 6.15
+},
+{
+"img": "adm2-6.webp",
+"txt": "La cuenta sale sola: si cuadra, sobra o falta. Recíbela y la caja del día se actualiza.",
+"x": 6.41,
+"y": 18.48,
+"w": 87.18,
+"h": 62.98
+}
+]
+},
+{
+"id": "adm3",
+"rol": "admin",
+"t": "Rutas y precios",
+"pasos": [
+{
+"img": "adm3-1.webp",
+"txt": "Arriba está el precio de planta del depósito. Lo vacío usa el de Espinar con dos soles menos.",
+"x": 2.56,
+"y": 28.41,
+"w": 94.87,
+"h": 43.21
+},
+{
+"img": "adm3-2.webp",
+"txt": "Para cambiar todas las rutas a la vez, escribe el precio aquí y toca \"Poner en todas las rutas\".",
+"x": 6.41,
+"y": 47.27,
+"w": 42.31,
+"h": 5.45
+},
+{
+"img": "adm3-3.webp",
+"txt": "Revisa la lista y toca \"Guardar todos los cambios\". Si una ruta tiene otro precio, cámbiala en su fila.",
+"x": 5.64,
+"y": 47.38,
+"w": 88.72,
+"h": 5.21
+}
+]
+},
+{
+"id": "adm4",
+"rol": "admin",
+"t": "Rutas en vivo y reportes",
+"pasos": [
+{
+"img": "adm4-1.webp",
+"txt": "En \"Rutas en vivo\" ves dónde va cada repartidor, cuánto vendió y su último dato."
+},
+{
+"img": "adm4-2.webp",
+"txt": "En \"Reportes del repartidor\" ves lo que cada uno envió al cerrar su ruta, para comparar al rendir."
+}
+]
+},
+{
+"id": "sup1",
+"rol": "superadmin",
+"t": "Cuenta de administradoras",
+"pasos": [
+{
+"img": "sup1-1.webp",
+"txt": "Cada administradora tiene su cuenta del día: lo que vendió en el depósito y las rendiciones que recibió.",
+"x": 6.41,
+"y": 53.31,
+"w": 87.18,
+"h": 10.87
+},
+{
+"img": "sup1-2.webp",
+"txt": "Escribe lo que te entregó. La app te dice si cuadra, sobra o falta, y lo guarda.",
+"x": 10.26,
+"y": 156.13,
+"w": 30.77,
+"h": 5.45
+}
+]
+},
+{
+"id": "due1",
+"rol": "dueno",
+"t": "Resumen general",
+"pasos": [
+{
+"img": "due1-1.webp",
+"txt": "En tu panel, \"Resumen general\" te dice cuánto se vendió y cuánto efectivo debe haber en caja.",
+"x": 3.59,
+"y": 9.6,
+"w": 44.74,
+"h": 13.27
+},
+{
+"img": "due1-2.webp",
+"txt": "Elige el periodo: hoy, siete días, este mes o un rango de fechas.",
+"x": 6.41,
+"y": 32.58,
+"w": 14.07,
+"h": 4.27
+},
+{
+"img": "due1-3.webp",
+"txt": "Puedes ver las dos zonas juntas o cada una por separado.",
+"x": 6.41,
+"y": 23.1,
+"w": 17.97,
+"h": 4.27
+},
+{
+"img": "due1-4.webp",
+"txt": "Baja el PDF para guardarlo o enviarlo.",
+"x": 58.58,
+"y": 12.44,
+"w": 38.86,
+"h": 5.21
+}
+]
+},
+{
+"id": "due2",
+"rol": "dueno",
+"t": "Usuarios y solicitudes",
+"pasos": [
+{
+"img": "due2-1.webp",
+"txt": "Cuando alguien pide acceso, elige su rol y su zona, y toca \"Aprobar\".",
+"x": 43.85,
+"y": 40.64,
+"w": 21.82,
+"h": 5.21
+},
+{
+"img": "due2-2.webp",
+"txt": "En \"Usuarios y roles\" buscas a cualquier persona.",
+"x": 6.41,
+"y": 32.58,
+"w": 87.18,
+"h": 4.74
+},
+{
+"img": "due2-3.webp",
+"txt": "Desde aquí cambias sus roles y zona, su contraseña, o lo bloqueas.",
+"x": 62.87,
+"y": 47.44,
+"w": 30.2,
+"h": 5.21
+}
+]
+},
+{
+"id": "due3",
+"rol": "dueno",
+"t": "Rutas olvidadas y anulaciones",
+"pasos": [
+{
+"img": "due3-1.webp",
+"txt": "Si un repartidor olvidó cerrar su ruta, tócala en \"Cerrar\". Sus ventas siguen contando y su celular vuelve a la salida.",
+"x": 54.12,
+"y": 75.76,
+"w": 18.57,
+"h": 5.21
+},
+{
+"img": "due3-2.webp",
+"txt": "En \"Anulaciones y motivos\" ves quién anuló o borró algo, cuándo y por qué.",
+"x": 6.41,
+"y": 25.83,
+"w": 67.18,
+"h": 4.74
+}
+]
+},
+{
+"id": "tie1",
+"rol": "tienda",
+"t": "Pedir gas desde tu celular",
+"pasos": [
+{
+"img": "tie1-1.webp",
+"txt": "Elige tu distrito. Arriba ves tu precio.",
+"x": 6.41,
+"y": 37.09,
+"w": 87.18,
+"h": 5.45
+},
+{
+"img": "tie1-2.webp",
+"txt": "Con más y menos eliges cuántos balones quieres.",
+"x": 81.79,
+"y": 47.27,
+"w": 11.79,
+"h": 5.45
+},
+{
+"img": "tie1-3.webp",
+"txt": "Deja tu celular y una nota si quieres, y toca \"Enviar pedido\".",
+"x": 6.41,
+"y": 78.79,
+"w": 87.18,
+"h": 5.21
+},
+{
+"img": "tie1-4.webp",
+"txt": "En \"Mis pedidos\" ves si ya lo atendieron, y en \"Créditos\" lo que la empresa te debe.",
+"x": 51.41,
+"y": 9.6,
+"w": 44.74,
+"h": 13.27
+}
+]
+}
+]
