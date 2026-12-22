@@ -1408,7 +1408,7 @@ function vCie(){
 let renId='',renDia='',renD=null,renCarg=false,renTimer=0,renEstado='',rf=null,renL=null,renNueva=null;
 const renVacio=m=>({meta:m||{},lin:[],gastos:[],vuelto:'',dinero:'',v20:'',v43:'',yapeOk:false,recibida:null});
 const renMeta=()=>(renD&&renD.meta)||{};
-const TGAS_R=['Almuerzo','Agua o bebida','Combustible','Peaje o cochera','Reparación','Otro'];let rg={tipo:'Almuerzo',monto:'',nota:'',ruta:''};
+const TGAS_R=['Almuerzo','Agua o bebida','Combustible','Peaje o cochera','Reparación','Otro'];let rg={tipo:'',monto:'',nota:'',ruta:''};
 const renGasto=()=>(renD.gastos||[]).reduce((a,g)=>a+num(g.monto),0);
 function preRuta(n){const P=(D&&D.precios)||{},ok=q=>q&&(q.f10||q.m10),N=String(n||'').toUpperCase().trim();if(ok(P[N]))return P[N];const ps=N.split(/, | Y /).map(x=>x.trim()).filter(Boolean);for(const x of ps)if(ok(P[x]))return P[x];const z=zLug(ps[0]||N)||(P[ps[0]]||{}).zona;if(z&&z!=='ESPINAR'&&ok(P[z]))return P[z];return {}}
 
@@ -1586,7 +1586,7 @@ function vRen(){
  const datos=`<div class="card rn-ed"><h3 style="margin-top:0">8. Sencillo y gastos de la ruta</h3>
   <label class="lbl" for="rnVu" style="margin-top:0">Sencillo que la empresa le dio para vueltos (S/)</label><input class="inp rn-q" id="rnVu" data-gd="vuelto" inputmode="decimal" value="${esc(renD.vuelto)}" placeholder="0" style="max-width:220px">
   ${g.R.length>1?`<span class="lbl">¿En qué ruta?</span><div class="row" style="gap:6px">${g.R.filter(R=>R.ruta).map(R=>`<button class="chipf" data-rgr="${esc(R.ruta)}" aria-pressed="${(rg.ruta||RA.ruta)===R.ruta}">${esc(R.ruta)}</button>`).join('')}</div>`:''}
-  <span class="lbl">Gasto que reporta</span><div class="row" style="gap:6px">${TGAS_R.map(t=>`<button class="chipf" data-rgt="${esc(t)}" aria-pressed="${rg.tipo===t}">${esc(t)}</button>`).join('')}</div>
+  <span class="lbl">Gasto que reporta <span class="mut" style="font-weight:400">(elige el tipo)</span></span><div class="row" style="gap:6px">${TGAS_R.map(t=>`<button class="chipf" data-rgt="${esc(t)}" aria-pressed="${rg.tipo===t}">${esc(t)}</button>`).join('')}</div>
   <div class="g3" style="align-items:end"><div><label class="lbl" for="rgM">Monto S/</label><input class="inp" id="rgM" inputmode="decimal" value="${esc(rg.monto)}" placeholder="0.00"></div><div><label class="lbl" for="rgN">Detalle <span class="mut" style="font-weight:400">(qué fue)</span></label><input class="inp" id="rgN" maxlength="80" value="${esc(rg.nota)}" placeholder="Ej.: llanta pinchada"></div><div><button class="btn p" id="rgOk" style="width:100%;min-height:46px">Agregar gasto</button></div></div>
   ${G.length?`<table class="cqc" style="margin-top:10px"><tbody>${G.map((q,i)=>`<tr><td>${esc(q.tipo)}${q.nota?' · <span class="mut">'+esc(q.nota)+'</span>':''}${q.ruta&&g.R.length>1?' <span class="pl" style="font-size:11.5px;padding:2px 7px">'+esc(q.ruta)+'</span>':''}</td><td class="r">${sol(num(q.monto))}</td><td class="r" style="width:1%"><button class="btn no" data-rgx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}<tr class="b"><td>Total de gastos</td><td class="r">${sol(renGasto())}</td><td></td></tr></tbody></table>`:'<p class="mut" style="margin:10px 0 0">Sin gastos.</p>'}</div>`;
  const vuelta=`<div class="card rn-ed"><h3 style="margin-top:0">10. Balones que trae de vuelta</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
@@ -1675,8 +1675,8 @@ function bRen(){
   R.ruta=v;for(const q of renD.gastos)if(q.ruta===ant)q.ruta=v;renRutaTxt();renGuardar();keep()})};
  if($('#rnRuX'))$('#rnRuX').onclick=()=>{const R=ra();preguntar('¿Quitar la ruta '+(R.ruta||'')+'?','Se borra lo anotado en esa ruta. Lo demás queda igual.','Quitar ruta',()=>{g.R.splice(renRA,1);for(const q of renD.gastos)if(q.ruta===R.ruta)q.ruta='';renRA=0;rg.ruta='';renRutaTxt();renGuardar();keep()})};
  document.querySelectorAll('[data-rgt]').forEach(b=>b.onclick=()=>{rg.tipo=b.dataset.rgt;rg.monto=$('#rgM').value;rg.nota=$('#rgN').value;keep();$('#rgM').focus()});
- $('#rgOk').onclick=()=>{const m=Math.round(num($('#rgM').value)*100)/100;if(!(m>0))return toast('Pon el monto del gasto');if(m>5000)return toast('Revisa el monto');
-  renD.gastos.push({id:'rg-'+Date.now().toString(36),tipo:rg.tipo,monto:m,nota:$('#rgN').value.trim().slice(0,80),ruta:g.R.length>1?(rg.ruta||ra().ruta||''):(ra().ruta||'')});rg={tipo:rg.tipo,monto:'',nota:'',ruta:rg.ruta};renGuardar();toast('Gasto agregado: '+sol(m));keep()};
+ $('#rgOk').onclick=()=>{const m=Math.round(num($('#rgM').value)*100)/100;if(!rg.tipo){toast('Elige el tipo de gasto (Almuerzo, Combustible…)');const c=document.querySelector('[data-rgt]');if(c&&typeof CQMov!=='undefined')CQMov.temblar(c.parentNode);return}if(!(m>0))return toast('Pon el monto del gasto');if(rg.tipo==='Otro'&&!$('#rgN').value.trim())return toast('Escribe el detalle del gasto');if(m>5000)return toast('Revisa el monto');
+  renD.gastos.push({id:'rg-'+Date.now().toString(36),tipo:rg.tipo,monto:m,nota:$('#rgN').value.trim().slice(0,80),ruta:g.R.length>1?(rg.ruta||ra().ruta||''):(ra().ruta||'')});rg={tipo:'',monto:'',nota:'',ruta:rg.ruta};renGuardar();toast('Gasto agregado: '+sol(m));keep()};
  document.querySelectorAll('[data-rgx]').forEach(b=>b.onclick=()=>{renD.gastos.splice(+b.dataset.rgx,1);renGuardar();keep()});
  for(const id of ['#rnP','#rnP2'])if($(id))$(id).onclick=()=>pdfRen();
  const recibir=async(si,b)=>{b.disabled=true;clearTimeout(renTimer);const id=renId;
