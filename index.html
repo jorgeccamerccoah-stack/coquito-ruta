@@ -733,7 +733,7 @@ const zonaDeNom=n=>{const N=String(n||'').toUpperCase().trim(),L=LUGZ(),P=(S.srv
 const zonaVer=()=>{const v=S.cfg.zonaVer;return v&&LUGZ()[v]?v:(zonaApp()||'ESPINAR')};
 const fueraEsp=()=>zonaVer()!=='ESPINAR';
 const ordN=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
-const lugares=()=>{const z=zonaVer(),P=(S.srv&&S.srv.precios)||{};const reg=Object.keys(P).filter(k=>partes(k).length===1&&k!==z&&zonaDeNom(k)===z);
+const lugares=()=>{const z=zonaVer(),P=(S.srv&&S.srv.precios)||{};const reg=Object.keys(P).filter(k=>partes(k).length===1&&k!==z&&k!=='DEPÓSITO'&&zonaDeNom(k)===z);
  return [...new Set([...(LUGZ()[z]||[]),...reg,...(z==='ESPINAR'?(S.cfg.extra||[]):[])])].sort(ordN)};
 let otraAb=null;
 const planDe=dw=>fueraEsp()?null:PLAN[dw];

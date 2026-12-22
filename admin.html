@@ -99,6 +99,7 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 .pre-all{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pre-all label{display:block;min-width:0}
 .pre-bar{position:sticky;top:calc(env(safe-area-inset-top) + 84px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:var(--card);box-shadow:0 6px 18px -10px #0006,0 0 0 1px var(--line)}
 .pcl{display:block}.pcl span{display:none}
+.pdep-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}.pdep .pcl span{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin-bottom:3px}.pdep .inp{min-width:0!important;width:100%;box-sizing:border-box}
 @media(max-width:899px){
  .pre-all{grid-template-columns:1fr 1fr}.pre-bar .btn{width:100%}
  .ptab thead{display:none}.ptab,.ptab tbody{display:block;width:100%}
@@ -1341,7 +1342,7 @@ const zBar=()=>ZI().veTodas?`<div class="card zbar"><span class="lbl">Zona</span
 const conDep=()=>true;
 const ordNat=(a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'});
 const zonasVistas=()=>zonaMia()?[zonaMia()]:ZI().zonas;
-const rutasLista=()=>{const Z=zonasVistas(),L=LUGZ();return [...new Set([...Z.flatMap(z=>[...(z!=='ESPINAR'?[z]:[]),...(L[z]||[])]),...Object.keys((D&&D.precios)||{}).filter(k=>Z.includes(zonaRuta(k)))])].sort((a,b)=>(a===zonaRuta(a)&&a!=='ESPINAR'?-1:0)-(b===zonaRuta(b)&&b!=='ESPINAR'?-1:0)||ordNat(a,b))};
+const rutasLista=()=>{const Z=zonasVistas(),L=LUGZ();return [...new Set([...Z.flatMap(z=>[...(z!=='ESPINAR'?[z]:[]),...(L[z]||[])]),...Object.keys((D&&D.precios)||{}).filter(k=>k!=='DEPÓSITO'&&Z.includes(zonaRuta(k)))])].sort((a,b)=>(a===zonaRuta(a)&&a!=='ESPINAR'?-1:0)-(b===zonaRuta(b)&&b!=='ESPINAR'?-1:0)||ordNat(a,b))};
 const zonaRuta=k=>((D&&D.precios&&D.precios[k])||{}).zona||zLug(k)||'ESPINAR';
 /* separar por zonas: la zona de una ruta (si es "A, B y C" manda la primera) */
 const zDe=ru=>{const P=(D&&D.precios)||{},n=String(ru||'').toUpperCase().trim();if(P[n]&&P[n].zona)return P[n].zona;const q=n.split(/, | Y /)[0].trim();return (P[q]&&P[q].zona)||zLug(n)||zLug(q)||'ESPINAR'};
@@ -1364,7 +1365,9 @@ function vPre(){const zr=k=>k===zonaRuta(k)&&k!=='ESPINAR'?0:1;const P=k=>D.prec
   <div><label class="lbl" for="nrD">Recorrido <span class="mut" style="font-weight:400">(opcional)</span></label><input class="inp" id="nrD" maxlength="120" placeholder="Ej.: Santo Tomás, Llusco y Quiñota" autocomplete="off"></div>
   ${ZI().veTodas?`<div><span class="lbl">Zona</span><div class="seg">${ZI().zonas.map((z,i)=>`<button data-nrz="${z}" aria-pressed="${i===(ZI().zonas.indexOf(nrZ)<0?0:ZI().zonas.indexOf(nrZ))}">${esc(ZNOM[z]||z)}</button>`).join('')}</div></div>`:`<div><span class="lbl">Zona</span><div class="inp" style="display:flex;align-items:center">${esc(ZNOM[zonaMia()]||zonaMia())}</div></div>`}</div>
   <div class="g3" style="align-items:end"><div><label class="lbl" for="nrF">10 kg cliente final</label><input class="inp" id="nrF" inputmode="decimal" placeholder="S/ 0"></div><div><label class="lbl" for="nrM">10 kg por mayor</label><input class="inp" id="nrM" inputmode="decimal" placeholder="S/ 0"></div><div><button class="btn p" id="nrOk" style="width:100%;min-height:46px">Registrar ruta</button></div></div></div>
- <div class="card"><h3 style="margin-top:0">Un precio para todas las rutas</h3><p class="mut" style="margin:-4px 0 10px">Escribe solo lo que quieres cambiar (lo vacío no se toca). Se copia a las ${ks.length} rutas de la lista de abajo (${esc(zN)}). Luego revisa y toca <b>Guardar todos los cambios</b>. Si una ruta tiene otro precio, cámbiala en su fila.</p>
+ ${(ZI().veTodas||(zonaMia()||'ESPINAR')==='ESPINAR')?(()=>{const E=P('ESPINAR'),ph=x=>x?'S/ '+x:'S/ 0';return `<div class="card pdep"><h3 style="margin-top:0">Depósito · precio de planta</h3><p class="mut" style="margin:-4px 0 10px">Es el precio que sale solo al vender en el depósito (pestaña Depósito). Lo vacío usa el de Espinar: 10 kg con S/ 2 menos que al cliente final, y 5 kg, 45 kg y balón vacío iguales.${P('DEPÓSITO').por?' Último cambio: '+esc(P('DEPÓSITO').por)+'.':''}</p>
+  <div class="pdep-g">${iv('DEPÓSITO','f10',ph(E.m10||(E.f10?E.f10-2:0)),'10 kg cliente final (planta)')}${iv('DEPÓSITO','m10',ph(E.m10||(E.f10?E.f10-2:0)),'10 kg tiendas')}${iv('DEPÓSITO','f5',ph(E.f5),'5 kg')}${iv('DEPÓSITO','f45',ph(E.f45),'45 kg')}${iv('DEPÓSITO','e10',ph(E.e10||E.e5),'Balón vacío')}<div><button class="btn p" data-gp="DEPÓSITO" style="width:100%;min-height:46px">Guardar depósito</button></div></div></div>`})():''}
+ <div class="card"><h3 style="margin-top:0">Un precio para todas las rutas</h3><p class="mut" style="margin:-4px 0 10px">Escribe solo lo que quieres cambiar (lo vacío no se toca). Se copia a las ${ks.length} rutas de la lista de abajo (${esc(zN)}), no al depósito. Luego revisa y toca <b>Guardar todos los cambios</b>. Si una ruta tiene otro precio, cámbiala en su fila.</p>
   <div class="pre-all"><label><span class="lbl">10 kg final</span><input class="inp" id="tf10" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">10 kg por mayor</span><input class="inp" id="tm10" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">5 kg</span><input class="inp" id="tf5" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">45 kg</span><input class="inp" id="tf45" inputmode="decimal" placeholder="S/ 0"></label><label><span class="lbl">Balón vacío</span><input class="inp" id="te10" inputmode="decimal" placeholder="S/ 0"></label></div>
   <button class="btn sec" id="tdAp" style="margin-top:10px">Poner en todas las rutas</button></div>
  <div class="pre-bar"><span id="gAllN" class="mut">Sin cambios por guardar</span><button class="btn p" id="gAll" disabled>Guardar todos los cambios</button></div>
@@ -1381,10 +1384,10 @@ function bPre(){
  const cambio=k=>{const v=filaV(k),p=P0(k);return ['f10','m10','f5','f45'].some(c=>(v[c]||0)!==(num(p[c])||0))||(v.e10||0)!==(num(vac0(k))||0)||(v.detalle||'')!==(p.detalle||'')};
  const filas=()=>[...new Set([...document.querySelectorAll('[data-gp]')].map(b=>b.dataset.gp))];
  const cuenta=()=>{const n=filas().filter(cambio).length;$('#gAllN').textContent=n?n+(n===1?' ruta con cambios':' rutas con cambios'):'Sin cambios por guardar';$('#gAll').disabled=!n;$('#gAllN').style.fontWeight=n?'700':''};
- document.querySelectorAll('.ptab [data-pk]').forEach(i=>i.addEventListener('input',cuenta));cuenta();
+ document.querySelectorAll('.ptab [data-pk],.pdep [data-pk]').forEach(i=>i.addEventListener('input',cuenta));cuenta();
  $('#tdAp').onclick=()=>{const T={f10:$('#tf10').value,m10:$('#tm10').value,f5:$('#tf5').value,f45:$('#tf45').value,e10:$('#te10').value};const C=Object.keys(T).filter(c=>String(T[c]).trim()!=='');
   if(!C.length)return toast('Escribe al menos un precio para copiar');if(C.some(c=>!(num(T[c])>0)))return toast('Revisa los precios: deben ser mayores que cero');
-  let n=0;for(const k of filas()){for(const c of C){const i=document.querySelector(`[data-pk="${CSS.escape(k)}"][data-pc="${c}"]`);if(i){i.value=String(num(T[c]));i.dataset.sucio='1'}}n++}
+  let n=0;for(const k of filas().filter(k=>k!=='DEPÓSITO')){for(const c of C){const i=document.querySelector(`[data-pk="${CSS.escape(k)}"][data-pc="${c}"]`);if(i){i.value=String(num(T[c]));i.dataset.sucio='1'}}n++}
   ['#tf10','#tm10','#tf5','#tf45','#te10'].forEach(q=>{$(q).value='';delete $(q).dataset.sucio});cuenta();toast(`Listo en ${n} rutas. Revisa y toca "Guardar todos los cambios".`);$('#gAll').scrollIntoView({block:'center',behavior:'smooth'})};
  $('#gAll').onclick=()=>{const K=filas().filter(cambio);if(!K.length)return toast('No hay cambios por guardar');const mal=K.filter(k=>{const v=filaV(k);return !v.f10&&!v.m10});if(mal.length)return toast('Falta el precio de 10 kg en: '+mal.join(', '));
   preguntar('¿Guardar '+K.length+(K.length===1?' ruta':' rutas')+'?','Los celulares toman los precios nuevos al tener señal.','Sí, guardar',async()=>{const b=$('#gAll');b.disabled=true;let ok=0;const malas=[];
@@ -1546,7 +1549,7 @@ function difPre(){const c=dniOk(rd.dni)?dirCli(rd.dni):null,O=listasTam(c,rd.pro
 /* Elegir ruta como en la app del repartidor: zona → un distrito o ruta larga (en orden), o la que reportó desde su celular, o escrita a mano */
 let rp=null;
 const rpZonas=()=>zonaMia()?[zonaMia()]:ZI().zonas;
-const rpLista=z=>{const L=LUGZ()[z]||[],P=(D&&D.precios)||{},num=Object.keys(P).filter(k=>!k.includes(',')&&k!==z&&zDe(k)===z&&!L.includes(k)).sort(ordNat);return [...num,...[...L].sort(ordNat)]};
+const rpLista=z=>{const L=LUGZ()[z]||[],P=(D&&D.precios)||{},num=Object.keys(P).filter(k=>!k.includes(',')&&k!==z&&k!=='DEPÓSITO'&&zDe(k)===z&&!L.includes(k)).sort(ordNat);return [...num,...[...L].sort(ordNat)]};
 function rutaElegir(o,cb){const z0=zDe(String(o.actual||'').split(',')[0])||'';const Z=rpZonas();
  const hechas=o.rep?[...new Set((D.rutas||[]).filter(r=>r.repartidor===o.rep&&(!o.fecha||r.fecha===o.fecha)).map(r=>String(r.ruta||'').toUpperCase()).filter(Boolean))]:[];
  rp={titulo:o.titulo||'Elegir ruta',z:Z.includes(z0)?z0:Z[0],modo:'ind',sel:[],libre:'',hechas,cb};pintaRP();$('#dlg').showModal()}
@@ -1802,13 +1805,15 @@ const depNuevo=()=>({id:'',tipo:'F',dni:'',prod:'10',lista:0,cant:'1',precio:'',
 const envDep=()=>+(baseDep()['e'+dep.prod]||0);
 let dep=depNuevo(),depF='',depEnv=false;
 
-function baseDep(){return D.precios['ESPINAR']||D.precios['DEPÓSITO']||{}}
+/* el depósito tiene su propio precio de planta (Rutas y precios → Depósito); si está vacío se usa el de Espinar */
+const DPL=()=>(D&&D.precios&&D.precios['DEPÓSITO'])||{};
+function baseDep(){const E=D.precios['ESPINAR']||{},P=DPL(),e=P.e10||E.e10||E.e5||E.e45;return {f10:E.f10,m10:E.m10,f5:P.f5||E.f5,f45:P.f45||E.f45,e10:e,e5:P.e10||E.e5||e,e45:P.e10||E.e45||e}}
 function precioDep(){const P=baseDep(),c=dniOk(dep.dni)?dirCli(dep.dni):null,k={'10':'p10','5':'p5','45':'p45'}[dep.prod];
  {const O=listasTam(c,dep.prod);if(O.length){const x=O.find(o=>o.i===dep.lista)||O[0];return {p:x.p,t:O.length>1?'Precio «'+x.n+'» de este cliente':'Precio propio de este cliente (módulo Distribuidores y tiendas)'}}}
  if(dep.tipo==='D'&&dniOk(dep.dni)){const u=(D.deposito||[]).filter(v=>v.dni===dep.dni&&v.balon===dep.prod+' kg'&&v.estado!=='ANULADA').pop();if(u)return {p:u.precio,t:'Último precio que se le cobró ('+u.fecha.split('-').reverse().join('/')+'). Cámbialo si hoy es otro.'}}
  if(dep.tipo==='D')return {p:0,t:'Distribuidor: escribe el precio de hoy.'};
- if(dep.prod==='10'){const p=P.m10||(P.f10?P.f10-2:0);return {p,t:P.f10?`Precio de planta: S/ ${P.f10} al cliente final − S/ 2`:'Pon el precio de Espinar en la pestaña Precios.'}}
- const p=dep.prod==='5'?P.f5:P.f45;return {p:p||0,t:p?'Mismo precio que al cliente final':'Pon el precio en la pestaña Precios.'}}
+ if(dep.prod==='10'){const Q=DPL();if(dep.tipo==='T'&&Q.m10)return {p:Q.m10,t:'Precio de tiendas en el depósito (Rutas y precios)'};if(Q.f10)return {p:Q.f10,t:'Precio de planta del depósito (Rutas y precios)'};const p=P.m10||(P.f10?P.f10-2:0);return {p,t:P.f10?`Precio de planta: S/ ${P.f10} al cliente final − S/ 2`:'Pon el precio en Rutas y precios.'}}
+ const p=dep.prod==='5'?P.f5:P.f45,q=dep.prod==='5'?DPL().f5:DPL().f45;return {p:p||0,t:q?'Precio del depósito (Rutas y precios)':p?'Mismo precio que al cliente final':'Pon el precio en Rutas y precios.'}}
 function cuentaDep(){const cant=Math.round(num(dep.cant)),precio=num(dep.precio),fv=Math.round(num(dep.fv)),penv=fv>0?num(dep.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,fise=Math.round(num(dep.f20))*20+Math.round(num(dep.f43))*43,yape=num(dep.yape);return {cant,precio,fv,penv,total,fise,yape,ef:Math.round((total-fise-yape)*100)/100}}
 function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):''}
  const seg=(k,v,t)=>`<button data-dk="${k}" data-dv="${v}" aria-pressed="${dep[k]===v}">${t}</button>`;
