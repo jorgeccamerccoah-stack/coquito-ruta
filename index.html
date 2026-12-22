@@ -861,7 +861,7 @@ function render(){const app=$('#app');$('#pay').hidden=true;$('#nav').hidden=!S.
  pintaNav();
  ({vender:()=>{app.innerHTML=vVender();bindVender()},ventas:()=>{app.innerHTML=vVentas();bindVentas()},cobrar:()=>{app.innerHTML=vCobrar();bindCobrar()},cierre:()=>{app.innerHTML=vCierre();bindCierre()},cli:()=>{app.innerHTML=vCli();bindCli()},gas:()=>{app.innerHTML=vGas();bindGas()},car:()=>{app.innerHTML=vCar();bindCar()},msj:()=>{app.innerHTML=vMsjR();bindMsjR()},est:()=>{app.innerHTML=vEst()}})[VISTAS.some(v=>v[0]===view)?view:(view='vender')]();pintaSync();scrollTo(0,0);CQA.vista(app,view)}
 /* ---------- Menú de cuadros: en celular se elige todo desde aquí ---------- */
-const VISTAS=[['vender','Vender'],['ventas','Seguimiento'],['cobrar','Créditos'],['cierre','Reporte'],['cli','Clientes'],['gas','Gastos de ruta'],['car','Carga y ruta'],['msj','Mensajes'],['est','Estadísticas']];
+const VISTAS=[['vender','Vender'],['cobrar','Créditos'],['cli','Clientes'],['ventas','Seguimiento'],['gas','Gastos de ruta'],['car','Carga y ruta'],['cierre','Reporte'],['msj','Mensajes'],['est','Estadísticas']];
 const AGV=[['antes','Antes'],['durante','Durante'],['cierre','Cierre'],['cuentas','Cuentas'],['est','Estadísticas']];
 const ICT={vender:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',ventas:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
  cobrar:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',cierre:'<path d="M9 3h6a1 1 0 0 1 1 1v2H8V4a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 14l2 2 4-4"/>',

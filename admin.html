@@ -1134,9 +1134,10 @@ function render(){
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
-   {t:'Día a día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[])]},
-   {t:'Clientes y cobros',items:[{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'ped',t:'Pedidos',n:np},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf},{k:'cli',t:'Clientes',n:nn}]},
-   {t:'Ajustes',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'},{k:'est',t:'Estadísticas',ic:'res'}]}],
+   {t:'Día a día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'ped',t:'Pedidos',n:np}]},
+   {t:'Clientes y cobros',items:[{k:'cli',t:'Clientes',n:nn},{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf}]},
+   {t:'Control',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[])]},
+   {t:'Ajustes',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Resumen general',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
@@ -1548,11 +1549,11 @@ let rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false,lista:0};
 function difPre(){const c=dniOk(rd.dni)?dirCli(rd.dni):null,O=listasTam(c,rd.prod);if(O.length){const x=O.find(o=>o.i===rd.lista)||O[0];return {p:x.p,t:'Precio «'+x.n+'» de su ficha',n:x.n}}const u=ra().dif.filter(z=>z.dni&&z.dni===rd.dni&&z.prod===rd.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la anterior'}:{p:0,t:'Escribe el precio que le cobró'}}
 /* Elegir ruta como en la app del repartidor: zona → un distrito o ruta larga (en orden), o la que reportó desde su celular, o escrita a mano */
 let rp=null;
-const rpZonas=()=>zonaMia()?[zonaMia()]:ZI().zonas;
+const rpZonas=()=>ZI().zonas; /* una sola caja: se rinden rutas de cualquier zona */
 const rpLista=z=>{const L=LUGZ()[z]||[],P=(D&&D.precios)||{},num=Object.keys(P).filter(k=>!k.includes(',')&&k!==z&&k!=='DEPÓSITO'&&zDe(k)===z&&!L.includes(k)).sort(ordNat);return [...num,...[...L].sort(ordNat)]};
 function rutaElegir(o,cb){const z0=zDe(String(o.actual||'').split(',')[0])||'';const Z=rpZonas();
- const hechas=o.rep?[...new Set((D.rutas||[]).filter(r=>r.repartidor===o.rep&&(!o.fecha||r.fecha===o.fecha)).map(r=>String(r.ruta||'').toUpperCase()).filter(Boolean))]:[];
- rp={titulo:o.titulo||'Elegir ruta',z:Z.includes(z0)?z0:Z[0],modo:'ind',sel:[],libre:'',hechas,cb};pintaRP();$('#dlg').showModal()}
+const hechas=o.rep?[...new Set([...(D.rutas||[]),...((D.cajaTodo&&D.cajaTodo.rutas)||[])].filter(r=>r.repartidor===o.rep&&(!o.fecha||r.fecha===o.fecha)).map(r=>String(r.ruta||'').toUpperCase()).filter(Boolean))]:[];
+ rp={titulo:o.titulo||'Elegir ruta',z:Z.includes(z0)?z0:Z.includes(zonaMia())?zonaMia():Z[0],modo:'ind',sel:[],libre:'',hechas,cb};pintaRP();$('#dlg').showModal()}
 function pintaRP(){const d=$('#dlg'),Z=rpZonas(),L=rpLista(rp.z),nm=ZNOM[rp.z]||rp.z;
  d.innerHTML=`<h2 style="margin-top:0">${esc(rp.titulo)}</h2>
  ${rp.hechas.length?`<span class="lbl">La que reportó desde su celular</span><div class="row" style="gap:6px;margin-bottom:6px">${rp.hechas.map(h=>`<button class="chip rp-hc" data-rph="${esc(h)}">${esc(h)}</button>`).join('')}</div>`:''}

@@ -1093,10 +1093,10 @@ function render(){const r=$('#root');
  if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
  r.innerHTML=CQM.html({titulo:soloRes()?'Resumen general':'Panel del dueño',sub:ses.nombre+' · '+(estado||(D?'Al día':'Cargando…')),tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
-  grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]}]:
-   [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]},
-   {t:'Personas',items:[{k:'msj',t:'Mensajes'},{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'}]},
-   {t:'Seguridad',items:[{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'acc',t:'Accesos'},{k:'anu',t:'Anulaciones y motivos',ic:'deu'}]},
+  grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'gra',t:'Estadísticas',ic:'res'},{k:'rut',t:'Historial de rutas'}]}]:
+   [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'gra',t:'Estadísticas',ic:'res'},{k:'rut',t:'Historial de rutas'}]},
+   {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'msj',t:'Mensajes'}]},
+   {t:'Seguridad',items:[{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'anu',t:'Anulaciones y motivos',ic:'deu'},{k:'acc',t:'Accesos'}]},
    {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[...(!soloVer()||tieneR('admin','superadmin')?[{href:'admin.html',t:'Oficina y depósito',ic:'dep'}]:[]),...(!soloVer()||tieneR('repartidor','agente')?[{href:'index.html',t:'App del repartidor',ic:'rut'}]:[]),{id:'sl',t:'Salir',ic:'sal'}],
