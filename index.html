@@ -476,7 +476,7 @@ datalist{display:none}
   <button class="hbg" id="hbg" aria-label="Abrir el menú" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <div class="logo" aria-hidden="true"><svg width="24" height="28" viewBox="0 0 24 28"><rect x="7" y="0" width="10" height="5" rx="2" fill="#111827"/><rect x="2" y="5" width="20" height="22" rx="8" fill="#fff"/><path d="M12 10c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#1F4E8C"/></svg></div>
   <div class="hd"><b id="hdT">Coquito Ruta</b><span id="hdS">Llamagas · balones de gas</span></div>
-  <span class="sync" id="sync" role="status">Todo enviado</span>
+  <span class="sync" id="sync" role="status" tabindex="0">Todo enviado</span>
   <button class="gear" id="gear" aria-label="Ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -824,7 +824,7 @@ function ponMovs(ventaId,nuevos){const viejos=S.movs.filter(m=>m.venta===ventaId
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.token||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
- try{const r=await fetch(S.cfg.url+'?accion=saldos&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')){S.syncErr='sesion';save();pintaSync()}if(j&&j.saldos){const zAntes=zonaApp()+'|'+JSON.stringify(Object.keys(S.srv.precios||{}));S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},zona:j.zona||null,lugares:j.lugares||null,pedidos:j.pedidos||[],deudas:j.deudas||[],mensajes:j.mensajes||[],yo:j.yo||{},agente:j.agente||[],pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};if(S.syncErr==='sesion'){S.syncErr=''}for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
+ try{const r=await fetch(S.cfg.url+'?accion=saldos&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')){S.syncErr='sesion';save();pintaSync();if(!window._avSes&&!document.querySelector('#modal.on')){window._avSes=1;toast('Tu sesión se cerró: entra otra vez con tu DNI. Lo que vendiste no se pierde.');entrarModal()}}if(j&&j.saldos){const zAntes=zonaApp()+'|'+JSON.stringify(Object.keys(S.srv.precios||{}));S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},zona:j.zona||null,lugares:j.lugares||null,pedidos:j.pedidos||[],deudas:j.deudas||[],mensajes:j.mensajes||[],yo:j.yo||{},agente:j.agente||[],pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};if(S.syncErr==='sesion'){S.syncErr=''}for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
   const cur=S.ruta?.id;S.movs=S.movs.filter(m=>m.rutaId===cur||!['validado','rechazado','anulado'].includes(S.srv.estados[m.id]));save();
   avisos();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render();
@@ -845,6 +845,7 @@ async function enviar(){if(enviando||!S.cfg.token||!S.cola.length||!navigator.on
   else if(/^(no existe|datos incompletos|ya atendido|falta DNI|solo administración)$/.test(txt)){S.cola.shift();save()} // la hoja lo rechazó por sus datos: no se reintenta
   else{S.syncErr='hoja';save();break}}
  enviando=false;pintaSync()}
+addEventListener('click',e=>{if(e.target&&e.target.id==='sync'&&(!S.cfg.token||S.syncErr==='sesion'))entrarModal()});
 function pintaSync(){const n=S.cola.length,el=$('#sync');el.classList.toggle('p',n>0);el.textContent=(!S.cfg.token||S.syncErr==='sesion')?'Entra con tu DNI':n?(S.syncErr?'Error en la hoja':n+' por enviar'):'Todo enviado';el.classList.toggle('p',n>0||!S.cfg.token||S.syncErr==='sesion');el.style.cursor=(!S.cfg.token||S.syncErr==='sesion')?'pointer':'';el.onclick=(!S.cfg.token||S.syncErr==='sesion')?entrarModal:null}
 /* Entrar con DNI y contraseña: la primera vez y cuando la sesión termina (lo vendido sigue guardado y se envía al entrar) */
 function alEntrar(x){S.cfg.token=x.token;S.cfg.dni=x.dni;S.cfg.nombre=x.nombre;S.cfg.rol=x.rol;if(!S.ruta)S.cfg.conductor=x.nombre;S.syncErr='';save();closeM();render();enviar();bajar(true);toast('Hola, '+x.nombre)}
