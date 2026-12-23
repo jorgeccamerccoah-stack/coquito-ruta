@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Instalar Coquito</title><meta name="theme-color" content="#1F4E8C"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#EDF2F8;color:#14213D}
@@ -48,7 +49,8 @@ ol{margin:6px 0 0;padding-left:22px;line-height:1.55}li{margin:4px 0}.nota{backg
 <div data-v="pc" hidden><ol><li>Abre el enlace en <b>Google Chrome</b> o <b>Microsoft Edge</b>.</li><li>Arriba aparece la barra <b>«Instalar»</b> de la app, o un ícono de <b>instalar (⊕ o una pantallita con flecha)</b> al final de la barra de direcciones: haz clic.</li><li>Confirma con <b>Instalar</b>. Queda en el menú Inicio y puedes anclarla a la barra de tareas (clic derecho → «Anclar a la barra de tareas»).</li><li>Ábrela desde ese ícono e ingresa con tu DNI y contraseña.</li></ol></div>
 <div class="nota"><b>Importante:</b> cada persona instala solo la app de su rol. El <b>dueño y el sub dueño</b> solo pueden entrar desde equipos aprobados: la primera vez en un equipo nuevo, el dueño debe aprobarlo en «Equipos aprobados». Las actualizaciones llegan solas: si algo se ve antiguo, cierra la app y ábrela de nuevo.</div>
 </section></main><div class="toast" id="t"></div>
-<script>
+<script>if(window.top!==window.self){try{window.top.location.replace(location.href)}catch(e){document.documentElement.innerHTML=''}}
+
 const and=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
 const ver=p=>{document.querySelectorAll('[data-v]').forEach(d=>d.hidden=d.dataset.v!==p);document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ver(b.dataset.p));ver(ios?'iphone':and?'android':'pc');

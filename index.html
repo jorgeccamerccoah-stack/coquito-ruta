@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="same-origin">
+<meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ic/ruta-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -518,6 +520,7 @@ const CQ={
  nombreEquipo(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Celular Android':'Tablet Android'):/Windows/.test(u)?'PC Windows':/Mac/.test(u)?'Mac':'Computadora'},
  async post(o){try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'});const t=(await r.text()).trim();try{return JSON.parse(t)}catch(e){return{ok:t==='ok',error:t==='ok'?'':t,msg:t}}}catch(e){return{ok:false,error:'red',msg:'Sin conexión. Revisa la señal e intenta otra vez.'}}},
  async get(p){try{const q=Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const r=await fetch(CQ_API+'?'+q+'&t='+Date.now(),{redirect:'follow'});return await r.json()}catch(e){return{error:'red'}}},
+ usaCel(){try{return localStorage.getItem('coquito_cel')==='1'}catch(e){return false}},
  leer(app){try{return JSON.parse(localStorage.getItem('coquito_ses_'+app))}catch(e){return null}},
  guardar(app,s){try{s?localStorage.setItem('coquito_ses_'+app,JSON.stringify(s)):localStorage.removeItem('coquito_ses_'+app)}catch(e){}},
  css:`<style>.cq{max-width:400px;margin:7vh auto;padding:0 14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
@@ -530,6 +533,10 @@ const CQ={
 .cq .cqb:disabled{opacity:.6}.cq .cql{background:none;border:0;color:#1F4E8C;text-decoration:underline;font-size:15px;min-height:40px;cursor:pointer;padding:6px 0}
 .cq .cqm{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.4}.cq .cqm.e{background:var(--badb,light-dark(#FDECEC,#3d1714));color:var(--bad)}.cq .cqm.o{background:var(--okb,light-dark(#E7F5EC,#123824));color:var(--ok)}
 .cq .cqp{position:relative}.cq .cqp button{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:var(--soft);border-radius:8px;padding:0 10px;font-size:13px;cursor:pointer;color:#1F4E8C}
+.cq .cqb.cqb2{background:light-dark(#EEF3F9,#1b2c46);color:light-dark(#1F4E8C,#9CC3FF);border:1.5px solid light-dark(#C9D6E6,#2c4266);box-shadow:none}
+.cq .cqor{display:flex;align-items:center;gap:10px;margin:16px 0 0;color:#8A94A3;font-size:13px}.cq .cqor:before,.cq .cqor:after{content:"";flex:1;height:1px;background:#DCE2EA}
+.cq .cqnum{font:800 64px/1 system-ui,sans-serif;letter-spacing:.06em;text-align:center;color:#1F4E8C;margin:10px 0 14px;padding:16px;border-radius:16px;background:var(--soft,#EEF3F9)}
+.cq .cqbar{height:8px;border-radius:99px;background:#DCE2EA;overflow:hidden}.cq .cqbar i{display:block;height:100%;background:#1F4E8C;transition:width .5s linear}
 .cq .cqlogo{width:52px;height:52px;border-radius:14px;background:#1F4E8C;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center;margin-bottom:12px}</style>`,
  /* avisa cuando hay una versión nueva de la página publicada; si listo() dice que no se pierde nada, recarga sola */
  version(listo){let v0=null,av=false;const f=location.pathname.split('/').pop()||'index.html';
@@ -542,13 +549,25 @@ const CQ={
   ver();setInterval(()=>{if(document.visibilityState==='visible')ver()},300000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ver()})},
  /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
- pantalla(el,o){let modo='entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ pantalla(el,o){let modo=CQ._cel&&Date.now()-CQ._cel.t0<CQ._cel.seg*1000?'esperando':o.celular&&(CQ.modoCel||CQ.usaCel())?'celular':'entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
   const pinta=()=>{const m=msg?`<div class="cqm ${tipo}" role="alert">${E(msg)}</div>`:'';
    el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`${typeof CQT!=='undefined'?CQT.boton('flot'):''}<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">
     <label for="cqP">Contraseña</label>${pw('cqP')}${m}<button class="cqb" id="cqOk">Entrar</button>
+    ${o.celular?'<div class="cqor">o</div><button class="cqb cqb2" id="cqCel">Soy dueño: entrar con mi celular</button>':''}
     <p style="margin:14px 0 0">¿No tienes cuenta? <button class="cql" id="cqPedir">Pedir acceso</button></p><p style="margin:0;font-size:13px">¿Olvidaste tu contraseña? Pídele al dueño que te ponga una nueva.</p>`
+   :modo==='celular'?`<h1>${E(o.titulo)}</h1><p>Escribe tu DNI. A tu <b>celular llave</b> le llegará un aviso para que apruebes la entrada. Sin contraseña.</p>
+    <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">${m}
+    <button class="cqb" id="cqOk">Pedir aprobación al celular</button>
+    <p style="margin:12px 0 0"><button class="cql" id="cqVolver">Entrar con contraseña</button> · <button class="cql" id="cqRes">Perdí mi celular</button></p>`
+   :modo==='esperando'?`<h1>Aprueba en tu celular</h1><p>Abre Coquito en tu celular llave. Te saldrá un aviso: toca <b>este mismo número</b>.</p>
+    <div class="cqnum" aria-label="Número a tocar">${E(CQ._cel&&CQ._cel.num)}</div><div class="cqbar"><i id="cqT" style="width:100%"></i></div>
+    <p id="cqTt" style="text-align:center;margin:8px 0 0;font-size:14px">Esperando tu aprobación…</p>${m}<button class="cqb cqb2" id="cqCan">Cancelar</button>`
+   :modo==='rescate'?`<h1>Código de rescate</h1><p>Usa uno de los 8 códigos que guardaste. Este equipo quedará como tu <b>nueva llave</b> y el celular perdido dejará de funcionar.</p>
+    <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" value="${E(CQ._dni||'')}">
+    <label for="cqC">Código de rescate</label><input id="cqC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14">${m}
+    <button class="cqb" id="cqOk">Entrar con el código</button><p style="margin:10px 0 0"><button class="cql" id="cqVolver">Volver</button></p>`
    :modo==='pedir'?`<h1>Pedir acceso</h1><p>Elige tu contraseña. Podrás entrar cuando el dueño apruebe tu pedido.</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" value="${E(CQ._dni||'')}">
     <label for="cqN">Nombre completo (como en tu DNI)</label><input id="cqN" autocomplete="name">
@@ -559,23 +578,47 @@ const CQ={
     <label for="cqP">Contraseña nueva (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}<button class="cqb" id="cqOk">Guardar y entrar</button>`)+`</div></div>`;
    el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=el.querySelector('#'+b.dataset.ver);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Ver':'Ocultar'});
    const d=el.querySelector('#cqD');if(d)d.oninput=()=>{d.value=d.value.replace(/\D/g,'');CQ._dni=d.value};
-   const v=el.querySelector('#cqVolver');if(v)v.onclick=()=>{modo='entrar';msg='';pinta()};
+   const v=el.querySelector('#cqVolver');if(v)v.onclick=()=>{modo=modo==='rescate'?'celular':'entrar';CQ.modoCel=false;msg='';pinta()};
+   const cb=el.querySelector('#cqCel');if(cb)cb.onclick=()=>{modo='celular';msg='';pinta()};
+   const rs=el.querySelector('#cqRes');if(rs)rs.onclick=()=>{modo='rescate';msg='';pinta()};
+   const cn=el.querySelector('#cqCan');if(cn)cn.onclick=()=>{CQ._cel=null;modo='celular';msg='';pinta()};
+   if(modo==='esperando')setTimeout(esperar,50);
    const p=el.querySelector('#cqPedir');if(p)p.onclick=()=>{modo='pedir';msg='';pinta()};
-   const ok=el.querySelector('#cqOk');ok.onclick=go;el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
-   setTimeout(()=>{const f=el.querySelector(d&&!d.value?'#cqD':'#cqP');if(f)f.focus()},30)};
+   const ok=el.querySelector('#cqOk');if(ok)ok.onclick=go;el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+   setTimeout(()=>{const f=el.querySelector(d&&!d.value?'#cqD':modo==='rescate'?'#cqC':modo==='celular'?'#cqOk':'#cqP');if(f)f.focus()},30)};
+  const entra=r=>{CQ.expiro=false;CQ.modoCel=false;CQA.exito(()=>o.onOk({token:r.token,dni:r.dni,nombre:r.nombre,rol:r.rol,llave:!!r.llave,bloqueo:r.bloqueo||0}))};
+  // espera la aprobación del celular: pregunta cada 2 segundos, con cuenta regresiva
+  async function esperar(){const c=CQ._cel;if(modo!=='esperando'||!c)return;const left=Math.max(0,c.seg-(Date.now()-c.t0)/1000);
+   const tt=el.querySelector('#cqTt'),bar=el.querySelector('#cqT');if(tt)tt.textContent='Esperando tu aprobación… '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(bar)bar.style.width=(left/c.seg*100)+'%';
+   const fin=t=>{CQ._cel=null;modo='celular';msg=t;tipo='e';pinta()};
+   if(left<=0)return fin('Nadie aprobó a tiempo. Abre Coquito en tu celular llave y vuelve a pedir. Si todavía no activaste tu celular llave, entra con tu contraseña.');
+   if(!c.busy&&Date.now()-(c.last||0)>2000){c.busy=1;c.last=Date.now();const r=await CQ.get({accion:'ingresoEstado',id:c.id,sec:c.sec});c.busy=0;
+    if(CQ._cel!==c||modo!=='esperando')return;
+    if(r.estado==='ok'&&r.token){CQ._cel=null;try{localStorage.setItem('coquito_cel','1')}catch(e){}return entra(r)}
+    if(r.estado==='rechazado')return fin('No se aprobó: '+(r.msg||'se rechazó desde el celular.')+' Si no fuiste tú, nadie entró.');
+    if(r.estado==='vencido')return fin('El pedido venció. Vuelve a pedir la aprobación.')}
+   setTimeout(esperar,500)}
   const fallo=t=>{msg=t;tipo='e';pinta();if(typeof CQMov!=='undefined')CQMov.temblar(el.querySelector(/DNI/.test(t)?'#cqD':'#cqP')||el.querySelector('#cqOk'))};
   async function go(){const ok=el.querySelector('#cqOk');const val=id=>(el.querySelector('#'+id)||{}).value||'';
    if(modo==='entrar'){const dni=val('cqD').trim(),pass=val('cqP');if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(!pass)return fallo('Escribe tu contraseña.');
     ok.disabled=true;ok.textContent='Entrando…';const r=await CQ.post({accion:'login',dni,pass,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
+    if(!r.ok&&r.error==='celular'&&o.celular){try{localStorage.setItem('coquito_cel','1')}catch(e){}modo='celular';msg=r.msg;tipo='o';return pinta()}
     if(!r.ok)return fallo(r.msg||'No se pudo entrar.');if(r.cambiar){temp={dni,pass,s:r};modo='cambiar';msg='';return pinta()}
-    CQ.expiro=false;CQA.exito(()=>o.onOk({token:r.token,dni:r.dni,nombre:r.nombre,rol:r.rol}))}
+    entra(r)}
+   else if(modo==='celular'){const dni=val('cqD').trim();if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');
+    ok.disabled=true;ok.textContent='Enviando…';const a=new Uint8Array(16);crypto.getRandomValues(a);const sec=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const r=await CQ.post({accion:'ingresoPedir',dni,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo(),sec});
+    if(!r.ok)return fallo(r.msg||'No se pudo enviar.');CQ._cel={id:r.id,num:r.num,sec,seg:r.seg||180,t0:Date.now()};modo='esperando';msg='';pinta()}
+   else if(modo==='rescate'){const dni=val('cqD').trim(),cod=val('cqC').trim();if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(cod.replace(/[^a-z0-9]/gi,'').length!==10)return fallo('El código tiene 10 letras y números (XXXXX-XXXXX).');
+    ok.disabled=true;ok.textContent='Revisando…';const r=await CQ.post({accion:'rescate',dni,codigo:cod,app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
+    if(!r.ok)return fallo(r.msg||'No se pudo entrar.');try{localStorage.setItem('coquito_cel','1')}catch(e){}CQ.avisoRescate=r.quedan;entra(r)}
    else if(modo==='pedir'){const dni=val('cqD').trim(),n=val('cqN').trim(),p1=val('cqP'),p2=val('cqP2');
     if(!/^(\d{8}|\d{11})$/.test(dni))return fallo('El DNI tiene 8 números (RUC 11).');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
     ok.disabled=true;const r=await CQ.post({accion:'registro',dni,nombre:n,pass:p1,rol:val('cqR')||o.roles[0][0],app:o.app,equipo:CQ.equipo(),nombreEquipo:CQ.nombreEquipo()});
     if(!r.ok)return fallo(r.msg||'No se pudo enviar.');modo='entrar';msg=r.msg;tipo='o';pinta()}
    else{const p1=val('cqP'),p2=val('cqP2');if(p1.length<6)return fallo('La contraseña debe tener al menos 6 caracteres.');if(p1!==p2)return fallo('Las dos contraseñas no son iguales.');
     ok.disabled=true;const r=await CQ.post({accion:'cambiarClave',dni:temp.dni,pass:temp.pass,nueva:p1,app:o.app});if(!r.ok)return fallo(r.msg||'No se pudo cambiar.');
-    const s=temp.s;temp=null;CQA.exito(()=>o.onOk({token:s.token,dni:s.dni,nombre:s.nombre,rol:s.rol}))}}
+    const s=temp.s;temp=null;entra(s)}}
   pinta()}
 };
 /* ---------- Instalar como app (PC y celular): botón "Instalar", y en iPhone los pasos ---------- */
@@ -1059,7 +1102,7 @@ function ponMovs(ventaId,nuevos){const viejos=S.movs.filter(m=>m.venta===ventaId
 /* bajar de la hoja lo que la empresa debe a cada cliente */
 let bajando=false;
 async function bajar(force){if(bajando||!S.cfg.token||!navigator.onLine)return;if(!force&&Date.now()-(S.srv.t||0)<120000)return;bajando=true;
- try{const r=await fetch(S.cfg.url+'?accion=saldos&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')){S.syncErr='sesion';save();pintaSync();if(!window._avSes&&!document.querySelector('#modal.on')){window._avSes=1;toast('Tu sesión se cerró: entra otra vez con tu DNI. Lo que vendiste no se pierde.');entrarModal()}}if(j&&j.saldos){if(S.ruta&&!S.ruta.ejemplo&&(j.cerradas||[]).includes(S.ruta.id))cerradaPorOficina();const zAntes=zonaApp()+'|'+JSON.stringify(Object.keys(S.srv.precios||{}));S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},zona:j.zona||null,lugares:j.lugares||null,pedidos:j.pedidos||[],deudas:j.deudas||[],mensajes:j.mensajes||[],yo:j.yo||{},agente:j.agente||[],pinHash:j.pinHash||S.srv.pinHash||'',t:Date.now(),v:5};if(S.syncErr==='sesion'){S.syncErr=''}for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
+ try{const r=await fetch(S.cfg.url+'?accion=saldos&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&(j.error==='sesion'||j.error==='cambiar'||j.error==='permiso')){S.syncErr='sesion';save();pintaSync();if(!window._avSes&&!document.querySelector('#modal.on')){window._avSes=1;toast('Tu sesión se cerró: entra otra vez con tu DNI. Lo que vendiste no se pierde.');entrarModal()}}if(j&&j.saldos){if(S.ruta&&!S.ruta.ejemplo&&(j.cerradas||[]).includes(S.ruta.id))cerradaPorOficina();const zAntes=zonaApp()+'|'+JSON.stringify(Object.keys(S.srv.precios||{}));S.srv={saldos:j.saldos,estados:j.estados||{},clientes:j.clientes||{},precios:j.precios||{},zona:j.zona||null,lugares:j.lugares||null,pedidos:j.pedidos||[],deudas:j.deudas||[],mensajes:j.mensajes||[],yo:j.yo||{},agente:j.agente||[],pinFijo:!!j.pinFijo,t:Date.now(),v:5};if(S.syncErr==='sesion'){S.syncErr=''}for(const d in S.cliLoc)if(S.srv.clientes[d])delete S.cliLoc[d];bajarDir(j.dirVer).then(()=>{for(const d in S.cliLoc)if(DIR.has(d))delete S.cliLoc[d]});
   const cur=S.ruta?.id;S.movs=S.movs.filter(m=>m.rutaId===cur||!['validado','rechazado','anulado'].includes(S.srv.estados[m.id]));save();
   avisos();
   if((view==='cobrar'||view==='vender')&&S.ruta&&!$('#modal').classList.contains('on')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render();
@@ -1803,11 +1846,11 @@ async function compartirPDF(R){let f;try{f=new File([pdf(R)],`Reporte_ruta_${R.n
 window.coquitoPDF=()=>S.ruta?pdf(reporte()):null;window.coquitoBajar=()=>bajar(true);window.coquitoSrv=o=>{Object.assign(S.srv,o,{v:5});save()};
 
 /* Ajustes (con PIN) */
-$('#gear').onclick=()=>{modal(`<h2>Ajustes</h2><p class="note">Solo para el dueño o la administradora.</p><input class="inp" id="mPin" type="password" inputmode="numeric" placeholder="PIN"><p></p><button class="btn" id="mOk">Entrar</button>`,s=>{const i=s.querySelector('#mPin');setTimeout(()=>i.focus(),50);s.querySelector('#mOk').onclick=async()=>{let ok=false;if(S.srv.pinHash){try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('coquito:'+i.value.trim())))].map(x=>x.toString(16).padStart(2,'0')).join('');ok=h===S.srv.pinHash}catch(e){}}else ok=i.value===S.cfg.pin;if(ok)ajustes();else toast('PIN incorrecto')}})};
+$('#gear').onclick=()=>{modal(`<h2>Ajustes</h2><p class="note">Solo para el dueño o la administradora.</p><input class="inp" id="mPin" type="password" inputmode="numeric" placeholder="PIN"><p></p><button class="btn" id="mOk">Entrar</button>`,s=>{const i=s.querySelector('#mPin');setTimeout(()=>i.focus(),50);s.querySelector('#mOk').onclick=async()=>{let ok=false;if(S.srv.pinFijo){if(!navigator.onLine)return toast('Necesitas señal para abrir Ajustes');const b=s.querySelector('#mOk');b.disabled=true;const r=await CQ.post({accion:'pinRevisar',pin:i.value.trim(),token:S.cfg.token||''});b.disabled=false;ok=!!(r&&r.ok);if(!ok)return toast((r&&r.msg)||'PIN incorrecto')}else ok=i.value===S.cfg.pin;if(ok)ajustes();else toast('PIN incorrecto')}})};
 function ajustes(){modal(`<h2>Ajustes</h2><div class="stack">
  <div class="card" style="margin:0"><span class="lbl">Cuenta</span><b>${esc(S.cfg.nombre||'Sin entrar')}</b>${S.cfg.dni?`<div class="note">DNI ${esc(S.cfg.dni)}</div>`:''}</div>
  ${S.cfg.token?`<button class="btn sec" id="aSalir">Cerrar sesión</button>`:`<button class="btn" id="aEntrar">Entrar con mi DNI</button>`}
- ${S.srv.pinHash?'<p class="note" style="margin:0">El PIN de ajustes lo fija la oficina desde el panel.</p>':`<label><span class="lbl">PIN de ajustes</span><input class="inp" id="aP" inputmode="numeric" value="${esc(S.cfg.pin)}"></label>`}
+ ${S.srv.pinFijo?'<p class="note" style="margin:0">El PIN de ajustes lo fija la oficina desde el panel.</p>':`<label><span class="lbl">PIN de ajustes</span><input class="inp" id="aP" inputmode="numeric" value="${esc(S.cfg.pin)}"></label>`}
  <button class="btn" id="aOk">Guardar</button>
  <button class="btn sec" id="aSend">Enviar ahora (${S.cola.length} pendientes)</button>
  ${(()=>{const m=[...new Set([...(S.cfg.extra||[]),...Object.keys(S.cfg.rutas).filter(k=>!RUTAS.some(x=>x.toLowerCase()===k.toLowerCase())&&!LUGARES.includes(k))])];return m.length?`<div><span class="lbl">Rutas agregadas a mano</span><div class="card list" style="margin:0">${m.map(k=>`<div class="it"><span class="m"><b>${esc(k)}</b></span><button class="btn rj" style="width:auto;min-height:40px" data-qr="${esc(k)}">Quitar</button></div>`).join('')}</div></div>`:''})()}
