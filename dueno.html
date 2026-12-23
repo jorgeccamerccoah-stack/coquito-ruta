@@ -2472,6 +2472,7 @@ const CQK = {
       `${this.barra(pm, o.eq >= o.meta ? 'light-dark(#15803D,#4ADE80)' : 'light-dark(#1F4E8C,#7FB2FF)')}
        <p class="ck-meta"><b>${this.u(o.eq, 1)}</b> de ${this.u(o.meta)} balones · ${this.u(pm)}% ${o.falta ? `<span class="bad">· faltan ${this.u(o.falta, 1)}</span>` : `<span class="good">· superada por ${this.u(o.sobra, 1)}</span>`}</p>
        <div class="ck-rows">
+        ${this.fila('Balones convertidos a 10 kg', this.u(o.eq, 1), { d: [`${this.u(o.b10)} de 10 kg`, o.b45 ? `${this.u(o.b45)} de 45 kg × 4.5 = ${this.u(o.b45 * 4.5, 1)}` : '', o.b5 ? `${this.u(o.b5)} de 5 kg × 0.5 = ${this.u(o.b5 * 0.5, 1)}` : ''].filter(Boolean).join(' + ') + ' (por kilos: 45 kg = 4.5 balones de 10 kg, 5 kg = medio balón)' })}
         ${this.fila('Bonificación hasta la meta', s(o.bonBase), { d: `${this.u(Math.min(o.eq, o.meta), 1)} balones × ${s(cf.comBase)}` })}
         ${this.fila('Bonificación sobre la meta', s(o.bonExtra), { d: `${this.u(o.sobra, 1)} balones × ${s(cf.comExtra)}` })}
         ${this.fila('Bonificación estimada', s(o.bon), { c: 'tot' })}
@@ -3111,7 +3112,7 @@ const CQK = {
     const o = this.delMes(this.mes), T = this.todo(), cf = this.cfg(), s = x => this.s(x), u = (x, d) => this.u(x, d);
     const d = CQP.nuevo({ titulo: (this.prueba ? 'PRUEBA · ' : '') + 'Compras y costos · ' + this.mesTxt(this.mes), sub: ['Cargas de Llamagas, deuda, meta y ganancia real · uso privado del dueño'] });
     d.kpis([['Balones (eq. 10 kg)', u(o.eq, 1), 'meta ' + u(o.meta)], ['Compras del mes', s(o.compras), o.C.length + ' cargas'], [T.favor ? 'Saldo a favor' : 'Deuda con Llamagas', s(T.favor || T.deuda), 'disponible ' + s((+cf.linea || 0) - T.deuda)], ['Ganancia neta', s(o.neta), o.vEq ? s(o.porBal) + ' por balón' : '']]);
-    d.h('Meta y bonificación').kv([['Balones equivalentes', u(o.eq, 1) + ' de ' + u(o.meta)], [o.falta ? 'Faltan' : 'Sobre la meta', u(o.falta || o.sobra, 1)], ['Bonificación hasta la meta', s(o.bonBase)], ['Bonificación sobre la meta', s(o.bonExtra)], ['Bonificación estimada', s(o.bon), 1]]);
+    d.h('Meta y bonificación').kv([['Balones convertidos a 10 kg', u(o.b10) + ' de 10 kg + ' + u(o.b45) + ' de 45 kg × 4.5 + ' + u(o.b5) + ' de 5 kg × 0.5'], ['Balones equivalentes', u(o.eq, 1) + ' de ' + u(o.meta)], [o.falta ? 'Faltan' : 'Sobre la meta', u(o.falta || o.sobra, 1)], ['Bonificación hasta la meta', s(o.bonBase)], ['Bonificación sobre la meta', s(o.bonExtra)], ['Bonificación estimada', s(o.bon), 1]]);
     d.h('Ganancia real del mes', 'con las ventas registradas en la app').kv([['Ventas de gas', s(o.vTot)], ['Costo de lo vendido', s(o.cv)], ['Ganancia bruta', s(o.bruta), 1], ['Flete', s(o.flete)], ['Gastos de ruta', s(o.gRuta)], ['Bonificación de Llamagas', s(o.bon)], ['Gastos fijos del mes', s(o.gFij)], ['Ganancia neta', s(o.neta), 1], ['Percepción pagada (adelanto de IGV)', s(o.perc)]]);
     if (o.gFijos.length) d.h('Gastos fijos').tabla([{ t: 'Concepto', w: 3 }, { t: 'Monto', w: 1, al: 'r' }], o.gFijos.map(g => ({ c: [g.c, s(g.m)] })));
     if (o.C.length) d.h('Cargas del mes').tabla([{ t: 'Carga', w: .7 }, { t: 'Fecha', w: .8 }, { t: 'Facturas', w: 1.6 }, { t: '10 kg', w: .6, al: 'r' }, { t: '45 kg', w: .6, al: 'r' }, { t: '5 kg', w: .5, al: 'r' }, { t: 'Flete', w: .8, al: 'r' }, { t: 'Total', w: 1, al: 'r' }, { t: 'Pago', w: .8 }],
