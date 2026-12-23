@@ -757,12 +757,12 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  .cqx-luces i{position:relative;top:5px;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--b);box-shadow:0 0 7px 2px color-mix(in srgb,var(--b) 70%,transparent);flex:none}
  .cqx-luces i::before{content:'';position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:#3b4a39}
  .cqx-luces i:nth-child(4n+1){--b:#ff4d4d}.cqx-luces i:nth-child(4n+2){--b:#ffd24a}.cqx-luces i:nth-child(4n+3){--b:#3ddc84}.cqx-luces i:nth-child(4n){--b:#4dabff}
- ${quieto?'':`.cqx-luces i{animation:cqxBrilla 1.6s ease-in-out infinite alternate}.cqx-luces i:nth-child(odd){animation-delay:.8s}
- @keyframes cqxBrilla{from{opacity:1;filter:none}to{opacity:.35;box-shadow:none}}`}
+ ${quieto?'':`.cqx-luces i{animation:cqxBrilla 3s steps(1,end) infinite}.cqx-luces i:nth-child(odd){animation-delay:-1.5s}
+ @keyframes cqxBrilla{0%{opacity:1}50%{opacity:.4}}`}
  .logo,.cqm-logo,.cqlogo{position:relative;overflow:visible!important}
  .cqx-gorro{position:absolute;top:-15px;left:-9px;width:34px;height:28px;pointer-events:auto;cursor:pointer;transform:rotate(-22deg);z-index:2;filter:drop-shadow(0 2px 2px #0004)}
  .cqm-logo .cqx-gorro{top:-13px;left:-8px;width:30px;height:24px}
- .cqx-nieve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+ .cqx-nieve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40;transition:opacity .6s}.cqx-nieve.off{opacity:0}
  .cq-tile{overflow:hidden}
  .cq-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;opacity:.95;
   background:radial-gradient(circle at 8px 0,#fff 9px,transparent 9.5px) repeat-x 0 0/22px 12px,linear-gradient(#fff 0 4px,transparent 4px)}
@@ -788,25 +788,31 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  const arrancar=()=>{adornar();new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true});nieve();saludo()};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',arrancar):arrancar();
 
- /* nieve suave: pocos copos, se pausa con la pestaña oculta; se apaga con el botón ❄ */
+ /* nieve liviana: solo cae cuando nadie está usando la app (8 s sin tocar, escribir ni mover la pantalla).
+    Apenas trabajas, se detiene y no gasta nada. Pocos copos, 20 cuadros por segundo, sin calcular colores en cada cuadro. */
  function nieve(){
   if(quieto)return;
-  let on=LS('cqx_nieve')!=='off',cv=null,cx=null,F=[],raf=0,last=0,tono=-1e9,col='#fff';
-  // tocar el gorro del logo prende o apaga la nieve (se recuerda en este equipo)
-  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.cqx-gorro');if(!g)return;e.preventDefault();e.stopPropagation();on=!on;LSs('cqx_nieve',on?'on':'off');on?ini():fin()},true);
-  function tam(){const r=devicePixelRatio>1?1.5:1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}
-  function ini(){if(cv)return;cv=document.createElement('canvas');cv.className='cqx-nieve';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d');tam();
-   const n=innerWidth<700?22:38;F=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.4,v:.25+Math.random()*.55,o:Math.random()*6.28,a:.45+Math.random()*.45}));
-   addEventListener('resize',tam);raf=requestAnimationFrame(cuadro)}
-  function fin(){cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv=null;removeEventListener('resize',tam)}}
-  function cuadro(t){raf=requestAnimationFrame(cuadro);if(document.hidden||t-last<33)return;last=t;
-   const W=innerWidth,H=innerHeight;cx.clearRect(0,0,W,H);
-   if(!(t-tono<2000)){tono=t;let c=null;for(const el of [document.body,document.documentElement]){const x=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]);if(x.length>=3&&!(x.length===4&&+x[3]===0)){c=x;break}}
-    const l=c?(+c[0]*.3+ +c[1]*.59+ +c[2]*.11):(matchMedia('(prefers-color-scheme: dark)').matches?20:240);col=l>150?'#9DB4D8':'#fff'}
-   for(const f of F){f.y+=f.v;f.o+=.012;f.x+=Math.sin(f.o)*.35;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
-    cx.globalAlpha=f.a;cx.fillStyle=col;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
+  const QUIETO_MS=8000;
+  let on=LS('cqx_nieve')!=='off',cv=null,cx=null,F=[],raf=0,last=0,col='#fff',act=Date.now(),chk=0;
+  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.cqx-gorro');if(!g)return;e.preventDefault();e.stopPropagation();on=!on;LSs('cqx_nieve',on?'on':'off');if(on){act=0;vigilar();correr()}else{parar();clearInterval(chk);chk=0}},true);
+  const uso=()=>{act=Date.now();if(raf)parar()};
+  ['pointerdown','keydown','wheel','touchstart','scroll','input'].forEach(t=>addEventListener(t,uso,{passive:true,capture:true}));
+  function tam(){if(!cv)return;cv.width=innerWidth;cv.height=innerHeight}
+  function tono(){let c=null;for(const el of [document.body,document.documentElement]){const x=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]);if(x.length>=3&&!(x.length===4&&+x[3]===0)){c=x;break}}
+   const l=c?(+c[0]*.3+ +c[1]*.59+ +c[2]*.11):(matchMedia('(prefers-color-scheme: dark)').matches?20:240);col=l>150?'#9DB4D8':'#fff'}
+  function correr(){if(raf||!on||document.hidden)return;
+   if(!cv){cv=document.createElement('canvas');cv.className='cqx-nieve off';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d',{alpha:true});addEventListener('resize',tam,{passive:true})
+    const n=innerWidth<700?14:24;F=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.2+Math.random()*2.2,v:.5+Math.random()*.9,o:Math.random()*6.28,a:.45+Math.random()*.45}))}
+   tam();tono();cv.style.display='';requestAnimationFrame(()=>cv&&cv.classList.remove('off'));raf=requestAnimationFrame(cuadro)}
+  function parar(){cancelAnimationFrame(raf);raf=0;if(cv){cv.classList.add('off');const c=cv;setTimeout(()=>{if(!raf&&c===cv){c.style.display='none';cx.clearRect(0,0,c.width,c.height)}},650)}}
+  function cuadro(t){raf=requestAnimationFrame(cuadro);if(t-last<50)return;last=t;
+   const W=innerWidth,H=innerHeight;cx.clearRect(0,0,W,H);cx.fillStyle=col;
+   for(const f of F){f.y+=f.v;f.o+=.02;f.x+=Math.sin(f.o)*.5;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+    cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
    cx.globalAlpha=1}
-  if(on)ini();
+  function vigilar(){if(chk)return;chk=setInterval(()=>{if(on&&!raf&&!document.hidden&&Date.now()-act>=QUIETO_MS)correr()},2000)}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf)parar()});
+  if(on)vigilar();
  }
  /* saludo una vez al día */
  function saludo(){
@@ -829,6 +835,8 @@ const CQM={abierto:false,
   ren:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M14 11h2"/><path d="M8 15h2"/><path d="M14 15h2"/><path d="M8 19h8"/>',
   cie:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   con:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+  fise:'<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
+  yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
   fia:'<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   ped:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
   deu:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -1635,7 +1643,7 @@ function render(){const r=$('#root');
   grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]}]:
    /* orden: cómo va el negocio → dinero e inventario (privado) → personas → seguridad → sistema */
    [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]},
-   {t:'Dinero e inventario · privado',items:[{k:'cmp',t:'Compras y costos',ic:'pre'},{k:'fise',t:'FISE',ic:'fia'},{k:'yape',t:'Yape',ic:'fia'}]},
+   {t:'Dinero e inventario · privado',items:[{k:'cmp',t:'Compras y costos',ic:'pre'},{k:'fise',t:'FISE',ic:'fise'},{k:'yape',t:'Yape y Plin',ic:'yape'}]},
    {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'eva',t:'Evaluaciones',ic:'cie'},{k:'ctl',t:'Faltantes de repartidores',ic:'cie'},{k:'dsc',t:'Descuentos de sueldo',ic:'deu'},{k:'msj',t:'Mensajes'}]},
    {t:'Seguridad',items:[{k:'seg',t:'Mi celular llave',ic:'equ'},{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'acc',t:'Accesos'},{k:'anu',t:'Anulaciones y motivos',ic:'deu'}]},
    {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]},
@@ -2124,6 +2132,7 @@ const CQX={
 .cqx-bad{color:var(--bad)!important;font-weight:800}.cqx-ok{color:var(--ok)!important;font-weight:800}
 .cqx-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cqx-in label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.cqx-k3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cqx-f3{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))!important}@media(max-width:560px){.cqx-k3{grid-template-columns:1fr 1fr!important}.cqx-k3>.main{grid-column:1/-1}}
 .cqx-big{font-size:28px;font-weight:800;margin:2px 0}
 .cqx-al{border-left:5px solid var(--bad)}`;document.head.appendChild(s)},
  /* ---------- Contar billetes y monedas: llena el campo con el total ---------- */
@@ -2235,27 +2244,30 @@ const CQX={
   const nota=`<div class="card"><p class="mut" style="margin:0">Los <b>balones y conteos del depósito</b> están en Compras y costos › «Kardex e inventario». Lo que te debe el <b>FISE</b> y sus pagos, en el menú «FISE» (junto a Compras y costos).</p></div>`;
   return fal+nota},
  /* Vales FISE por cobrar: se muestra dentro de Compras y costos › FISE y Yape */
- fiseHtml(){this.css();const C=this.ctl,e=this.e,s=this.s;
-  if(C.err)return `<div class="card empty">${e(C.err)}</div>`;
-  if(!C.d)return '<div class="card empty">Cargando lo del FISE…</div>';
-  const FI=C.d.fise||{};
-  const fis=`<div class="card"><h3 style="margin-top:0">Lo que te debe el FISE</h3>
-   <div class="row" style="gap:18px;flex-wrap:wrap"><div><div class="mut">Por retirar del FISE</div><div class="cqx-big ${FI.pendiente>0?'cqx-bad':''}">${s(FI.pendiente)}</div></div><div><div class="mut">Vales recibidos</div><div class="cqx-big">${s(FI.recibido)}</div></div><div><div class="mut">Ya retirado</div><div class="cqx-big">${s(FI.cobrado)}</div></div></div>
-   <p class="mut" style="margin:4px 0 10px;font-size:13px">Cuenta los vales procesados desde el <b>${this.fF(FI.desde)}</b>. <button class="btn" id="fiDesdeB" style="min-height:32px!important;padding:2px 10px!important;font-size:13px!important">Cambiar fecha</button></p>
-   ${(FI.meses||[]).length?`<table class="cqx-t"><thead><tr><th>Mes</th><th>Vales recibidos</th></tr></thead><tbody>${FI.meses.map(m=>`<tr><td>${e(this.mesT(m.mes))}</td><td>${s(m.soles)}</td></tr>`).join('')}</tbody></table>`:''}
-   <h3 class="sec" style="margin-top:16px">Anota lo retirado</h3>
-   <div class="cqx-in"><label>Fecha<input class="inp" id="fiF" type="date" value="${this.hoy()}"></label><label>Monto (S/)<input class="inp" id="fiM" inputmode="decimal" placeholder="0.00"></label><label>Nota<input class="inp" id="fiN" maxlength="120" placeholder="N° de liquidación"></label></div>
-   <div class="row" style="margin-top:10px"><button class="btn p" id="fiOk">Guardar retiro</button></div>${C.msg?`<p style="margin:8px 0 0">${C.msg}</p>`:''}
-   ${(FI.cobros||[]).length?`<table class="cqx-t" style="margin-top:10px"><thead><tr><th>Fecha</th><th>Monto</th><th>Nota</th><th></th></tr></thead><tbody>${FI.cobros.map(c=>`<tr><td>${this.fF(c.fecha)}</td><td>${s(c.monto)}</td><td style="text-align:left">${e(c.nota)}<div class="mut" style="font-size:12px">${e(c.por)}</div></td><td><button class="btn" data-fia="${e(c.id)}" style="min-height:32px!important;padding:2px 10px!important" aria-label="Anular retiro">×</button></td></tr>`).join('')}</tbody></table>`:''}</div>`;
-  return fis},
+ fiseHtml(modo){this.css();const C=this.ctl,e=this.e,s=this.s;  // con el estilo de «Compras y costos»; modo 'res' = solo el resumen
+  const card=(t,d,x)=>`<section class="card ck-c"><div class="ck-ch"><div><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div></div>${x}</section>`;
+  if(C.err)return card('Lo que te debe el FISE','',`<div class="ck-vacio">${e(C.err)}</div>`);
+  if(!C.d)return card('Lo que te debe el FISE','','<div class="ck-vacio">Cargando lo del FISE…</div>');
+  const FI=C.d.fise||{},pct=FI.recibido>0?Math.min(100,FI.cobrado/FI.recibido*100):0;
+  const k=(t,v,d,c)=>`<div class="ck-k ${c||''}"><span class="ck-kt">${t}</span><b class="ck-kv">${v}</b>${d?`<span class="ck-kd">${d}</span>`:''}</div>`;
+  const kp=`<div class="ck-kpis cqx-k3">${k('Por retirar del FISE',s(FI.pendiente),'aún está en el FISE','main')}${k('Vales recibidos',s(FI.recibido),'desde el '+this.fF(FI.desde))}${k('Ya retirado',s(FI.cobrado),Math.round(pct)+'% de lo recibido')}</div>
+   <div class="ck-bar"><i style="width:${pct}%;background:light-dark(#15803D,#4ADE80)"></i></div>`;
+  if(modo==='res')return card('Lo que te debe el FISE','Vales procesados desde el <b>'+this.fF(FI.desde)+'</b> y lo que ya retiraste.',kp+`<div class="ck-acts"><button class="btn p" data-k="fsub" data-v="ret">Anota lo retirado</button></div>`);
+  const meses=(FI.meses||[]).length?`<div class="ck-rows">${FI.meses.map(m=>`<div class="ck-f"><div class="ck-fl"><span>${e(this.mesT(m.mes))}</span></div><b class="ck-fv">${s(m.soles)}</b></div>`).join('')}</div>`:'<div class="ck-vacio">Aún no hay vales procesados.</div>';
+  const form=`<div class="ck-g2f cqx-f3"><div class="ck-in"><label class="lbl" for="fiF">Fecha</label><input class="inp" id="fiF" type="date" value="${this.hoy()}"></div><div class="ck-in"><label class="lbl" for="fiM">Monto retirado</label><div class="ck-uni"><span>S/</span><input class="inp" id="fiM" inputmode="decimal" placeholder="0.00"></div></div><div class="ck-in"><label class="lbl" for="fiN">Nota</label><input class="inp" id="fiN" maxlength="120" placeholder="N° de liquidación"></div></div>
+   <div class="ck-acts"><button class="btn p" id="fiOk">Guardar retiro</button></div>${C.msg?`<p class="ck-nota">${C.msg}</p>`:''}`;
+  const hist=(FI.cobros||[]).length?`<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Nota</th><th class="r">Monto</th><th></th></tr></thead><tbody>${FI.cobros.map(c=>`<tr><td>${this.fF(c.fecha)}</td><td>${e(c.nota)}<small>${e(c.por)}</small></td><td class="r"><b>${s(c.monto)}</b></td><td class="r"><button class="btn" data-fia="${e(c.id)}" style="min-height:32px!important;padding:2px 10px!important" aria-label="Anular retiro">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="ck-vacio">Todavía no anotaste retiros del FISE.</div>';
+  return `<div class="ck-kpis cqx-k3">${k('Por retirar del FISE',s(FI.pendiente),'aún está en el FISE','main')}${k('Vales recibidos',s(FI.recibido),'desde el '+this.fF(FI.desde))}${k('Ya retirado',s(FI.cobrado),Math.round(pct)+'% de lo recibido')}</div>
+   <div class="ck-g2">${card('Anota lo retirado','Cada vez que retiras dinero del FISE, apúntalo aquí con su fecha.',form).replace('<section','<section data-enter="fiOk"')}${card('Retiros anotados','',hist)}</div>
+   <div class="ck-g2">${card('Vales recibidos por mes',`Cuenta los vales procesados desde el <b>${this.fF(FI.desde)}</b>. <button class="btn" id="fiDesdeB" style="min-height:30px!important;padding:2px 10px!important;font-size:13px!important">Cambiar fecha</button>`,meses)}</div>`},
  async ctlCargar(tok,redraw){const C=this.ctl;C.err='';const j=await CQ.get({accion:'control',token:tok,zona:window.CQZ||''});if(!j||j.error){C.err=j&&j.error==='permiso'?'Solo el dueño ve esta sección.':'No se pudo cargar. Revisa tu señal y toca Actualizar.';C.d=null}else C.d=j;redraw()},
  ctlBind(tok,redraw){const C=this.ctl;if(!C.d&&!C.err&&!C._c){C._c=1;this.ctlCargar(tok,()=>{C._c=0;redraw()});return}
   const g=id=>document.getElementById(id);
-  if(g('fiOk'))g('fiOk').onclick=async()=>{const m=+String(g('fiM').value).replace(',','.');if(!(m>0)){C.msg='<span class="cqx-bad">Escribe el monto que pagó el FISE.</span>';redraw();return}
+  if(g('fiOk'))g('fiOk').onclick=async()=>{const m=+String(g('fiM').value).replace(',','.');if(!(m>0)){C.msg='<span class="cqx-bad">Escribe el monto que retiraste.</span>';redraw();return}
    const r=await CQ.post({accion:'fiseCobro',id:this.id('fc'),fecha:g('fiF').value,monto:m,nota:g('fiN').value.trim(),token:tok});
    C.msg=r&&r.ok?'<span class="cqx-ok">Retiro guardado ✓</span>':'<span class="cqx-bad">'+this.e((r&&r.msg)||'No se pudo guardar.')+'</span>';if(r&&r.ok)this.ctlCargar(tok,redraw);else redraw()};
   document.querySelectorAll('[data-fia]').forEach(b=>b.onclick=async()=>{const mo=prompt('¿Por qué anulas este retiro del FISE?');if(!mo||!mo.trim())return;const r=await CQ.post({accion:'fiseAnular',id:b.dataset.fia,motivo:mo.trim(),token:tok});if(r&&r.ok)this.ctlCargar(tok,redraw);else{C.msg='<span class="cqx-bad">No se pudo anular.</span>';redraw()}});
-  if(g('fiDesdeB'))g('fiDesdeB').onclick=async()=>{const f=prompt('¿Desde qué fecha cuento los vales por cobrar? (año-mes-día, por ejemplo '+this.hoy().slice(0,8)+'01)',(C.d.fise||{}).desde||'');if(!f)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(f.trim())){alert('Escribe la fecha así: 2026-12-01');return}const r=await CQ.post({accion:'fiseDesde',desde:f.trim(),token:tok});if(r&&r.ok)this.ctlCargar(tok,redraw)}}
+  if(g('fiDesdeB'))g('fiDesdeB').onclick=async()=>{const f=prompt('¿Desde qué fecha cuento los vales del FISE? (año-mes-día, por ejemplo '+this.hoy().slice(0,8)+'01)',(C.d.fise||{}).desde||'');if(!f)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(f.trim())){alert('Escribe la fecha así: 2026-12-01');return}const r=await CQ.post({accion:'fiseDesde',desde:f.trim(),token:tok});if(r&&r.ok)this.ctlCargar(tok,redraw)}}
 };
 /*CTRL-FIN*/
 /*COMP-INICIO*/
@@ -2285,6 +2297,8 @@ const CQK = {
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   TAM: [['10', '10 kg', 1], ['45', '45 kg', 4.5], ['5', '5 kg', 0.5]],  // tamaño, nombre, equivalencia en balones de 10 kg
   // en el orden del ciclo: lo que compras → lo que pagas → lo que tienes → el dinero que entra → a cuánto vender → ajustes
+  FSUB: { fise: [['res', 'Resumen', 'res'], ['mov', 'Movimientos', 'mov'], ['ret', 'Retiros del FISE', 'fise']], yape: [['res', 'Resumen', 'res'], ['mov', 'Movimientos', 'mov'], ['per', 'Por persona', 'per']] },
+  fs: { fise: 'res', yape: 'res' },
   SUBS: [['res', 'Resumen', 'res'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['kdx', 'Kardex e inventario', 'kdx'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
   // «FISE» y «Yape» son módulos aparte del menú (mismo candado y mismos datos): CQK.vista('fise') / CQK.vista('yape')
 
@@ -2507,6 +2521,10 @@ const CQK = {
       pag: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',
       pre: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
       fy: '<path d="M3 7h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4 2 4M17 13h.01"/>',
+      fise: '<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
+      yape: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
+      mov: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+      per: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.6c1.8.6 3 2.4 3 5.4"/>',
       kdx: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
       aju: '<circle cx="12" cy="12" r="3"/><path d="M19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5 7 17M17 17l1.5 1.5M5.5 5.5 7 7"/>',
       up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M5 12l7 7 7-7"/>',
@@ -2548,14 +2566,14 @@ const CQK = {
   },
   vCab(M) {
     return `<section class="card ck-cab">
-      <div class="ck-top"><div><b class="ck-tt">${this.modo === 'fise' ? 'FISE' : this.modo === 'yape' ? 'Yape' : 'Compras a Llamagas'}</b><span class="ck-ts">${this.mesTxt(this.mes)}${this.prueba ? ' · modo prueba' : ''}</span></div>
+      <div class="ck-top"><div><b class="ck-tt">${this.modo === 'fise' ? 'Dinero del FISE' : this.modo === 'yape' ? 'Dinero de Yape y Plin' : 'Compras a Llamagas'}</b><span class="ck-ts">${this.mesTxt(this.mes)}${this.prueba ? ' · modo prueba' : ''}</span></div>
         <div class="ck-ib">
           <button class="ck-bt ck-pb" data-k="modoP" aria-pressed="${this.prueba}" title="Modo prueba">${this.ico('test')}<span>Prueba</span></button>
           <button class="ck-bt" data-k="${this.modo ? 'fyPdf' : 'pdf'}" title="PDF del mes">${this.ico('pdf')}<span>PDF</span></button>
           <button class="ck-bt" data-k="lock" title="Cerrar con llave">${this.ico('lock')}<span>Cerrar</span></button>
         </div></div>
       <div class="ck-mes" role="tablist" aria-label="Mes">${M.map(m => `<button data-mes="${m}" aria-pressed="${m === this.mes}">${this.mesCorto(m)}</button>`).join('')}</div>
-      ${this.modo ? '' : `<nav class="ck-tabs" aria-label="Secciones">${this.SUBS.map(([k, t, i]) => `<button data-sub="${k}" aria-pressed="${this.sub === k}">${this.ico(i, 16)}<span>${t}</span></button>`).join('')}</nav>`}
+      ${this.modo ? `<nav class="ck-tabs ck-t3" aria-label="Secciones">${this.FSUB[this.modo].map(([k, t, i]) => `<button data-k="fsub" data-v="${k}" aria-pressed="${!this.cjF && this.fs[this.modo] === k}">${this.ico(i, 16)}<span>${t}</span></button>`).join('')}</nav>` : `<nav class="ck-tabs" aria-label="Secciones">${this.SUBS.map(([k, t, i]) => `<button data-sub="${k}" aria-pressed="${this.sub === k}">${this.ico(i, 16)}<span>${t}</span></button>`).join('')}</nav>`}
     </section>`;
   },
   vRes() {
@@ -2775,7 +2793,7 @@ const CQK = {
     const motH = Object.keys(mot).length ? `<div class="ck-rows">${Object.entries(mot).sort((a, b) => b[1] - a[1]).map(([k, v]) => this.fila(this.e(k), s(v))).join('')}${this.fila('Total que salió', s(sal), { c: 'tot' })}</div>` : this.vacio('No salió dinero de ' + N + ' este mes.');
     const aviso = A.some(m => m.mot === 'Saldo inicial') ? '' : `<p class="ck-nota">Para que el saldo sea real, anota el <b>saldo inicial</b> de ${N} con «+ Entrada» → Saldo inicial (lo que había el día que empiezas a contar).</p>`;
     // Yape: cuánto le llegó a cada persona (lo reparte la oficina en la rendición y en el depósito)
-    let perH = '';
+    let perH = '', perR = '';
     if (c === 'yape') {
       const P = {}, nom = (this.D.yapeCtas || []).slice(), add = (n, k, v) => { if (!P[n]) { P[n] = { e: 0, s: 0, eT: 0, sT: 0 }; if (!nom.includes(n)) nom.push(n) } P[n][k] += v };
       nom.forEach(n => P[n] = { e: 0, s: 0, eT: 0, sT: 0 });
@@ -2787,11 +2805,25 @@ const CQK = {
         ${nom.map(n => `<tr><td><b>${this.e(n)}</b></td><td class="r">${s(P[n].e)}</td><td class="r">${P[n].s ? '−' + s(P[n].s) : ''}</td><td class="r"><b>${s(P[n].eT - P[n].sT)}</b></td></tr>`).join('')}
         ${sinT > 0.005 ? `<tr><td class="bad">Sin repartir</td><td class="r">${s(sinA)}</td><td></td><td class="r bad">${s(sinT)}</td></tr>` : ''}</tbody></table></div>`,
         { d: 'La oficina lo anota al registrar el Yape: en la rendición («¿A qué Yape llegó?») y en las ventas del depósito. Para que el saldo de cada una baje, elige su nombre al anotar una salida de Yape.' });
+      perR = this.tarjeta('¿A qué Yape llegó?', `<div class="ck-rows">${nom.map(n => this.fila('<b>' + this.e(n) + '</b>', s(P[n].eT - P[n].sT), { d: 'le llegó ' + s(P[n].e) + ' en ' + this.mesTxt(mes) + (P[n].s ? ' · salió ' + s(P[n].s) : '') })).join('')}${sinT > 0.005 ? this.fila('<span class="bad">Sin repartir</span>', s(sinT), { vc: 'bad', d: 'Yape que la oficina no asignó a nadie' }) : ''}</div><div class="ck-acts"><button class="btn" data-k="fsub" data-v="per">Ver detalle</button></div>`, { d: 'Saldo de cada Yape, hoy.' });
+    }
+    const tit = c === 'yape' ? 'Yape y Plin' : N, f = this.modo ? this.fs[this.modo] : 'todo';
+    // últimos 6 meses: lo que entró y salió
+    const h = this.meses().slice(0, 6).reverse().map(m => { const X = A.filter(x => x.f.startsWith(m)); return { m, e: X.filter(x => x.tipo === 'ent').reduce((a, x) => a + x.m, 0), s: X.filter(x => x.tipo === 'sal').reduce((a, x) => a + x.m, 0) } }), mx = Math.max(1, ...h.map(x => Math.max(x.e, x.s)));
+    const hist = this.tarjeta('Últimos meses', `<div class="ck-hist">${h.map(x => `<div class="ck-hc" title="${this.mesTxt(x.m)}"><b class="${x.e - x.s < 0 ? 'bad' : ''}">${x.e || x.s ? this.corto(x.e - x.s) : '–'}</b><div class="ck-hb"><i class="c" style="height:${x.e / mx * 100}%"></i><i class="v" style="height:${x.s / mx * 100}%"></i></div><span class="${x.m === mes ? 'act' : ''}">${this.MESES[+x.m.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div><p class="ck-ley"><i class="c"></i>entró <i class="v"></i>salió · arriba, lo que quedó</p>`, { d: 'Lo que entró y salió de ' + tit + ' por mes.' });
+    const uso = this.tarjeta('¿En qué se usó?', motH, { d: 'Salidas de ' + this.mesTxt(mes) + ' por motivo.' });
+    const ult = L.slice(-6).reverse(), ultH = this.tarjeta('Últimos movimientos', (ult.length ? `<div class="ck-rows">${ult.map(m => this.fila(`${this.e(m.det)}`, `<span class="${m.tipo === 'ent' ? 'good' : 'bad'}">${m.tipo === 'ent' ? '+' : '−'}${s(m.m)}</span>`, { d: this.fF(m.f) + ' · ' + this.e(m.auto ? m.mot : m.pago ? 'pago a Llamagas' : m.mot) })).join('')}</div>` : this.vacio('No hay movimientos de ' + tit + ' en ' + this.mesTxt(mes) + '.')) + `<div class="ck-acts"><button class="btn" data-k="fsub" data-v="mov">Ver todos</button></div>`);
+    if (f === 'mov') return this.tarjeta('Movimientos de ' + this.mesTxt(mes), tabla + acts, { d: 'Cada línea con su motivo. Los pagos a Llamagas hechos con ' + N + ' también quedan en «Pagos y deuda».' });
+    if (f === 'ret' && c === 'fise') return typeof CQX !== 'undefined' ? CQX.fiseHtml() : '';
+    if (f === 'per' && c === 'yape') return perH;
+    if (f === 'res') {
+      const izq = c === 'fise' ? (typeof CQX !== 'undefined' ? CQX.fiseHtml('res') : '') : perR;
+      return kp + aviso.replace('class="ck-nota"', 'class="ck-nota" style="margin:0 2px 12px"') + `<div class="ck-g2">${izq}${uso}</div><div class="ck-g2">${hist}${ultH}</div>` + (du ? `<div class="ck-acts ck-fyacc">${acts.replace(/^<div class="ck-acts"[^>]*>/, '').replace(/<\/div>$/, '')}</div>` : '');
     }
     const fiseC = c === 'fise' && typeof CQX !== 'undefined' ? CQX.fiseHtml() : '';
     return sw + this.tarjeta(N + ' · ' + this.mesTxt(mes), kp + aviso, { d: c === 'fise' ? 'Entra lo que se reportó con vales FISE en las ventas oficiales (depósito, rutas rendidas y distribuidores). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : 'Entra lo que se cobró por Yape en las ventas oficiales. Sale lo que registras: pagos a Llamagas, retiros y otros usos.' })
       + fiseC + perH + this.tarjeta('Movimientos', tabla + acts, { d: 'Cada línea con su motivo. Los pagos a Llamagas hechos con ' + N + ' también quedan en «Pagos y deuda».' })
-      + this.tarjeta('¿En qué se usó?', motH, { d: 'Salidas de ' + this.mesTxt(mes) + ' por motivo.' });
+      + uso;
   },
   MOT: { entrada: ['Saldo inicial', 'Transferencia recibida', 'Otro ingreso'], salida: ['Retiro a caja (efectivo)', 'Depósito al banco', 'Gasto de la empresa', 'Pago a proveedor', 'Otro uso'] },
   vFyForm() {
@@ -3141,7 +3173,7 @@ const CQK = {
     q('.ck-carh[data-k]', b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.accion(b.dataset.k, b) } });
     q('[data-enter]', w => w.onkeydown = ev => {  // Enter guarda el formulario (en la PC)
       if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || !/^(INPUT)$/.test(ev.target.tagName) || ev.target.type === 'file') return;
-      ev.preventDefault(); ev.target.dispatchEvent(new Event('input', { bubbles: true })); const b = w.querySelector(`[data-k="${w.dataset.enter}"]`); if (b && !b.disabled) this.accion(w.dataset.enter, b);
+      ev.preventDefault(); ev.target.dispatchEvent(new Event('input', { bubbles: true })); const b = w.querySelector(`[data-k="${w.dataset.enter}"]`); if (b && !b.disabled) this.accion(w.dataset.enter, b); else { const x = document.getElementById(w.dataset.enter); if (x && !x.disabled) x.click() }
     });
     q('[data-mes]', b => b.onclick = () => { this.mes = b.dataset.mes; this.ed = null; this.pg = null; render() });
     q('[data-sub]', b => b.onclick = () => { this.sub = b.dataset.sub; render() });
@@ -3299,6 +3331,7 @@ const CQK = {
     kaNo() { this.kAj = null; render() },
     kaOAdd() { this.kaLeer(); this.kAj.otros.push({ c: '', m: '' }); render() },
     cjC(b) { this.cj = b.dataset.c; render() },
+    fsub(b) { if (this.modo) { this.fs[this.modo] = b.dataset.v; this.cjF = null; render(); scrollTo({ top: 0 }) } },
     cjN(b) { const m = b.dataset.m; this.cjF = { cta: this.cj || 'fise', mov: m, motivo: this.MOT[m][m === 'entrada' && !this.caja().M.some(x => x.cta === (this.cj || 'fise') && x.mot === 'Saldo inicial') ? 0 : m === 'entrada' ? 1 : 0], fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', nota: '' }; render() },
     cjM(b) { this.cjF.mov = b.dataset.v; this.cjF.motivo = this.MOT[b.dataset.v][b.dataset.v === 'entrada' ? 1 : 0]; render() },
     cjO(b) { this.cjF.motivo = b.dataset.v; render() },
@@ -3467,6 +3500,7 @@ const CQK = {
 .ck-fvt{margin-top:8px}.ck-desc{margin-right:auto}
 .ck-fdes{margin-top:10px;padding:4px 12px;border-radius:12px;background:var(--ck-s)}.ck-fdr{margin:0}.ck-pvs button{font-size:12.5px}.ck-sal{color:light-dark(#B42318,#F87171)}
 /* indicadores */
+.ck-t3 button{flex:1 1 0;justify-content:center}.ck-fyacc{justify-content:flex-end;flex-wrap:wrap;margin:0 0 14px}
 .ck-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .ck-k{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;background:var(--card,light-dark(#fff,#15233A));border:1px solid var(--ck-l);min-width:0}
 .ck-k.main{background:var(--az,#1F4E8C);border-color:transparent;color:var(--on,#fff)}.ck-k.main .ck-kt,.ck-k.main .ck-kd{color:var(--on,#fff);opacity:.82}

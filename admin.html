@@ -798,12 +798,12 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  .cqx-luces i{position:relative;top:5px;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--b);box-shadow:0 0 7px 2px color-mix(in srgb,var(--b) 70%,transparent);flex:none}
  .cqx-luces i::before{content:'';position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:#3b4a39}
  .cqx-luces i:nth-child(4n+1){--b:#ff4d4d}.cqx-luces i:nth-child(4n+2){--b:#ffd24a}.cqx-luces i:nth-child(4n+3){--b:#3ddc84}.cqx-luces i:nth-child(4n){--b:#4dabff}
- ${quieto?'':`.cqx-luces i{animation:cqxBrilla 1.6s ease-in-out infinite alternate}.cqx-luces i:nth-child(odd){animation-delay:.8s}
- @keyframes cqxBrilla{from{opacity:1;filter:none}to{opacity:.35;box-shadow:none}}`}
+ ${quieto?'':`.cqx-luces i{animation:cqxBrilla 3s steps(1,end) infinite}.cqx-luces i:nth-child(odd){animation-delay:-1.5s}
+ @keyframes cqxBrilla{0%{opacity:1}50%{opacity:.4}}`}
  .logo,.cqm-logo,.cqlogo{position:relative;overflow:visible!important}
  .cqx-gorro{position:absolute;top:-15px;left:-9px;width:34px;height:28px;pointer-events:auto;cursor:pointer;transform:rotate(-22deg);z-index:2;filter:drop-shadow(0 2px 2px #0004)}
  .cqm-logo .cqx-gorro{top:-13px;left:-8px;width:30px;height:24px}
- .cqx-nieve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+ .cqx-nieve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40;transition:opacity .6s}.cqx-nieve.off{opacity:0}
  .cq-tile{overflow:hidden}
  .cq-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;opacity:.95;
   background:radial-gradient(circle at 8px 0,#fff 9px,transparent 9.5px) repeat-x 0 0/22px 12px,linear-gradient(#fff 0 4px,transparent 4px)}
@@ -829,25 +829,31 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  const arrancar=()=>{adornar();new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true});nieve();saludo()};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',arrancar):arrancar();
 
- /* nieve suave: pocos copos, se pausa con la pestaña oculta; se apaga con el botón ❄ */
+ /* nieve liviana: solo cae cuando nadie está usando la app (8 s sin tocar, escribir ni mover la pantalla).
+    Apenas trabajas, se detiene y no gasta nada. Pocos copos, 20 cuadros por segundo, sin calcular colores en cada cuadro. */
  function nieve(){
   if(quieto)return;
-  let on=LS('cqx_nieve')!=='off',cv=null,cx=null,F=[],raf=0,last=0,tono=-1e9,col='#fff';
-  // tocar el gorro del logo prende o apaga la nieve (se recuerda en este equipo)
-  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.cqx-gorro');if(!g)return;e.preventDefault();e.stopPropagation();on=!on;LSs('cqx_nieve',on?'on':'off');on?ini():fin()},true);
-  function tam(){const r=devicePixelRatio>1?1.5:1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}
-  function ini(){if(cv)return;cv=document.createElement('canvas');cv.className='cqx-nieve';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d');tam();
-   const n=innerWidth<700?22:38;F=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.4,v:.25+Math.random()*.55,o:Math.random()*6.28,a:.45+Math.random()*.45}));
-   addEventListener('resize',tam);raf=requestAnimationFrame(cuadro)}
-  function fin(){cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv=null;removeEventListener('resize',tam)}}
-  function cuadro(t){raf=requestAnimationFrame(cuadro);if(document.hidden||t-last<33)return;last=t;
-   const W=innerWidth,H=innerHeight;cx.clearRect(0,0,W,H);
-   if(!(t-tono<2000)){tono=t;let c=null;for(const el of [document.body,document.documentElement]){const x=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]);if(x.length>=3&&!(x.length===4&&+x[3]===0)){c=x;break}}
-    const l=c?(+c[0]*.3+ +c[1]*.59+ +c[2]*.11):(matchMedia('(prefers-color-scheme: dark)').matches?20:240);col=l>150?'#9DB4D8':'#fff'}
-   for(const f of F){f.y+=f.v;f.o+=.012;f.x+=Math.sin(f.o)*.35;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
-    cx.globalAlpha=f.a;cx.fillStyle=col;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
+  const QUIETO_MS=8000;
+  let on=LS('cqx_nieve')!=='off',cv=null,cx=null,F=[],raf=0,last=0,col='#fff',act=Date.now(),chk=0;
+  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.cqx-gorro');if(!g)return;e.preventDefault();e.stopPropagation();on=!on;LSs('cqx_nieve',on?'on':'off');if(on){act=0;vigilar();correr()}else{parar();clearInterval(chk);chk=0}},true);
+  const uso=()=>{act=Date.now();if(raf)parar()};
+  ['pointerdown','keydown','wheel','touchstart','scroll','input'].forEach(t=>addEventListener(t,uso,{passive:true,capture:true}));
+  function tam(){if(!cv)return;cv.width=innerWidth;cv.height=innerHeight}
+  function tono(){let c=null;for(const el of [document.body,document.documentElement]){const x=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]);if(x.length>=3&&!(x.length===4&&+x[3]===0)){c=x;break}}
+   const l=c?(+c[0]*.3+ +c[1]*.59+ +c[2]*.11):(matchMedia('(prefers-color-scheme: dark)').matches?20:240);col=l>150?'#9DB4D8':'#fff'}
+  function correr(){if(raf||!on||document.hidden)return;
+   if(!cv){cv=document.createElement('canvas');cv.className='cqx-nieve off';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d',{alpha:true});addEventListener('resize',tam,{passive:true})
+    const n=innerWidth<700?14:24;F=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.2+Math.random()*2.2,v:.5+Math.random()*.9,o:Math.random()*6.28,a:.45+Math.random()*.45}))}
+   tam();tono();cv.style.display='';requestAnimationFrame(()=>cv&&cv.classList.remove('off'));raf=requestAnimationFrame(cuadro)}
+  function parar(){cancelAnimationFrame(raf);raf=0;if(cv){cv.classList.add('off');const c=cv;setTimeout(()=>{if(!raf&&c===cv){c.style.display='none';cx.clearRect(0,0,c.width,c.height)}},650)}}
+  function cuadro(t){raf=requestAnimationFrame(cuadro);if(t-last<50)return;last=t;
+   const W=innerWidth,H=innerHeight;cx.clearRect(0,0,W,H);cx.fillStyle=col;
+   for(const f of F){f.y+=f.v;f.o+=.02;f.x+=Math.sin(f.o)*.5;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+    cx.globalAlpha=f.a;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
    cx.globalAlpha=1}
-  if(on)ini();
+  function vigilar(){if(chk)return;chk=setInterval(()=>{if(on&&!raf&&!document.hidden&&Date.now()-act>=QUIETO_MS)correr()},2000)}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf)parar()});
+  if(on)vigilar();
  }
  /* saludo una vez al día */
  function saludo(){
@@ -870,6 +876,8 @@ const CQM={abierto:false,
   ren:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M14 11h2"/><path d="M8 15h2"/><path d="M14 15h2"/><path d="M8 19h8"/>',
   cie:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   con:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+  fise:'<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
+  yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
   fia:'<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   ped:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
   deu:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -1585,6 +1593,7 @@ const CQX={
 .cqx-bad{color:var(--bad)!important;font-weight:800}.cqx-ok{color:var(--ok)!important;font-weight:800}
 .cqx-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cqx-in label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.cqx-k3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cqx-f3{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))!important}@media(max-width:560px){.cqx-k3{grid-template-columns:1fr 1fr!important}.cqx-k3>.main{grid-column:1/-1}}
 .cqx-big{font-size:28px;font-weight:800;margin:2px 0}
 .cqx-al{border-left:5px solid var(--bad)}`;document.head.appendChild(s)},
  /* ---------- Contar billetes y monedas: llena el campo con el total ---------- */
@@ -1696,27 +1705,30 @@ const CQX={
   const nota=`<div class="card"><p class="mut" style="margin:0">Los <b>balones y conteos del depósito</b> están en Compras y costos › «Kardex e inventario». Lo que te debe el <b>FISE</b> y sus pagos, en el menú «FISE» (junto a Compras y costos).</p></div>`;
   return fal+nota},
  /* Vales FISE por cobrar: se muestra dentro de Compras y costos › FISE y Yape */
- fiseHtml(){this.css();const C=this.ctl,e=this.e,s=this.s;
-  if(C.err)return `<div class="card empty">${e(C.err)}</div>`;
-  if(!C.d)return '<div class="card empty">Cargando lo del FISE…</div>';
-  const FI=C.d.fise||{};
-  const fis=`<div class="card"><h3 style="margin-top:0">Lo que te debe el FISE</h3>
-   <div class="row" style="gap:18px;flex-wrap:wrap"><div><div class="mut">Por retirar del FISE</div><div class="cqx-big ${FI.pendiente>0?'cqx-bad':''}">${s(FI.pendiente)}</div></div><div><div class="mut">Vales recibidos</div><div class="cqx-big">${s(FI.recibido)}</div></div><div><div class="mut">Ya retirado</div><div class="cqx-big">${s(FI.cobrado)}</div></div></div>
-   <p class="mut" style="margin:4px 0 10px;font-size:13px">Cuenta los vales procesados desde el <b>${this.fF(FI.desde)}</b>. <button class="btn" id="fiDesdeB" style="min-height:32px!important;padding:2px 10px!important;font-size:13px!important">Cambiar fecha</button></p>
-   ${(FI.meses||[]).length?`<table class="cqx-t"><thead><tr><th>Mes</th><th>Vales recibidos</th></tr></thead><tbody>${FI.meses.map(m=>`<tr><td>${e(this.mesT(m.mes))}</td><td>${s(m.soles)}</td></tr>`).join('')}</tbody></table>`:''}
-   <h3 class="sec" style="margin-top:16px">Anota lo retirado</h3>
-   <div class="cqx-in"><label>Fecha<input class="inp" id="fiF" type="date" value="${this.hoy()}"></label><label>Monto (S/)<input class="inp" id="fiM" inputmode="decimal" placeholder="0.00"></label><label>Nota<input class="inp" id="fiN" maxlength="120" placeholder="N° de liquidación"></label></div>
-   <div class="row" style="margin-top:10px"><button class="btn p" id="fiOk">Guardar retiro</button></div>${C.msg?`<p style="margin:8px 0 0">${C.msg}</p>`:''}
-   ${(FI.cobros||[]).length?`<table class="cqx-t" style="margin-top:10px"><thead><tr><th>Fecha</th><th>Monto</th><th>Nota</th><th></th></tr></thead><tbody>${FI.cobros.map(c=>`<tr><td>${this.fF(c.fecha)}</td><td>${s(c.monto)}</td><td style="text-align:left">${e(c.nota)}<div class="mut" style="font-size:12px">${e(c.por)}</div></td><td><button class="btn" data-fia="${e(c.id)}" style="min-height:32px!important;padding:2px 10px!important" aria-label="Anular retiro">×</button></td></tr>`).join('')}</tbody></table>`:''}</div>`;
-  return fis},
+ fiseHtml(modo){this.css();const C=this.ctl,e=this.e,s=this.s;  // con el estilo de «Compras y costos»; modo 'res' = solo el resumen
+  const card=(t,d,x)=>`<section class="card ck-c"><div class="ck-ch"><div><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div></div>${x}</section>`;
+  if(C.err)return card('Lo que te debe el FISE','',`<div class="ck-vacio">${e(C.err)}</div>`);
+  if(!C.d)return card('Lo que te debe el FISE','','<div class="ck-vacio">Cargando lo del FISE…</div>');
+  const FI=C.d.fise||{},pct=FI.recibido>0?Math.min(100,FI.cobrado/FI.recibido*100):0;
+  const k=(t,v,d,c)=>`<div class="ck-k ${c||''}"><span class="ck-kt">${t}</span><b class="ck-kv">${v}</b>${d?`<span class="ck-kd">${d}</span>`:''}</div>`;
+  const kp=`<div class="ck-kpis cqx-k3">${k('Por retirar del FISE',s(FI.pendiente),'aún está en el FISE','main')}${k('Vales recibidos',s(FI.recibido),'desde el '+this.fF(FI.desde))}${k('Ya retirado',s(FI.cobrado),Math.round(pct)+'% de lo recibido')}</div>
+   <div class="ck-bar"><i style="width:${pct}%;background:light-dark(#15803D,#4ADE80)"></i></div>`;
+  if(modo==='res')return card('Lo que te debe el FISE','Vales procesados desde el <b>'+this.fF(FI.desde)+'</b> y lo que ya retiraste.',kp+`<div class="ck-acts"><button class="btn p" data-k="fsub" data-v="ret">Anota lo retirado</button></div>`);
+  const meses=(FI.meses||[]).length?`<div class="ck-rows">${FI.meses.map(m=>`<div class="ck-f"><div class="ck-fl"><span>${e(this.mesT(m.mes))}</span></div><b class="ck-fv">${s(m.soles)}</b></div>`).join('')}</div>`:'<div class="ck-vacio">Aún no hay vales procesados.</div>';
+  const form=`<div class="ck-g2f cqx-f3"><div class="ck-in"><label class="lbl" for="fiF">Fecha</label><input class="inp" id="fiF" type="date" value="${this.hoy()}"></div><div class="ck-in"><label class="lbl" for="fiM">Monto retirado</label><div class="ck-uni"><span>S/</span><input class="inp" id="fiM" inputmode="decimal" placeholder="0.00"></div></div><div class="ck-in"><label class="lbl" for="fiN">Nota</label><input class="inp" id="fiN" maxlength="120" placeholder="N° de liquidación"></div></div>
+   <div class="ck-acts"><button class="btn p" id="fiOk">Guardar retiro</button></div>${C.msg?`<p class="ck-nota">${C.msg}</p>`:''}`;
+  const hist=(FI.cobros||[]).length?`<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Nota</th><th class="r">Monto</th><th></th></tr></thead><tbody>${FI.cobros.map(c=>`<tr><td>${this.fF(c.fecha)}</td><td>${e(c.nota)}<small>${e(c.por)}</small></td><td class="r"><b>${s(c.monto)}</b></td><td class="r"><button class="btn" data-fia="${e(c.id)}" style="min-height:32px!important;padding:2px 10px!important" aria-label="Anular retiro">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="ck-vacio">Todavía no anotaste retiros del FISE.</div>';
+  return `<div class="ck-kpis cqx-k3">${k('Por retirar del FISE',s(FI.pendiente),'aún está en el FISE','main')}${k('Vales recibidos',s(FI.recibido),'desde el '+this.fF(FI.desde))}${k('Ya retirado',s(FI.cobrado),Math.round(pct)+'% de lo recibido')}</div>
+   <div class="ck-g2">${card('Anota lo retirado','Cada vez que retiras dinero del FISE, apúntalo aquí con su fecha.',form).replace('<section','<section data-enter="fiOk"')}${card('Retiros anotados','',hist)}</div>
+   <div class="ck-g2">${card('Vales recibidos por mes',`Cuenta los vales procesados desde el <b>${this.fF(FI.desde)}</b>. <button class="btn" id="fiDesdeB" style="min-height:30px!important;padding:2px 10px!important;font-size:13px!important">Cambiar fecha</button>`,meses)}</div>`},
  async ctlCargar(tok,redraw){const C=this.ctl;C.err='';const j=await CQ.get({accion:'control',token:tok,zona:window.CQZ||''});if(!j||j.error){C.err=j&&j.error==='permiso'?'Solo el dueño ve esta sección.':'No se pudo cargar. Revisa tu señal y toca Actualizar.';C.d=null}else C.d=j;redraw()},
  ctlBind(tok,redraw){const C=this.ctl;if(!C.d&&!C.err&&!C._c){C._c=1;this.ctlCargar(tok,()=>{C._c=0;redraw()});return}
   const g=id=>document.getElementById(id);
-  if(g('fiOk'))g('fiOk').onclick=async()=>{const m=+String(g('fiM').value).replace(',','.');if(!(m>0)){C.msg='<span class="cqx-bad">Escribe el monto que pagó el FISE.</span>';redraw();return}
+  if(g('fiOk'))g('fiOk').onclick=async()=>{const m=+String(g('fiM').value).replace(',','.');if(!(m>0)){C.msg='<span class="cqx-bad">Escribe el monto que retiraste.</span>';redraw();return}
    const r=await CQ.post({accion:'fiseCobro',id:this.id('fc'),fecha:g('fiF').value,monto:m,nota:g('fiN').value.trim(),token:tok});
    C.msg=r&&r.ok?'<span class="cqx-ok">Retiro guardado ✓</span>':'<span class="cqx-bad">'+this.e((r&&r.msg)||'No se pudo guardar.')+'</span>';if(r&&r.ok)this.ctlCargar(tok,redraw);else redraw()};
   document.querySelectorAll('[data-fia]').forEach(b=>b.onclick=async()=>{const mo=prompt('¿Por qué anulas este retiro del FISE?');if(!mo||!mo.trim())return;const r=await CQ.post({accion:'fiseAnular',id:b.dataset.fia,motivo:mo.trim(),token:tok});if(r&&r.ok)this.ctlCargar(tok,redraw);else{C.msg='<span class="cqx-bad">No se pudo anular.</span>';redraw()}});
-  if(g('fiDesdeB'))g('fiDesdeB').onclick=async()=>{const f=prompt('¿Desde qué fecha cuento los vales por cobrar? (año-mes-día, por ejemplo '+this.hoy().slice(0,8)+'01)',(C.d.fise||{}).desde||'');if(!f)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(f.trim())){alert('Escribe la fecha así: 2026-12-01');return}const r=await CQ.post({accion:'fiseDesde',desde:f.trim(),token:tok});if(r&&r.ok)this.ctlCargar(tok,redraw)}}
+  if(g('fiDesdeB'))g('fiDesdeB').onclick=async()=>{const f=prompt('¿Desde qué fecha cuento los vales del FISE? (año-mes-día, por ejemplo '+this.hoy().slice(0,8)+'01)',(C.d.fise||{}).desde||'');if(!f)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(f.trim())){alert('Escribe la fecha así: 2026-12-01');return}const r=await CQ.post({accion:'fiseDesde',desde:f.trim(),token:tok});if(r&&r.ok)this.ctlCargar(tok,redraw)}}
 };
 /*CTRL-FIN*/
 CQX.vigilarArqueo('#rnD,[id^=ae-]');
@@ -3145,7 +3157,7 @@ function vIni(){const h=hoyL(),fe=(x=>x.charAt(0).toUpperCase()+x.slice(1))(new 
  <div class="kp-main"><span>Efectivo que debe haber en caja${CT?' · todas las zonas':''}</span><b>${sol(caja)}</b><span>depósito ${sol(efD-gd+gN)} + rutas ${sol(pc)}${gN?' · incluye garantías '+(gN>0?'+ ':'− ')+sol(Math.abs(gN)):''}</span></div>
  <div><span class="mut">Venta en depósito</span><b>${sol(V.reduce((a,v)=>a+v.total,0))}</b><span class="mut">${balD} balones</span></div>
  <div><span class="mut">Rutas con cuenta recibida</span><b>${R.length}</b><span class="mut">${balR} balones · ${sol(pc)}</span>${zTxt?`<span class="mut" style="font-size:12px;display:block;margin-top:2px">${zTxt}</span>`:''}</div>
- <div><span class="mut">Gastos del depósito</span><b class="${gd?'bad':''}">${gd?'− ':''}${sol(gd)}</b><span class="mut">${GD.length} gasto(s)</span></div></div>
+ <div><span class="mut">Gastos pagados del depósito</span><b style="color:${gd?'light-dark(#B45309,#FBBF24)':'inherit'}">${sol(gd)}</b><span class="mut">${GD.length===1?'1 gasto':GD.length+' gastos'} · ya descontado del efectivo en caja</span></div></div>
  ${avisoTarde()}<div class="ini-g"><div class="card"><h3>Para atender${zonaMia()?` <span class="tag" style="font-size:11px">${esc(ZNOM[zonaMia()]||zonaMia())}</span>`:''}</h3>${P.length?P.map(x=>`<button class="pend-i" data-go="${x[2]}"><span class="pend-n">${x[0]}</span><span class="pend-t">${x[1]}</span><span class="pend-a">${x[3]} ›</span></button>`).join(''):'<p class="good" style="margin:6px 0">Todo al día: no hay pendientes.</p>'}</div>
  <div class="card"><h3>Registrar rápido</h3><div class="qa2">${conDep()?'<button class="qa-b" data-qa="venta"><b>+</b>Venta en depósito</button><button class="qa-b" data-qa="gasto"><b>−</b>Gasto del depósito</button>':''}<button class="qa-b" data-qa="ren"><b>✓</b>Rendir cuenta</button><button class="qa-b" data-qa="cliente"><b>@</b>Cliente nuevo</button></div></div></div>`}
 function bIni(){document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{depF=b.dataset.vt;depModo='rep';tab='dep';render()});document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();scrollTo(0,0)});
@@ -3226,7 +3238,7 @@ function pdfDia(f){return conCaja(f,()=>pdfDia_(f))}
 function pdfDia_(f){const Va=(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA'),V=Va,Gs=gastosDia(f),gd=Gs.reduce((a,g)=>a+g.monto,0);
  const efD=Va.reduce((a,v)=>a+v.efectivo,0),R=rutasDia(f),pc=R.reduce((a,x)=>a+(x.paraCaja||0),0);
  const d=CQP.nuevo({titulo:'Reporte del día '+fP(f),sub:['Depósito y rutas · '+quien()],
-  hero:[['Efectivo en caja',sol(efD-gd+garDepNet(f)+pc),'depósito '+sol(efD-gd+garDepNet(f))+' + rutas '+sol(pc),'caja'],['Venta en depósito',sol(Va.reduce((a,v)=>a+v.total,0)),Va.reduce((a,v)=>a+v.cantidad,0)+' balones','dinero'],['Gastos del depósito','- '+sol(gd),Gs.length+' gasto(s)','gasto'],['Rutas recibidas',String(R.length),'para caja '+sol(pc),'ruta']]});
+  hero:[['Efectivo en caja',sol(efD-gd+garDepNet(f)+pc),'depósito '+sol(efD-gd+garDepNet(f))+' + rutas '+sol(pc),'caja'],['Venta en depósito',sol(Va.reduce((a,v)=>a+v.total,0)),Va.reduce((a,v)=>a+v.cantidad,0)+' balones','dinero'],['Gastos pagados del depósito',sol(gd),(Gs.length===1?'1 gasto':Gs.length+' gastos')+' · ya descontado del efectivo','gasto'],['Rutas recibidas',String(R.length),'para caja '+sol(pc),'ruta']]});
  {const o=porTipoDep(Va);d.h('Depósito: vendido por tipo de cliente').tabla([{t:'Tipo de cliente',w:1.6},{t:'Balones',w:2},{t:'Venta',w:1,al:'r'},{t:'Efectivo',w:1,al:'r'}],TIPOS_DEP.map(([k,nom])=>({c:[nom,o[k].n?o[k].n+' ('+Object.entries(o[k].b).map(([b,n])=>n+' de '+b).join(', ')+')':'0',sol(o[k].t),sol(o[k].ef)]})))}
  d.h('Ventas en el depósito',V.length+' venta(s)').tabla([{t:'Hora',w:.55},{t:'Cliente',w:2},{t:'Balones',w:1.3},{t:'Total',w:.9,al:'r'},{t:'Efectivo',w:.9,al:'r'},{t:'Yape',w:.75,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Registró',w:1.1}],
   V.map(v=>({c:[v.hora,v.cliente+(v.dni?' · '+v.dni:''),v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' vacío(s) a '+sol(v.penv):''),sol(v.total),sol(v.efectivo),v.yape?sol(v.yape):'-',v.fise?(v.f20+v.f43)+' ('+sol(v.fise)+')':'-',v.por],nota:[v.tipo,v.fv?v.fv+' balón(es) completo(s)':'',v.nota].filter(Boolean).join(' · ')})),{vacio:'No hubo ventas en el depósito este día.'});
