@@ -1325,25 +1325,25 @@ async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',zona:ZV,t
 function render(){const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'dueno',titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño'],['subdueno','Sub dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
  const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
- if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1,eva:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
+ if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1,eva:1,dsc:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
  r.innerHTML=CQM.html({titulo:soloRes()?'Resumen general':'Panel del dueño',sub:ses.nombre+' · '+(estado||(D?'Al día':'Cargando…')),tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'gra',t:'Estadísticas',ic:'res'},{k:'rut',t:'Historial de rutas'}]}]:
    [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'gra',t:'Estadísticas',ic:'res'},{k:'rut',t:'Historial de rutas'}]},
-   {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'eva',t:'Evaluaciones',ic:'cie'},{k:'msj',t:'Mensajes'}]},
+   {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'eva',t:'Evaluaciones',ic:'cie'},{k:'dsc',t:'Descuentos de sueldo',ic:'deu'},{k:'msj',t:'Mensajes'}]},
    {t:'Seguridad',items:[{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'anu',t:'Anulaciones y motivos',ic:'deu'},{k:'acc',t:'Accesos'}]},
    {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]},
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['dueno'])}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[...(!soloVer()||tieneR('admin','superadmin')?[{href:'admin.html',t:'Oficina y depósito',ic:'dep'}]:[]),...(!soloVer()||tieneR('repartidor','agente')?[{href:'index.html',t:'App del repartidor',ic:'rut'}]:[]),{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
- CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem();if(tab==='eva')cargarEva()});
+  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
+ CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem();if(tab==='eva')cargarEva();if(tab==='dsc')cargarDsc()});
  document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;window.CQZ=ZV;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='viv')CQV.cargar();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  r.classList.toggle('ro',soloVer()&&!soloRes());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar();if(tab==='viv')CQV.cargar()};$('#sl').onclick=()=>preguntar('¿Salir?','Tendrás que volver a entrar con tu DNI y contraseña.','Salir',()=>salir());
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,eva:bEva,ind:()=>CQI.bind()})[tab]()}
+ if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,eva:bEva,dsc:bDsc,ind:()=>CQI.bind()})[tab]()}
 
 
 /* ---------- Gráficos: ventas, balones, pagos, rutas, repartidores y clientes por día, semana, mes o año ---------- */
@@ -1589,6 +1589,31 @@ function vDet(X){if(!X)return '';const Rn=X.rendiciones||[],Dp=X.deposito||[];if
  ${Dp.length?`<div class="card"><h3>Ventas del depósito (${Dp.length})</h3>${dep}</div>`:''}`}
 function bRes(){document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{periodo(b.dataset.pe);R=null;render();cargarRes()});
  $('#rVer').onclick=()=>{const a=$('#rD').value,b=$('#rH').value;if(!a||!b||a>b)return toast('Revisa las fechas');desde=a;hasta=b;per='';R=null;render();cargarRes()}}
+
+/* ---------- Descuentos de sueldo: faltantes que la oficina descontó en Rendir cuenta. Solo dueño y sub dueño (el repartidor no lo ve). ---------- */
+let DS=null,dsCarg=false,dsMes='',dsAb={};
+async function cargarDsc(){if(dsCarg)return;dsCarg=true;const j=await CQ.get({accion:'descuentos',token:ses.token});dsCarg=false;if(!j.error){DS=j.lista||[];if(tab==='dsc')render()}else if(tab==='dsc'){DS=[];render()}}
+const dsMeses=()=>[...new Set([new Date().toISOString().slice(0,7),...(DS||[]).map(x=>String(x.fecha).slice(0,7))])].sort().reverse();
+const mesTxt=m=>{const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],[a,b]=m.split('-');return M[+b-1]+' '+a};
+function dsDatos(){const L=(DS||[]).filter(x=>String(x.fecha).startsWith(dsMes)).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))),por={};
+ for(const x of L){const k=x.repartidor||'Sin nombre',o=por[k]=por[k]||{n:k,ok:0,pen:0,L:[]};o.L.push(x);if(x.recibida)o.ok+=x.monto;else o.pen+=x.monto}
+ const P=Object.values(por).sort((a,b)=>b.ok-a.ok||b.pen-a.pen);return {L,P,ok:P.reduce((a,o)=>a+o.ok,0),pen:P.reduce((a,o)=>a+o.pen,0)}}
+function vDsc(){if(!DS){if(!dsCarg)setTimeout(cargarDsc,0);return '<div class="card empty">Cargando descuentos…</div>'}
+ const ms=dsMeses();if(!dsMes||!ms.includes(dsMes))dsMes=ms[0];const {L,P,ok,pen}=dsDatos(),fF=f=>String(f||'').split('-').reverse().join('/');
+ return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div><p class="mut" style="margin:0">Faltantes que la oficina descontó en <b>Rendir cuenta</b> porque el repartidor no supo explicarlos. Solo lo ven tú y el sub dueño; los repartidores no tienen acceso.</p></div><button class="btn p" id="dsPdf">Descuentos PDF</button></div>
+  <span class="lbl">Mes</span><div class="row" style="gap:6px">${ms.map(m=>`<button class="chipf" data-dsm="${m}" aria-pressed="${m===dsMes}">${mesTxt(m)}</button>`).join('')}</div>
+  <div class="kpis" style="margin:12px 0 0"><div class="kpi main"><span>A descontar en ${mesTxt(dsMes)}</span><b>${sol(ok)}</b><span style="font-size:12px;opacity:.85">${P.filter(o=>o.ok).length} repartidor${P.filter(o=>o.ok).length===1?'':'es'}</span></div><div class="kpi"><span>Por confirmar</span><b>${sol(pen)}</b><span class="mut" style="font-size:12px">rendiciones aún no recibidas</span></div><div class="kpi"><span>Descuentos en el mes</span><b>${L.length}</b></div></div></div>
+ ${!L.length?`<div class="card empty">No hay descuentos de sueldo en ${mesTxt(dsMes)}.</div>`:P.map(o=>`<details class="card" data-dsd="${esc(o.n)}" ${dsAb[o.n]?'open':''}><summary style="cursor:pointer;list-style:none"><div class="row" style="justify-content:space-between;gap:10px"><div><b style="font-size:17px">${esc(o.n)}</b><div class="mut">${o.L.length} descuento${o.L.length>1?'s':''}${o.pen?' · '+sol(o.pen)+' por confirmar':''}</div></div><b style="font-size:20px;color:#B42318">${sol(o.ok)}</b></div></summary>
+  <div class="wrap" style="margin-top:10px"><table class="cqc"><thead><tr><th>Fecha</th><th>Ruta</th><th class="r">Faltó</th><th class="r">Descuento</th><th>Motivo</th><th>Autoriza</th></tr></thead><tbody>${o.L.map(x=>`<tr><td>${fF(x.fecha)}${x.recibida?'':' <span class="tag w" style="font-size:11px">Por recibir</span>'}</td><td>${esc(x.ruta||'-')}</td><td class="r">${sol(x.falta)}</td><td class="r"><b>${sol(x.monto)}</b></td><td style="white-space:normal;min-width:180px">${esc(x.nota||'-')}</td><td>${esc(x.por||'-')}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}`}
+function bDsc(){document.querySelectorAll('[data-dsm]').forEach(b=>b.onclick=()=>{dsMes=b.dataset.dsm;render()});
+ document.querySelectorAll('[data-dsd]').forEach(d=>d.ontoggle=()=>{dsAb[d.dataset.dsd]=d.open});
+ if($('#dsPdf'))$('#dsPdf').onclick=async()=>{const {L,P,ok,pen}=dsDatos();if(!L.length)return toast('No hay descuentos en '+mesTxt(dsMes));const fF=f=>String(f||'').split('-').reverse().join('/');
+  const d=CQP.nuevo({titulo:'Descuentos de sueldo · '+mesTxt(dsMes),sub:['Faltantes descontados en Rendir cuenta · uso interno (dueño)']});
+  d.kpis([['A descontar',sol(ok),P.filter(o=>o.ok).length+' repartidores'],['Por confirmar',sol(pen),'rendiciones no recibidas'],['Descuentos',String(L.length),'en el mes']]);
+  d.h('Total por repartidor').tabla([{t:'Repartidor',w:2},{t:'Descuentos',w:.8,al:'r'},{t:'A descontar',w:1,al:'r'},{t:'Por confirmar',w:1,al:'r'}],P.map(o=>({c:[o.n,String(o.L.length),sol(o.ok),o.pen?sol(o.pen):'-']})));
+  d.h('Detalle').tabla([{t:'Fecha',w:.8},{t:'Repartidor',w:1.4},{t:'Ruta',w:1.1},{t:'Faltó',w:.7,al:'r'},{t:'Descuento',w:.8,al:'r'},{t:'Motivo',w:2},{t:'Autoriza',w:1.1}],L.map(x=>({c:[fF(x.fecha)+(x.recibida?'':' *'),x.repartidor,x.ruta||'-',sol(x.falta),sol(x.monto),x.nota||'-',x.por||'-']})));
+  if(pen)d.p('* Rendición aún no recibida por la oficina: el monto puede cambiar.','#5B6675',9);
+  await CQP.bajar(d,'Descuentos_sueldo_'+dsMes)}}
 
 /* ---------- Evaluaciones de las administradoras: resultado y análisis del comportamiento ---------- */
 let EV=null,evCarg=false,evAb={};
