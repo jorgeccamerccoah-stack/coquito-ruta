@@ -788,7 +788,10 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  /* franja de pinos, bastones, regalos y muñeco: al final de cada pantalla, en el espacio que ya quedaba libre */
  .cqm-main{background-image:${BOSQUE};background-repeat:repeat-x;background-position:center bottom;background-size:auto 58px}
  body>main#app,main#app{background-image:${BOSQUE};background-repeat:repeat-x;background-position:center bottom 104px;background-size:auto 58px}
- @media (min-height:800px){.cq::after{content:'';position:fixed;left:0;right:0;bottom:0;height:64px;pointer-events:none;background:${BOSQUE} center bottom/auto 64px repeat-x}}
+ /* ingreso: el paisaje va debajo del cuadro, nunca encima del texto; letras claras en modo nocturno */
+ main#app:has(.cq){background-image:none!important}html:has(.cq .cqc){overflow-x:clip}body .cq{position:relative;padding-bottom:88px!important}
+ .cq::after{content:'';position:absolute;left:50%;bottom:0;width:100vw;margin-left:-50vw;height:64px;pointer-events:none;background:${BOSQUE} center bottom/auto 64px repeat-x}
+ body .cq .cqc p{color:light-dark(#4B5768,#C3CBDA)!important}body .cq .cqc .cql,body .cq .cqc .cqp button{color:light-dark(#1F4E8C,#9CC2FF)!important}
  .cqm-h1 h1::after{content:'';display:inline-block;width:22px;height:22px;margin-left:8px;vertical-align:-3px;background:${T_BASTON} center/contain no-repeat}
  .cqm-side .cqm-g{position:relative}.cqm-side .cqm-g::after{content:'';position:absolute;right:-6px;bottom:5px;width:16px;height:16px;pointer-events:none;background:${uri(20,20,T_ACEBO)} center/contain no-repeat}
  .cqm-side .cqm-g:nth-of-type(3n+1)::after{background-image:${PINO1}}

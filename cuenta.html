@@ -489,6 +489,7 @@ const CQ={
    el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`${typeof CQT!=='undefined'?CQT.boton('flot'):''}<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">
     <label for="cqP">Contraseña</label>${pw('cqP')}${m}<button class="cqb" id="cqOk">Entrar</button>
+    ${o.aviso||''}
     ${o.celular?'<div class="cqor">o</div><button class="cqb cqb2" id="cqCel">Soy dueño: entrar con mi celular</button>':''}
     <p style="margin:14px 0 0">¿No tienes cuenta? <button class="cql" id="cqPedir">Pedir acceso</button></p><p style="margin:0;font-size:13px">¿Olvidaste tu contraseña? Pídele al dueño que te ponga una nueva.</p>`
    :modo==='celular'?`<h1>${E(o.titulo)}</h1><p>Escribe tu DNI. A tu <b>celular llave</b> le llegará un aviso para que apruebes la entrada. Sin contraseña.</p>
@@ -507,7 +508,7 @@ const CQ={
     <label for="cqN">Nombre completo (como en tu DNI)</label><input id="cqN" autocomplete="name">
     ${o.roles.length>1?`<label for="cqR">Soy</label><select id="cqR">${o.roles.map(r=>`<option value="${r[0]}">${E(r[1])}</option>`).join('')}</select>`:''}
     <label for="cqP">Contraseña (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}
-    <button class="cqb" id="cqOk">Enviar pedido</button><p style="margin:10px 0 0"><button class="cql" id="cqVolver">Ya tengo cuenta</button></p>`
+    <button class="cqb" id="cqOk">Enviar pedido</button>${o.aviso||''}<p style="margin:10px 0 0"><button class="cql" id="cqVolver">Ya tengo cuenta</button></p>`
    :`<h1>Crea tu contraseña</h1><p>Entraste con una contraseña temporal. Elige una nueva que solo tú sepas.</p>
     <label for="cqP">Contraseña nueva (mínimo 6)</label>${pw('cqP')}<label for="cqP2">Repite la contraseña</label>${pw('cqP2')}${m}<button class="cqb" id="cqOk">Guardar y entrar</button>`)+`</div></div>`;
    el.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=el.querySelector('#'+b.dataset.ver);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Ver':'Ocultar'});
@@ -750,7 +751,10 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  /* franja de pinos, bastones, regalos y muñeco: al final de cada pantalla, en el espacio que ya quedaba libre */
  .cqm-main{background-image:${BOSQUE};background-repeat:repeat-x;background-position:center bottom;background-size:auto 58px}
  body>main#app,main#app{background-image:${BOSQUE};background-repeat:repeat-x;background-position:center bottom 104px;background-size:auto 58px}
- @media (min-height:800px){.cq::after{content:'';position:fixed;left:0;right:0;bottom:0;height:64px;pointer-events:none;background:${BOSQUE} center bottom/auto 64px repeat-x}}
+ /* ingreso: el paisaje va debajo del cuadro, nunca encima del texto; letras claras en modo nocturno */
+ main#app:has(.cq){background-image:none!important}html:has(.cq .cqc){overflow-x:clip}body .cq{position:relative;padding-bottom:88px!important}
+ .cq::after{content:'';position:absolute;left:50%;bottom:0;width:100vw;margin-left:-50vw;height:64px;pointer-events:none;background:${BOSQUE} center bottom/auto 64px repeat-x}
+ body .cq .cqc p{color:light-dark(#4B5768,#C3CBDA)!important}body .cq .cqc .cql,body .cq .cqc .cqp button{color:light-dark(#1F4E8C,#9CC2FF)!important}
  .cqm-h1 h1::after{content:'';display:inline-block;width:22px;height:22px;margin-left:8px;vertical-align:-3px;background:${T_BASTON} center/contain no-repeat}
  .cqm-side .cqm-g{position:relative}.cqm-side .cqm-g::after{content:'';position:absolute;right:-6px;bottom:5px;width:16px;height:16px;pointer-events:none;background:${uri(20,20,T_ACEBO)} center/contain no-repeat}
  .cqm-side .cqm-g:nth-of-type(3n+1)::after{background-image:${PINO1}}
@@ -1738,9 +1742,11 @@ function pdfCuenta(){const fe=f=>String(f||'').split('-').reverse().join('/'),V=
 function bindLista(){
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Cancelar este pedido?'))return;b.disabled=true;const r=await CQ.post({accion:'cancelarPedido',id:b.dataset.x,token:ses.token});toast(r.ok?'Pedido cancelado':'No se pudo cancelar');cargar()})}
 const hoyC=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
+/* aviso de privacidad del ingreso: solo dice lo que el sistema cumple (en «Mi negocio» ningún panel de Coquito muestra lo del distribuidor) */
+const AVISO_PRIV=`<div role="note" style="display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:14px;border-radius:14px;background:light-dark(#EEF4FC,#1C2A45);border:1px solid light-dark(#CFDDF1,#33486F)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="light-dark(#1F4E8C,#9CC2FF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px;stroke:light-dark(#1F4E8C,#9CC2FF)"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div style="font-size:14.5px;line-height:1.5;color:var(--ink)"><b style="display:block;font-size:15.5px;margin:0 0 3px">Tu información está protegida</b>Tus ventas, gastos, clientes y ganancias son asunto tuyo: en el sistema solo los ves tú. Tus compras y pedidos los conoce solo nuestro equipo, para atenderte.<span style="display:block;margin-top:6px;font-weight:600">Gracias por confiar en Coquito.</span></div></div>`;
 let ctab='ped';
 function render(){const r=$('#root');
- if(!ses){CQ.pantalla(r,{app:'cuenta',titulo:'Mi cuenta Coquito',sub:'Para tiendas y distribuidores: mira tu cuenta, pide balones y, si eres distribuidor, lleva tu negocio.',roles:[['tienda','Tienda'],['distribuidor','Distribuidor']],onOk:x=>{ses=x;CQ.guardar('cuenta',x);render();cargar()}});return}
+ if(!ses){CQ.pantalla(r,{app:'cuenta',aviso:AVISO_PRIV,titulo:'Mi cuenta Coquito',sub:'Para tiendas y distribuidores: mira tu cuenta, pide balones y, si eres distribuidor, lleva tu negocio.',roles:[['tienda','Tienda'],['distribuidor','Distribuidor']],onOk:x=>{ses=x;CQ.guardar('cuenta',x);render();cargar()}});return}
  if(!C){r.innerHTML=`<header><div class="logo">C</div><div class="hd"><b>Mi cuenta</b><span>${esc(ses.nombre)}</span></div>${CQT.boton()}</header><main><div class="card mut">Cargando…</div></main>`;return}
  const pv=precioVer(),P=C.pedidos||[];
  const npe=P.filter(x=>x.estado==='pendiente').length,nd=(C.deudas||[]).length,M=(C.mensajes||[]).slice().reverse(),V=C.compras||[];
