@@ -2238,7 +2238,7 @@ const CQK = {
 
   /* ---------- 3. Llave (código de 4 dígitos) ---------- */
   cerrar(msg) {
-    Object.assign(this, { ct: '', D: null, _c: null, ed: null, pg: null, imp: null, dig: '', dig1: '', olv: false, msg: msg || '', est: null });
+    Object.assign(this, { ct: '', D: null, _c: null, _k: null, ver: null, imp: null, dig: '', dig1: '', olv: false, msg: msg || '', est: null });
     if (typeof tab !== 'undefined' && tab === 'cmp') render();
   },
   toque() { clearTimeout(this.tIn); if (this.ct) this.tIn = setTimeout(() => this.cerrar('Se cerró por seguridad (10 minutos sin uso).'), 600000) },
@@ -2517,6 +2517,7 @@ const CQK = {
   },
   vCar() {
     if (this.ed) return this.vForm();
+    if (this.ver) { const c = this.todo().C.find(x => x.id === this.ver); if (c) return this.vVer(c); this.ver = null }
     const o = this.delMes(this.mes), s = x => this.s(x);
     const cab = this.tarjeta(`Cargas de ${this.mesTxt(this.mes)}`,
       `<div class="ck-acts ck-acts-l"><button class="btn p" data-k="nueva">+ Nueva carga</button><button class="btn" data-k="xl">${this.ico('xls', 16)} Importar Excel</button></div>
@@ -2526,7 +2527,7 @@ const CQK = {
       const F = c.datos.facturas || [], ab = this.ab[c.id];
       const chips = [c.b10 && this.u(c.b10) + ' × 10 kg', c.b45 && this.u(c.b45) + ' × 45 kg', c.b5 && this.u(c.b5) + ' × 5 kg', F.length + ' factura' + (F.length === 1 ? '' : 's'), 'flete ' + s(c.flete)].filter(Boolean);
       return `<section class="card ck-c ck-car">
-        <div class="ck-carh" data-k="ab" data-id="${c.id}" role="button" aria-expanded="${!!ab}">
+        <div class="ck-carh" data-k="verC" data-id="${c.id}" role="button" tabindex="0" title="Ver la carga">
           <div class="ck-carl"><b>Carga N° ${c.datos.num || '-'}</b><span>${this.fF(c.fecha)}</span></div>
           <div class="ck-carr"><b>${s(c.total)}</b>${this.estadoPago(c)}</div>
         </div>
@@ -2540,6 +2541,22 @@ const CQK = {
       </section>`;
     }).join('');
     return cab + this.vImp() + lista;
+  },
+  vVer(c) {  // carga en solo lectura, como la factura de Llamagas
+    const s = x => this.s(x), cf = this.cfg(), du = this.D.dueno, F = c.datos.facturas || [], v = c.datos.vence, venc = v && v < this.D.hoy && c.pend >= 0.01;
+    const fac = F.map(f => { const x = this.fx(f), ig = 1 + (+cf.igv || 0) / 100;
+      const filas = this.TAM.filter(([t]) => +f['c' + t]).map(([t, nm]) => `<tr><td>GLP envasado a ${nm}</td><td class="r">${this.u(f['c' + t])}</td><td class="r">${s(f['p' + t])}</td><td class="r">${x.pv ? (Math.round((+f['p' + t] || 0) / ig * 1e6) / 1e6).toFixed(6) : '—'}</td><td class="r">${s(x.L[t])}</td></tr>`).join('')
+        + (+f.s ? `<tr><td>${this.e(f.sc || 'Servicio')}</td><td class="r">1</td><td class="r">${s(f.s)}</td><td class="r">—</td><td class="r">${s(f.s)}</td></tr>` : '');
+      return `<div class="ck-fv1"><div class="ck-fvh"><b>Factura ${this.e(f.n || 'sin número')}</b><span>${this.fF(f.f)}</span></div>
+        <div class="ck-tw"><table class="ck-tab"><thead><tr><th>Descripción</th><th class="r">Cantidad</th><th class="r">P/U</th><th class="r">Valor unitario</th><th class="r">${x.pv ? 'Valor total' : 'Monto'}</th></tr></thead><tbody>${filas}</tbody></table></div>
+        ${this.fx(f).total ? `<div class="ck-rows ck-fvt">${x.pv ? this.fila('Valor de venta', s(x.valor)) + this.fila(`IGV (${+cf.igv || 0} %)`, s(x.igv)) + this.fila('Importe total', s(x.importe)) : ''}${this.fila(`Percepción (${+cf.perc || 0} %)`, s(x.perc), { d: x.pv ? '' : 'incluida en el P/U' })}${this.fila('Total a pagar', s(this.tf(f)), { c: 'tot' })}</div>` : this.fila('Total a pagar', s(this.tf(f)), { c: 'tot' })}</div>`;
+    }).join('');
+    const xp = this.pSplit(c.pend);
+    return this.tarjeta(`Carga N° ${c.datos.num || '-'} · ${this.fF(c.fecha)}`,
+      `<div class="ck-acts ck-acts-l"><button class="btn" data-k="verX">← Volver a las cargas</button>${du ? `<button class="btn p" data-k="edit" data-id="${c.id}">Editar</button>` : ''}</div>
+       <div class="ck-kpis">${this.kpi('Total a pagar', s(c.total), F.length + ' factura' + (F.length === 1 ? '' : 's'), { main: 1 })}${this.kpi('Pagado', s(c.pagado), c.ep)}${this.kpi('Falta pagar', s(c.pend), c.pend >= 0.01 ? `${s(xp.fac)} factura + ${s(xp.per)} percepción` : 'pagada', { vc: c.pend >= 0.01 ? 'bad' : 'good' })}${this.kpi('Balones', this.u(c.eq, 1), 'equivalentes de 10 kg · flete ' + s(c.flete))}</div>
+       <p class="ck-meta">${v ? `Vence el pago: <b class="${venc ? 'bad' : ''}">${this.fF(v)}${venc ? ' (vencida)' : ''}</b> · ` : ''}Anotó ${this.e(c.por)}${c.datos.nota ? ' · ' + this.e(c.datos.nota) : ''}</p>`)
+      + fac + (du ? `<div class="ck-acts" style="justify-content:flex-start"><button class="btn no" data-k="anu" data-id="${c.id}">Anular esta carga</button></div>` : '');
   },
   vPag() {
     const T = this.todo(), cf = this.cfg(), s = x => this.s(x), lin = +cf.linea || 0, o = this.delMes(this.mes), hoy = this.D.hoy;
@@ -2661,7 +2678,7 @@ const CQK = {
       <div class="ck-g2f">${this.campo('mvF', 'Fecha', E.fecha, { tipo: 'date', attr: 'data-mf="fecha"' })}${this.KT.map(([t, n]) => this.campo('mv' + t, n, E['c' + t], { im: 'numeric', uni: 'bal.', attr: `data-mf="c${t}"` })).join('')}
       ${this.campo('mvNt', 'Nota', E.nota, { attr: 'data-mf="nota"', h: 'Ej.: conteo físico del 23/12' })}</div>
       <p class="ck-nota">Las cargas de Llamagas y las ventas entran solas: aquí solo lo que no pasa por la app (saldo inicial, arreglos, préstamos entre distribuidores, balones perdidos).</p>
-      <div class="ck-acts"><button class="btn" data-k="mvNo">Cancelar</button><button class="btn p" data-k="mvOk">Guardar movimiento</button></div>`);
+      <div class="ck-acts"><button class="btn no ck-desc" data-k="mvDesc">Descartar</button><button class="btn p" data-k="mvOk">Guardar movimiento</button></div>`).replace('<section', '<section data-enter="mvOk"');
   },
   vKdxAju() {
     const k = this.kAj, f = (id, t, v, o) => this.campo(id, t, v, o);
@@ -2670,7 +2687,7 @@ const CQK = {
       <div class="ck-grupo"><h4 class="ck-h4">Balones propios de la empresa (fierros)</h4><div class="ck-g2f">${this.KT.map(([t, n]) => f('kaE' + t, 'Balones de ' + t + ' kg', k.env[t] || '', { im: 'numeric', uni: 'bal.', attr: `data-ka="env.${t}"` })).join('')}</div></div>
       <div class="ck-grupo"><h4 class="ck-h4">Otros saldos del capital</h4>${k.otros.map((x, i) => `<div class="ck-g2f">${f('kaO' + i, 'Concepto', x.c, { attr: `data-ko="${i}|c"` })}${f('kaM' + i, 'Monto', x.m, { im: 'decimal', uni: 'S/', attr: `data-ko="${i}|m"` })}</div>`).join('')}
       <div class="ck-acts" style="justify-content:flex-start"><button class="btn" data-k="kaOAdd">+ Otro saldo (Yape, caja, banco…)</button></div></div>
-      <div class="ck-acts"><button class="btn" data-k="kaNo">Cancelar</button><button class="btn p" data-k="kaOk">Guardar ajustes</button></div>`);
+      <div class="ck-acts"><button class="btn no ck-desc" data-k="kaDesc">Descartar cambios</button><button class="btn p" data-k="kaOk">Guardar ajustes</button></div>`).replace('<section', '<section data-enter="kaOk"');
   },
   async kXls() {
     try { if (!window.XLSX) await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('Sin conexión para armar el Excel')); document.head.appendChild(sc) }) }
@@ -2701,7 +2718,7 @@ const CQK = {
       `<div class="ck-g2f">${this.campo('cpA', 'Código actual', '', { tipo: 'password', im: 'numeric', max: 4, ac: 'off' })}${this.campo('cpN', 'Código nuevo', '', { tipo: 'password', im: 'numeric', max: 4, ac: 'off' })}</div>
        <div class="ck-acts"><button class="btn p" data-k="cpOk">Cambiar código</button></div>`,
       { d: 'Cámbialo si crees que alguien más lo sabe. El sub dueño entra con el mismo código.' }) : '';
-    return acuerdo + codigo;
+    return acuerdo.replace('<section', '<section data-enter="ajOk"') + codigo.replace('<section', '<section data-enter="cpOk"');
   },
 
   /* ---------- 7. Formularios y controles anti-error ---------- */
@@ -2740,7 +2757,7 @@ const CQK = {
        ${f.gas ? `<div class="ck-fdes" data-fd="${i}">${this.fdes(this.limpiaF(f))}</div>` : ''}
        <p class="ck-fmonto">${f.gas ? 'Total a pagar (a depositar)' : 'Monto de la factura'} <b data-fm="${i}">${this.s(this.tf(this.limpiaF(f)))}</b></p>`,
       { c: 'ck-facf', acc: `<div class="ck-ib"><div class="ck-seg"><button data-k="fgas" data-i="${i}" aria-pressed="${f.gas}">Gas</button><button data-k="fser" data-i="${i}" aria-pressed="${!f.gas}">Servicio</button></div>${E.facturas.length > 1 ? `<button class="ck-x" data-k="fx" data-i="${i}" aria-label="Quitar factura">×</button>` : ''}</div>` })).join('');
-    return this.tarjeta(E.id0 ? 'Editar carga' : 'Nueva carga',
+    return `<div data-enter="edOk">` + this.tarjeta(E.id0 ? 'Editar carga' : 'Nueva carga',
       `<div class="ck-g3f">
         <div class="ck-in"><label class="lbl" for="ckF">Fecha</label><input class="inp" type="date" id="ckF" data-ef="fecha" value="${this.e(E.fecha)}"></div>
         <div class="ck-in"><label class="lbl" for="ckN">N° de carga del mes</label><input class="inp" id="ckN" data-ef="num" inputmode="numeric" value="${this.e(E.num)}"></div>
@@ -2750,7 +2767,8 @@ const CQK = {
         `<button class="btn" data-k="fAdd">+ Agregar otra factura</button>
          ${this.campo('ckNo', 'Nota (opcional)', E.nota, { max: 200, ph: 'Ej.: carga del camión de Juan', attr: 'data-ef="nota"' })}
          <div class="ck-tot" id="ckTot">${this.edTot()}</div>
-         <div class="ck-acts"><button class="btn" data-k="edNo">Cancelar</button><button class="btn p" data-k="edOk">Guardar carga</button></div>`);
+         <p class="ck-nota">Lo que escribes se guarda como borrador aunque cambies de pestaña o se cierre con llave. En la PC, <b>Enter</b> guarda.</p>
+         <div class="ck-acts"><button class="btn no ck-desc" data-k="edDesc">Descartar borrador</button><button class="btn p" data-k="edOk">Guardar carga</button></div>`) + '</div>';
   },
   vFormPago() {
     const P = this.pg, nota = P.forma === 'nota';
@@ -2765,7 +2783,7 @@ const CQK = {
         <div class="ck-in"><label class="lbl" for="pgN">Nota</label><input class="inp" id="pgN" data-pf="nota" maxlength="200" value="${this.e(P.nota)}" placeholder="opcional"></div>
         ${nota ? '' : `<div class="ck-in"><label class="lbl" for="pgC">N° de comprobante de percepción</label><input class="inp" id="pgC" data-pf="cp" maxlength="20" value="${this.e(P.cp || '')}" placeholder="PR05-0000"><small>Llamagas lo manda después de cada depósito</small></div>`}</div>
        ${nota ? '' : `<p class="ck-meta" id="pgSp">${+this.n(P.monto) > 0 ? 'Llamagas lo separa así: ' + this.pSplitTxt(this.n(P.monto)) : 'Escribe el monto: verás cuánto va a la factura y cuánto es percepción.'}</p>`}
-       <div class="ck-acts"><button class="btn" data-k="pgNo">Cancelar</button><button class="btn p" data-k="pgOk">Guardar pago</button></div>`);
+       <div class="ck-acts"><button class="btn no ck-desc" data-k="pgDesc">Descartar</button><button class="btn p" data-k="pgOk">Guardar pago</button></div>`).replace('<section', '<section data-enter="pgOk"');
   },
   // factura repetida: bloquea · precio muy distinto, cantidad rara, número raro o fecha lejana: pregunta
   revisarCarga(E, F) {
@@ -2901,8 +2919,15 @@ const CQK = {
   bind() {
     const q = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
     q('[data-mf]', i => i.oninput = () => { if (this.mv) this.mv[i.dataset.mf] = i.value });
+    q('[data-ka],[data-ko]', i => i.oninput = () => this.kaLeer());
+    if (!this._bu) { this._bu = 1; addEventListener('beforeunload', ev => { if (this.ed || this.pg || this.mv || this.kAj) { ev.preventDefault(); ev.returnValue = '' } }) }
     if (!this.ct) q('[data-kp]', b => b.onclick = () => this.tecla(b.dataset.kp));
     q('[data-k]', b => b.onclick = () => this.accion(b.dataset.k, b));
+    q('.ck-carh[data-k]', b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.accion(b.dataset.k, b) } });
+    q('[data-enter]', w => w.onkeydown = ev => {  // Enter guarda el formulario (en la PC)
+      if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || !/^(INPUT)$/.test(ev.target.tagName) || ev.target.type === 'file') return;
+      ev.preventDefault(); ev.target.dispatchEvent(new Event('input', { bubbles: true })); const b = w.querySelector(`[data-k="${w.dataset.enter}"]`); if (b && !b.disabled) this.accion(w.dataset.enter, b);
+    });
     q('[data-mes]', b => b.onclick = () => { this.mes = b.dataset.mes; this.ed = null; this.pg = null; render() });
     q('[data-sub]', b => b.onclick = () => { this.sub = b.dataset.sub; render() });
     q('[data-ef]', i => i.oninput = () => { this.ed[i.dataset.ef] = i.value });
@@ -2964,6 +2989,7 @@ const CQK = {
       render();
     },
     edit(b) {
+      this.ver = null;
       const c = this.todo().C.find(x => x.id === b.dataset.id); if (!c) return;
       this.ed = { id0: c.id, fecha: c.fecha, num: String(c.datos.num || ''), vence: c.datos.vence || '', nota: c.datos.nota || '',
         facturas: (c.datos.facturas || []).map(f => Object.assign({}, f, { gas: !(+f.s > 0 && !f.c10 && !f.c45 && !f.c5) })) };
@@ -2975,6 +3001,12 @@ const CQK = {
     fpv(b) { this.ed.facturas[+b.dataset.i].pv = b.dataset.v === '1' ? 1 : 0; render() },
     fser(b) { this.ed.facturas[+b.dataset.i].gas = false; render() },
     edNo() { this.ed = null; render() },
+    verC(b) { this.ver = b.dataset.id; this.ed = null; render(); window.scrollTo && window.scrollTo(0, 0) },
+    verX() { this.ver = null; render() },
+    edDesc() { preguntar('¿Descartar esta carga?', 'Se borra lo que escribiste y no se guarda nada.', 'Descartar', () => { const id = this.ed && this.ed.id0; this.ed = null; this.ver = id || null; render() }, 'no') },
+    pgDesc() { preguntar('¿Descartar este pago?', 'Se borra lo que escribiste y no se guarda nada.', 'Descartar', () => { this.pg = null; render() }, 'no') },
+    mvDesc() { preguntar('¿Descartar este movimiento?', 'Se borra lo que escribiste y no se guarda nada.', 'Descartar', () => { this.mv = null; render() }, 'no') },
+    kaDesc() { preguntar('¿Descartar los cambios?', 'Los ajustes del Kardex quedan como estaban.', 'Descartar', () => { this.kAj = null; render() }, 'no') },
     async edOk(b) {
       const E = this.ed;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(E.fecha)) return toast('Pon la fecha de la carga');
@@ -2985,10 +3017,11 @@ const CQK = {
       if (rev.mal.length) return toast(rev.mal[0]);
       if (!this.confirmar(rev.ojo, E, 'edOk', b)) return;
       b.disabled = true;
-      const r = await this.post({ accion: 'compraGuardar', id: E.id0 || this.id(), tipo: 'carga', fecha: E.fecha, datos: { num: this.n(E.num), vence: E.vence, nota: E.nota, facturas: F } });
+      this._nid = E.id0 || this.id();
+      const r = await this.post({ accion: 'compraGuardar', id: this._nid, tipo: 'carga', fecha: E.fecha, datos: { num: this.n(E.num), vence: E.vence, nota: E.nota, facturas: F } });
       b.disabled = false;
       if (!r.ok) return toast(r.msg || 'No se pudo guardar');
-      toast('Carga guardada ✓'); this.ed = null; this.mes = E.fecha.slice(0, 7); await this.recargar();
+      toast('Carga guardada ✓'); this.ed = null; this.ver = E.id0 || this._nid; this.mes = E.fecha.slice(0, 7); await this.recargar();
     },
     anu(b) { this.anular(this.todo().C.find(x => x.id === b.dataset.id), true) },
     anuP(b) { this.anular(this.todo().P.find(x => x.id === b.dataset.id), false) },
@@ -3170,6 +3203,10 @@ const CQK = {
 .ck-tab .r{text-align:right;white-space:nowrap}.ck-tab .bad{color:var(--bad)}
 .ck-tab .ck-tsub td{background:var(--ck-s);color:var(--mut)}
 .ck-ent{color:light-dark(#15803D,#4ADE80)}
+.ck-carh{cursor:pointer}.ck-carh:hover b{text-decoration:underline}.ck-carh:focus-visible{outline:2px solid var(--az);outline-offset:4px;border-radius:10px}
+.ck-fv1{margin:12px 0;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line)}
+.ck-fvh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}.ck-fvh span{color:var(--mut)}
+.ck-fvt{margin-top:8px}.ck-desc{margin-right:auto}
 .ck-fdes{margin-top:10px;padding:4px 12px;border-radius:12px;background:var(--ck-s)}.ck-fdr{margin:0}.ck-pvs button{font-size:12.5px}.ck-sal{color:light-dark(#B42318,#F87171)}
 /* indicadores */
 .ck-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
