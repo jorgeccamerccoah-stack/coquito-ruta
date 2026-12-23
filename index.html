@@ -869,6 +869,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  .cq-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;opacity:.95;
   background:radial-gradient(circle at 8px 0,#fff 9px,transparent 9.5px) repeat-x 0 0/22px 12px,linear-gradient(#fff 0 4px,transparent 4px)}
  .cq-tile .cqm-n{top:16px}
+ @media (max-width:560px){.cq-tile::before{height:8px;background:radial-gradient(circle at 6px 0,#fff 6px,transparent 6.5px) repeat-x 0 0/15px 8px,linear-gradient(#fff 0 2.5px,transparent 2.5px)}.cq-tile .cqm-n{top:12px}}
  .cqx-hola{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:16px;
   background:linear-gradient(135deg,#B3261E,#7f1d1d);color:#fff;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 14px 32px -10px #000a;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);
   ${quieto?'':'animation:cqxHola .5s cubic-bezier(.2,.8,.2,1) both'}}

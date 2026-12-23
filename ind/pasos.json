@@ -281,16 +281,16 @@
 {
 "img": "adm1-1.webp",
 "txt": "Este es tu menú. Toca \"Depósito\" para registrar lo que se vende en el local.",
-"x": 51.41,
+"x": 35.21,
 "y": 9.6,
-"w": 44.74,
-"h": 13.27
+"w": 29.31,
+"h": 11.14
 },
 {
 "img": "adm1-2.webp",
 "txt": "Elige el tipo de cliente. El precio de planta sale solo según lo que pusiste en Rutas y precios.",
 "x": 33.17,
-"y": 44.34,
+"y": 47.44,
 "w": 24.11,
 "h": 5.21
 },
@@ -298,7 +298,7 @@
 "img": "adm1-3.webp",
 "txt": "Si es tienda o distribuidor, escribe su DNI: sale su nombre y su precio.",
 "x": 6.41,
-"y": 47.28,
+"y": 47.24,
 "w": 87.18,
 "h": 5.45
 },
@@ -306,28 +306,36 @@
 "img": "adm1-4.webp",
 "txt": "Pon la cantidad. El precio puedes cambiarlo solo si esa venta es distinta.",
 "x": 6.41,
-"y": 47.25,
+"y": 47.22,
 "w": 42.05,
 "h": 5.45
 },
 {
 "img": "adm1-5.webp",
-"txt": "Anota los vales FISE y el Yape. El efectivo se calcula solo.",
-"x": 36.32,
-"y": 47.3,
-"w": 27.35,
-"h": 5.45
+"txt": "¿Pagó con Yape o con vales FISE? Toca «+ Pagó con…» y se abre su casilla. Si no tocas nada, todo es efectivo.",
+"x": 6.41,
+"y": 47.5,
+"w": 46.41,
+"h": 4.98
 },
 {
 "img": "adm1-6.webp",
+"txt": "Escribe cuántos vales trajo. El efectivo a cobrar se calcula solo.",
+"x": 9.74,
+"y": 47.22,
+"w": 38.72,
+"h": 5.45
+},
+{
+"img": "adm1-7.webp",
 "txt": "Toca \"Guardar venta\". Todo lo cobrado se suma a la caja del día.",
 "x": 6.41,
-"y": 46.97,
+"y": 46.96,
 "w": 87.18,
 "h": 6.16
 },
 {
-"img": "adm1-7.webp",
+"img": "adm1-8.webp",
 "txt": "En \"Reporte\" ves el resumen limpio del día y bajas el PDF.",
 "x": 66.91,
 "y": 24.27,
@@ -359,22 +367,30 @@
 },
 {
 "img": "adm2-3.webp",
-"txt": "Primero escribe el TOTAL de balones que vendió en esa ruta.",
-"x": 40.56,
-"y": 47.23,
-"w": 16.92,
-"h": 5.45
+"txt": "La rendición va en 5 pasos: Salida, Ventas, Cobros, Gastos y Regreso. Avanzas con «Siguiente».",
+"x": 2.56,
+"y": 54.89,
+"w": 94.87,
+"h": 7.35
 },
 {
 "img": "adm2-4.webp",
-"txt": "Luego, de ese total, cuántos fueron a tiendas por mayor y con precio diferenciado.",
-"x": 40.56,
-"y": 47.29,
-"w": 16.92,
+"txt": "Primero escribe el TOTAL de balones que vendió en esa ruta.",
+"x": 40.44,
+"y": 41.1,
+"w": 16.96,
 "h": 5.45
 },
 {
 "img": "adm2-5.webp",
+"txt": "Luego, de ese total, cuántos fueron a tiendas por mayor y con precio diferenciado.",
+"x": 40.44,
+"y": 47.32,
+"w": 16.96,
+"h": 5.45
+},
+{
+"img": "adm2-6.webp",
 "txt": "Los clientes finales ya no se escriben: salen solos (total menos tiendas menos precio diferenciado).",
 "x": 0.0,
 "y": 0.0,
@@ -382,50 +398,50 @@
 "h": 0.0
 },
 {
-"img": "adm2-6.webp",
-"txt": "Los balones completos van APARTE del total: pon cuántos y el precio del balón completo (gas + balón). Salen de la carga: no vuelven ni llenos ni vacíos.",
-"x": 40.56,
-"y": 47.24,
-"w": 16.92,
-"h": 5.45
-},
-{
 "img": "adm2-7.webp",
-"txt": "Luego los vales FISE procesados, el Yape y sus gastos de ruta.",
-"x": 6.41,
+"txt": "Los balones completos van APARTE del total: pon cuántos y el precio del balón completo (gas + balón). Salen de la carga: no vuelven ni llenos ni vacíos.",
+"x": 40.44,
 "y": 47.27,
-"w": 42.31,
+"w": 16.96,
 "h": 5.45
 },
 {
 "img": "adm2-8.webp",
-"txt": "En «Balones que trae» anota llenos, cambios (balón con falla) y vacíos. El cambio cuenta como lleno.",
-"x": 39.19,
-"y": 47.22,
-"w": 17.38,
+"txt": "Luego los vales FISE procesados, el Yape y sus gastos de ruta.",
+"x": 6.41,
+"y": 47.3,
+"w": 42.31,
 "h": 5.45
 },
 {
 "img": "adm2-9.webp",
+"txt": "En «Balones que trae» anota llenos, cambios (balón con falla) y vacíos. El cambio cuenta como lleno.",
+"x": 39.19,
+"y": 41.14,
+"w": 17.38,
+"h": 5.45
+},
+{
+"img": "adm2-10.webp",
 "txt": "Debajo sale cuánto debe traer: lo que llevó menos los balones completos. Si no cuadra, te avisa.",
 "x": 6.41,
-"y": 45.4,
+"y": 45.48,
 "w": 87.18,
 "h": 9.11
 },
 {
-"img": "adm2-10.webp",
+"img": "adm2-11.webp",
 "txt": "Al final escribe el dinero que te entrega.",
 "x": 6.41,
-"y": 46.94,
+"y": 46.97,
 "w": 87.18,
 "h": 6.15
 },
 {
-"img": "adm2-11.webp",
+"img": "adm2-12.webp",
 "txt": "La cuenta sale sola: si cuadra, sobra o falta. Recíbela y la caja del día se actualiza.",
 "x": 6.41,
-"y": 24.66,
+"y": 24.56,
 "w": 87.18,
 "h": 50.8
 }
@@ -533,8 +549,8 @@
 "txt": "En tu panel, \"Resumen general\" te dice cuánto se vendió y cuánto efectivo debe haber en caja.",
 "x": 3.59,
 "y": 9.6,
-"w": 44.74,
-"h": 13.27
+"w": 29.31,
+"h": 11.87
 },
 {
 "img": "due1-2.webp",
@@ -717,10 +733,10 @@
 {
 "img": "tie1-4.webp",
 "txt": "En \"Mis pedidos\" ves si ya lo atendieron, y en \"A tu favor\" lo que la empresa te debe y tus balones en garantía o prestados.",
-"x": 51.41,
+"x": 35.21,
 "y": 9.6,
-"w": 44.74,
-"h": 13.27
+"w": 29.31,
+"h": 11.14
 }
 ]
 }

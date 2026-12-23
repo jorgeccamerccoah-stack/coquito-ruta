@@ -137,6 +137,22 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 .pq-h,.pq-r{grid-template-columns:minmax(110px,1.4fr) 1fr 1fr 1fr 32px!important}
 .pq-x{width:32px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--bad);font-size:20px;cursor:pointer}
 .dis-t td{vertical-align:top}
+
+.rp-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin:0 0 14px;padding:6px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0)}
+.rp-nav [data-rpaso]{flex:1 1 140px;display:flex;gap:8px;align-items:center;text-align:left;border:0!important;background:transparent!important;padding:8px 10px;border-radius:12px;cursor:pointer;color:inherit;font:inherit;min-height:48px}
+.rp-nav [data-rpaso] .pz-n{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line,#d5dde8)}
+.rp-nav [aria-current=step]{background:var(--soft)!important}.rp-nav [aria-current=step] .pz-n{background:var(--az,#1F4E8C);color:#fff;box-shadow:none}
+.rp-t b{display:block;font-size:14px}.rp-t small{display:block;color:var(--mut);font-size:12px;line-height:1.2}.rp-nav .opv{align-self:center;margin-left:auto}
+.rp-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}.rp-pie .btn.p{min-height:48px}
+.rp-h{margin:6px 0 0}.rp-h .pz{margin:6px 0 10px}
+@media (max-width:700px){.rp-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rp-nav [data-rpaso]{flex:0 0 auto}.rp-t small{display:none}.rp-nav .opv{flex:none}}
+.pz{display:flex;gap:10px;align-items:center;margin:18px 0 8px}.pz-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--az,#1F4E8C);color:#fff;font:800 14px system-ui}.pz b{font-size:16px}.pz small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.opcs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.opc{border:1.5px dashed color-mix(in srgb,var(--az,#1F4E8C) 45%,transparent)!important;background:transparent!important;color:var(--az,#1F4E8C);font:700 14px system-ui;padding:9px 14px;border-radius:12px;cursor:pointer;min-height:42px}.opc:hover{background:var(--soft)}
+@media (prefers-color-scheme:dark){.opc{color:#9cc3ff}}html.dark .opc,[data-theme=dark] .opc{color:#9cc3ff}
+.opsec{margin:10px 0 0;padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line,#e2e8f0)}.opsec-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.opsec-h b{font-size:14.5px}
+.opq{border:0;background:transparent;color:var(--mut);font:600 13px system-ui;text-decoration:underline;cursor:pointer;padding:4px 6px}
+.opv{border:1px solid var(--line,#e2e8f0);background:transparent;color:var(--mut);font:600 13px system-ui;padding:6px 12px;border-radius:999px;cursor:pointer}
+.dep-tot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding:14px;border-radius:14px;background:var(--soft);border:2px solid var(--az,#1F4E8C)}
 </style>
 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -808,6 +824,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  .cq-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;opacity:.95;
   background:radial-gradient(circle at 8px 0,#fff 9px,transparent 9.5px) repeat-x 0 0/22px 12px,linear-gradient(#fff 0 4px,transparent 4px)}
  .cq-tile .cqm-n{top:16px}
+ @media (max-width:560px){.cq-tile::before{height:8px;background:radial-gradient(circle at 6px 0,#fff 6px,transparent 6.5px) repeat-x 0 0/15px 8px,linear-gradient(#fff 0 2.5px,transparent 2.5px)}.cq-tile .cqm-n{top:12px}}
  .cqx-hola{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:16px;
   background:linear-gradient(135deg,#B3261E,#7f1d1d);color:#fff;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 14px 32px -10px #000a;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);
   ${quieto?'':'animation:cqxHola .5s cubic-bezier(.2,.8,.2,1) both'}}
@@ -944,6 +961,13 @@ const CQM={abierto:false,
  .cqm-side .cqm-lista{display:none}.cqm-side .cq-tiles,.cqm-main .cq-tiles{display:grid}
  .cqm-side .cq-tiles{margin:8px 0 14px}.cq-solo-cel{display:block}
 }
+/* celular: cuadros más chicos y livianos a la vista (3 por fila; 2 en pantallas muy angostas) */
+@media (max-width:560px){.cq-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .cq-tile{min-height:94px;padding:12px 10px 11px;gap:10px;border-radius:16px}
+ .cq-tile svg{width:21px;height:21px;padding:7px;box-sizing:content-box;border-radius:11px;background:#ffffff26;stroke-width:2;opacity:1}
+ .cq-tile b{font-size:13.2px;line-height:1.22;font-weight:700;hyphens:auto;overflow-wrap:anywhere}
+ .cq-tile .cqm-n{top:8px;right:8px;min-width:20px;padding:1px 6px;font-size:11.5px}}
+@media (max-width:340px){.cq-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.cqm-side{transition:none}.cqm-anim .cqm-side .cq-tile{animation:none}}`,
  init(){if(document.getElementById('cqm-css'))return;const s=document.createElement('style');s.id='cqm-css';s.textContent=this.css;document.head.appendChild(s)},
  /* o: {titulo, sub, estado, estadoE, tab, grupos:[{t, items:[{k,t,n,v}]}], extras:[{href|id,t,ic}], botones:html, contenido:html} */
@@ -2379,6 +2403,7 @@ function renG(){if(renD.g)return renRutas(renD.g);
  if(String(renD.v20||'')!==''&&!v20)g.v20=renD.v20;if(String(renD.v43||'')!==''&&!v43)g.v43=renD.v43;
  return renD.g=renRutas(g)}
 /* Varias rutas en una rendición: cada ruta guarda lo vendido allí (y sus precios); llevó, FISE, Yape, gastos y dinero son del total */
+let renPaso=1;const RPASOS=[['Salida','balones que llevó y rutas'],['Ventas','cuánto vendió y a quién'],['Cobros','vales FISE y Yape / Plin'],['Gastos','sencillo, gastos y garantías'],['Regreso','balones que trae']];
 const RK=['tot','tie','tiePre','fin','finPre','comp','compPre','dis','disPre'];let renRA=0;
 function renRutas(g){if(!Array.isArray(g.R)||!g.R.length){g.R=[{id:'r0',ruta:String(renMeta().ruta||'').toUpperCase(),tie:g.tie||g3(),tiePre:g.tiePre||g3(),fin:g.fin||g3(),finPre:g.finPre||g3(),comp:g.comp||g3(),compPre:g.compPre||g3(),dif:Array.isArray(g.dif)?g.dif:[],dis:g3(),disPre:g3()}];for(const k of [...RK,'dif'])delete g[k]}
  for(const R of g.R){for(const k of RK)if(!R[k]||typeof R[k]!=='object')R[k]=g3();if(!Array.isArray(R.dif))R.dif=[]}for(const k of ['carga','ll','va','ca'])if(!g[k]||typeof g[k]!=='object')g[k]=g3();return g}
@@ -2544,8 +2569,8 @@ function vRen(){
   ${(AGx.eventos||[]).length?`<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Lo que anotó durante el día (${AGx.eventos.length})</summary>${AGx.eventos.map(e=>`<div class="mut" style="padding:4px 0;font-size:13px">${esc(e.h)} · ${esc(e.txt)}</div>`).join('')}</details>`:''}
   ${AGx.nota?`<p style="margin:8px 0 0"><b>Nota:</b> ${esc(AGx.nota)}</p>`:''}<p class="mut" style="margin:8px 0 0;font-size:13px">Los grupos de abajo ya vienen llenos con su conteo. Revísalos con él y toca <b>Cuenta recibida</b>.</p></div>`:'';
  const inp=(k,t,ph,w)=>`<input class="inp rn-q" id="g-${k}-${t}" data-gk="${k}" data-gt="${t}" inputmode="decimal" value="${esc((RK.includes(k)?RA:g)[k][t])}" placeholder="${esc(ph)}" aria-label="${esc(k+' '+t+' kg')}" style="${w||''}">`;
- const fila=(n,txt,k,pk,phP)=>`<tr><td><b>${n}. ${txt}</b></td>${TAMS.map(t=>`<td>${inp(k,t,'0')}${pk?inp(pk,t,phP(t)?'S/ '+phP(t):'precio','margin-top:4px;font-size:13px;min-height:34px'):''}</td>`).join('')}</tr>`;
- const carga=agCard+`<div class="card rn-ed"><h3 style="margin-top:0">1. Balones que llevó <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(llenos, de todas sus rutas)</span></h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>${fila(1,'Llevó','carga')}</tbody></table></div></div>`;
+ const fila=(n,txt,k,pk,phP)=>`<tr><td><b>${typeof n==='number'?txt:n+'. '+txt}</b></td>${TAMS.map(t=>`<td>${inp(k,t,'0')}${pk?inp(pk,t,phP(t)?'S/ '+phP(t):'precio','margin-top:4px;font-size:13px;min-height:34px'):''}</td>`).join('')}</tr>`;
+ const carga=agCard+`<div class="card rn-ed"><h3 style="margin-top:0">Balones que llevó <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(llenos, de todas sus rutas)</span></h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>${fila(1,'Llevó','carga')}</tbody></table></div></div>`;
  const rutasC=`<div class="card rn-ed rn-rutas"><h3 style="margin-top:0">Rutas que hizo</h3><div class="rn-rl">${g.R.map((R,i)=>`<button class="rn-rb" data-rra="${i}" aria-pressed="${i===renRA}"><b>${esc(R.ruta||'Ruta sin nombre')}</b><span id="rnRT${i}">${(PR[i]||{}).bal||0} bal. · ${sol((PR[i]||{}).total||0)}</span></button>`).join('')}</div>
   <div class="g3" style="align-items:end;margin-top:10px"><div><span class="lbl">Esta ruta</span>${rpBtn('rnRuN',RA.ruta,'Elegir ruta…')}</div><div class="row" style="gap:6px"><button class="btn p" id="rnAdd" style="flex:1;min-height:46px">+ Agregar otra ruta</button>${g.R.length>1?'<button class="btn no" id="rnRuX" style="min-height:46px">Quitar esta</button>':''}</div></div>
   </div>`;
@@ -2565,15 +2590,15 @@ function vRen(){
   <div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
   <tr class="rn-tot"><td><b>Total que vendió en ${RN}</b><div class="mut" style="font-weight:400;font-size:12.5px">todos los balones de gas, a quien sea</div></td>${TAMS.map(t=>`<td>${inp('tot',t,'0')}</td>`).join('')}</tr>
   ${fila(2,'De ese total: tiendas por mayor <span class="mut" style="font-weight:400">(precio normal)</span>','tie','tiePre',t=>std('T',t))}
-  <tr><td colspan="4"><b>3. De ese total: tiendas con precio diferenciado</b> <span class="mut">· abajo, una por una</span>${TAMS.map(t=>renDifN(RA,t)?` <span class="pl" style="font-size:12px;padding:2px 8px">${renDifN(RA,t)} de ${t} kg</span>`:'').join('')}</td></tr>
-  <tr><td><b>4. Clientes finales</b><div class="mut" style="font-weight:400;font-size:12.5px" id="rnFinT">${TAMS.some(t=>renTieneTot(RA,t))?'lo que queda: se calcula solo':'si pusiste el total, se calcula solo'}</div></td>${TAMS.map(t=>`<td><div class="rn-calc" id="rnFinC-${t}" ${renTieneTot(RA,t)?'':'hidden'}>${renFinN(RA,t)}</div>${inp('fin',t,'0',renTieneTot(RA,t)?'display:none':'')}${inp('finPre',t,std('F',t)?'S/ '+std('F',t):'precio','margin-top:4px;font-size:13px;min-height:34px')}</td>`).join('')}</tr>
+  <tr><td colspan="4"><b>De ese total: tiendas con precio diferenciado</b> <span class="mut">· abajo, una por una</span>${TAMS.map(t=>renDifN(RA,t)?` <span class="pl" style="font-size:12px;padding:2px 8px">${renDifN(RA,t)} de ${t} kg</span>`:'').join('')}</td></tr>
+  <tr><td><b>Clientes finales</b><div class="mut" style="font-weight:400;font-size:12.5px" id="rnFinT">${TAMS.some(t=>renTieneTot(RA,t))?'lo que queda: se calcula solo':'si pusiste el total, se calcula solo'}</div></td>${TAMS.map(t=>`<td><div class="rn-calc" id="rnFinC-${t}" ${renTieneTot(RA,t)?'':'hidden'}>${renFinN(RA,t)}</div>${inp('fin',t,'0',renTieneTot(RA,t)?'display:none':'')}${inp('finPre',t,std('F',t)?'S/ '+std('F',t):'precio','margin-top:4px;font-size:13px;min-height:34px')}</td>`).join('')}</tr>
   ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(<b>aparte</b> del total vendido: cuántos se llevaron el gas con su balón · precio del <u>balón completo</u>, gas + balón)</span>','comp','compPre',t=>renCompRef(RA,t))}
   </tbody></table></div><div id="rnCua" class="rn-cua">${renCuadreTxt(RA)}</div></div>`;
- const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">FISE y Yape <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">6. FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">7. Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
+ const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">FISE y Yape <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">Total Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
  <div id="rnYaP">${ypHtml()}</div>
  <div id="rnYaN" style="margin-top:10px" ${num(g.yape)>0||g.yapeNota?'':'hidden'}><label class="lbl" for="g-yan">Detalle de los Yape / Plin <span class="mut" style="font-weight:400">(escribe libremente: de quién, cuánto, número de operación…)</span></label><textarea class="inp" id="g-yan" rows="3" maxlength="600" placeholder="Ej.: S/ 130 de Tienda Rosa, op. 123456 · S/ 67 de Juan Pérez, llegó a las 10:15">${esc(g.yapeNota||'')}</textarea></div></div>`;
  const c=dniOk(rd.dni)?dirCli(rd.dni):null;if(!rd.pMan){const p=difPre().p;rd.precio=p?String(p):''}
- const difC=DIS?'':`<div class="card rn-ed"><h3 style="margin-top:0">3. Tiendas con precio diferenciado en ${RN}</h3>
+ const difC=DIS?'':`<div class="card rn-ed"><h3 style="margin-top:0">Tiendas con precio diferenciado en ${RN}</h3>
   <div class="g3"><div><label class="lbl" for="rdDni">DNI o RUC</label><input class="inp" id="rdDni" inputmode="numeric" maxlength="11" value="${esc(rd.dni)}" autocomplete="off"><div class="mut" id="rdNom" style="min-height:20px">${!rd.dni?'':!dniOk(rd.dni)?'8 números (RUC 11)':c?esc(c.nombre):'No está en Clientes: escribe el nombre'}</div></div>
   <div><label class="lbl" for="rdCli">Nombre de la tienda</label><input class="inp" id="rdCli" maxlength="80" value="${esc(c?c.nombre:rd.cli)}" ${c?'readonly':''} autocomplete="off"></div>
   <div><span class="lbl">Balón</span><div class="seg">${TAMS.map(t=>`<button data-rdp="${t}" aria-pressed="${rd.prod===t}">${t} kg</button>`).join('')}</div></div></div>
@@ -2581,21 +2606,27 @@ function vRen(){
   <div class="g3" style="align-items:end"><div><label class="lbl" for="rdCa">Cantidad</label><input class="inp" id="rdCa" inputmode="numeric" value="${esc(rd.cant)}"></div><div><label class="lbl" for="rdPr">Precio por balón</label><input class="inp" id="rdPr" inputmode="decimal" value="${esc(rd.precio)}"><div class="mut" style="font-size:12px">${esc(rd.pMan?'Escrito a mano':difPre().t)}</div></div><div><button class="btn p" id="rdOk" style="width:100%;min-height:46px">Agregar</button></div></div>
   ${RA.dif.length?`<table class="cqc" style="margin-top:10px"><tbody>${RA.dif.map((z,i)=>`<tr><td><b>${esc(z.cli||'Tienda')}</b>${z.dni?' <span class="mut">· '+esc(z.dni)+'</span>':' <span class="tag w" style="font-size:11px">SIN DNI</span>'}</td><td>${ent0(z.cant)} de ${esc(z.prod)} kg × ${sol(num(z.precio))}${z.lista?` <span class="pl" style="font-size:12px;padding:2px 7px">${esc(z.lista)}</span>`:''}</td><td class="r">${sol(ent0(z.cant)*num(z.precio))}</td><td class="r" style="width:1%"><button class="btn no" data-rdx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:10px 0 0">Ninguna todavía.</p>'}</div>`;
  const G=renD.gastos||[];
- const datos=`<div class="card rn-ed"><h3 style="margin-top:0">8. Sencillo y gastos de la ruta</h3>
+ const datos=`<div class="card rn-ed"><h3 style="margin-top:0">Sencillo y gastos de la ruta</h3>
   <label class="lbl" for="rnVu" style="margin-top:0">Sencillo que la empresa le dio para vueltos (S/)</label><input class="inp rn-q" id="rnVu" data-gd="vuelto" inputmode="decimal" value="${esc(renD.vuelto)}" placeholder="0" style="max-width:220px">
   ${g.R.length>1?`<span class="lbl">¿En qué ruta?</span><div class="row" style="gap:6px">${g.R.filter(R=>R.ruta).map(R=>`<button class="chipf" data-rgr="${esc(R.ruta)}" aria-pressed="${(rg.ruta||RA.ruta)===R.ruta}">${esc(R.ruta)}</button>`).join('')}</div>`:''}
   <span class="lbl">Gasto que reporta <span class="mut" style="font-weight:400">(elige el tipo)</span></span><div class="row" style="gap:6px">${TGAS_R.map(t=>`<button class="chipf" data-rgt="${esc(t)}" aria-pressed="${rg.tipo===t}">${esc(t)}</button>`).join('')}</div>
   <div class="g3" style="align-items:end"><div><label class="lbl" for="rgM">Monto S/</label><input class="inp" id="rgM" inputmode="decimal" value="${esc(rg.monto)}" placeholder="0.00"></div><div><label class="lbl" for="rgN">Detalle <span class="mut" style="font-weight:400">(qué fue)</span></label><input class="inp" id="rgN" maxlength="80" value="${esc(rg.nota)}" placeholder="Ej.: llanta pinchada"></div><div><button class="btn p" id="rgOk" style="width:100%;min-height:46px">Agregar gasto</button></div></div>
   ${G.length?`<table class="cqc" style="margin-top:10px"><tbody>${G.map((q,i)=>`<tr><td>${esc(q.tipo)}${q.nota?' · <span class="mut">'+esc(q.nota)+'</span>':''}${q.ruta&&g.R.length>1?' <span class="pl" style="font-size:11.5px;padding:2px 7px">'+esc(q.ruta)+'</span>':''}</td><td class="r">${sol(num(q.monto))}</td><td class="r" style="width:1%"><button class="btn no" data-rgx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}<tr class="b"><td>Total de gastos</td><td class="r">${sol(renGasto())}</td><td></td></tr></tbody></table>`:'<p class="mut" style="margin:10px 0 0">Sin gastos.</p>'}</div>`;
- const vuelta=`<div class="card rn-ed"><h3 style="margin-top:0">10. Balones que trae de vuelta</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
+ const vuelta=`<div class="card rn-ed"><h3 style="margin-top:0">Balones que trae de vuelta</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
   <tr><td><b>Llenos</b></td>${TAMS.map(t=>`<td>${inp('ll',t,'0')}</td>`).join('')}</tr><tr><td><b>Cambios</b><div class="mut" style="font-weight:400;font-size:12.5px">balones con falla que devolvió el cliente: cuentan como llenos</div></td>${TAMS.map(t=>`<td>${inp('ca',t,'0')}</td>`).join('')}</tr><tr><td><b>Vacíos</b></td>${TAMS.map(t=>`<td>${inp('va',t,'0')}</td>`).join('')}</tr></tbody></table></div>
   <div id="rnTrae" class="rn-cua">${renTraeTxt()}</div></div>`;
- const res=`<div class="card rn-ed rn-fin"><h3 style="margin-top:0">9. Dinero que entrega</h3>
+ const res=`<div class="card rn-ed rn-fin"><h3 style="margin-top:0">Dinero que entrega</h3>
   <input class="inp rn-q" id="rnD" data-gd="dinero" inputmode="decimal" value="${esc(renD.dinero)}" placeholder="S/ 0.00" style="font-size:22px;font-weight:800" aria-label="Dinero que entrega">
   <div id="rnRes" style="margin-top:12px">${renResHtml()}</div><div id="rnDs">${renDescHtml()}</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnP2">Rendición en PDF</button>${renD.recibida?`<span class="tag f">Cuenta recibida por ${esc(renD.recibida.por||'')} · ya es oficial</span><button class="btn" id="rnR0">Reabrir para corregir</button>`:`<button class="btn ok" id="rnR">Cuenta recibida</button>`}</div>
   <p class="mut" style="margin:8px 0 0;font-size:13px">${renD.recibida?'Ya está en la caja y en los reportes. Para cambiar algo, reábrela.':'Al tocar <b>Cuenta recibida</b> pasa a la caja y a los reportes oficiales. Mientras tanto es un borrador.'}</p></div>`;
- return cab+`<div class="rn-g"><div>${carga}${rutasC}${selCob}${tabla}${difC}${pagos}${renGarHtml()}${datos}${vuelta}</div><div>${res}</div></div><div class="card"><div id="rnCta">${CQC.html(renCuenta())}</div></div>`;
+ // pasos: una cosa a la vez (o todo junto con «Ver todo en una página»)
+ const VT=verTodo(),PS=RPASOS,P=Math.min(Math.max(renPaso,1),PS.length);
+ const bloq=[carga+rutasC,selCob+tabla+difC,pagos,datos+renGarHtml(),vuelta];
+ const nav=`<nav class="rp-nav" aria-label="Pasos de la rendición">${PS.map(([t,d],i)=>`<button type="button" data-rpaso="${i+1}" aria-current="${!VT&&P===i+1?'step':'false'}"><span class="pz-n">${i+1}</span><span class="rp-t"><b>${t}</b><small>${d}</small></span></button>`).join('')}<button type="button" class="opv" id="rnVer">${VT?'Ir paso a paso':'Ver todo en una página'}</button></nav>`;
+ const pie=i=>VT?'':`<div class="rp-pie">${i>1?`<button type="button" class="btn" data-rpaso="${i-1}">← Atrás</button>`:'<span></span>'}${i<PS.length?`<button type="button" class="btn p" data-rpaso="${i+1}">Siguiente: ${PS[i][0]} →</button>`:'<span class="mut" style="font-size:13.5px">Último paso. Revisa a la derecha cuánto debe entregar y toca <b>Cuenta recibida</b>.</span>'}</div>`;
+ const pasos=bloq.map((h,i)=>`<section class="rp-paso" data-paso="${i+1}" ${VT||P===i+1?'':'hidden'}>${VT?`<h3 class="rp-h">${pasoH(i+1,PS[i][0],PS[i][1])}</h3>`:''}${h}${pie(i+1)}</section>`).join('');
+ return cab+nav+`<div class="rn-g"><div>${pasos}</div><div>${res}</div></div><div class="card"><div id="rnCta">${CQC.html(renCuenta())}</div></div>`;
 }
 async function renListar(){const f=renDia;renCarg=true;const j=await CQ.get({accion:'rendLista',fecha:f,zona:ZA,token:ses.token});renCarg=false;
  renL={fecha:f,items:j&&j.lista?j.lista.slice().reverse():[]};if(!j)toast('Sin conexión: no se pudo leer la lista');if(tab==='ren'&&!renId&&renDia===f)render()}
@@ -2606,7 +2637,7 @@ async function renTomar(){const id=renId;if(!id)return;clearInterval(renHB);cons
  if(renSolo){renSolo='';render()}renHB=setInterval(()=>{if(renId!==id){clearInterval(renHB);return}post({accion:'rendUso',id})},30000)}
 const renSoltar=()=>{clearInterval(renHB);if(renId&&!renSolo)post({accion:'rendUso',id:renId,libre:true});renSolo=''};
 addEventListener('pagehide',()=>{if(renId&&!renSolo&&ses)try{fetch(CQ_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'rendUso',id:renId,libre:true,token:ses.token})})}catch(e){}});
-async function renAbrir(id,nuevo){if(renId&&renId!==id){renFlush();renSoltar()}renId=id;renD=null;renRA=0;rg.ruta='';renSolo='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
+async function renAbrir(id,nuevo){if(renId&&renId!==id){renFlush();renSoltar()}renId=id;renD=null;renRA=0;renPaso=1;rg.ruta='';renSolo='';rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false};renEstado='';scrollTo(0,0);rd.lista=0;
  if(nuevo){renD=nuevo;render();await renTomar();renGuardar();return}
  renCarg=true;render();const b=await CQ.get({accion:'rendLeer',id,token:ses.token});renCarg=false;if(renId!==id)return;
  let loc=null;try{loc=JSON.parse(localStorage.getItem('coquito_rend_'+id))}catch(e){}
@@ -2724,6 +2755,8 @@ function bRen(){
   if(renL&&renL.fecha===m.fecha)renL.items.unshift({id,...m,res:null,recibida:null});renAbrir(id,renVacio(m))};
  if(!renId)return;
  $('#rnV').onclick=()=>{renFlush();renSoltar();renId='';renD=null;renL=null;render()};
+ document.querySelectorAll('[data-rpaso]').forEach(b=>b.onclick=()=>{renFlush();renPaso=+b.dataset.rpaso;if(verTodo()){const x=document.querySelector(`.rp-paso[data-paso="${renPaso}"]`);if(x)x.scrollIntoView({behavior:'smooth',block:'start'});return}render();const n=document.querySelector('.rp-nav');if(n)scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-80)})});
+ {const v=$('#rnVer');if(v)v.onclick=()=>{try{localStorage.setItem('cq_vertodo',verTodo()?'0':'1')}catch(e){}render()}}
  if(!renD)return;
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)},g=renG();
  /* números: se guardan y la cuenta se actualiza sin perder el cursor */
@@ -2862,31 +2895,43 @@ function precioDep(){const P=baseDep(),c=dniOk(dep.dni)?dirCli(dep.dni):null,k={
  if(dep.prod==='10'){const Q=DPL();if(dep.tipo==='T'&&Q.m10)return {p:Q.m10,t:'Precio de tiendas en el depósito (Rutas y precios)'};if(Q.f10)return {p:Q.f10,t:'Precio de planta del depósito (Rutas y precios)'};const p=P.m10||(P.f10?P.f10-2:0);return {p,t:P.f10?`Precio de planta: S/ ${P.f10} al cliente final − S/ 2`:'Pon el precio en Rutas y precios.'}}
  const p=dep.prod==='5'?P.f5:P.f45,q=dep.prod==='5'?DPL().f5:DPL().f45;return {p:p||0,t:q?'Precio del depósito (Rutas y precios)':p?'Mismo precio que al cliente final':'Pon el precio en Rutas y precios.'}}
 function cuentaDep(){const cant=Math.round(num(dep.cant)),precio=num(dep.precio),fv=Math.round(num(dep.fv)),penv=fv>0?num(dep.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,fise=Math.round(num(dep.f20))*20+Math.round(num(dep.f43))*43,yape=num(dep.yape);return {cant,precio,fv,penv,total,fise,yape,ef:Math.round((total-fise-yape)*100)/100}}
+/* Formularios simples para quien recién empieza: pasos numerados y lo poco común escondido detrás de «+ …».
+   «Ver todas las opciones» (se recuerda en este equipo) muestra todo a la vez para quien ya conoce el sistema. */
+const verTodo=()=>{try{return localStorage.getItem('cq_vertodo')==='1'}catch(e){return false}};
+const pasoH=(n,t,d)=>`<div class="pz"><span class="pz-n">${n}</span><div><b>${t}</b>${d?`<small>${d}</small>`:''}</div></div>`;
+const opcB=(k,t,abierto)=>abierto?'':`<button type="button" class="opc" data-opc="${k}">+ ${t}</button>`;
+const opcS=(k,t,abierto,cuerpo,q)=>`<div class="opsec" data-ops="${k}" ${abierto?'':'hidden'}><div class="opsec-h"><b>${t}</b>${q&&!verTodo()?`<button type="button" class="opq" data-opq="${k}">Quitar</button>`:''}</div>${cuerpo}</div>`;
 function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):''}
  const seg=(k,v,t)=>`<button data-dk="${k}" data-dv="${v}" aria-pressed="${dep[k]===v}">${t}</button>`;
- const L=(D.deposito||[]).filter(v=>v.fecha===depF).slice().reverse(),ok=L.filter(v=>v.estado!=='ANULADA');
- const s=ok.reduce((a,v)=>{a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.f+=v.fise;a.n+=v.cantidad;return a},{b:{},t:0,ef:0,y:0,f:0,n:0});
- const fe=depF.split('-').reverse().join('/');
- return `<div class="card" id="depF"><h2>Nueva venta en depósito</h2>
- <span class="lbl">¿Quién compra?</span><div class="seg">${seg('tipo','F','Cliente')}${seg('tipo','T','Tienda')}${seg('tipo','D','Distribuidor')}</div>
- <label class="lbl" for="xDni">DNI o RUC${dep.tipo==='F'?' (si no lo da, déjalo vacío)':''}</label><input class="inp" id="xDni" inputmode="numeric" maxlength="11" autocomplete="off" value="${esc(dep.dni)}"><div id="xNom" class="mut" style="margin-top:4px;min-height:20px"></div>
- <span class="lbl">Balón</span><div class="seg">${seg('prod','10','10 kg')}${seg('prod','5','5 kg')}${seg('prod','45','45 kg')}</div>
- <div class="g2"><div><label class="lbl" for="xCant">Cantidad</label><input class="inp" id="xCant" inputmode="numeric" value="${esc(dep.cant)}"></div>
+ const VT=verTodo(),O=dep.op||(dep.op={}),hay=v=>num(v)>0;
+ const aFv=VT||O.fv||hay(dep.fv),aGar=VT||O.gar||!!dep.gar,aY=VT||O.y||hay(dep.yape)||ypLTot(dep.yapeL||{})>0,aF=VT||O.f||hay(dep.f20)||hay(dep.f43),aMas=VT||O.mas||!!dep.nota||(depF&&depF!==hoyL());
+ const garCuerpo=`<div class="seg">${[['garantia','Deja garantía'],['prestamo','Préstamo']].map(([k,t])=>`<button data-xg="${k}" aria-pressed="${(dep.gar||'')===k}">${t}</button>`).join('')}${VT?`<button data-xg="" aria-pressed="${!dep.gar}">No: trae su vacío</button>`:''}</div>
+ ${dep.gar?`<div class="g2"><div><label class="lbl" for="xGn">Cuántos balones se lleva</label><input class="inp" id="xGn" inputmode="numeric" value="${esc(dep.garN||dep.cant)}"></div>${dep.gar==='garantia'?`<div><label class="lbl" for="xGm">Garantía por balón (S/)</label><input class="inp" id="xGm" inputmode="decimal" value="${esc(dep.garM||String(envDep()||''))}"></div>`:'<div></div>'}</div><p class="mut" style="margin:4px 0 0;font-size:13px">${dep.gar==='garantia'?'La garantía se cobra aparte del gas y se le devuelve cuando traiga su vacío (menú «Garantías y préstamos»).':'El balón sale prestado: se anota a su nombre hasta que lo devuelva.'} Necesita DNI.</p>`:'<p class="mut" style="margin:6px 0 0;font-size:13px">Elige si deja dinero de garantía o si el balón sale prestado.</p>'}`;
+ const yCuerpo=`<div ${ypL().length&&!VT?'hidden':''}><label class="lbl" for="xY" style="margin-top:0">Total pagado con Yape / Plin (S/)</label><input class="inp" id="xY" inputmode="decimal" value="${esc(dep.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}></div>
+ <div id="xYP">${ypL().length?`<p class="mut" style="margin:0 0 6px;font-size:13.5px">Escribe cada Yape en la casilla de la persona que lo recibió y pulsa Enter. El total se suma solo.</p>`+ypLisHtml(dep.yapeL||(dep.yapeL={})):''}</div>`;
+ const fCuerpo=`<div class="g2"><div><label class="lbl" for="x20" style="margin-top:0">¿Cuántos vales de S/ 20?</label><input class="inp" id="x20" inputmode="numeric" value="${esc(dep.f20)}" placeholder="0"></div>
+ <div><label class="lbl" for="x43" style="margin-top:0">¿Cuántos vales de S/ 43?</label><input class="inp" id="x43" inputmode="numeric" value="${esc(dep.f43)}" placeholder="0"></div></div>`;
+ return `<div class="card" id="depF"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Nueva venta en depósito</h2><button type="button" class="opv" id="xVer">${VT?'Mostrar solo lo necesario':'Ver todas las opciones'}</button></div>
+ ${pasoH(1,'¿Quién compra?')}
+ <div class="seg">${seg('tipo','F','Cliente')}${seg('tipo','T','Tienda')}${seg('tipo','D','Distribuidor')}</div>
+ <label class="lbl" for="xDni">DNI o RUC${dep.tipo==='F'?' <span class="mut" style="font-weight:400">(si no lo da, déjalo vacío)</span>':''}</label><input class="inp" id="xDni" inputmode="numeric" maxlength="11" autocomplete="off" value="${esc(dep.dni)}"><div id="xNom" class="mut" style="margin-top:4px;min-height:20px"></div>
+ ${pasoH(2,'¿Qué se lleva?')}
+ <div class="seg">${seg('prod','10','Balón de 10 kg')}${seg('prod','5','5 kg')}${seg('prod','45','45 kg')}</div>
+ <div class="g2"><div><label class="lbl" for="xCant">Cantidad de balones</label><input class="inp" id="xCant" inputmode="numeric" value="${esc(dep.cant)}"></div>
  <div><label class="lbl" for="xPre">Precio por balón (S/)</label><input class="inp" id="xPre" inputmode="decimal" value="${esc(dep.precio)}"></div></div>
  <div id="xPh" class="mut" style="margin-top:4px"></div><div id="xLis"></div>
- <div class="g2"><div><label class="lbl" for="xFv">Balón completo <span class="mut" style="font-weight:400">(cuántos se llevan también el balón)</span></label><input class="inp" id="xFv" inputmode="numeric" value="${esc(dep.fv)}" placeholder="0"></div>
- <div><label class="lbl" for="xEnv">Precio del balón vacío (S/)</label><input class="inp" id="xEnv" inputmode="decimal" value="${esc(dep.penv)}" placeholder="0"></div></div>
- <span class="lbl">¿Se lleva el balón con garantía o prestado? <span class="mut" style="font-weight:400">(no trae vacío)</span></span><div class="seg">${[['','No: trae su vacío'],['garantia','Deja garantía'],['prestamo','Préstamo']].map(([k,t])=>`<button data-xg="${k}" aria-pressed="${(dep.gar||'')===k}">${t}</button>`).join('')}</div>
- ${dep.gar?`<div class="g2"><div><label class="lbl" for="xGn">Cuántos balones se lleva</label><input class="inp" id="xGn" inputmode="numeric" value="${esc(dep.garN||dep.cant)}"></div>${dep.gar==='garantia'?`<div><label class="lbl" for="xGm">Garantía por balón (S/)</label><input class="inp" id="xGm" inputmode="decimal" value="${esc(dep.garM||String(envDep()||''))}"></div>`:'<div></div>'}</div><p class="mut" style="margin:4px 0 0;font-size:13px">${dep.gar==='garantia'?'La garantía se cobra aparte del gas y se le devuelve cuando traiga su vacío (pestaña «Garantías y préstamos»).':'El balón sale prestado: se anota a su nombre hasta que lo devuelva.'} Necesita DNI.</p>`:''}
- <span class="lbl">Pago (lo que no sea Yape ni vales es efectivo)</span>
- <div class="g3"><div><label class="lbl" for="xY" style="margin-top:0">Yape S/</label><input class="inp" id="xY" inputmode="decimal" value="${esc(dep.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}></div>
- <div><label class="lbl" for="x20" style="margin-top:0">Vales de S/ 20</label><input class="inp" id="x20" inputmode="numeric" value="${esc(dep.f20)}" placeholder="0"></div>
- <div><label class="lbl" for="x43" style="margin-top:0">Vales de S/ 43</label><input class="inp" id="x43" inputmode="numeric" value="${esc(dep.f43)}" placeholder="0"></div></div>
- <div id="xYP">${ypL().length?`<span class="lbl">¿A qué Yape llegó? <span class="mut" style="font-weight:400">(anota cada Yape, uno por uno: el total se suma solo)</span></span>`+ypLisHtml(dep.yapeL||(dep.yapeL={})):''}</div>
- <div class="row" style="justify-content:space-between;margin-top:14px;padding:12px;border-radius:12px;background:var(--soft)"><div><div class="mut">Total</div><b id="xTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">Cobrar en efectivo</div><b id="xEf" style="font-size:30px"></b><div class="mut" id="xEfG" style="font-size:12.5px"></div></div></div>
+ ${aFv&&aGar?'':`<div class="opcs">${opcB('fv','También compra el balón (balón completo)',aFv)}${opcB('gar','Se lleva el balón sin dejar vacío',aGar)}</div>`}
+ ${opcS('fv','Balón completo: también compra el balón',aFv,`<div class="g2"><div><label class="lbl" for="xFv" style="margin-top:0">¿Cuántos se llevan el balón?</label><input class="inp" id="xFv" inputmode="numeric" value="${esc(dep.fv)}" placeholder="0"></div>
+ <div><label class="lbl" for="xEnv" style="margin-top:0">Precio del balón vacío (S/)</label><input class="inp" id="xEnv" inputmode="decimal" value="${esc(dep.penv)}" placeholder="0"></div></div>`,1)}
+ ${opcS('gar','No trae vacío: garantía o préstamo',aGar,garCuerpo,1)}
+ ${pasoH(3,'¿Cómo pagó?','Todo es efectivo, salvo lo que agregues aquí.')}
+ ${aY&&aF?'':`<div class="opcs">${opcB('y','Pagó con Yape / Plin',aY)}${opcB('f','Pagó con vales FISE',aF)}</div>`}
+ ${opcS('y','Yape / Plin',aY,yCuerpo,1)}
+ ${opcS('f','Vales FISE',aF,fCuerpo,1)}
+ <div class="dep-tot"><div><div class="mut">Total de la venta</div><b id="xTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">Cobrar en efectivo</div><b id="xEf" style="font-size:30px"></b><div class="mut" id="xEfG" style="font-size:12.5px"></div></div></div>
  <div id="xErr" class="bad" style="margin-top:6px;min-height:22px"></div>
- <label class="lbl" for="xNota">Nota (opcional)</label><input class="inp" id="xNota" maxlength="200" value="${esc(dep.nota)}">
- ${fechaCard()}
+ ${aMas?'':`<div class="opcs">${opcB('mas','Agregar una nota u otra fecha',false)}</div>`}
+ ${opcS('mas','Nota y fecha',aMas,`<label class="lbl" for="xNota" style="margin-top:0">Nota (opcional)</label><input class="inp" id="xNota" maxlength="200" value="${esc(dep.nota)}">${fechaCard()}`,0)}
  <button class="btn p" id="xOk" style="width:100%;margin-top:12px;min-height:52px;font-size:17px">Guardar venta</button></div>`}
 /* Registrar en un día anterior: solo superadmin, hasta 10 días atrás, con motivo; queda marcado AGREGADO DESPUÉS */
 let depAtras={f:'',mo:''};
@@ -2922,6 +2967,9 @@ function updDep(){const c=dniOk(dep.dni)?dirCli(dep.dni):null,n=$('#xNom');
 }
 function depGarTot(){if(dep.gar!=='garantia')return 0;const n=Math.round(num(dep.garN||dep.cant)),m=num(dep.garM||envDep());return n>0&&m>0?Math.round(n*m*100)/100:0}
 function bDepVenta(){
+ {const w=$('#depF');if(w){w.querySelectorAll('[data-opc]').forEach(b=>b.onclick=()=>{const k=b.dataset.opc;(dep.op||(dep.op={}))[k]=1;if(k==='gar'&&!dep.gar)dep.gar='garantia';render();const sc=document.querySelector(`[data-ops="${k}"] input:not([readonly])`);if(sc)sc.focus()});
+  w.querySelectorAll('[data-opq]').forEach(b=>b.onclick=()=>{const k=b.dataset.opq;(dep.op||(dep.op={}))[k]=0;if(k==='fv')dep.fv='';if(k==='gar'){dep.gar='';dep.garN='';dep.garM=''}if(k==='y'){dep.yape='';dep.yapeL={}}if(k==='f'){dep.f20='';dep.f43=''}render()});
+  const v=$('#xVer');if(v)v.onclick=()=>{try{localStorage.setItem('cq_vertodo',verTodo()?'0':'1')}catch(e){}render()}}}
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{dep[b.dataset.dk]=b.dataset.dv;if(b.dataset.dk==='prod')dep.pMan=false;render()});
  const bind=(id,k,f)=>{const i=$(id);i.oninput=()=>{dep[k]=i.value;f&&f();updDep()}};
  bind('#xDni','dni',()=>{dep.dni=dep.dni.replace(/\D/g,'');const c=dniOk(dep.dni)?dirCli(dep.dni):null;if(c&&(c.clase==='distribuidor'||c.clase==='tienda')){const t=c.clase==='distribuidor'?'D':'T';if(dep.tipo!==t){dep.tipo=t;dep.pMan=false;render();const x=$('#xDni');x.focus();x.setSelectionRange(x.value.length,x.value.length)}}});
