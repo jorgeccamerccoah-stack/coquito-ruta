@@ -1436,7 +1436,7 @@ function vAnu(){const L=(D.anulaciones||[]).filter(x=>!anuQ||(x.quien+' '+x.acci
 function bAnu(){const q=$('#anuQ');if(q)q.oninput=()=>{anuQ=q.value;const p=q.selectionStart;render();const n=$('#anuQ');n.focus();n.setSelectionRange(p,p)}}
 
 /* ---------- Memoria y limpieza: cuánto espacio usa la hoja y borrar reportes de prueba ---------- */
-let MEM=null,memCarg=false,memAlc='mes',memAntes='';
+let MEM=null,memCarg=false,memAlc='mes',memAntes='',memResp='';
 async function cargarMem(){memCarg=true;const j=await CQ.get({accion:'memoria',token:ses.token});memCarg=false;if(!j.error){MEM=j;if(tab==='mem')render()}else if(tab==='mem'){MEM={error:j.error};render()}}
 const nf2=n=>Number(n||0).toLocaleString('es-PE');
 function vMem(){if(!MEM){if(!memCarg)setTimeout(cargarMem,0);return '<div class="card empty">Midiendo la memoria…</div>'}
@@ -1453,19 +1453,26 @@ function vMem(){if(!MEM){if(!memCarg)setTimeout(cargarMem,0);return '<div class=
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="mmC">Compactar (liberar espacio vacío)</button></div>
   <p class="mut" style="font-size:12.5px;margin:8px 0 0;text-align:center">Compactar quita filas y columnas vacías de más. No borra ningún dato.</p></div>
   <div class="card"><h3>Qué ocupa más</h3>${MEM.hojas.slice(0,12).map(h=>`<div class="mem-r"><span>${esc(h.hoja)}${h.reporte?' <span class="tag" style="font-size:11px">reporte</span>':''}</span><span class="mut">${nf2(h.filas)} filas · ${nf2(h.celdas)} celdas</span><div class="mem-b"><i style="width:${Math.max(2,h.celdas/max*100)}%"></i></div></div>`).join('')}</div></div>
- <div class="card mem-x"><h3>Borrar reportes</h3><p class="mut" style="margin:0 0 10px">Borra ventas, gastos, cobros, rutas, rendiciones, pendientes, pedidos, mensajes, anulaciones y reportes PDF. <b>No toca</b> usuarios, clientes, precios, equipos ni deudas. Antes de borrar se guarda un <b>respaldo completo</b> en tu Google Drive.</p>
+ <div class="card mem-x"><h3>Borrar reportes</h3><p class="mut" style="margin:0 0 10px">Borra ventas, gastos, cobros, rutas, rendiciones, pendientes, pedidos, mensajes, anulaciones y reportes PDF. <b>No toca</b> usuarios, clientes, precios, equipos ni deudas.</p>
   <div class="seg" role="radiogroup">${[['mes','Este mes (pruebas)'],['antes','Antes de una fecha'],['todo','Todos los reportes']].map(([k,t])=>`<button data-ma="${k}" aria-pressed="${memAlc===k}">${t}</button>`).join('')}</div>
   ${memAlc==='antes'?`<label class="lbl" for="mmF" style="margin-top:10px">Borrar lo anterior a</label><input class="inp" type="date" id="mmF" value="${esc(memAntes)}" style="max-width:220px">`:''}
+  <span class="lbl" style="margin-top:12px">¿Guardar un respaldo en tu Google Drive antes de borrar?</span>
+  <div class="seg" role="radiogroup">${[['si','Sí, guardar respaldo'],['no','No, borrar sin respaldo']].map(([k,t])=>`<button data-mr="${k}" aria-pressed="${memResp===k}">${t}</button>`).join('')}</div>
+  <p class="mut" style="margin:6px 0 0;font-size:13px">${memResp==='si'?'Se guarda una copia completa (ocupa espacio en tu Drive). Sirve para recuperar lo borrado.':memResp==='no'?'<b style="color:#B42318">Lo borrado no se podrá recuperar.</b> No ocupa espacio en tu Drive.':'Elige una opción.'}</p>
   <label class="lbl" for="mmT" style="margin-top:12px">Para confirmar escribe <b>BORRAR</b></label><input class="inp" id="mmT" autocomplete="off" style="max-width:220px" placeholder="BORRAR">
   <div class="row" style="margin-top:12px"><button class="btn no" id="mmB">Borrar reportes</button></div>
-  ${(MEM.respaldos||[]).length?`<h3 style="margin-top:18px">Respaldos</h3>${MEM.respaldos.map(x=>{const [f,u]=x.split('|');return `<div class="row" style="justify-content:space-between"><span>${esc(f)}</span><a href="${esc(u)}" target="_blank" rel="noopener">Abrir respaldo</a></div>`}).join('')}`:''}</div>`}
+  ${(MEM.respaldos||[]).length?`<h3 style="margin-top:18px">Respaldos guardados</h3>${MEM.respaldos.map(x=>{const [f,u]=x.split('|');return `<div class="row" style="justify-content:space-between"><span>${esc(f)}</span><a href="${esc(u)}" target="_blank" rel="noopener">Abrir respaldo</a></div>`}).join('')}
+  <p class="mut" style="margin:10px 0 6px;font-size:13px">Los respaldos ocupan espacio en tu Drive. Para liberarlo, bórralos desde tu Drive (búscalos como «Respaldo Coquito») y vacía la papelera.</p>
+  <div class="row" style="gap:8px"><a class="btn" href="https://drive.google.com/drive/search?q=Respaldo%20Coquito" target="_blank" rel="noopener">Ver respaldos en mi Drive</a><button class="btn" id="mmO">Quitar esta lista</button></div>`:''}</div>`}
 function bMem(){if(!$("#mmC"))return;$("#mmC").onclick=async e=>{e.target.disabled=true;const r=await post({accion:'compactar'});toast(r.ok?'Listo: se liberaron '+nf2(r.libre)+' celdas':(r.msg||'No se pudo'));MEM=null;cargarMem()};
  document.querySelectorAll('[data-ma]').forEach(b=>b.onclick=()=>{memAlc=b.dataset.ma;render()});
+ document.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{memResp=b.dataset.mr;const t=$('#mmT').value;render();$('#mmT').value=t});
+ if($('#mmO'))$('#mmO').onclick=()=>preguntar('¿Quitar la lista de respaldos?','Solo se quita del panel. Los archivos siguen en tu Drive hasta que los borres allí.','Quitar',async()=>{const r=await post({accion:'olvidarRespaldos'});toast(r.ok?'Lista quitada':(r.msg||'No se pudo'));MEM=null;cargarMem()},'no');
  if($('#mmF'))$('#mmF').onchange=e=>memAntes=e.target.value;
- $('#mmB').onclick=()=>{const t=$('#mmT').value.trim().toUpperCase();if(t!=='BORRAR')return toast('Escribe BORRAR para confirmar');if(memAlc==='antes'&&!memAntes)return toast('Elige la fecha');
+ $('#mmB').onclick=()=>{const t=$('#mmT').value.trim().toUpperCase();if(t!=='BORRAR')return toast('Escribe BORRAR para confirmar');if(memAlc==='antes'&&!memAntes)return toast('Elige la fecha');if(!memResp)return toast('Elige si quieres guardar un respaldo antes de borrar');const conR=memResp==='si';
   const que={mes:'los reportes de este mes',antes:'los reportes anteriores al '+memAntes.split('-').reverse().join('/'),todo:'TODOS los reportes'}[memAlc];
-  preguntar('¿Borrar '+que+'?','Se guarda un respaldo en tu Drive y luego se borran. Usuarios, clientes y precios no se tocan.','Borrar',async()=>{toast('Haciendo el respaldo y borrando…');const r=await post({accion:'limpiarReportes',alcance:memAlc,antes:memAntes,confirma:'BORRAR'});
-   if(r.ok){toast('Se borraron '+nf2(r.borradas)+' filas. Respaldo guardado.');MEM=null;R=null;cargarMem()}else toast(r.msg||'No se pudo borrar')},'no')}}
+  preguntar('¿Borrar '+que+'?',(conR?'Se guarda un respaldo en tu Drive y luego se borran.':'SIN respaldo: lo borrado no se podrá recuperar.')+' Usuarios, clientes y precios no se tocan.','Borrar',async()=>{toast(conR?'Haciendo el respaldo y borrando…':'Borrando…');const r=await post({accion:'limpiarReportes',alcance:memAlc,antes:memAntes,confirma:'BORRAR',respaldo:conR});
+   if(r.ok){toast('Se borraron '+nf2(r.borradas)+' filas.'+(conR?' Respaldo guardado.':' Sin respaldo.'));memResp='';MEM=null;R=null;cargarMem()}else toast(r.msg||'No se pudo borrar')},'no')}}
 
 /* ---------- Reportes PDF del dueño ---------- */
 const fP=f=>String(f||'').split('-').reverse().join('/');
