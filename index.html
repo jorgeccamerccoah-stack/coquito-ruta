@@ -626,6 +626,15 @@ const CQR={ej:['Se registró dos veces por error','Me equivoqué en la cantidad 
   d.querySelector('#cqrNo').onclick=()=>d.close();
   d.querySelector('#cqrSi').onclick=()=>{const m=t.value.replace(/\s+/g,' ').trim();if(m.length<5){er.textContent='Escribe el motivo (mínimo 5 letras). Ejemplo: '+ej[0];t.focus();return}d.close();fn(m)};
   d.showModal();setTimeout(()=>t.focus(),60)}};
+/* Sonido de notificación (sin archivos: se genera con el audio del equipo). El navegador deja sonar después de que la persona tocó la pantalla al menos una vez desde que abrió la app. */
+const CQSnd={c:null,
+ ctx(){try{if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;this.c=new A()}if(this.c.state==='suspended')this.c.resume().catch(()=>{});return this.c}catch(e){return null}},
+ nota(c,f,t0,dur,vol){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+0.05)},
+ tocar(urg){const c=this.ctx();if(!c)return;const f=()=>{const t=c.currentTime+0.03;
+  if(urg){[0,0.28,0.56].forEach(d=>{this.nota(c,1046,t+d,0.18,0.5);this.nota(c,1318,t+d+0.09,0.16,0.4)})}
+  else{this.nota(c,880,t,0.35,0.35);this.nota(c,1318,t+0.16,0.55,0.3)}};
+  if(c.state==='running')f();else c.resume().then(()=>{if(c.state==='running')f()}).catch(()=>{})}};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>CQSnd.ctx(),{capture:true,passive:true}));
 /* Mensajes emergentes (del dueño o la oficina): se muestran uno por uno hasta tocar "Entendido"; queda marcado como leído. */
 const CQMsg={vistos:{},
  mostrar(L,token){const P=(L||[]).filter(m=>!m.leido&&!this.vistos[m.id]);let d=document.getElementById('cqmD');if(!P.length||(d&&d.open)||document.querySelector('dialog[open]'))return;
@@ -635,7 +644,8 @@ const CQMsg={vistos:{},
   d.innerHTML=`<div class="cqmsg-h"><span class="cqmsg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${urg?'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z':'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'}"/></svg></span><div><b>${urg?'Mensaje urgente':'Mensaje'}</b><span>De ${E(m.de)} · ${E(String(m.fecha).split('-').reverse().join('/'))} ${E(m.hora)}</span></div></div>
   <p class="cqmsg-t">${E(m.texto)}</p>${P.length>1?`<p class="cqmsg-n">Tienes ${P.length-1} mensaje${P.length>2?'s':''} más</p>`:''}<button type="button" class="cqmsg-ok" id="cqmOk">Entendido</button>`;
   d.querySelector('#cqmOk').onclick=()=>{d.close();m.leido=true;CQ.post({accion:'leido',id:m.id,token}).catch(()=>{});setTimeout(()=>this.mostrar(L,token),300)};
-  d.showModal();if(urg&&navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}}};
+  d.showModal();CQSnd.tocar(urg);if(navigator.vibrate)try{navigator.vibrate(urg?[200,100,200,100,200]:[150])}catch(e){}}};
+window.CQSnd=CQSnd;window.CQMsg=CQMsg;
 /* Aviso al centro de la pantalla: ✓ verde (se va solo), ! ámbar (se va solo), ✗ rojo (se queda hasta tocarlo). */
 const CQAv=(()=>{let el,t0=0,tm;
  const ERR=/no se pudo|no se guard|sin conexi|error|falló|no tienes permiso|ya no existe/i,OK=/^(✓|¡|listo|buen|guardad|enviad|agregad|anulad|borrad|actualizad|registrad|quitad|aplicad|restaurad|aprobad|copiad|cobrad|mensaje enviado|venta |cuenta recibida|precio)/i;
@@ -1501,6 +1511,7 @@ function penCobrar(p){const falta=Math.round((p.cobrar-(p.cobrado||0))*100)/100;
 /* Mensajes de la oficina: se muestran al llegar y se marcan como leídos */
 function avisos(){const M=(S.srv.mensajes||[]).filter(m=>!m.leido&&!S.leidos[m.id]);if(!M.length||$('#modal').classList.contains('on'))return;
  modal(`<h2>${M.some(m=>m.nivel==='urgente')?'<span style="color:#DC2626">⚠ Mensaje urgente</span>':M.length>1?'Mensajes':'Mensaje'}</h2>${M.map(m=>`<div class="card" style="margin:0 0 10px${m.nivel==='urgente'?';border-left:5px solid #DC2626':''}"><p style="margin:0 0 6px;font-size:18px;white-space:pre-wrap">${esc(m.texto)}</p><span class="note">${esc(m.de)} · ${esc(m.fecha.split('-').reverse().join('/'))} ${esc(m.hora)}</span></div>`).join('')}<button class="btn" id="mLeo">Entendido</button>`,sh=>{
+  {const u=M.some(m=>m.nivel==='urgente');CQSnd.tocar(u);if(navigator.vibrate)try{navigator.vibrate(u?[200,100,200,100,200]:[150])}catch(e){}}
   sh.querySelector('#mLeo').onclick=()=>{for(const m of M){S.leidos[m.id]=1;S.cola.push({accion:'leido',id:'lei-'+m.id,data:{accion:'leido',id:m.id}})}save();enviar();closeM()}})}
 const pedRuta=()=>(S.srv.pedidos||[]).filter(x=>!S.pedHechos[x.id]&&(!x.distrito||!S.ruta||partes(S.ruta.nombre.toUpperCase()).includes(x.distrito)||S.ruta.nombre.toUpperCase().includes(x.distrito)));
 function bindCobrar(){const s=saldos(),P=pendHoy();const fp=id=>S.pends.find(p=>p.id===id);
