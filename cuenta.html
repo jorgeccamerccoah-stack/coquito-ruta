@@ -1580,6 +1580,35 @@ return {MENU,mio,es:k=>!!EN[k],
 })();
 /*NEG-FIN*/
 try{const q=new URLSearchParams(location.search).get('dni');if(q&&/^(\d{8}|\d{11})$/.test(q))CQ._dni=q}catch(e){}
+/* ===== Vista de muestra para el dueño (cuenta.html?muestra=tienda | distribuidor) =====
+   Las mismas pantallas que ve la persona, con datos de ejemplo. No habla con el servidor, no lee cuentas de nadie
+   y no guarda nada: lo que se pruebe aquí se borra al recargar. */
+const MUESTRA=(()=>{let k='';try{k=new URLSearchParams(location.search).get('muestra')||''}catch(e){}return k==='tienda'||k==='distribuidor'?k:''})();
+if(MUESTRA){
+ const D0='00000000',dis=MUESTRA==='distribuidor',f=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'}),ok={ok:true,msg:'ok'};
+ const limpia=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('cqneg_')&&k.endsWith('_'+D0)).forEach(k=>localStorage.removeItem(k))}catch(e){}};limpia();addEventListener('pagehide',limpia);
+ const cu={negocio:dis,mensajes:[],nombre:dis?'DISTRIBUIDOR DE EJEMPLO':'TIENDA DE EJEMPLO',dni:D0,rol:MUESTRA,distrito:'ESPINAR',wsp:'',precio:dis?{p10:62.5,p5:0,p45:0,listas:[]}:{p10:65,p5:0,p45:0,listas:[]},
+  precios:{ESPINAR:{f10:67,m10:65,f5:40,f45:280},PALLPATA:{f10:67,m10:65,f5:40,f45:280}},
+  garantias:[{fecha:f(6),tipo:'garantia',balon:'10',cant:1,monto:100}],deudas:[{fecha:f(3),detalle:'Ejemplo: 2 vales FISE de S/ 20 a favor'}],
+  compras:[[0,20],[7,15],[15,25],[32,18]].map(([d,n])=>({fecha:f(d),ruta:'Depósito',balon:'10 kg',cantidad:n,precio:dis?62.5:65,total:n*(dis?62.5:65)})),
+  pedidos:[{id:'ped-muestra1',fecha:f(0),hora:'09:20',distrito:'ESPINAR',k10:10,k5:0,k45:0,nota:'',estado:'pendiente'},{id:'ped-muestra2',fecha:f(7),hora:'10:05',distrito:'ESPINAR',k10:15,k5:2,k45:0,nota:'',estado:'atendido'}]};
+ let i=0;const m=(tipo,dia,hora,d)=>({id:'mue-'+(++i),fecha:f(dia),hora,tipo,d,por:cu.nombre,estado:'ok',motivo:''}),it=(cant,x)=>[Object.assign({pid:'10',cant},x)];
+ const movs=!dis?[]:[m('producto',20,'08:00',{pid:'10',pu:67,pt:65,ini:12,costoIni:62}),m('producto',20,'08:00',{pid:'5',pu:40,pt:38,ini:4,costoIni:33}),
+  m('contacto',20,'08:05',{cid:'k-m1',clase:'proveedor',nombre:'PROVEEDOR DE EJEMPLO',dni:'',cel:'',dir:'',activo:true}),m('contacto',20,'08:06',{cid:'k-m2',clase:'cliente',nombre:'BODEGA DE EJEMPLO',dni:'',cel:'',dir:'',tipo:'tienda',activo:true}),
+  m('compra',7,'08:30',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(30,{costo:62.5}),nota:''}),m('venta',6,'11:00',{cli:'k-m2',cliNom:'BODEGA DE EJEMPLO',tp:'tienda',pago:'efectivo',items:it(12,{precio:65}),nota:''}),m('gasto',6,'12:00',{cat:'Combustible',monto:40,nota:''}),
+  m('compra',0,'07:40',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(20,{costo:62.5}),nota:''}),m('venta',0,'08:10',{cli:'',cliNom:'',tp:'unidad',pago:'yape',items:it(3,{precio:67}),nota:''}),m('gasto',0,'08:15',{cat:'Comida',monto:15,nota:''})];
+ const copia=o=>JSON.parse(JSON.stringify(o));
+ CQ.get=async p=>p.accion==='cuenta'?copia(cu):p.accion==='negocio'?{yo:{nombre:cu.nombre,dni:D0},movs:copia(movs),hoy:f(0)}:{error:'red'};
+ CQ.post=async d=>{
+  if(d.accion==='negMov')movs.push({id:d.id,fecha:d.fecha,hora:d.hora,tipo:d.tipo,d:copia(d.datos),por:cu.nombre,estado:'ok',motivo:''});
+  if(d.accion==='negAnular'){const x=movs.find(z=>z.id===d.id);if(x)x.estado='anulado'}
+  if(d.accion==='pedido')cu.pedidos.unshift({id:d.id,fecha:f(0),hora:new Date().toLocaleTimeString('en-GB',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit'}),distrito:d.distrito,k10:d.k10,k5:d.k5,k45:d.k45,nota:d.nota,estado:'pendiente'});
+  if(d.accion==='cancelarPedido'){const x=cu.pedidos.find(z=>z.id===d.id);if(x)x.estado='cancelado'}
+  return ok};
+ CQ.leer=app=>app==='cuenta'?{token:'muestra',dni:D0,nombre:cu.nombre,rol:MUESTRA,roles:[MUESTRA]}:null;
+ CQ.guardar=()=>{}; // la sesión real que haya en este equipo no se toca
+}
+const barraMuestra=()=>MUESTRA?`<div class="card" style="border-left:5px solid #F28C28"><b>Vista de muestra: así lo ve ${MUESTRA==='tienda'?'una tienda':'un distribuidor'}</b><p class="mut" style="margin:4px 0 0">Los datos son de ejemplo. Puedes tocar todo: nada se guarda ni se envía.</p></div>`:'';
 let ses=CQ.leer('cuenta'),C=null,ped={k10:0,k5:0,k45:0},dist='',enviando=false;
 /* la cuenta queda guardada en el equipo para que el distribuidor pueda anotar sin señal */
 const guardaC=()=>{try{C&&C.negocio?localStorage.setItem('cqneg_cta_'+ses.dni,JSON.stringify(C)):localStorage.removeItem('cqneg_cta_'+ses.dni)}catch(e){}},leeC=()=>{try{const c=JSON.parse(localStorage.getItem('cqneg_cta_'+ses.dni)||'null');return c&&c.dni===ses.dni?c:null}catch(e){return null}};
@@ -1628,11 +1657,11 @@ function render(){const r=$('#root');
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Mis compras</h2>${CQP.boton('pdfC','Estado de cuenta PDF')}</div>${(C.compras||[]).length?C.compras.slice(0,40).map(v=>`<div class="it"><div><b>${v.cantidad} × ${esc(v.balon)}</b><div class="mut">${esc(v.fecha)} · ${esc(v.ruta)}</div></div><b>${sol(v.total)}</b></div>`).join(''):'<p class="mut" style="margin:0">Todavía no hay compras con tu DNI.</p>'}</div>`};
  r.innerHTML=CQM.html({titulo:'Mi cuenta',sub:C.nombre+' · '+(C.rol==='tienda'?'Tienda':'Distribuidor'),tab:ctab,conTitulo:NEG.es(ctab),
   grupos:[...(NEG.mio()?[{t:'Mi negocio',items:NEG.MENU}]:[]),{t:NEG.mio()?'Con Coquito':'',items:[{k:'ped',t:'Pedir gas',ic:'dep'},{k:'mis',t:'Mis pedidos',ic:'ped',n:npe},{k:'cre',t:'A tu favor',ic:'fia',n:nd+(C.garantias||[]).length},{k:'msj',t:'Mensajes'},{k:'est',t:'Estadísticas',ic:'res'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['tienda'])}]}],
-  extras:[{id:'sl',t:'Salir',ic:'sal'}],contenido:NEG.es(ctab)&&NEG.mio()?NEG.html(ctab):SEC[ctab]||SEC.ped});
+  extras:MUESTRA?[{href:'dueno.html',t:'Volver a mi panel',ic:'res'},MUESTRA==='tienda'?{href:'cuenta.html?muestra=distribuidor',t:'Ver como distribuidor',ic:'usu'}:{href:'cuenta.html?muestra=tienda',t:'Ver como tienda',ic:'cli'}]:[{id:'sl',t:'Salir',ic:'sal'}],contenido:barraMuestra()+(NEG.es(ctab)&&NEG.mio()?NEG.html(ctab):SEC[ctab]||SEC.ped)});
  CQM.bind(t=>{ctab=t;NEG.otra();render()});if(ctab==='ind')CQI.bind();
  const on=(q,f)=>{const e=$(q);if(e)f(e)};
  on('#pdfC',e=>e.onclick=pdfCuenta);
- $('#sl').onclick=()=>{if(confirm('¿Salir de tu cuenta?'))salir()};
+ if($('#sl'))$('#sl').onclick=()=>{if(confirm('¿Salir de tu cuenta?'))salir()};
  if(NEG.es(ctab)&&NEG.mio())return NEG.bind();
  if(!$('#pOk'))return bindLista();
  $('#pD').onchange=e=>{dist=e.target.value;render()};
