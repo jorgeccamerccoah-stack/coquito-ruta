@@ -314,7 +314,7 @@
 "img": "adm1-5.webp",
 "txt": "Anota los vales FISE y el Yape. El efectivo se calcula solo.",
 "x": 36.32,
-"y": 47.23,
+"y": 47.3,
 "w": 27.35,
 "h": 5.45
 },
@@ -322,7 +322,7 @@
 "img": "adm1-6.webp",
 "txt": "Toca \"Guardar venta\". Todo lo cobrado se suma a la caja del día.",
 "x": 6.41,
-"y": 46.9,
+"y": 46.97,
 "w": 87.18,
 "h": 6.16
 },
@@ -401,7 +401,7 @@
 "img": "adm2-8.webp",
 "txt": "En «Balones que trae» anota llenos, cambios (balón con falla) y vacíos. El cambio cuenta como lleno.",
 "x": 39.19,
-"y": 47.25,
+"y": 47.22,
 "w": 17.38,
 "h": 5.45
 },
@@ -409,7 +409,7 @@
 "img": "adm2-9.webp",
 "txt": "Debajo sale cuánto debe traer: lo que llevó menos los balones completos. Si no cuadra, te avisa.",
 "x": 6.41,
-"y": 45.43,
+"y": 45.4,
 "w": 87.18,
 "h": 9.11
 },
@@ -417,7 +417,7 @@
 "img": "adm2-10.webp",
 "txt": "Al final escribe el dinero que te entrega.",
 "x": 6.41,
-"y": 46.97,
+"y": 46.94,
 "w": 87.18,
 "h": 6.15
 },
@@ -425,7 +425,7 @@
 "img": "adm2-11.webp",
 "txt": "La cuenta sale sola: si cuadra, sobra o falta. Recíbela y la caja del día se actualiza.",
 "x": 6.41,
-"y": 24.56,
+"y": 24.66,
 "w": 87.18,
 "h": 50.8
 }
@@ -656,44 +656,32 @@
 "img": "due5-1.webp",
 "txt": "«Compras y costos» es privado: solo el dueño y el sub dueño entran, con un código de 4 números.",
 "x": 14.1,
-"y": 44.31,
+"y": 47.04,
 "w": 71.79,
 "h": 31.04
 },
 {
 "img": "due5-2.webp",
-"txt": "Ahí anotas lo que compras a planta y ves tu ganancia real por balón. En «Kardex e inventario» ves tu stock, el capital del GLP y bajas el Excel del Kardex. Con «Modo prueba» practicas sin tocar las cuentas reales."
+"txt": "Ahí anotas lo que compras a planta y ves tu ganancia real por balón. En «Kardex e inventario» ves tu stock, los balones fuera con garantía o préstamo, el capital del GLP y bajas el PDF del Kardex. En «FISE y Yape» ves el dinero que entra y sale, con su motivo. Con «Modo prueba» practicas sin tocar las cuentas reales."
 }
 ]
 },
 {
 "id": "due6",
 "rol": "dueno",
-"t": "Control: balones, faltantes y FISE",
+"t": "Faltantes de repartidores",
 "pasos": [
 {
 "img": "due6-1.webp",
-"txt": "Aquí ves qué repartidor tuvo faltantes este mes y cuántas veces. Si pasa 3 veces, te avisa.",
+"txt": "En «Faltantes de repartidores» (menú Personas) ves quién tuvo faltantes este mes y cuántas veces. Si pasa 3 veces, te avisa en rojo y lo puedes descontar en «Descuentos de sueldo».",
 "x": 2.56,
-"y": 15.88,
+"y": 13.15,
 "w": 94.87,
 "h": 11.02
 },
 {
 "img": "due6-2.webp",
-"txt": "Con el conteo de la oficina, ves si faltan balones llenos o vacíos en el depósito.",
-"x": 2.56,
-"y": 28.55,
-"w": 94.87,
-"h": 32.58
-},
-{
-"img": "due6-3.webp",
-"txt": "En «Vales FISE por cobrar» ves cuánto te debe el FISE. Cuando te paguen, anota el monto aquí.",
-"x": 36.15,
-"y": 105.81,
-"w": 27.69,
-"h": 4.74
+"txt": "Los balones y conteos del depósito están en Compras y costos › «Kardex e inventario». Lo que te debe el FISE y sus pagos, en Compras y costos › «FISE y Yape»."
 }
 ]
 },
@@ -728,7 +716,7 @@
 },
 {
 "img": "tie1-4.webp",
-"txt": "En \"Mis pedidos\" ves si ya lo atendieron, y en \"Créditos\" lo que la empresa te debe.",
+"txt": "En \"Mis pedidos\" ves si ya lo atendieron, y en \"A tu favor\" lo que la empresa te debe y tus balones en garantía o prestados.",
 "x": 51.41,
 "y": 9.6,
 "w": 44.74,

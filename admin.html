@@ -920,7 +920,7 @@ const CQI={
   due2:[['¿Qué eliges al aprobar a alguien?',['Su rol y su zona','Su color favorito','Su ruta del día'],0]],
   due3:[['Si un repartidor olvidó cerrar su ruta, ¿qué haces?',['Tocar "Cerrar" en Historial de rutas','Borrar la ruta','Nada'],0],['Al cerrarla, ¿sus ventas siguen contando?',['Sí','No'],0]],
   adm5:[['¿Cuándo haces el conteo del depósito?',['Al cerrar el día, cuando todas las rutas ya rindieron','En la mañana, con las rutas afuera','Una vez al año'],0],['¿Para qué sirve «Contar billetes y monedas»?',['Escribes cuántos hay de cada uno y suma solo','Para cambiar precios','Para anular ventas'],0]],
-  due6:[['¿Dónde ves cuánto te debe el FISE?',['En Control: «Vales FISE por cobrar»','En Mensajes','En Usuarios'],0],['Un repartidor tuvo faltante 3 veces este mes. ¿Qué pasa?',['Control te avisa en rojo','No se ve en ningún lado','Se borra solo'],0]],
+  due6:[['¿Dónde ves cuánto te debe el FISE?',['En Compras y costos › «FISE y Yape»','En Mensajes','En Usuarios'],0],['Un repartidor tuvo faltante 3 veces este mes. ¿Qué pasa?',['«Faltantes de repartidores» te avisa en rojo','No se ve en ningún lado','Se borra solo'],0]],
   due4:[['¿Cómo entras a tu panel desde la PC?',['Escribes tu DNI y en tu celular tocas el número que ves en la PC','Con tu contraseña de siempre','No se puede entrar desde la PC'],0],['Si pierdes tu celular, ¿cómo vuelves a entrar?',['Con uno de tus códigos de rescate','Llamando a la oficina','Con tu contraseña'],0],['Si dejas la PC sola 10 minutos, ¿qué pasa?',['Se bloquea y pide aprobarla desde tu celular','Se apaga','Nada'],0]],
   due5:[['¿Cómo se calcula el stock del Kardex?',['Entradas (cargas y movimientos a mano) menos las ventas oficiales','Lo escribe la oficina cada día','Solo con las cargas'],0],['¿Quién puede entrar a Compras y costos?',['Solo el dueño y el sub dueño, con un código de 4 números','Las administradoras','Todos'],0],['¿Para qué sirve el Modo prueba?',['Para practicar sin tocar las cuentas reales','Para borrar las cuentas reales','Para cambiar precios'],0]],
   tie1:[['¿Dónde ves si ya atendieron tu pedido?',['En Mis pedidos','En Mensajes','En Estadísticas'],0]]
@@ -966,7 +966,7 @@ const CQI={
    ['La PC se bloqueó sola','Pasa a los 10 minutos sin uso, para que nadie use tu panel si la dejas sola. Vuelve a entrar aprobándolo desde tu celular.','due4'],
    ['Olvidé el código de Compras y costos','En la pantalla del código toca «Olvidé mi código» y crea uno nuevo.','due5'],
    ['¿Dónde veo cuántos balones tengo en stock?','Compras y costos → «Kardex e inventario». Se llena solo con las cargas y las ventas. La primera vez anota el saldo inicial con «+ Movimiento a mano».','due5'],
-   ['¿Cuánto me debe el FISE?','Control: balones, faltantes y FISE. Ahí ves lo recibido, lo cobrado y lo que falta. Anota cada pago del FISE.','due6']],
+   ['¿Cuánto me debe el FISE?','Compras y costos › «FISE y Yape», tarjeta «Lo que te debe el FISE»: lo recibido, lo cobrado y lo que falta. Ahí anotas cada pago del FISE.','due6']],
   tienda:[['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada.','tie1'],['¿Cómo pido gas?','Pedir gas: eliges tu distrito, cuántos balones y tocas Enviar pedido.','tie1'],['¿Cómo sé si ya vienen?','En Mis pedidos ves si está pendiente o atendido.','tie1']]
  },
  async cargar(){if(this.datos)return this.datos;if(!this.cargando)this.cargando=fetch(this.base+'pasos.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>this.datos=j).catch(()=>{this.cargando=null;return null});return this.cargando},
@@ -1615,17 +1615,14 @@ const CQX={
    ${alerta.length?`<p style="margin:0 0 8px"><b class="cqx-bad">Atención:</b> ${alerta.map(r=>`<b>${e(r.n)}</b> tuvo faltante ${r.veces} ${r.veces>1?'veces':'vez'} este mes (${s(r.total)})`).join(' · ')}. Puedes descontarlo en «Descuentos de sueldo».</p>`:''}
    ${F.length?F.map(m=>`<details ${m.mes===mesAct?'open':''}><summary style="cursor:pointer;font-weight:700;margin:6px 0">${e(this.mesT(m.mes))} · ${m.reps.length} repartidor${m.reps.length>1?'es':''} con faltante</summary>
     <table class="cqx-t"><thead><tr><th>Repartidor</th><th>Veces</th><th>Total que faltó</th></tr></thead><tbody>${m.reps.map(r=>`<tr title="${e(r.rutas.map(x=>this.fF(x.fecha)+' '+x.ruta+': '+s(x.falta)).join('\n'))}"><td>${e(r.n)}<div class="mut" style="font-size:12px">${r.rutas.slice(-4).map(x=>this.fF(x.fecha)+' · '+e(x.ruta)+' · '+s(x.falta)).join('<br>')}</div></td><td class="${r.veces>=3?'cqx-bad':''}">${r.veces}</td><td class="cqx-bad">${s(r.total)}</td></tr>`).join('')}</tbody></table></details>`).join(''):'<p class="mut" style="margin:0">Ningún repartidor tuvo faltante en los últimos meses. 👍</p>'}</div>`;
-  /* balones */
-  const S=D.stock||{},CO=S.conteos||[],A=S.ahora;
-  const celda=(o,k)=>{const v=+(o||{})[k]||0;return `<td class="${v<0?'cqx-bad':v>0?'cqx-ok':''}">${v>0?'+':''}${v}</td>`};
-  const bal=`<div class="card"><h3 style="margin-top:0">Balones del depósito</h3>
-   <p class="mut" style="margin:0 0 8px">La oficina cuenta los balones en «Conteo del depósito». Aquí se compara cada conteo con lo que debería haber: conteo anterior + cargas de Llamagas − balones vendidos. Los vacíos bajan con cada carga (se cambian por llenos) y no vuelven los de balón completo.</p>
-   ${A?`<div class="row" style="gap:16px;flex-wrap:wrap">${this.T.filter(t=>A.esp['l'+t]||A.esp['v'+t]).map(t=>`<div><div class="mut">Debería haber hoy · ${t} kg</div><div class="cqx-big">${this.n(A.esp['l'+t])} llenos · ${this.n(A.esp['v'+t])} vacíos</div></div>`).join('')||'<p class="mut">Sin balones registrados.</p>'}</div><p class="mut" style="margin:4px 0 10px;font-size:13px">Desde el conteo del ${this.fF(A.desde)}: entraron ${this.n(A.mov.c10)} llenos de 10 kg de Llamagas y se vendieron ${this.n(A.mov.v10)}. Si hay rutas que aún no rinden, sus balones están en los carros.</p>`:'<p><b>Aún no hay conteos.</b> Pide a la oficina que cuente el depósito al cerrar el día (menú «Conteo del depósito»). Con dos conteos ya se puede comparar.</p>'}
-   ${CO.length?`<div class="wrap"><table class="cqx-t"><thead><tr><th>Conteo</th><th>Llenos 10 kg</th><th>Dif.</th><th>Vacíos 10 kg</th><th>Dif.</th></tr></thead><tbody>${CO.map(c=>`<tr><td>${this.fF(c.fecha)} ${e(c.hora)}<div class="mut" style="font-size:12px">${e(c.por)}${c.d.nota?' · '+e(c.d.nota):''}</div></td><td>${(c.d.l10||0)+(c.d.f10||0)}${c.d.f10?` <span class="mut" style="font-size:12px">(${c.d.f10} con falla)</span>`:''}${c.esp?`<div class="mut" style="font-size:12px">debía ${c.esp.l10}</div>`:''}</td>${c.dif?celda(c.dif,'l10'):'<td class="mut">primero</td>'}<td>${c.d.v10||0}${c.esp?`<div class="mut" style="font-size:12px">debía ${c.esp.v10}</div>`:''}</td>${c.dif?celda(c.dif,'v10'):'<td class="mut">—</td>'}</tr>`).join('')}</tbody></table></div>
-   <p class="mut" style="font-size:12px;margin:6px 0 0">Diferencia en rojo: faltan balones. En verde: hay más de lo esperado (por ejemplo, una carga que no se anotó en Compras y costos).</p>`:''}</div>`;
-  /* FISE */
-  const FI=D.fise||{};
-  const fis=`<div class="card"><h3 style="margin-top:0">Vales FISE por cobrar</h3>
+  const nota=`<div class="card"><p class="mut" style="margin:0">Los <b>balones y conteos del depósito</b> están en Compras y costos › «Kardex e inventario». Lo que te debe el <b>FISE</b> y sus pagos, en Compras y costos › «FISE y Yape».</p></div>`;
+  return fal+nota},
+ /* Vales FISE por cobrar: se muestra dentro de Compras y costos › FISE y Yape */
+ fiseHtml(){this.css();const C=this.ctl,e=this.e,s=this.s;
+  if(C.err)return `<div class="card empty">${e(C.err)}</div>`;
+  if(!C.d)return '<div class="card empty">Cargando lo del FISE…</div>';
+  const FI=C.d.fise||{};
+  const fis=`<div class="card"><h3 style="margin-top:0">Lo que te debe el FISE</h3>
    <div class="row" style="gap:18px;flex-wrap:wrap"><div><div class="mut">Por cobrar al FISE</div><div class="cqx-big ${FI.pendiente>0?'cqx-bad':''}">${s(FI.pendiente)}</div></div><div><div class="mut">Vales recibidos</div><div class="cqx-big">${s(FI.recibido)}</div></div><div><div class="mut">Ya cobrado</div><div class="cqx-big">${s(FI.cobrado)}</div></div></div>
    <p class="mut" style="margin:4px 0 10px;font-size:13px">Cuenta los vales procesados desde el <b>${this.fF(FI.desde)}</b>. <button class="btn" id="fiDesdeB" style="min-height:32px!important;padding:2px 10px!important;font-size:13px!important">Cambiar fecha</button></p>
    ${(FI.meses||[]).length?`<table class="cqx-t"><thead><tr><th>Mes</th><th>Vales recibidos</th></tr></thead><tbody>${FI.meses.map(m=>`<tr><td>${e(this.mesT(m.mes))}</td><td>${s(m.soles)}</td></tr>`).join('')}</tbody></table>`:''}
@@ -1633,7 +1630,7 @@ const CQX={
    <div class="cqx-in"><label>Fecha<input class="inp" id="fiF" type="date" value="${this.hoy()}"></label><label>Monto (S/)<input class="inp" id="fiM" inputmode="decimal" placeholder="0.00"></label><label>Nota<input class="inp" id="fiN" maxlength="120" placeholder="N° de liquidación"></label></div>
    <div class="row" style="margin-top:10px"><button class="btn p" id="fiOk">Guardar cobro</button></div>${C.msg?`<p style="margin:8px 0 0">${C.msg}</p>`:''}
    ${(FI.cobros||[]).length?`<table class="cqx-t" style="margin-top:10px"><thead><tr><th>Fecha</th><th>Monto</th><th>Nota</th><th></th></tr></thead><tbody>${FI.cobros.map(c=>`<tr><td>${this.fF(c.fecha)}</td><td>${s(c.monto)}</td><td style="text-align:left">${e(c.nota)}<div class="mut" style="font-size:12px">${e(c.por)}</div></td><td><button class="btn" data-fia="${e(c.id)}" style="min-height:32px!important;padding:2px 10px!important" aria-label="Anular cobro">×</button></td></tr>`).join('')}</tbody></table>`:''}</div>`;
-  return fal+bal+fis},
+  return fis},
  async ctlCargar(tok,redraw){const C=this.ctl;C.err='';const j=await CQ.get({accion:'control',token:tok,zona:window.CQZ||''});if(!j||j.error){C.err=j&&j.error==='permiso'?'Solo el dueño ve esta sección.':'No se pudo cargar. Revisa tu señal y toca Actualizar.';C.d=null}else C.d=j;redraw()},
  ctlBind(tok,redraw){const C=this.ctl;if(!C.d&&!C.err&&!C._c){C._c=1;this.ctlCargar(tok,()=>{C._c=0;redraw()});return}
   const g=id=>document.getElementById(id);
