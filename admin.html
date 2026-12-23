@@ -912,7 +912,7 @@ const CQI={
   rep4:[['¿Tienes que contar el dinero para hacer el Reporte?',['Sí, billete por billete','No, la app lo calcula con lo que registraste','Solo los vales'],1],['¿Dónde anotas el combustible que pagaste?',['En Gastos de ruta','En Vender','No se anota'],0]],
   age1:[['¿Qué haces al llegar a tu punto?',['Empezar jornada y anotar lo que recibes','Cerrar la jornada','Nada hasta la tarde'],0],['¿Dónde ves si la oficina recibió tu cuenta?',['En Durante','En Cuentas','En Antes'],1]],
   adm1:[['¿De dónde sale el precio de planta del depósito?',['De Rutas y precios','Lo inventa la administradora','Del repartidor'],0],['¿Dónde ves el resumen limpio del día del depósito?',['En Gasto','En Reporte','En Mensajes'],1]],
-  adm2:[['Vendió 295 en la ruta y 40 de esos fueron a una tienda con precio diferenciado. ¿Cuántos clientes finales escribes?',['Ninguno: la app los calcula sola (255)','295','335'],0],['En «Balón completo», ¿qué precio va?',['Solo el del balón vacío','El gas más el vacío','No lleva precio'],0],['Trajo 4 llenos y 1 balón con falla que le devolvió un cliente. ¿Cómo lo anotas?',['4 en Llenos y 1 en Cambios','5 en Vacíos','No se anota'],0],['¿Qué pasa al tocar «Cuenta recibida»?',['Se borra la ruta','Se suma a la caja del día','No pasa nada'],1]],
+  adm2:[['Vendió 295 en la ruta y 40 de esos fueron a una tienda con precio diferenciado. ¿Cuántos clientes finales escribes?',['Ninguno: la app los calcula sola (255)','295','335'],0],['En «Balón completo», ¿qué precio va?',['El del balón completo: gas más balón (ej. S/ 167)','Solo el del balón vacío','No lleva precio'],0],['Vendió 294 normales y 1 balón completo. ¿Qué pones en «Total que vendió»?',['294: el balón completo va aparte','295','293'],0],['Trajo 4 llenos y 1 balón con falla que le devolvió un cliente. ¿Cómo lo anotas?',['4 en Llenos y 1 en Cambios','5 en Vacíos','No se anota'],0],['¿Qué pasa al tocar «Cuenta recibida»?',['Se borra la ruta','Se suma a la caja del día','No pasa nada'],1]],
   adm3:[['¿"Poner en todas las rutas" cambia el precio del depósito?',['Sí','No, el depósito se cambia en su recuadro'],1],['Después de poner precios, ¿qué tocas?',['Guardar todos los cambios','Salir','Nada, se guarda solo'],0]],
   adm4:[['¿Qué ves en Rutas en vivo?',['Dónde va cada repartidor y cuánto vendió','Los precios','Los usuarios'],0]],
   sup1:[['¿Qué escribes en la cuenta de cada administradora?',['Lo que te entregó','Su DNI','El precio del gas'],0]],
@@ -941,8 +941,8 @@ const CQI={
   admin:[['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
    ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta. Primero pones el TOTAL que vendió en esa ruta; luego, de ese total, cuántos fueron a tiendas. Los clientes finales salen solos.','adm2'],
    ['No puedo escribir en «Clientes finales»','Es porque pusiste el total vendido: los clientes finales se calculan solos (total − tiendas − precio diferenciado). Si borras el total, vuelves a escribirlos a mano.','adm2'],
-   ['¿Qué precio pongo en «Balón completo»?','Solo el precio del balón vacío (por ejemplo S/ 100). El gas ya se cobra en la venta. Si pones el gas incluido, la app te avisa.','adm2'],
-   ['Me dice «el total sí cuadra, pero trae 1 lleno menos»','Casi siempre el «Total que vendió» está mal: el balón completo va dentro del total. Toca «Corregir» y revisa.','adm2'],
+   ['¿Cómo anoto un balón completo?','Va APARTE del «Total que vendió»: en la fila 5 pones cuántos y el precio del balón completo (gas + balón, por ejemplo S/ 167). Sale de la carga: no vuelve lleno ni vacío.','adm2'],
+   ['Me dice «el total sí cuadra, pero trae 1 lleno menos»','Casi siempre el «Total que vendió» está mal por esa cantidad. Toca «Corregir» y revisa. Recuerda: los balones completos van aparte del total.','adm2'],
    ['¿Cómo cuento el depósito?','Menú, «Conteo del depósito»: escribe llenos, vacíos y con falla, al cerrar el día.','adm5'],
    ['Trajo un balón con falla que le devolvió un cliente','Anótalo en «Balones que trae», fila «Cambios». Cuenta como lleno, así no te sale que faltan llenos.','adm2'],
    ['Me dice que los balones no cuadran','Debajo de «Balones que trae» sale la cuenta: llevó − balones completos = lo que debe traer. Revisa llenos, cambios y vacíos.','adm2'],
@@ -1095,13 +1095,13 @@ const CQE={
     {cat:'reglas',q:'Pedro no cerró su ruta. ¿Qué se hace?',o:['Se borra su ruta','Avisar al dueño: él la cierra en Historial de rutas y sus ventas siguen contando','Se deja abierta hasta fin de mes'],a:1,p:['Borrar quita sus ventas; no es lo correcto.','El dueño tiene un botón "Cerrar" para rutas olvidadas.']},
     {cat:'reglas',q:'¿Puedes rendirle la cuenta al repartidor de Chumbivilcas?',o:['Sí: es una sola caja; en Rendir cuenta eliges la zona Chumbivilcas','No: solo la oficina de Chumbivilcas puede'],a:0,p:['Piensa en dónde llega todo el dinero.','Todo llega a la misma caja de Espinar.']}]}
 ,
-  {id:'c4',t:'La rendición de Alcides',datos:['Llevó 300 balones de 10 kg a COLQUEMARCA.','Vendió 295 en total. De esos, 40 fueron a Tienda Rosa con precio diferenciado de S/ 63; el resto, a clientes finales a S/ 67.','1 de esos clientes se llevó también el balón (balón completo). El balón vacío cuesta S/ 100.','Trae 4 balones llenos, 1 balón con falla que le devolvió un cliente (cambio) y 294 vacíos.'],
+  {id:'c4',t:'La rendición de Alcides',datos:['Llevó 300 balones de 10 kg a COLQUEMARCA.','Vendió 294 balones de gas: 40 a Tienda Rosa con precio diferenciado de S/ 63 y el resto a clientes finales a S/ 67.','Aparte, vendió 1 balón completo (el gas con su balón) a S/ 167.','Trae 4 balones llenos, 1 balón con falla que le devolvió un cliente (cambio) y 294 vacíos.'],
    pasos:[
-    {cat:'ventas',q:'¿Cuántos balones vendió a clientes finales?',n:255,p:['Al total vendido réstale los de la tienda con precio diferenciado.','295 − 40.']},
-    {cat:'ventas',q:'¿Cuánto vendió Alcides en total, en soles?',n:19705,p:['Clientes finales por su precio, más la tienda por el suyo, más el balón vacío.','255 × 67 + 40 × 63 + 100.']},
-    {cat:'ventas',q:'En «Balón completo», ¿qué precio escribes?',o:['S/ 100, solo el vacío','S/ 167, el gas más el vacío','S/ 67, solo el gas'],a:0,p:['El gas ya se cobra en la venta.','Solo va el precio del balón vacío.']},
+    {cat:'ventas',q:'¿Cuántos balones de gas vendió a clientes finales (sin el balón completo)?',n:254,p:['Al total vendido réstale los de la tienda con precio diferenciado.','294 − 40.']},
+    {cat:'ventas',q:'¿Cuánto vendió Alcides en total, en soles?',n:19705,p:['Clientes finales por su precio, más la tienda por el suyo, más el balón completo.','254 × 67 + 40 × 63 + 167.']},
+    {cat:'ventas',q:'En «Balón completo», ¿qué precio escribes?',o:['S/ 167, el balón completo (gas + balón)','S/ 100, solo el vacío','S/ 67, solo el gas'],a:0,p:['El balón completo va aparte del total, con todo su precio.','Gas más balón.']},
     {cat:'balones',q:'¿Cuántos balones debe traer en total (llenos y vacíos)?',n:299,p:['El balón completo no vuelve.','300 − 1.']},
-    {cat:'balones',q:'¿Cuántos llenos debe traer?',n:5,p:['Lo que llevó menos lo que vendió.','300 − 295.']},
+    {cat:'balones',q:'¿Cuántos llenos debe traer?',n:5,p:['Lo que llevó menos lo que salió: los 294 más el balón completo.','300 − 295.']},
     {cat:'balones',q:'Trae 4 llenos y 1 balón con falla. ¿Cómo lo anotas?',o:['4 en Llenos y 1 en Cambios: cuadra','5 en Vacíos','Le faltan llenos: se le descuenta'],a:0,p:['El balón con falla vuelve a planta como lleno.','Va en la fila «Cambios».']}]}
  ],
  T1:45,T2:100,
@@ -2238,9 +2238,15 @@ function renDisPre(R,t){const v=String(R.disPre[t]||'').trim();if(v!=='')return 
 function renPorRuta(){const g=renG();return g.R.map(R=>{const A=(renD.lin||[]).filter(l=>(l.ruta||'')===(R.ruta||''));return {ruta:R.ruta||'(sin nombre)',bal:A.reduce((a,l)=>a+l.cant,0),total:Math.round(A.reduce((a,l)=>a+l.cant*l.precio+l.fv*l.penv,0)*100)/100}})}
 const ent0=v=>Math.max(0,Math.round(num(v)));
 function renPre(R,k,t){const v=String(R[k+'Pre'][t]||'').trim();if(v!=='')return num(v);const std=stdRuta(R.ruta||renMeta().ruta);return std(k==='fin'?'F':'T',t)||0}
-const renEnvPre=(R,t)=>{const v=String(R.compPre[t]||'').trim();return v!==''?num(v):+(preRuta(R.ruta||renMeta().ruta)['e'+t]||0)};
+/* Balón completo: se anota APARTE del total vendido (sale de la carga: no vuelve lleno ni vacío) y con su precio completo (gas + balón).
+   Por dentro se guarda como una venta de gas con su balón vacío vendido: precio del gas + precio del vacío (= completo − gas). */
+const renEnvRef=(R,t)=>+(preRuta(R.ruta||renMeta().ruta)['e'+t]||0)||Math.max(0,...Object.values((D&&D.precios)||{}).map(q=>+((q||{})['e'+t])||0));
+const renCompRef=(R,t)=>{const e=renEnvRef(R,t),g=renPre(R,'fin',t);return e&&g?e+g:0};
+const renCompPre=(R,t)=>{const v=String(R.compPre[t]||'').trim();return v!==''?num(v):renCompRef(R,t)};
+/* precio del balón vacío dentro del completo; si escribieron solo el precio del vacío (sin el gas), se respeta */
+const renEnvPre=(R,t)=>{const pc=renCompPre(R,t),g=renPre(R,'fin',t),e=renEnvRef(R,t);if(!(pc>0))return 0;return pc>g&&(!e||pc>e*1.2)?Math.round((pc-g)*100)/100:pc};
 function renCuadreTxt(R){const P=TAMS.filter(t=>renTieneTot(R,t)).map(t=>{const T=ent0(R.tot[t]),ti=ent0(R.tie[t]),di=renDifN(R,t),f=T-ti-di;
- return `<div class="${f<0?'bad':''}"><b>${t} kg:</b> total ${T} = ${ti} tiendas por mayor + ${di} precio diferenciado + <b>${Math.max(0,f)} clientes finales</b>${ent0(R.comp[t])?` · de ellos ${ent0(R.comp[t])} con balón completo`:''}${f<0?' · <b>revisa: las tiendas pasan el total</b>':''}</div>`});
+ return `<div class="${f<0?'bad':''}"><b>${t} kg:</b> total ${T} = ${ti} tiendas por mayor + ${di} precio diferenciado + <b>${Math.max(0,f)} clientes finales</b>${ent0(R.comp[t])?` · <b>+ ${ent0(R.comp[t])} balón(es) completo(s)</b> aparte = ${T+ent0(R.comp[t])} balones que salieron de la carga`:''}${f<0?' · <b>revisa: las tiendas pasan el total</b>':''}</div>`});
  return P.length?P.join(''):''}
 /* Clientes finales: si se anotó el total vendido en la ruta, son lo que queda (total − tiendas por mayor − precio diferenciado); si no, lo que se escribió a mano */
 const renTieneTot=(R,t)=>String((R.tot||{})[t]||'').trim()!=='';
@@ -2256,11 +2262,10 @@ function renDerivar(){const g=renG(),L=[],err=[],M=renMeta();
    for(const t of TAMS){const n=renFinN(R,t,nm,err);if(n){const p=renPre(R,'fin',t);if(!(p>0))err.push(`Falta el precio de cliente final de ${t} kg en ${nm}`);ln({id:'gf'+t+sf,tipo:'F',dni:'',cli:'Clientes finales',prod:t,cant:n,precio:p})}}
    for(const t of TAMS){const n=ent0(R.tie[t]);if(n){const p=renPre(R,'tie',t);if(!(p>0))err.push(`Falta el precio por mayor de ${t} kg en ${nm}`);ln({id:'gt'+t+sf,tipo:'T',dni:'',cli:'Tiendas (precio por mayor)',prod:t,cant:n,precio:p})}}
    for(const z of R.dif){ln({id:z.id,tipo:'T',dni:z.dni||'',cli:z.cli||'Tienda',prod:z.prod,cant:ent0(z.cant),precio:num(z.precio)});if(!(ent0(z.cant)>0))err.push('Falta la cantidad de '+(z.cli||'una tienda'));if(!(num(z.precio)>0))err.push('Falta el precio de '+(z.cli||'una tienda'))}
-   /* balones completos: primero a clientes finales del mismo tamaño, dentro de la misma ruta */
-   for(const t of TAMS){let n=ent0(R.comp[t]);if(!n)continue;const pe=renEnvPre(R,t),ref=+(preRuta(R.ruta||M.ruta)['e'+t]||0)||Math.max(0,...Object.values((D&&D.precios)||{}).map(q=>+((q||{})['e'+t])||0));if(!(pe>0))err.push(`Falta el precio del balón vacío de ${t} kg en ${nm}`);
-    else if(ref&&pe>ref*1.3)err.push(`En ${nm}, el precio del balón vacío de ${t} kg (${sol(pe)}) parece incluir el gas: pon solo el precio del vacío (${sol(ref)}). El gas ya se cobra en la venta.`);
-    for(const l of A)if(n&&l.prod===t){const k=Math.min(n,l.cant-l.fv);l.fv+=k;l.penv=pe;n-=k}
-    if(n)err.push(`En ${nm} hay ${n} balón(es) completo(s) de ${t} kg de más: son más que los vendidos de ese tamaño`)}}
+   /* balones completos: van aparte del total vendido, como venta de gas a cliente final + su balón vacío vendido */
+   for(const t of TAMS){const n=ent0(R.comp[t]);if(!n)continue;const pc=renCompPre(R,t),g=renPre(R,'fin',t),pe=renEnvPre(R,t);
+    if(!(pc>0))err.push(`Falta el precio del balón completo de ${t} kg en ${nm}`);else if(!(g>0))err.push(`Falta el precio de cliente final de ${t} kg en ${nm}`);
+    else{const gas=pe===pc?g:Math.round((pc-pe)*100)/100;ln({id:'gc'+t+sf,tipo:'F',dni:'',cli:'Balón completo (gas + balón)',prod:t,cant:n,precio:gas,fv:n,penv:pe})}}}
   L.push(...A)});
  for(const t of TAMS){const c=ent0(g.carga[t]),v=L.filter(l=>l.prod===t).reduce((a,l)=>a+l.cant,0);if(String(g.carga[t]||'')!==''&&v>c)err.push(`Suman ${v} balones de ${t} kg vendidos, pero llevó ${c}. Revisa que no se haya contado dos veces.`)}
  const tot=l=>Math.round((l.cant*l.precio+l.fv*l.penv)*100)/100,cap=l=>Math.round((tot(l)-l.f20*20-l.f43*43-l.yape)*100)/100;
@@ -2281,7 +2286,7 @@ function renTraeTxt(){if(!renD)return'';const B=renBal();return TAMS.filter(t=>B
    el balón completo va DENTRO del total vendido. Se avisa con la corrección a un toque (si hay una sola ruta). */
 function renPista(t,b){if(b.ll==null||b.va==null)return '';const trae=b.ll+b.va,k=b.llEsp-b.ll;if(trae!==b.totEsp||!k||b.va-b.vaEsp!==k)return '';
  const R=(renD.g&&renD.g.R)||[],uno=R.length===1&&renTieneTot(R[0],t),nv=b.vend+k;
- return `<div style="margin-top:6px;padding:10px 12px;border-radius:12px;background:#FEF3C7;color:#78350F;border-left:4px solid #F28C28">El total de balones <b>sí cuadra</b> (${trae}), pero trae ${Math.abs(k)} ${Math.abs(k)>1?'llenos':'lleno'} ${k>0?'menos':'más'} y ${Math.abs(k)} ${Math.abs(k)>1?'vacíos':'vacío'} ${k>0?'más':'menos'}: lo más seguro es que vendió <b>${nv}</b> y no ${b.vend}. Recuerda: el <b>balón completo va dentro</b> del «Total que vendió».${uno?` <button type="button" class="btn" data-rnfix="${t}" data-rnk="${k}" style="width:auto;min-height:34px!important;padding:2px 12px!important;margin-left:6px">Corregir: total ${nv}</button>`:''}</div>`}
+ return `<div style="margin-top:6px;padding:10px 12px;border-radius:12px;background:#FEF3C7;color:#78350F;border-left:4px solid #F28C28">El total de balones <b>sí cuadra</b> (${trae}), pero trae ${Math.abs(k)} ${Math.abs(k)>1?'llenos':'lleno'} ${k>0?'menos':'más'} y ${Math.abs(k)} ${Math.abs(k)>1?'vacíos':'vacío'} ${k>0?'más':'menos'}: lo más seguro es que vendió <b>${nv}</b> y no ${b.vend}. Revisa el «Total que vendió» (los balones completos van <b>aparte</b>).${uno?` <button type="button" class="btn" data-rnfix="${t}" data-rnk="${k}" style="width:auto;min-height:34px!important;padding:2px 12px!important;margin-left:6px">Corregir: total ${nv}</button>`:''}</div>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-rnfix]');if(!b)return;const t=b.dataset.rnfix,i=document.getElementById('g-tot-'+t);if(!i)return;
  i.value=String((parseInt(i.value,10)||0)+(+b.dataset.rnk||0));i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));toast('Total corregido: revisa la cuenta')});
 /* Faltante de la rendición: si el repartidor no sabe de dónde falta, la administradora puede descontarlo de su sueldo (queda en el PDF). No cambia la caja: solo deja constancia. */
@@ -2397,7 +2402,7 @@ function vRen(){
   ${fila(2,'De ese total: tiendas por mayor <span class="mut" style="font-weight:400">(precio normal)</span>','tie','tiePre',t=>std('T',t))}
   <tr><td colspan="4"><b>3. De ese total: tiendas con precio diferenciado</b> <span class="mut">· abajo, una por una</span>${TAMS.map(t=>renDifN(RA,t)?` <span class="pl" style="font-size:12px;padding:2px 8px">${renDifN(RA,t)} de ${t} kg</span>`:'').join('')}</td></tr>
   <tr><td><b>4. Clientes finales</b><div class="mut" style="font-weight:400;font-size:12.5px" id="rnFinT">${TAMS.some(t=>renTieneTot(RA,t))?'lo que queda: se calcula solo':'si pusiste el total, se calcula solo'}</div></td>${TAMS.map(t=>`<td><div class="rn-calc" id="rnFinC-${t}" ${renTieneTot(RA,t)?'':'hidden'}>${renFinN(RA,t)}</div>${inp('fin',t,'0',renTieneTot(RA,t)?'display:none':'')}${inp('finPre',t,std('F',t)?'S/ '+std('F',t):'precio','margin-top:4px;font-size:13px;min-height:34px')}</td>`).join('')}</tr>
-  ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(de los vendidos, cuántos se llevaron también el balón vacío · precio <u>solo del vacío</u>, sin el gas)</span>','comp','compPre',t=>+(preRuta(RA.ruta||x.ruta)['e'+t]||0))}
+  ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(<b>aparte</b> del total vendido: cuántos se llevaron el gas con su balón · precio del <u>balón completo</u>, gas + balón)</span>','comp','compPre',t=>renCompRef(RA,t))}
   </tbody></table></div><div id="rnCua" class="rn-cua">${renCuadreTxt(RA)}</div></div>`;
  const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">FISE y Yape <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">6. FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">7. Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0"><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
  <div id="rnYaN" style="margin-top:10px" ${num(g.yape)>0||g.yapeNota?'':'hidden'}><label class="lbl" for="g-yan">Detalle de los Yape / Plin <span class="mut" style="font-weight:400">(escribe libremente: de quién, cuánto, número de operación…)</span></label><textarea class="inp" id="g-yan" rows="3" maxlength="600" placeholder="Ej.: S/ 130 de Tienda Rosa, op. 123456 · S/ 67 de Juan Pérez, llegó a las 10:15">${esc(g.yapeNota||'')}</textarea></div></div>`;
@@ -2533,7 +2538,7 @@ async function pdfRen(){if(!renD)return;renSync();const x=renMeta(),C=renCuenta(
    return [{c:[n+': tiendas por mayor',...TAMS.map(t=>q('tie',t)?q('tie',t)+' x '+s(renPre(R,'tie',t)):'-')]},
     {c:[n+': precio diferenciado',...TAMS.map(t=>R.dif.filter(z=>z.prod===t).reduce((a,z)=>a+ent0(z.cant),0)||'-')]},
     {c:[n+': clientes finales',...TAMS.map(t=>q('fin',t)?q('fin',t)+' x '+s(renPre(R,'fin',t)):'-')]},
-    {c:[n+': balón completo (vacío)',...TAMS.map(t=>q('comp',t)?q('comp',t)+' x '+s(renEnvPre(R,t)):'-')]}]}),
+    {c:[n+': balón completo (gas + balón, aparte)',...TAMS.map(t=>q('comp',t)?q('comp',t)+' x '+s(renCompPre(R,t)):'-')]}]}),
   {c:['10. Llenos que trae / debe traer',...TAMS.map(t=>(B[t].ll==null?'-':B[t].ll+(B[t].ca?' (con '+B[t].ca+' cambio)':''))+' / '+B[t].llEsp)]},
   {c:['10. Vacíos que trae / debe traer',...TAMS.map(t=>(B[t].va==null?'-':B[t].va)+' / '+B[t].vaEsp)]}]);
  const DF=g.R.flatMap(R=>R.dif.map(z=>Object.assign({ruta:R.ruta},z)));

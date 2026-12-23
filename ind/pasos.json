@@ -360,17 +360,17 @@
 {
 "img": "adm2-3.webp",
 "txt": "Primero escribe el TOTAL de balones que vendió en esa ruta.",
-"x": 39.87,
+"x": 40.56,
 "y": 47.23,
-"w": 17.16,
+"w": 16.92,
 "h": 5.45
 },
 {
 "img": "adm2-4.webp",
 "txt": "Luego, de ese total, cuántos fueron a tiendas por mayor y con precio diferenciado.",
-"x": 39.87,
+"x": 40.56,
 "y": 47.29,
-"w": 17.16,
+"w": 16.92,
 "h": 5.45
 },
 {
@@ -383,17 +383,17 @@
 },
 {
 "img": "adm2-6.webp",
-"txt": "Si vendió balón completo, pon cuántos y en su precio SOLO el del balón vacío. El gas ya se cobra en la venta.",
-"x": 39.87,
+"txt": "Los balones completos van APARTE del total: pon cuántos y el precio del balón completo (gas + balón). Salen de la carga: no vuelven ni llenos ni vacíos.",
+"x": 40.56,
 "y": 47.24,
-"w": 17.16,
+"w": 16.92,
 "h": 5.45
 },
 {
 "img": "adm2-7.webp",
 "txt": "Luego los vales FISE procesados, el Yape y sus gastos de ruta.",
 "x": 6.41,
-"y": 47.32,
+"y": 47.27,
 "w": 42.31,
 "h": 5.45
 },
@@ -401,7 +401,7 @@
 "img": "adm2-8.webp",
 "txt": "En «Balones que trae» anota llenos, cambios (balón con falla) y vacíos. El cambio cuenta como lleno.",
 "x": 39.19,
-"y": 47.3,
+"y": 47.25,
 "w": 17.38,
 "h": 5.45
 },
@@ -409,7 +409,7 @@
 "img": "adm2-9.webp",
 "txt": "Debajo sale cuánto debe traer: lo que llevó menos los balones completos. Si no cuadra, te avisa.",
 "x": 6.41,
-"y": 45.48,
+"y": 45.43,
 "w": 87.18,
 "h": 9.11
 },
@@ -417,7 +417,7 @@
 "img": "adm2-10.webp",
 "txt": "Al final escribe el dinero que te entrega.",
 "x": 6.41,
-"y": 46.9,
+"y": 46.97,
 "w": 87.18,
 "h": 6.15
 },
@@ -425,7 +425,7 @@
 "img": "adm2-11.webp",
 "txt": "La cuenta sale sola: si cuadra, sobra o falta. Recíbela y la caja del día se actualiza.",
 "x": 6.41,
-"y": 24.61,
+"y": 24.56,
 "w": 87.18,
 "h": 50.8
 }
