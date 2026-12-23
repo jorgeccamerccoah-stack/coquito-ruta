@@ -109,7 +109,7 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:92vw}dialo
 
 /* ---------- 1. Colores ---------- */
 :root{
- --ease:cubic-bezier(.22,1,.36,1);--r-card:20px;--na:#F28C28;
+ --ease:cubic-bezier(.2,0,0,1);--t1:.1s;--t2:.16s;--t3:.26s;--r-card:20px;--na:#F28C28;
  --bg:light-dark(#EDF2F8,#0B1220);
  --card:light-dark(rgba(255,255,255,.80),rgba(26,32,56,.84));
  --card2:light-dark(rgba(255,255,255,.82),rgba(34,42,70,.92));      /* menús y campos: más sólido */
@@ -290,11 +290,11 @@ html.cq-vt-tema::view-transition-new(root){animation:cqCirc .55s var(--ease)}
 *{scrollbar-width:thin;scrollbar-color:light-dark(rgba(17,17,17,.22),rgba(255,255,255,.2)) transparent}
 
 /* ---------- 10. Animaciones de entrada (cada vez que se entra a una pantalla) ---------- */
-@keyframes cqIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cqIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes cqPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes cqUp{from{transform:translateY(48px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes cqLate{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-.cq-in .card,.cq-in .kp>div,.cq-in .kpis>div,.cq-in .cq-tile{animation:cqIn .4s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+.cq-in .card,.cq-in .kp>div,.cq-in .kpis>div,.cq-in .cq-tile{animation:cqIn var(--t3) var(--ease) both}
 .cqm-n{animation:cqLate 2.4s var(--ease) infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -374,7 +374,7 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cqmsg[open],.cqr[open]{animation:cqSube .32s var(--ease)}
 @keyframes cqSube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 /* aplastar y estirar al soltar un botón principal */
-.cq-sq{animation:cqSq .4s var(--ease)}
+.cq-sq{animation:none}
 @keyframes cqSq{0%{transform:scale(1.05,.9)}40%{transform:scale(.97,1.05)}70%{transform:scale(1.01,.99)}100%{transform:none}}
 /* microinteracción: guardando… y luego ✓ */
 .cq-busy,.cq-hecho{position:relative;color:transparent!important}
@@ -399,6 +399,46 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 
 /* Rutas en vivo agrupadas por zona */
 .cqv-zona{margin:22px 2px 4px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}.cqv-zona::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ---------- 20. Acabado premium: movimiento sobrio, jerarquía y carga ---------- */
+/* hundirse al tocar: 100 ms, igual en toda la app */
+button:not(:disabled):active,.btn:not(:disabled):active,.chip:active,.cq-tile:active{transform:scale(.97)!important;transition-duration:var(--t1)!important}
+button,.btn,.big,.chip,.chipf,.cqm-i,.seg button{transition-duration:var(--t2)!important}
+/* sin lupa al acercar el ratón */
+.cqm-side .cqm-i,#nav button,#nav a,.cq-tile{--lupa:1!important}
+/* cifras con números del mismo ancho, alineados como en un estado de cuenta */
+td.r,th.r,.r{font-variant-numeric:tabular-nums}
+/* títulos de sección más finos y espaciados */
+h3.sec{font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)!important;font-weight:700;margin:22px 2px 10px!important}
+/* cifra protagonista del Resumen */
+.cq-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin:0 0 6px}
+.cq-hero>div{border-radius:var(--r-card);padding:22px 24px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh1);min-width:0}
+.cq-hero .h1{background:var(--az)!important;border-color:transparent;color:var(--on)}
+.cq-hero .h1 *{color:var(--on)!important}
+.cq-hero span{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.cq-hero .h1 span,.cq-hero .h1 small{opacity:.78}
+.cq-hero b{display:block;font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq-hero small{display:block;font-size:13px;color:var(--mut);line-height:1.4}
+.cq-hero .h2{display:flex;flex-direction:column;justify-content:center}
+.cq-hero .h2 .fila{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.cq-hero .h2 .fila:first-of-type{border-top:0}
+.cq-hero .h2 .fila span{display:inline;font-size:14px;font-weight:500}
+.cq-hero .h2 .fila b{display:inline;font-size:15px;margin:0;letter-spacing:0;font-weight:700}
+@media (max-width:760px){.cq-hero{grid-template-columns:1fr}.cq-hero>div{padding:18px}}
+/* esqueleto de carga: la forma de lo que viene, con brillo suave */
+:root{--sk1:light-dark(rgba(20,45,85,.06),rgba(255,255,255,.05));--sk2:light-dark(rgba(20,45,85,.13),rgba(255,255,255,.11))}
+.cq-sk{display:grid;gap:12px;margin:4px 0}
+.cq-sk i{display:block;height:84px;border-radius:var(--r-card);background:linear-gradient(90deg,var(--sk1) 0%,var(--sk2) 50%,var(--sk1) 100%);background-size:200% 100%;animation:cqSk 1.3s linear infinite}
+.cq-sk .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.cq-sk i.t{height:14px;width:38%;border-radius:8px}
+.cq-sk i.g{height:180px}
+@keyframes cqSk{from{background-position:200% 0}to{background-position:-200% 0}}
+.cq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* modo oscuro sobrio: fondo casi plano, sin manchas de color */
+html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78,140,.16),transparent 70%),linear-gradient(180deg,#0E1626 0%,#0B1220 100%)!important}
+@media (prefers-reduced-motion:reduce){.cq-sk i{animation:none}}
+/* paneles que se ponen encima de la página: sólidos (sin desenfoque no deben dejar ver lo de atrás) */
+.cqm-side,.sheet{background:light-dark(#F4F7FB,#0F1729)!important}
 /*TEMA-FIN*/</style>
 </head>
 <body>
@@ -419,6 +459,9 @@ const CQ={
  async post(o){try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'});const t=(await r.text()).trim();try{return JSON.parse(t)}catch(e){return{ok:t==='ok',error:t==='ok'?'':t,msg:t}}}catch(e){return{ok:false,error:'red',msg:'Sin conexión. Revisa la señal e intenta otra vez.'}}},
  async get(p){try{const q=Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const r=await fetch(CQ_API+'?'+q+'&t='+Date.now(),{redirect:'follow'});return await r.json()}catch(e){return{error:'red'}}},
  usaCel(){try{return localStorage.getItem('coquito_cel')==='1'}catch(e){return false}},
+ // esqueleto de carga: la forma de lo que viene; el texto queda para lectores de pantalla
+ esq(t,tipo){const r=(n,c)=>Array.from({length:n},()=>`<i class="${c||''}"></i>`).join('');
+  return `<div class="cq-sk" role="status" aria-live="polite"><span class="cq-sr">${String(t||'Cargando…').replace(/[<>&]/g,'')}</span>${tipo==='lista'?r(4):`<i class="t"></i><div class="f">${r(4)}</div><i class="g"></i>`}</div>`},
  leer(app){try{return JSON.parse(localStorage.getItem('coquito_ses_'+app))}catch(e){return null}},
  guardar(app,s){try{s?localStorage.setItem('coquito_ses_'+app,JSON.stringify(s)):localStorage.removeItem('coquito_ses_'+app)}catch(e){}},
  css:`<style>.cq{max-width:400px;margin:7vh auto;padding:0 14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
@@ -640,23 +683,7 @@ const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)'
   const vt=document.startViewTransition(()=>{if(tit)tit.style.viewTransitionName='';pasando=true;try{b.click()}finally{pasando=false}
    if(txt){const zona=document.querySelector('.cqm-main,#app,main')||document.body;const n=[...zona.querySelectorAll('h1,h2,h3,b,strong')].find(x=>x.offsetParent&&!x.closest(ABRE)&&(x.textContent||'').trim().slice(0,40)===txt&&x.getBoundingClientRect().top<innerHeight);if(n){n.style.viewTransitionName='cq-sh';setTimeout(()=>n.style.viewTransitionName='',700)}}});
   vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});vt.finished.catch(()=>{}).finally(()=>h.classList.remove('cq-vt-nav'))},true);
- /* aplastar y estirar al soltar el botón principal */
- document.addEventListener('pointerup',e=>{if(quieto())return;const b=e.target.closest&&e.target.closest(PRIM);if(!b||b.disabled)return;b.classList.remove('cq-sq');void b.offsetWidth;b.classList.add('cq-sq');setTimeout(()=>b.classList.remove('cq-sq'),420)},true);
- /* 3: magnificación — en PC el menú lateral y los cuadros crecen al acercar el ratón; en celular, la barra de abajo al deslizar el dedo */
- /* primero mide todo, luego cambia todo, y como mucho una vez por cuadro de pantalla: así no se traba */
- let lupaEv=null,lupaRaf=0;
- function aplicaLupa(L){for(const[i,v]of L){const p=i.style.getPropertyValue('--lupa');if(Math.abs((+p||1)-v)>.003)i.style.setProperty('--lupa',v.toFixed(3))}}
- function lupa(cont,sel,ev,eje,amp){const its=[...cont.querySelectorAll(sel)],p=eje==='y'?ev.clientY:ev.clientX;
-  const L=its.map(i=>{const r=i.getBoundingClientRect(),c=eje==='y'?r.top+r.height/2:r.left+r.width/2,d=p-c;return[i,1+amp*Math.exp(-(d*d)/(2*55*55))]});aplicaLupa(L)}
- const suelta=(cont,sel)=>cont.querySelectorAll(sel).forEach(i=>i.style.removeProperty('--lupa'));
- function lupaCuadro(){lupaRaf=0;const e=lupaEv;if(!e)return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;
-  const side=raton.matches&&t.closest('.cqm-side');if(side){lupa(side,'.cqm-i',e,'y',.06);return}
-  const nav=t.closest('#nav');if(nav&&(raton.matches||e.buttons)){lupa(nav,'button,a',e,'x',.16);return}
-  const tl=raton.matches&&t.closest('.cq-tiles');if(tl){const its=[...tl.querySelectorAll('.cq-tile')];
-   aplicaLupa(its.map(i=>{const r=i.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);return[i,1+.05*Math.exp(-(dx*dx+dy*dy)/(2*110*110))]}))}}
- document.addEventListener('pointermove',e=>{if(quieto())return;lupaEv=e;if(!lupaRaf)lupaRaf=requestAnimationFrame(lupaCuadro)},{passive:true});
- document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.cqm-side,#nav,.cq-tiles');if(c&&!c.contains(e.relatedTarget))suelta(c,'.cqm-i,button,a,.cq-tile')},{passive:true});
- document.addEventListener('pointerup',e=>{const c=e.target.closest&&e.target.closest('#nav');if(c&&!raton.matches)setTimeout(()=>suelta(c,'button,a'),180)},{passive:true});
+ /* (se quitaron la lupa del menú y el «aplastar y estirar»: el movimiento queda sobrio) */
  /* temblor: dato equivocado */
  function temblar(x){if(!x||quieto())return;x.classList.remove('cq-tiembla');void x.offsetWidth;x.classList.add('cq-tiembla');setTimeout(()=>x.classList.remove('cq-tiembla'),520);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
  /* arco: un punto vuela del botón al logo cuando algo se guardó */
@@ -674,6 +701,17 @@ const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)'
 /* Formularios a medio llenar: lo que se escribe y aún no se guarda no se debe borrar con la actualización automática */
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input:not([type=search]):not([type=date]):not([type=checkbox]),textarea,select')&&!t.closest('.cq'))t.dataset.sucio='1'},true);
 const CQSucio=()=>[...document.querySelectorAll('[data-sucio]')].some(i=>i.isConnected&&i.offsetParent&&String(i.value||'').trim()!=='');
+
+/* Cifras que cuentan: los números marcados con data-cuenta suben suavemente la primera vez o cuando cambian (no en cada actualización igual) */
+const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let raf=0;
+ function anima(el){const t=el.textContent,m=t.match(/^(.*?)(-?[\d,]+(?:\.(\d+))?)(.*)$/);if(!m)return;
+  const k=el.dataset.cuenta,v=+m[2].replace(/,/g,''),dec=m[3]?m[3].length:0,de=prev[k];prev[k]=v;
+  if(de===v||quieto())return;const ini=de===undefined?0:de,t0=performance.now(),D=520,f=x=>m[1]+x.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[4];
+  (function paso(n){const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);el.textContent=f(ini+(v-ini)*e);if(p<1&&el.isConnected)requestAnimationFrame(paso);else{el.textContent=t;el.dataset.cv=t;el._an=0}})(el._an=t0)}
+ const revisar=()=>{raf=0;document.querySelectorAll('[data-cuenta]').forEach(el=>{if(!el._an&&el.dataset.cv!==el.textContent){el.dataset.cv=el.textContent;anima(el)}})};
+ const mo=new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(revisar)});
+ const ini=()=>mo.observe(document.body,{childList:true,subtree:true});if(document.body)ini();else addEventListener('DOMContentLoaded',ini);
+ return {revisar}})();
 /*LOGIN-FIN*/
 /*MARCO-INICIO*/
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
@@ -738,12 +776,12 @@ const CQM={abierto:false,
 .cq-solo-cel{display:none;margin:0 0 16px}
 .cq-tiles{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cq-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px;min-height:112px;padding:16px 16px 14px;border:0;border-radius:20px;cursor:pointer;text-align:left;font:inherit;
- background:linear-gradient(150deg,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);color:#fff;box-shadow:0 10px 22px -14px color-mix(in srgb,var(--c) 70%,#000)}
-.cq-tile svg{width:32px;height:32px;stroke:#fff;opacity:.92;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.cq-tile b{font-size:16.5px;line-height:1.2;font-weight:700;letter-spacing:.1px;text-shadow:0 1px 1px #0002}
-.cq-tile .cqm-n{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#fff;color:var(--c);font-size:12.5px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#fff;color:#15803D}
-.cq-tile[aria-current=page]{outline:3px solid color-mix(in srgb,var(--c) 45%,#fff);outline-offset:2px}
-.cqm-open .cqm-side .cq-tile{animation:cqTileIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
+ background:light-dark(#FFFFFF,#18213A);color:var(--ink,#14213D);border:1px solid var(--line,#E3E8EF);box-shadow:var(--sh1)}
+.cq-tile svg{box-sizing:content-box;width:24px;height:24px;padding:9px;border-radius:13px;background:light-dark(color-mix(in srgb,var(--c) 12%,#fff),color-mix(in srgb,var(--c) 30%,#18213A));stroke:light-dark(var(--c),color-mix(in srgb,var(--c) 35%,#fff));fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cq-tile b{font-size:15.5px;line-height:1.25;font-weight:650;letter-spacing:-.1px}
+.cq-tile .cqm-n{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#F28C28;color:#fff;font-size:12.5px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#15803D;color:#fff}
+.cq-tile[aria-current=page]{outline:2px solid var(--az,#1F4E8C);outline-offset:-2px}
+.cqm-open .cqm-side .cq-tile{animation:cqIn .2s cubic-bezier(.2,0,0,1) both}
 @keyframes cqTileIn{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
 .cq-tile:active{transform:scale(.97)}
 @media (max-width:899px){
@@ -1385,7 +1423,7 @@ function render(){const r=$('#root');
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['dueno'])}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[...(!soloVer()||tieneR('admin','superadmin')?[{href:'admin.html',t:'Oficina y depósito',ic:'dep'}]:[]),...(!soloVer()||tieneR('repartidor','agente')?[{href:'index.html',t:'App del repartidor',ic:'rut'}]:[]),{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?`<div class="card empty">${esc(estado||'Cargando…')}</div>`:(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,cmp:()=>CQK.vista(),seg:()=>CQS.vista(ses),ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
+  contenido:!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado):`<div class="card empty">${esc(estado)}</div>`):(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,cmp:()=>CQK.vista(),seg:()=>CQS.vista(ses),ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
  CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem();if(tab==='eva')cargarEva();if(tab==='dsc')cargarDsc()});
  document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;window.CQZ=ZV;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='viv')CQV.cargar();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  r.classList.toggle('ro',soloVer()&&!soloRes());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
@@ -1614,11 +1652,13 @@ function tablaG(o,tit,orden){const ks=Object.keys(o).sort(orden||((a,b)=>o[b].to
  ${ks.map(k=>{const g=o[k];return `<tr><td><b>${esc(k)}</b></td><td class="r">${k==='Depósito'||k==='Consignación'?'—':g.n}</td><td class="r">${nf(g.vendidos)}</td><td class="r">${sol(g.total)}</td><td class="r hide-s">${sol(g.efectivo)}</td><td class="r hide-s">${sol(g.fise)}</td><td class="r hide-s">${sol(g.yape)}</td><td class="r hide-s">${g.gasto?'− '+sol(g.gasto):'—'}</td><td class="r"><b>${sol(g.paraCaja)}</b></td><td class="r ${g.falta?'bad':''}">${g.falta?sol(g.falta):'—'}</td><td class="r hide-s ${g.fiado?'bad':''}">${g.fiado?sol(g.fiado):'—'}</td></tr>`}).join('')}</tbody></table></div>`}
 function vRes(){const ch=(v,t)=>`<button class="chip" data-pe="${v}" aria-pressed="${per===v}">${t}</button>`;
  const top=`<div data-cq-cuadros></div><div class="card"><div class="row">${ch('hoy','Hoy')}${ch('7','7 días')}${ch('mes','Este mes')}${ch('ant','Mes pasado')}<span class="mut">o</span><input type="date" class="inp" id="rD" value="${desde}"><span class="mut">a</span><input type="date" class="inp" id="rH" value="${hasta}"><button class="btn p" id="rVer">Ver</button></div></div>`;
- if(!R)return top+'<div class="card empty">Cargando resumen…</div>';
+ if(!R)return top+CQ.esq('Cargando resumen…');
  const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,falta:0,sobra:0};
  const sinCuenta=L.filter(x=>!x.cuenta).length;
- return top+`<h3 class="sec">Ventas</h3><div class="kpis"><div class="kpi main"><span>Venta ${esc((x=>R.desde===R.hasta?x(R.desde):x(R.desde)+' al '+x(R.hasta))(f=>String(f).split('-').reverse().join('/')))}</span><b>${sol(t.total)}</b></div><div class="kpi"><span>Balones vendidos</span><b>${nf(t.vendidos)}</b></div><div class="kpi"><span>Rutas cerradas</span><b>${t.n}</b></div><div class="kpi"><span>Venta en depósito</span><b>${sol(L.filter(x=>x.ruta==='Depósito').reduce((a,x)=>a+x.total,0))}</b></div>
- </div><h3 class="sec">Dinero</h3><div class="kpis"><div class="kpi main"><span>Efectivo que debe haber en caja</span><b>${sol(L.reduce((a,x)=>a+(x.paraCaja||0),0))}</b><span style="font-size:12px;opacity:.85">Efectivo de ventas ${sol(t.efectivo)} − gastos ${sol(t.gasto)}</span></div><div class="kpi"><span>Efectivo de ventas</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div>
+ const per2=esc((x=>R.desde===R.hasta?x(R.desde):x(R.desde)+' al '+x(R.hasta))(f=>String(f).split('-').reverse().join('/')));
+ return top+`<div class="cq-hero"><div class="h1"><span>Efectivo que debe haber en caja</span><b data-cuenta="caja">${sol(L.reduce((a,x)=>a+(x.paraCaja||0),0))}</b><small>Efectivo de ventas ${sol(t.efectivo)} − gastos ${sol(t.gasto)}</small></div>
+ <div class="h2"><span>Venta ${per2}</span><b data-cuenta="venta">${sol(t.total)}</b><div class="fila"><span>Balones vendidos</span><b>${nf(t.vendidos)}</b></div><div class="fila"><span>Rutas cerradas</span><b>${t.n}</b></div><div class="fila"><span>Venta en depósito</span><b>${sol(L.filter(x=>x.ruta==='Depósito').reduce((a,x)=>a+x.total,0))}</b></div></div></div>
+ <h3 class="sec">Dinero</h3><div class="kpis"><div class="kpi"><span>Efectivo de ventas</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div>
  <div class="kpi"><span>Faltantes en caja</span><b class="${t.falta?'bad':''}">${sol(t.falta)}</b></div><div class="kpi"><span>Gastos (rutas y depósito)</span><b>${sol(t.gasto)}</b></div><div class="kpi"><span>Fiado sin cobrar (a descontar)</span><b class="${t.fiado?'bad':''}">${sol(t.fiado)}</b></div></div>
  <h3 class="sec">Pendientes</h3><div class="kpis"><div class="kpi"><span>Fiados por descontar (todo)</span><b>${sol(R.fiadosPendientes)}</b></div><div class="kpi"><span>Deudas de la empresa con clientes</span><b>${R.deudasPendientes}</b></div><div class="kpi"><span>Pedidos por atender</span><b>${R.pedidosPendientes}</b></div><div class="kpi"><span>Cierres sin cuenta recibida</span><b>${sinCuenta}</b></div></div>
  <div class="row" style="align-items:stretch;gap:14px"><div class="card" style="flex:1;min-width:240px"><h3>Balones por tamaño</h3>${Object.keys(R.balones).length?Object.entries(R.balones).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${nf(v)}</b></div>`).join(''):'<span class="mut">—</span>'}${(C=>C&&C.n?`<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="row" style="justify-content:space-between"><span><b>Balón completo</b> <span class="mut">(se vendió también el balón vacío)</span></span><b>${nf(C.n)}</b></div><div class="row" style="justify-content:space-between"><span class="mut">De la venta, por balones vacíos <span style="font-size:12px">(ya incluido, no se suma)</span></span><span>${sol(C.soles)}</span></div>${Object.entries(C.porLugar||{}).map(([k,z])=>`<div class="row" style="justify-content:space-between"><span class="mut">· ${esc(k)}</span><span>${nf(z.n)} · ${sol(z.soles)}</span></div>`).join('')}</div>`:'')(R.completos)}</div>
@@ -1752,7 +1792,7 @@ const CQS = {
   async recargar(ses) { this.carg = true; const j = await CQ.get({ accion: 'llaves', token: ses.token }); this.carg = false; if (j && !j.error) this.I = j; render() },
   vista(ses) {
     const I = this.I, e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    if (!I) { if (!this.carg) setTimeout(() => this.recargar(ses), 0); return '<div class="card empty">Cargando…</div>' }
+    if (!I) { if (!this.carg) setTimeout(() => this.recargar(ses), 0); return CQ.esq('Cargando…', 'lista') }
     const css = `<style>.sg .card{padding:18px}.sg h3{margin:0 0 6px;font-size:17px}.sg p{margin:6px 0;line-height:1.45}.sg .ok{color:light-dark(#15803D,#4ADE80)}
 .sg .est{display:flex;gap:14px;align-items:center}.sg .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80)}.sg .ic.w{background:light-dark(#FFF1DB,#33240d);color:light-dark(#B45309,#FBBF24)}
 .sg ol{margin:8px 0 0;padding-left:20px;line-height:1.6}.sg .cods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.sg .cods code{display:block;padding:10px;border-radius:10px;background:var(--soft,#EEF3F9);font:700 17px ui-monospace,monospace;text-align:center;letter-spacing:.05em}
@@ -1939,7 +1979,7 @@ const CQK = {
   },
   vLlave() {
     const E = this.est, cand = this.ico('lock', 30);
-    if (!E || E.carg) return '<div class="card empty">Cargando…</div>';
+    if (!E || E.carg) return CQ.esq('Cargando…', 'lista');
     if (E.error) return `<div class="card empty">${E.error === 'permiso' ? 'Solo el dueño y el sub dueño pueden entrar aquí.' : 'Sin conexión. Toca Actualizar.'}</div>`;
     if (!E.hayPin && !E.dueno) return `<div class="card ck-lock"><div class="ck-lico">${cand}</div><h2>Compras y costos</h2><p class="mut">El dueño todavía no creó el código de 4 dígitos para esta sección. Pídeselo.</p></div>`;
     if (this.olv) return `<div class="card ck-lock"><div class="ck-lico">${cand}</div><h2>Crear un código nuevo</h2>
@@ -2053,7 +2093,7 @@ const CQK = {
     return `<div class="ck-f ${o.c || ''}"><div class="ck-fl"><span>${t}</span>${o.d ? `<small>${o.d}</small>` : ''}</div><b class="ck-fv ${o.vc || ''}">${v}</b></div>`;
   },
   kpi(t, v, d, o = {}) {
-    return `<div class="ck-k ${o.main ? 'main' : ''}"><span class="ck-kt">${t}</span><b class="ck-kv ${o.vc || ''}">${v}</b>${d ? `<span class="ck-kd">${d}</span>` : ''}</div>`;
+    return `<div class="ck-k ${o.main ? 'main' : ''}"><span class="ck-kt">${t}</span><b class="ck-kv ${o.vc || ''}" data-cuenta="ck-${this.e(t)}">${v}</b>${d ? `<span class="ck-kd">${d}</span>` : ''}</div>`;
   },
   tarjeta(tit, cuerpo, o = {}) {
     return `<section class="card ck-c ${o.c || ''}">${tit ? `<div class="ck-ch"><div><h3>${tit}</h3>${o.d ? `<p>${o.d}</p>` : ''}</div>${o.acc || ''}</div>` : ''}${cuerpo}</section>`;
@@ -2073,7 +2113,7 @@ const CQK = {
   vista() {
     this.iniGlobal();
     if (!this.ct) { if (!this.est) setTimeout(() => this.estado(), 0); return this.css() + '<div class="ck-w">' + this.vLlave() + '</div>' }
-    if (!this.D) { if (!this.carg) setTimeout(() => this.cargar(), 0); return this.css() + '<div class="card empty">Abriendo Compras y costos…</div>' }
+    if (!this.D) { if (!this.carg) setTimeout(() => this.cargar(), 0); return this.css() + CQ.esq('Abriendo Compras y costos…') }
     const M = this.meses(); if (!M.includes(this.mes)) this.mes = M[0];
     const cuerpo = { res: () => this.vRes(), car: () => this.vCar(), pag: () => this.vPag(), pre: () => this.vPre(), aju: () => this.vAju() }[this.sub] || (() => '');
     return this.css() + '<div class="ck-w">' + this.vCab(M) + this.vBanner() + cuerpo() + '</div>';

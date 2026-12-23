@@ -149,7 +149,7 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 
 /* ---------- 1. Colores ---------- */
 :root{
- --ease:cubic-bezier(.22,1,.36,1);--r-card:20px;--na:#F28C28;
+ --ease:cubic-bezier(.2,0,0,1);--t1:.1s;--t2:.16s;--t3:.26s;--r-card:20px;--na:#F28C28;
  --bg:light-dark(#EDF2F8,#0B1220);
  --card:light-dark(rgba(255,255,255,.80),rgba(26,32,56,.84));
  --card2:light-dark(rgba(255,255,255,.82),rgba(34,42,70,.92));      /* menús y campos: más sólido */
@@ -330,11 +330,11 @@ html.cq-vt-tema::view-transition-new(root){animation:cqCirc .55s var(--ease)}
 *{scrollbar-width:thin;scrollbar-color:light-dark(rgba(17,17,17,.22),rgba(255,255,255,.2)) transparent}
 
 /* ---------- 10. Animaciones de entrada (cada vez que se entra a una pantalla) ---------- */
-@keyframes cqIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cqIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes cqPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes cqUp{from{transform:translateY(48px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes cqLate{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-.cq-in .card,.cq-in .kp>div,.cq-in .kpis>div,.cq-in .cq-tile{animation:cqIn .4s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+.cq-in .card,.cq-in .kp>div,.cq-in .kpis>div,.cq-in .cq-tile{animation:cqIn var(--t3) var(--ease) both}
 .cqm-n{animation:cqLate 2.4s var(--ease) infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -414,7 +414,7 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 .cqmsg[open],.cqr[open]{animation:cqSube .32s var(--ease)}
 @keyframes cqSube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 /* aplastar y estirar al soltar un botón principal */
-.cq-sq{animation:cqSq .4s var(--ease)}
+.cq-sq{animation:none}
 @keyframes cqSq{0%{transform:scale(1.05,.9)}40%{transform:scale(.97,1.05)}70%{transform:scale(1.01,.99)}100%{transform:none}}
 /* microinteracción: guardando… y luego ✓ */
 .cq-busy,.cq-hecho{position:relative;color:transparent!important}
@@ -439,6 +439,46 @@ dialog[open]{animation:cqAnt .34s var(--ease)}
 
 /* Rutas en vivo agrupadas por zona */
 .cqv-zona{margin:22px 2px 4px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}.cqv-zona::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ---------- 20. Acabado premium: movimiento sobrio, jerarquía y carga ---------- */
+/* hundirse al tocar: 100 ms, igual en toda la app */
+button:not(:disabled):active,.btn:not(:disabled):active,.chip:active,.cq-tile:active{transform:scale(.97)!important;transition-duration:var(--t1)!important}
+button,.btn,.big,.chip,.chipf,.cqm-i,.seg button{transition-duration:var(--t2)!important}
+/* sin lupa al acercar el ratón */
+.cqm-side .cqm-i,#nav button,#nav a,.cq-tile{--lupa:1!important}
+/* cifras con números del mismo ancho, alineados como en un estado de cuenta */
+td.r,th.r,.r{font-variant-numeric:tabular-nums}
+/* títulos de sección más finos y espaciados */
+h3.sec{font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)!important;font-weight:700;margin:22px 2px 10px!important}
+/* cifra protagonista del Resumen */
+.cq-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin:0 0 6px}
+.cq-hero>div{border-radius:var(--r-card);padding:22px 24px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh1);min-width:0}
+.cq-hero .h1{background:var(--az)!important;border-color:transparent;color:var(--on)}
+.cq-hero .h1 *{color:var(--on)!important}
+.cq-hero span{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.cq-hero .h1 span,.cq-hero .h1 small{opacity:.78}
+.cq-hero b{display:block;font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq-hero small{display:block;font-size:13px;color:var(--mut);line-height:1.4}
+.cq-hero .h2{display:flex;flex-direction:column;justify-content:center}
+.cq-hero .h2 .fila{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.cq-hero .h2 .fila:first-of-type{border-top:0}
+.cq-hero .h2 .fila span{display:inline;font-size:14px;font-weight:500}
+.cq-hero .h2 .fila b{display:inline;font-size:15px;margin:0;letter-spacing:0;font-weight:700}
+@media (max-width:760px){.cq-hero{grid-template-columns:1fr}.cq-hero>div{padding:18px}}
+/* esqueleto de carga: la forma de lo que viene, con brillo suave */
+:root{--sk1:light-dark(rgba(20,45,85,.06),rgba(255,255,255,.05));--sk2:light-dark(rgba(20,45,85,.13),rgba(255,255,255,.11))}
+.cq-sk{display:grid;gap:12px;margin:4px 0}
+.cq-sk i{display:block;height:84px;border-radius:var(--r-card);background:linear-gradient(90deg,var(--sk1) 0%,var(--sk2) 50%,var(--sk1) 100%);background-size:200% 100%;animation:cqSk 1.3s linear infinite}
+.cq-sk .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.cq-sk i.t{height:14px;width:38%;border-radius:8px}
+.cq-sk i.g{height:180px}
+@keyframes cqSk{from{background-position:200% 0}to{background-position:-200% 0}}
+.cq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* modo oscuro sobrio: fondo casi plano, sin manchas de color */
+html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78,140,.16),transparent 70%),linear-gradient(180deg,#0E1626 0%,#0B1220 100%)!important}
+@media (prefers-reduced-motion:reduce){.cq-sk i{animation:none}}
+/* paneles que se ponen encima de la página: sólidos (sin desenfoque no deben dejar ver lo de atrás) */
+.cqm-side,.sheet{background:light-dark(#F4F7FB,#0F1729)!important}
 /*TEMA-FIN*/@media(max-width:640px){.rn-ed .g3{grid-template-columns:1fr 1fr!important}.rn-ed .g3>div:nth-child(3){grid-column:1/-1}}
 </style>
 </head>
@@ -460,6 +500,9 @@ const CQ={
  async post(o){try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'});const t=(await r.text()).trim();try{return JSON.parse(t)}catch(e){return{ok:t==='ok',error:t==='ok'?'':t,msg:t}}}catch(e){return{ok:false,error:'red',msg:'Sin conexión. Revisa la señal e intenta otra vez.'}}},
  async get(p){try{const q=Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const r=await fetch(CQ_API+'?'+q+'&t='+Date.now(),{redirect:'follow'});return await r.json()}catch(e){return{error:'red'}}},
  usaCel(){try{return localStorage.getItem('coquito_cel')==='1'}catch(e){return false}},
+ // esqueleto de carga: la forma de lo que viene; el texto queda para lectores de pantalla
+ esq(t,tipo){const r=(n,c)=>Array.from({length:n},()=>`<i class="${c||''}"></i>`).join('');
+  return `<div class="cq-sk" role="status" aria-live="polite"><span class="cq-sr">${String(t||'Cargando…').replace(/[<>&]/g,'')}</span>${tipo==='lista'?r(4):`<i class="t"></i><div class="f">${r(4)}</div><i class="g"></i>`}</div>`},
  leer(app){try{return JSON.parse(localStorage.getItem('coquito_ses_'+app))}catch(e){return null}},
  guardar(app,s){try{s?localStorage.setItem('coquito_ses_'+app,JSON.stringify(s)):localStorage.removeItem('coquito_ses_'+app)}catch(e){}},
  css:`<style>.cq{max-width:400px;margin:7vh auto;padding:0 14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
@@ -681,23 +724,7 @@ const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)'
   const vt=document.startViewTransition(()=>{if(tit)tit.style.viewTransitionName='';pasando=true;try{b.click()}finally{pasando=false}
    if(txt){const zona=document.querySelector('.cqm-main,#app,main')||document.body;const n=[...zona.querySelectorAll('h1,h2,h3,b,strong')].find(x=>x.offsetParent&&!x.closest(ABRE)&&(x.textContent||'').trim().slice(0,40)===txt&&x.getBoundingClientRect().top<innerHeight);if(n){n.style.viewTransitionName='cq-sh';setTimeout(()=>n.style.viewTransitionName='',700)}}});
   vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});vt.finished.catch(()=>{}).finally(()=>h.classList.remove('cq-vt-nav'))},true);
- /* aplastar y estirar al soltar el botón principal */
- document.addEventListener('pointerup',e=>{if(quieto())return;const b=e.target.closest&&e.target.closest(PRIM);if(!b||b.disabled)return;b.classList.remove('cq-sq');void b.offsetWidth;b.classList.add('cq-sq');setTimeout(()=>b.classList.remove('cq-sq'),420)},true);
- /* 3: magnificación — en PC el menú lateral y los cuadros crecen al acercar el ratón; en celular, la barra de abajo al deslizar el dedo */
- /* primero mide todo, luego cambia todo, y como mucho una vez por cuadro de pantalla: así no se traba */
- let lupaEv=null,lupaRaf=0;
- function aplicaLupa(L){for(const[i,v]of L){const p=i.style.getPropertyValue('--lupa');if(Math.abs((+p||1)-v)>.003)i.style.setProperty('--lupa',v.toFixed(3))}}
- function lupa(cont,sel,ev,eje,amp){const its=[...cont.querySelectorAll(sel)],p=eje==='y'?ev.clientY:ev.clientX;
-  const L=its.map(i=>{const r=i.getBoundingClientRect(),c=eje==='y'?r.top+r.height/2:r.left+r.width/2,d=p-c;return[i,1+amp*Math.exp(-(d*d)/(2*55*55))]});aplicaLupa(L)}
- const suelta=(cont,sel)=>cont.querySelectorAll(sel).forEach(i=>i.style.removeProperty('--lupa'));
- function lupaCuadro(){lupaRaf=0;const e=lupaEv;if(!e)return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;
-  const side=raton.matches&&t.closest('.cqm-side');if(side){lupa(side,'.cqm-i',e,'y',.06);return}
-  const nav=t.closest('#nav');if(nav&&(raton.matches||e.buttons)){lupa(nav,'button,a',e,'x',.16);return}
-  const tl=raton.matches&&t.closest('.cq-tiles');if(tl){const its=[...tl.querySelectorAll('.cq-tile')];
-   aplicaLupa(its.map(i=>{const r=i.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);return[i,1+.05*Math.exp(-(dx*dx+dy*dy)/(2*110*110))]}))}}
- document.addEventListener('pointermove',e=>{if(quieto())return;lupaEv=e;if(!lupaRaf)lupaRaf=requestAnimationFrame(lupaCuadro)},{passive:true});
- document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.cqm-side,#nav,.cq-tiles');if(c&&!c.contains(e.relatedTarget))suelta(c,'.cqm-i,button,a,.cq-tile')},{passive:true});
- document.addEventListener('pointerup',e=>{const c=e.target.closest&&e.target.closest('#nav');if(c&&!raton.matches)setTimeout(()=>suelta(c,'button,a'),180)},{passive:true});
+ /* (se quitaron la lupa del menú y el «aplastar y estirar»: el movimiento queda sobrio) */
  /* temblor: dato equivocado */
  function temblar(x){if(!x||quieto())return;x.classList.remove('cq-tiembla');void x.offsetWidth;x.classList.add('cq-tiembla');setTimeout(()=>x.classList.remove('cq-tiembla'),520);if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
  /* arco: un punto vuela del botón al logo cuando algo se guardó */
@@ -715,6 +742,17 @@ const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)'
 /* Formularios a medio llenar: lo que se escribe y aún no se guarda no se debe borrar con la actualización automática */
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input:not([type=search]):not([type=date]):not([type=checkbox]),textarea,select')&&!t.closest('.cq'))t.dataset.sucio='1'},true);
 const CQSucio=()=>[...document.querySelectorAll('[data-sucio]')].some(i=>i.isConnected&&i.offsetParent&&String(i.value||'').trim()!=='');
+
+/* Cifras que cuentan: los números marcados con data-cuenta suben suavemente la primera vez o cuando cambian (no en cada actualización igual) */
+const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let raf=0;
+ function anima(el){const t=el.textContent,m=t.match(/^(.*?)(-?[\d,]+(?:\.(\d+))?)(.*)$/);if(!m)return;
+  const k=el.dataset.cuenta,v=+m[2].replace(/,/g,''),dec=m[3]?m[3].length:0,de=prev[k];prev[k]=v;
+  if(de===v||quieto())return;const ini=de===undefined?0:de,t0=performance.now(),D=520,f=x=>m[1]+x.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[4];
+  (function paso(n){const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);el.textContent=f(ini+(v-ini)*e);if(p<1&&el.isConnected)requestAnimationFrame(paso);else{el.textContent=t;el.dataset.cv=t;el._an=0}})(el._an=t0)}
+ const revisar=()=>{raf=0;document.querySelectorAll('[data-cuenta]').forEach(el=>{if(!el._an&&el.dataset.cv!==el.textContent){el.dataset.cv=el.textContent;anima(el)}})};
+ const mo=new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(revisar)});
+ const ini=()=>mo.observe(document.body,{childList:true,subtree:true});if(document.body)ini();else addEventListener('DOMContentLoaded',ini);
+ return {revisar}})();
 /*LOGIN-FIN*/
 /*MARCO-INICIO*/
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
@@ -779,12 +817,12 @@ const CQM={abierto:false,
 .cq-solo-cel{display:none;margin:0 0 16px}
 .cq-tiles{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cq-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px;min-height:112px;padding:16px 16px 14px;border:0;border-radius:20px;cursor:pointer;text-align:left;font:inherit;
- background:linear-gradient(150deg,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);color:#fff;box-shadow:0 10px 22px -14px color-mix(in srgb,var(--c) 70%,#000)}
-.cq-tile svg{width:32px;height:32px;stroke:#fff;opacity:.92;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.cq-tile b{font-size:16.5px;line-height:1.2;font-weight:700;letter-spacing:.1px;text-shadow:0 1px 1px #0002}
-.cq-tile .cqm-n{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#fff;color:var(--c);font-size:12.5px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#fff;color:#15803D}
-.cq-tile[aria-current=page]{outline:3px solid color-mix(in srgb,var(--c) 45%,#fff);outline-offset:2px}
-.cqm-open .cqm-side .cq-tile{animation:cqTileIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
+ background:light-dark(#FFFFFF,#18213A);color:var(--ink,#14213D);border:1px solid var(--line,#E3E8EF);box-shadow:var(--sh1)}
+.cq-tile svg{box-sizing:content-box;width:24px;height:24px;padding:9px;border-radius:13px;background:light-dark(color-mix(in srgb,var(--c) 12%,#fff),color-mix(in srgb,var(--c) 30%,#18213A));stroke:light-dark(var(--c),color-mix(in srgb,var(--c) 35%,#fff));fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cq-tile b{font-size:15.5px;line-height:1.25;font-weight:650;letter-spacing:-.1px}
+.cq-tile .cqm-n{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#F28C28;color:#fff;font-size:12.5px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#15803D;color:#fff}
+.cq-tile[aria-current=page]{outline:2px solid var(--az,#1F4E8C);outline-offset:-2px}
+.cqm-open .cqm-side .cq-tile{animation:cqIn .2s cubic-bezier(.2,0,0,1) both}
 @keyframes cqTileIn{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
 .cq-tile:active{transform:scale(.97)}
 @media (max-width:899px){
@@ -1230,7 +1268,7 @@ const CQS = {
   async recargar(ses) { this.carg = true; const j = await CQ.get({ accion: 'llaves', token: ses.token }); this.carg = false; if (j && !j.error) this.I = j; render() },
   vista(ses) {
     const I = this.I, e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    if (!I) { if (!this.carg) setTimeout(() => this.recargar(ses), 0); return '<div class="card empty">Cargando…</div>' }
+    if (!I) { if (!this.carg) setTimeout(() => this.recargar(ses), 0); return CQ.esq('Cargando…', 'lista') }
     const css = `<style>.sg .card{padding:18px}.sg h3{margin:0 0 6px;font-size:17px}.sg p{margin:6px 0;line-height:1.45}.sg .ok{color:light-dark(#15803D,#4ADE80)}
 .sg .est{display:flex;gap:14px;align-items:center}.sg .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80)}.sg .ic.w{background:light-dark(#FFF1DB,#33240d);color:light-dark(#B45309,#FBBF24)}
 .sg ol{margin:8px 0 0;padding-left:20px;line-height:1.6}.sg .cods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.sg .cods code{display:block;padding:10px;border-radius:10px;background:var(--soft,#EEF3F9);font:700 17px ui-monospace,monospace;text-align:center;letter-spacing:.05em}
@@ -1601,7 +1639,7 @@ const vistas={ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:v
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Resumen general',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
-  contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?`<div class="card empty">${estado?esc(estado):'Cargando datos de la hoja…'}</div>`:(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
+  contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado||'Cargando datos de la hoja…'):`<div class="card empty">${esc(estado)}</div>`):(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
  CQM.bind(t=>{tab=t;render()});
  $('#rf').onclick=()=>{cargar();if(tab==='viv')CQV.cargar()};
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
@@ -2063,7 +2101,7 @@ function vRen(){
    <div><label class="lbl" for="rnFe">Fecha</label><input class="inp" type="date" id="rnFe" value="${esc(renNueva.fecha)}"></div></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="rnNo">Cancelar</button><button class="btn p" id="rnSi">Crear y empezar</button></div></div>`:'';
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Rendir cuenta</h2><p class="mut" style="margin:6px 0 0;max-width:760px">Pon su DNI: sale el repartidor o el distribuidor con sus precios. Si hizo <b>varias rutas</b>, anota cada una por separado. Al repartidor le preguntas, en orden: cuántos balones vendió a <b>tiendas por mayor</b>, a <b>tiendas con precio diferenciado</b> y a <b>clientes finales</b>, los <b>balones completos</b>, los <b>FISE procesados</b>, el <b>Yape</b>, sus <b>gastos</b> y el <b>dinero</b> que entrega. Sale la cuenta al momento. Al tocar <b>Cuenta recibida</b> pasa a lo oficial.</p></div><div class="row" style="gap:8px"><input class="inp" type="date" id="rnF" value="${renDia}" style="max-width:190px" aria-label="Día"><button class="btn p" id="rnN">+ Nueva rendición</button></div></div></div>${nv}
-  ${!L?'<div class="card empty">Cargando las rendiciones…</div>':L.length?enZonas(L,x=>x.ruta,A=>`<div class="rn-l">${A.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res&&x.res.desc>0?`<span class="tag" style="background:#FDE4E1;color:#B42318">Descuento de sueldo ${sol(x.res.desc)}</span>`:''}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`,'Sin rendiciones'):`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
+  ${!L?CQ.esq('Cargando las rendiciones…','lista'):L.length?enZonas(L,x=>x.ruta,A=>`<div class="rn-l">${A.map(x=>`<button class="card rn-it" data-rn="${esc(x.id)}"><div><b style="font-size:17px">${esc(x.repartidor||'Repartidor')}</b>${x.agente?' <span class="tag" style="background:#E9E3FB;color:#5B3FC4">Agente FISE · ya contó</span>':''}<div class="mut">${esc(x.ruta||'Sin ruta')} · ${fP(x.fecha)}</div></div><div class="rn-st">${x.recibida?'<span class="tag f">Cuenta recibida</span>':'<span class="tag w">Por recibir</span>'}${x.res&&x.res.desc>0?`<span class="tag" style="background:#FDE4E1;color:#B42318">Descuento de sueldo ${sol(x.res.desc)}</span>`:''}${x.res?`<span class="mut">${x.res.bal} bal. · debe entregar ${sol(x.res.entregar)}</span>`:''}</div><span class="btn p" style="pointer-events:none">Abrir</span></button>`).join('')}</div>`,'Sin rendiciones'):`<div class="card empty">No hay rendiciones el ${fP(renDia)}. Toca <b>+ Nueva rendición</b>.</div>`}`}
  const x=renMeta();
  const cab=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn" id="rnV">← Todas las rendiciones</button><div class="row" style="gap:8px;align-items:center"><span class="mut" id="rnSt" style="font-size:13px">${esc(renEstado)}</span>${renD?'<button class="btn" id="rnP">Rendición en PDF</button><button class="btn no" id="rnB">Borrar</button>':''}</div></div>
   ${renSolo?`<div class="dif no" style="margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span><b>La está atendiendo ${esc(renSolo)}.</b> Puedes mirarla; no se puede cambiar mientras ella la tenga abierta, así no se pisa su trabajo.</span><button class="btn" id="rnUso">Volver a intentar</button></div>`:''}
