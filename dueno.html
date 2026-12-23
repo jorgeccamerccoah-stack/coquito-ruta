@@ -2636,11 +2636,17 @@ const CQK = {
       const x = m.datos, c = { '5': +x.c5 || 0, '10': +x.c10 || 0, '45': +x.c45 || 0 };
       M.push({ f: String(m.fecha), o: x.origen === 'Saldo inicial' ? 0 : 2, tipo: x.mov === 'salida' ? 'sal' : 'ent', det: x.origen + (x.nota ? ' · ' + x.nota : ''), c, id: m.id, man: 1, por: m.por });
     });
-    Object.entries(K.dias || {}).forEach(([f, v]) => M.push({ f, o: 3, tipo: 'sal', det: 'Ventas del día', c: { '5': v[0], '10': v[1], '45': v[2] } }));
+    // salidas: una línea por origen (depósito, cada ruta rendida con su repartidor, distribuidor); si el servidor es antiguo, una por día
+    if (K.sal) K.sal.forEach(x => M.push({ f: x.f, o: 3, tipo: 'sal', det: x.o, c: { '5': x.c[0], '10': x.c[1], '45': x.c[2] } }));
+    else Object.entries(K.dias || {}).forEach(([f, v]) => M.push({ f, o: 3, tipo: 'sal', det: 'Ventas del día', c: { '5': v[0], '10': v[1], '45': v[2] } }));
     M.sort((a, b) => a.f.localeCompare(b.f) || a.o - b.o);
     const sal = { '5': 0, '10': 0, '45': 0 }, ent = { '5': 0, '10': 0, '45': 0 }, out = { '5': 0, '10': 0, '45': 0 };
     M.forEach(m => this.KT.forEach(([t]) => { const n = m.c[t] || 0; if (m.tipo === 'ent') { ent[t] += n; sal[t] += n } else { out[t] += n; sal[t] -= n } m['s' + t] = sal[t] }));
-    return this._k = { D: this.D, M, ent, out, stock: sal, desde };
+    // conteos físicos del depósito (los anota la oficina) frente al saldo del Kardex de ese día
+    const cts = (K.conteos || []).map(x => { const st = {}; this.KT.forEach(([t]) => { const a = M.filter(m => m.f <= x.fecha); st[t] = a.length ? a[a.length - 1]['s' + t] : 0 });
+      const fis = {}; this.KT.forEach(([t]) => fis[t] = (+x.d['l' + t] || 0) + (+x.d['f' + t] || 0));
+      return { ...x, st, fis, dif: Object.fromEntries(this.KT.map(([t]) => [t, fis[t] - st[t]])) } }).reverse();
+    return this._k = { D: this.D, M, ent, out, stock: sal, desde, cts };
   },
   kCosto(t) { const k = (this.cfg().kdx || {}).costo || {}; if (+k[t] > 0) return +k[t]; const u = this.todo().ult[t]; return u ? +u.p || 0 : 0 },
   vKdx() {
@@ -2666,15 +2672,21 @@ const CQK = {
       </tbody></table></div>${L.length ? '' : this.vacio('No hay movimientos de este tamaño en ' + this.mesTxt(mes) + '.')}`;
     const acts = `<div class="ck-acts" style="flex-wrap:wrap">${du ? '<button class="btn p" data-k="mvN">+ Movimiento a mano</button>' : ''}<button class="btn" data-k="kXls">${this.ico('xls', 16)} Excel del Kardex</button>${du ? '<button class="btn" data-k="kAjN">Ajustes del Kardex</button>' : ''}</div>`;
     const aviso = K.M.some(m => m.o === 0) ? '' : `<p class="ck-nota">Para que el stock sea real, anota el <b>saldo inicial</b>: cuenta los balones llenos del depósito y regístralos con «+ Movimiento a mano» → Saldo inicial. El Kardex cuenta desde el ${this.fF(K.desde)}.</p>`;
+    const ctH = K.cts.length ? `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Conteo</th>${this.KT.map(([t, n]) => `<th class="r">${t} kg<br><small>contado / Kardex</small></th>`).join('')}<th></th></tr></thead><tbody>
+      ${K.cts.slice(0, 8).map((x, i) => `<tr><td>${this.fF(x.fecha)} ${this.e(x.hora)}<small>${this.e(x.por)}</small></td>${this.KT.map(([t]) => { const d = x.dif[t]; return `<td class="r">${this.u(x.fis[t])} / ${this.u(x.st[t])}${d ? `<br><b class="${d < 0 ? 'ck-sal' : 'ck-ent'}">${d > 0 ? '+' : '−'}${this.u(Math.abs(d))}</b>` : '<br><small>cuadra</small>'}</td>` }).join('')}
+      <td>${du && i === 0 && this.KT.some(([t]) => x.dif[t]) ? `<button class="btn" data-k="ctAj" data-i="${i}">Ajustar</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <p class="ck-nota">Contado = llenos + con falla que la oficina contó en el depósito. Si en ese momento había carros en ruta, la diferencia puede ser lo que llevaban: confirma antes de ajustar.</p>`
+      : this.vacio('Cuando la oficina haga un «Conteo del depósito», aparecerá aquí frente al saldo del Kardex.');
     return this.tarjeta('Inventario', inv + aviso, { d: 'Entradas (cargas de Llamagas y movimientos a mano) − salidas (ventas oficiales: rutas rendidas, depósito y distribuidores) = stock.' })
-      + this.tarjeta('Kardex · ' + this.mesTxt(mes), tabla + acts, { d: 'Cada carga suma, cada día de ventas resta. El saldo se arrastra mes a mes.' })
+      + this.tarjeta('Kardex · ' + this.mesTxt(mes), tabla + acts, { d: 'Cada carga suma; resta cada rendición de ruta (con su repartidor), lo vendido en el depósito y lo del distribuidor. Los arreglos y conteos entran como movimiento a mano. El saldo se arrastra mes a mes.' })
+      + this.tarjeta('Conteos del depósito', ctH, { d: 'Lo que se contó físicamente frente a lo que dice el Kardex.' })
       + this.tarjeta('Capital del GLP', capH, { d: 'Lo que vale tu negocio de gas hoy, como en tu hoja INVENTARIO.' })
       + this.tarjeta('Balones propios', envH);
   },
   vKdxMov() {
     const E = this.mv, b = (k, v, t) => `<button data-k="${k}" data-v="${v}" aria-pressed="${E[k === 'mvT' ? 'mov' : 'origen'] === v}">${t}</button>`;
     return this.tarjeta('Movimiento a mano', `<div class="ck-kt">${b('mvT', 'entrada', 'Entrada')}${b('mvT', 'salida', 'Salida')}</div>
-      <div class="ck-kt">${['Saldo inicial', 'Arreglo', 'Otro proveedor', 'Préstamo', 'Merma o pérdida'].map(o => b('mvO', o, o)).join('')}</div>
+      <div class="ck-kt">${['Saldo inicial', 'Ajuste por conteo', 'Arreglo', 'Otro proveedor', 'Préstamo', 'Merma o pérdida'].map(o => b('mvO', o, o)).join('')}</div>
       <div class="ck-g2f">${this.campo('mvF', 'Fecha', E.fecha, { tipo: 'date', attr: 'data-mf="fecha"' })}${this.KT.map(([t, n]) => this.campo('mv' + t, n, E['c' + t], { im: 'numeric', uni: 'bal.', attr: `data-mf="c${t}"` })).join('')}
       ${this.campo('mvNt', 'Nota', E.nota, { attr: 'data-mf="nota"', h: 'Ej.: conteo físico del 23/12' })}</div>
       <p class="ck-nota">Las cargas de Llamagas y las ventas entran solas: aquí solo lo que no pasa por la app (saldo inicial, arreglos, préstamos entre distribuidores, balones perdidos).</p>
@@ -3050,6 +3062,14 @@ const CQK = {
     // Kardex
     kT(b) { this.kT = b.dataset.t; render() },
     kXls() { return this.kXls() },
+    ctAj(b) {  // prepara el ajuste con la diferencia del último conteo (no guarda: el dueño revisa y guarda)
+      const x = this.kdx().cts[+b.dataset.i]; if (!x) return;
+      const neg = this.KT.filter(([t]) => x.dif[t] < 0), pos = this.KT.filter(([t]) => x.dif[t] > 0);
+      if (neg.length && pos.length) toast('Hay diferencias de los dos lados: guarda una salida y luego una entrada.');
+      const mov = neg.length ? 'salida' : 'entrada', usa = neg.length ? neg : pos;
+      this.mv = { mov, origen: 'Ajuste por conteo', fecha: x.fecha, c5: '', c10: '', c45: '', nota: 'Conteo del ' + this.fF(x.fecha) + ' ' + x.hora + ' (' + x.por + ')' };
+      usa.forEach(([t]) => this.mv['c' + t] = String(Math.abs(x.dif[t]))); render();
+    },
     mvN() { this.mv = { mov: 'entrada', origen: this.kdx().M.some(m => m.o === 0) ? 'Arreglo' : 'Saldo inicial', fecha: this.D.hoy, c5: '', c10: '', c45: '', nota: '' }; render() },
     mvNo() { this.mv = null; render() },
     mvT(b) { this.mv.mov = b.dataset.v; render() },
