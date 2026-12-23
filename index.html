@@ -846,13 +846,24 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  return {revisar}})();
 /* ===== Navidad en Coquito =====
    Se activa sola del 1 de diciembre al 6 de enero (hora de Lima) y se apaga sola después.
-   Luces en el encabezado, gorro en el logo, nieve suave (se puede apagar), copos en los cuadros del menú y un saludo.
+   Luces en el encabezado, gorro en el logo, nieve suave (se puede apagar), copos en los cuadros del menú, pinos, bastones,
+   regalos y muñeco al pie de cada pantalla, adornos pequeños en el menú y un saludo.
    Todo es decoración: no toca datos ni botones (pointer-events:none). */
 (()=>{
  const hoy=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})),m=hoy.getMonth()+1,d=hoy.getDate();
  if(!((m===12)||(m===1&&d<=6)))return;
  const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* Adornos fijos (dibujos SVG como fondo: no ocupan lugar, no se mueven y no tapan ni reciben toques) */
+ const uri=(w,h,x)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${x}</svg>`)}")`;
+ const pino=(x,y,s,v,ad)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-8" width="6" height="8" fill="#7A4B2A"/><path d="M0-58 13-38H7L18-23H10L23-7H-23L-10-23H-18L-7-38H-13Z" fill="${v}"/><path d="M0-58 13-38H7Q0-33-7-38H-13ZM10-23Q0-17-10-23L-14-23-8-32Q0-27 8-32L14-23Z" fill="#fff" opacity=".32"/>${ad?'<path d="M0-66l2 5 5 .3-4 3.300 1.400 5L0-55.500-4.400-52.400-3-57.400-7-60.700-2-61Z" fill="#FFC83D"/><circle cx="-6" cy="-28" r="2.300" fill="#E5383B"/><circle cx="6" cy="-34" r="2.100" fill="#FFC83D"/><circle cx="9" cy="-14" r="2.500" fill="#4DABFF"/><circle cx="-10" cy="-12" r="2.500" fill="#FFC83D"/><circle cx="0" cy="-18" r="2.300" fill="#E5383B"/>':''}</g>`;
+ const baston=(x,y,s,g)=>`<g transform="translate(${x} ${y}) rotate(${g}) scale(${s})" fill="none" stroke-width="6"><path d="M0 0V-24a8 8 0 0 1 16 0v4" stroke="#fff" stroke-linecap="round"/><path d="M0 0V-24a8 8 0 0 1 16 0v4" stroke="#D7261E" stroke-dasharray="4.500 5"/></g>`;
+ const regalo=(x,y,c,l)=>`<g transform="translate(${x} ${y})"><rect x="-11" y="-15" width="22" height="15" rx="2" fill="${c}"/><rect x="-13" y="-19" width="26" height="6" rx="2" fill="${c}"/><path d="M-2.500-19h5V0h-5Z" fill="${l}"/><path d="M0-19C-9-29-13-20 0-19 13-20 9-29 0-19Z" fill="none" stroke="${l}" stroke-width="2.400"/></g>`;
+ const muneco=(x,y)=>`<g transform="translate(${x} ${y})"><circle cy="-11" r="12" fill="#F4F8FF" stroke="#B9C8DE"/><circle cy="-30" r="8.500" fill="#F4F8FF" stroke="#B9C8DE"/><path d="M-8-24Q0-20 8-24" stroke="#D7261E" stroke-width="4" fill="none"/><path d="M5-23l3 9" stroke="#D7261E" stroke-width="4"/><circle cx="-3" cy="-32" r="1.200" fill="#223"/><circle cx="3" cy="-32" r="1.200" fill="#223"/><path d="M0-30l7 1.500-7 1.200Z" fill="#F28C28"/><path d="M-9-37H9M-6-38v-8H6v8" stroke="#2B3445" stroke-width="2.500" fill="#2B3445"/><circle cy="-13" r="1.200" fill="#223"/><circle cy="-8" r="1.200" fill="#223"/></g>`;
+ const V1='#1F7A4A',V2='#2C9660',V3='#17633B',nievePiso='<path d="M0 70V60Q45 52 95 59T200 58T310 60T420 57T520 60V70Z" fill="#A9C1E4" fill-opacity=".45"/>';
+ const BOSQUE=uri(520,70,pino(34,62,.8,V3)+pino(66,63,.98,V1,1)+pino(97,62,.62,V2)+baston(148,62,.8,-8)+regalo(212,62,'#D7261E','#FFC83D')+pino(276,62,.7,V2)+pino(304,63,.9,V3,1)+muneco(362,62)+baston(406,62,.8,8)+regalo(454,62,'#1F7A4A','#fff')+pino(494,62,.74,V1)+nievePiso);
+ const T_BASTON=uri(34,34,baston(12,31,.92,8)),T_BOLA='<path d="M10 2v3" stroke="#B88A1E" stroke-width="2"/><circle cx="10" cy="12" r="6.500" fill="#D7261E"/><path d="M4 11q6 3 12 0" stroke="#fff" stroke-width="1.600" fill="none"/><circle cx="7.500" cy="8.800" r="1.400" fill="#fff" opacity=".7"/>',T_ACEBO='<path d="M9 11Q2 11 1 5 7 4 10 10 13 4 19 5 18 11 11 11Z" fill="#1F7A4A"/><circle cx="7.500" cy="13" r="2.600" fill="#D7261E"/><circle cx="12.500" cy="13" r="2.600" fill="#D7261E"/><circle cx="10" cy="16.500" r="2.600" fill="#B3261E"/>';
+ const PINO1=uri(20,20,pino(10,19.5,.27,V1,1)),HERO=uri(150,90,`<g opacity=".2">${pino(36,90,1,'#fff')}${pino(78,90,1.3,'#fff')}${pino(118,90,.85,'#fff')}</g>`);
  const css=`
  .cqx-luces{position:absolute;left:0;right:0;bottom:-11px;height:18px;pointer-events:none;z-index:6;display:flex;justify-content:space-around;overflow:hidden;
   background:radial-gradient(ellipse 34px 9px at 17px -2px,transparent 7px,#2b3a2a 7.6px,#2b3a2a 8.6px,transparent 9.2px) repeat-x 0 0/34px 18px}
@@ -875,6 +886,15 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
   ${quieto?'':'animation:cqxHola .5s cubic-bezier(.2,.8,.2,1) both'}}
  .cqx-hola small{display:block;font-weight:500;opacity:.92;font-size:12.5px}.cqx-hola,.cqx-hola *{color:#fff!important}
  @keyframes cqxHola{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translateX(-50%)}}
+ /* franja de pinos, bastones, regalos y muñeco: al final de cada pantalla, en el espacio que ya quedaba libre */
+ .cqm-main{background-image:${BOSQUE};background-repeat:repeat-x;background-position:center bottom;background-size:auto 58px}
+ body>main#app,main#app{background-image:${BOSQUE};background-repeat:repeat-x;background-position:center bottom 104px;background-size:auto 58px}
+ @media (min-height:800px){.cq::after{content:'';position:fixed;left:0;right:0;bottom:0;height:64px;pointer-events:none;background:${BOSQUE} center bottom/auto 64px repeat-x}}
+ .cqm-h1 h1::after{content:'';display:inline-block;width:22px;height:22px;margin-left:8px;vertical-align:-3px;background:${T_BASTON} center/contain no-repeat}
+ .cqm-side .cqm-g{position:relative}.cqm-side .cqm-g::after{content:'';position:absolute;right:-6px;bottom:5px;width:16px;height:16px;pointer-events:none;background:${uri(20,20,T_ACEBO)} center/contain no-repeat}
+ .cqm-side .cqm-g:nth-of-type(3n+1)::after{background-image:${PINO1}}
+ .cqm-side .cqm-g:nth-of-type(3n+2)::after{background-image:${uri(20,20,T_BOLA)}}
+ .cq-hero .h1{background-image:${HERO}!important;background-repeat:no-repeat!important;background-position:right 12px bottom!important}
  @media print{.cqx-luces,.cqx-gorro,.cqx-nieve,.cqx-hola{display:none!important}}`;
  const st=document.createElement('style');st.id='cqxNav';st.textContent=css;document.head.appendChild(st);
 
