@@ -141,12 +141,12 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 .rp-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin:0 0 14px;padding:6px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0)}
 .rp-nav [data-rpaso]{flex:1 1 140px;display:flex;gap:8px;align-items:center;text-align:left;border:0!important;background:transparent!important;padding:8px 10px;border-radius:12px;cursor:pointer;color:inherit;font:inherit;min-height:48px}
 .rp-nav [data-rpaso] .pz-n{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line,#d5dde8)}
-.rp-nav [aria-current=step]{background:var(--soft)!important}.rp-nav [aria-current=step] .pz-n{background:var(--az,#1F4E8C);color:#fff;box-shadow:none}
+.rp-nav [aria-current=step]{background:var(--soft)!important}.rp-nav [aria-current=step] .pz-n{background:var(--az,#1F4E8C);color:var(--on,#fff);box-shadow:none}
 .rp-t b{display:block;font-size:14px}.rp-t small{display:block;color:var(--mut);font-size:12px;line-height:1.2}.rp-nav .opv{align-self:center;margin-left:auto}
 .rp-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}.rp-pie .btn.p{min-height:48px}
 .rp-h{margin:6px 0 0}.rp-h .pz{margin:6px 0 10px}
 @media (max-width:700px){.rp-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rp-nav [data-rpaso]{flex:0 0 auto}.rp-t small{display:none}.rp-nav .opv{flex:none}}
-.pz{display:flex;gap:10px;align-items:center;margin:18px 0 8px}.pz-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--az,#1F4E8C);color:#fff;font:800 14px system-ui}.pz b{font-size:16px}.pz small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.pz{display:flex;gap:10px;align-items:center;margin:18px 0 8px}.pz-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--az,#1F4E8C);color:var(--on,#fff);font:800 14px system-ui}.pz b{font-size:16px}.pz small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 .opcs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.opc{border:1.5px dashed color-mix(in srgb,var(--az,#1F4E8C) 45%,transparent)!important;background:transparent!important;color:var(--az,#1F4E8C);font:700 14px system-ui;padding:9px 14px;border-radius:12px;cursor:pointer;min-height:42px}.opc:hover{background:var(--soft)}
 @media (prefers-color-scheme:dark){.opc{color:#9cc3ff}}html.dark .opc,[data-theme=dark] .opc{color:#9cc3ff}
 .opsec{margin:10px 0 0;padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line,#e2e8f0)}.opsec-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.opsec-h b{font-size:14.5px}
@@ -2703,7 +2703,7 @@ function ypBind(){const w=$('#rnYaP');if(!w)return;
  w.querySelectorAll('[data-ent] input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ypGuardar()}})}
 /* Transferencias de la rendición: cada una se anota en el banco al que llegó */
 function bkHtml(){const g=renG(),ro=!!(renD&&(renD.recibida||renSolo));if(!hayBk()&&!num(g.bbva)&&!num(g.bn))return '';
- return `<div class="rn-yp"><span class="lbl" style="margin:0">¿Pagaron por transferencia? <span class="mut" style="font-weight:400">(anota cada una en el banco al que llegó)</span></span>${ypLisHtml(g.bancoL||{},ro,BKN,'transferencias')}</div>`}
+ return `<div class="rn-yp"><span class="lbl" style="margin:0">Transferencias a las cuentas bancarias de Coquito <span class="mut" style="font-weight:400">(anota cada una en el banco al que llegó)</span></span>${ypLisHtml(g.bancoL||{},ro,BKN,'transferencias')}</div>`}
 function bkBind(){const w=$('#rnBkP');if(!w||!w.firstElementChild)return;const g=renG();if(!g.bancoL)g.bancoL={};
  ypLisBind(w,g.bancoL,n=>{for(const [k,nb] of BANCOS){const t=ypSum(g.bancoL[nb]);g[k]=t?String(t):''}renGuardar();renPinta();w.innerHTML=bkHtml();bkBind();ypFoco(w,n)})}
 function ypPinta(){const w=$('#rnYaP');if(w){w.innerHTML=ypHtml();ypBind()}}
@@ -2943,7 +2943,7 @@ function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;de
  ${pasoH(3,'¿Cómo pagó?','Todo es efectivo, salvo lo que agregues aquí.')}
  ${aY&&aF&&(aT||!hayBk())?'':`<div class="opcs">${opcB('y','Pagó con Yape / Plin',aY)}${hayBk()?opcB('t','Pagó con transferencia',aT):''}${opcB('f','Pagó con vales FISE',aF)}</div>`}
  ${opcS('y','Yape / Plin',aY,yCuerpo,1)}
- ${hayBk()?opcS('t','Transferencia al banco',aT,tCuerpo,1):''}
+ ${hayBk()?opcS('t','Transferencia a las cuentas bancarias de Coquito',aT,tCuerpo,1):''}
  ${opcS('f','Vales FISE',aF,fCuerpo,1)}
  <div class="dep-tot"><div><div class="mut">Total de la venta</div><b id="xTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">Cobrar en efectivo</div><b id="xEf" style="font-size:30px"></b><div class="mut" id="xEfG" style="font-size:12.5px"></div></div></div>
  <div id="xErr" class="bad" style="margin-top:6px;min-height:22px"></div>
