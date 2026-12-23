@@ -2517,7 +2517,7 @@ async function renAbrir(id,nuevo){if(renId&&renId!==id){renFlush();renSoltar()}r
  renEstado=!b?'Sin conexión: se guarda en esta computadora':b.por?'Guardado por '+b.por:'';if(b&&b.uso){renSolo=b.uso;render()}else{render();renTomar()}}
 /* ¿A qué Yape llegó? reparto del Yape de la rendición entre las personas de la lista (editable) */
 let ypEd=null;
-const ypL=()=>Array.isArray(D.yapeCtas)&&D.yapeCtas.length?D.yapeCtas:['Srta. Marilyn','Sra. Eleuteria'];
+const ypL=()=>Array.isArray(D.yapeCtas)?D.yapeCtas:[];
 function ypHtml(){const g=renG(),Y=num(g.yape);if(!(Y>0)&&!ypEd)return '';const A=g.yapeA||{},asig=ypL().reduce((a,n)=>a+num(A[n]),0),f=Math.round((Y-asig)*100)/100;
  if(ypEd)return `<div class="rn-yp" data-ent="ypOk"><span class="lbl">Nombres de las cuentas Yape</span>${ypEd.map((n,i)=>`<div class="row" style="gap:6px;margin-bottom:6px"><input class="inp" data-ypn="${i}" maxlength="30" value="${esc(n)}" style="flex:1">${ypEd.length>1?`<button class="btn no" data-ypx="${i}" aria-label="Quitar ${esc(n)}" style="min-height:44px">Quitar</button>`:''}</div>`).join('')}
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="ypAdd">+ Agregar nombre</button><span style="flex:1"></span><button class="btn p" id="ypOk">Guardar nombres</button></div><p class="mut" style="margin:6px 0 0;font-size:12.5px">Se guarda con Enter o con el botón. Cambia para todas las computadoras.</p></div>`;
