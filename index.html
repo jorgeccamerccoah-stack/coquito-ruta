@@ -1927,8 +1927,13 @@ function pdf(R){const PW=595,PH=842,M=40,X1=M,X2=PW-M,AW=X2-X1,A={a0:'#F3F7FC',a
    if(r.bg)box(X1,y-h,AW,h,r.bg);const by=y-15;r.c.forEach((v,i)=>{let tx=String(v);const mw=cols[i].w*AW-12;while(tx.length>1&&tw(tx,r.b,10)>mw)tx=tx.slice(0,-2)+'…';T(tx,cx(i,cols[i].al),by,10,r.b,'#111827',cols[i].al)});
    nl.forEach((l,k)=>T(l.map(w=>w[0]).join(' '),cx(1),by-11-k*10,7.5,0,GR));y-=h;hr(y)}};
  // encabezado
- box(0,PH-84,PW,84,A.a0);[A.a1,A.a2,A.a3,A.a4,A.a5,A.a6].forEach((c,i)=>box(i*PW/6,PH-6,PW/6+0.2,6,c));box(X1,y-30,30,30,A.a5);T('C',X1+15,y-22,17,1,'#FFFFFF','c');T('COQUITO',X1+40,y-12,13,1,A.a6);T('Distribuidora autorizada Llamagas',X1+40,y-25,8.5,0,A.a5);y=PH-84-6;
- y-=20;T('Reporte de ruta '+R.nombre,X1,y,20,1,A.a6);y-=13;T(R.sub1,X1,y,8.5,0,GR);y-=11;T(R.sub2,X1,y,8.5,0,GR);y-=10;
+ {const f=v=>v.toFixed(2),Kc=0.5523,mez=(c1,c2,t)=>{const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16),g=q=>Math.round(((a>>q)&255)*(1-t)+((b>>q)&255)*t);return '#'+[16,8,0].map(g).map(v=>v.toString(16).padStart(2,'0')).join('')};
+  const rrP=(x,yy,w,h,r)=>{const k=r*Kc;return `${f(x+r)} ${f(yy)} m ${f(x+w-r)} ${f(yy)} l ${f(x+w-r+k)} ${f(yy)} ${f(x+w)} ${f(yy+r-k)} ${f(x+w)} ${f(yy+r)} c ${f(x+w)} ${f(yy+h-r)} l ${f(x+w)} ${f(yy+h-r+k)} ${f(x+w-r+k)} ${f(yy+h)} ${f(x+w-r)} ${f(yy+h)} c ${f(x+r)} ${f(yy+h)} l ${f(x+r-k)} ${f(yy+h)} ${f(x)} ${f(yy+h-r+k)} ${f(x)} ${f(yy+h-r)} c ${f(x)} ${f(yy+r)} l ${f(x)} ${f(yy+r-k)} ${f(x+r-k)} ${f(yy)} ${f(x+r)} ${f(yy)} c h `};
+  const hh=104,bot=y-hh;cs+='q '+rrP(X1,bot,AW,hh,16)+'W n\n';for(let i=0;i<48;i++)box(X1+AW*i/48,bot,AW/48+0.6,hh,mez(A.a4,A.a6,i/47));
+  const ciP=(cx,cy,r)=>{const k=r*Kc;return `${f(cx+r)} ${f(cy)} m ${f(cx+r)} ${f(cy+k)} ${f(cx+k)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c ${f(cx-k)} ${f(cy+r)} ${f(cx-r)} ${f(cy+k)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy-k)} ${f(cx-k)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx+k)} ${f(cy-r)} ${f(cx+r)} ${f(cy-k)} ${f(cx+r)} ${f(cy)} c h `};
+  cs+=`${rgb(mez(A.a5,A.a4,0.28))} rg ${ciP(X2-30,y-10,70)}f\n${rgb(mez(A.a6,A.a5,0.55))} rg ${ciP(X2-120,bot+4,40)}f\nQ\n`;
+  cs+=`1 1 1 rg ${rrP(X1+16,y-34,22,22,6)}f\n`;T('C',X1+27,y-27.5,13,1,A.a5,'c');T('COQUITO',X1+46,y-21,10.5,1,'#FFFFFF');T('Distribuidora autorizada Llamagas',X1+46,y-31,7.2,0,A.a2);
+  T('Reporte de ruta '+R.nombre,X1+18,y-62,20,1,'#FFFFFF');T(R.sub1,X1+18,y-77,8.5,0,A.a1);T(R.sub2,X1+18,y-89,8.5,0,A.a1);y=bot-4}
  const fiadoTxt=R.fiado?[['con',0],[sol(R.fiado),1],['de fiado sin cobrar que cubre el repartidor',0]]:[['sin nada fiado',0]];
  const devTxt=R.contado==null?[['(lo verifica la oficina).',0]]:R.dev>=0.005?[['y sobran',0],[sol(R.dev)+'.',1]]:R.dev<=-0.005?[['y faltan',0],[sol(-R.dev),1],['en el conteo.',0]]:[['y el dinero cuadra.',0]];
  y-=6;para([['Vendiste',0],[R.vendidos+' balones',1],['por',0],[sol(R.total)+',',1],...fiadoTxt.map((x,i,a)=>i===a.length-1?[x[0]+'.',x[1]]:x),[R.contado==null?'Efectivo a entregar:':'A caja van',0],[sol(R.caja),1],...devTxt],10.5,'#111827',10);
