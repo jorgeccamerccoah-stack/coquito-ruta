@@ -1793,7 +1793,7 @@ function tablaG(o,tit,orden){const ks=Object.keys(o).sort(orden||((a,b)=>o[b].to
 function repMesCard(){const h=hoyISO();if(+h.slice(8,10)>10||soloRes())return '';const d=new Date(h.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);const k=d.toISOString().slice(0,7);
  let vis='';try{vis=localStorage.getItem('cq_repmes')||''}catch(e){}if(vis===k)return '';const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
  return `<div class="card" style="border-left:5px solid var(--az);display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>El reporte de ${M[d.getMonth()]} ${d.getFullYear()} ya está listo</b><p class="mut" style="margin:2px 0 0">Ventas, caja, balones completos y gastos de todo el mes, en PDF.</p></div><button class="btn p" id="rmB" style="width:auto">Ver y bajar PDF</button><button class="btn" id="rmX" style="width:auto">Ya lo vi</button></div>`}
-function vRes(){return repMesCard()+vRes0()+(R&&desde?`<div class="card"><h3 style="margin-top:0">Ventas para Keyfacil</h3><p class="mut" style="margin:0 0 8px">Baja en Excel las ventas oficiales de este periodo, con DNI o RUC (máximo 3 meses).</p><button class="btn" id="kfX" style="width:auto">Bajar Excel para Keyfacil</button></div>`:'')}
+function vRes(){return repMesCard()+vRes0()+(R&&desde?`<div class="card"><h3 style="margin-top:0">Ventas detalladas en PDF</h3><p class="mut" style="margin:0 0 8px">Todas las ventas oficiales de este periodo, día por día, con DNI o RUC, producto, FISE, Yape y efectivo (máximo 3 meses). Sirve para pasarlas a Keyfacil.</p><button class="btn" id="kfX" style="width:auto">Bajar PDF de ventas</button></div>`:'')}
 function vRes0(){const ch=(v,t)=>`<button class="chip" data-pe="${v}" aria-pressed="${per===v}">${t}</button>`;
  const top=`<div data-cq-cuadros></div><div class="card"><div class="row">${ch('hoy','Hoy')}${ch('7','7 días')}${ch('mes','Este mes')}${ch('ant','Mes pasado')}<span class="mut">o</span><input type="date" class="inp" id="rD" value="${desde}"><span class="mut">a</span><input type="date" class="inp" id="rH" value="${hasta}"><button class="btn p" id="rVer">Ver</button></div></div>`;
  if(!R)return top+CQ.esq('Cargando resumen…');
@@ -2113,20 +2113,24 @@ const CQX={
    const r=await CQ.post({accion:'empresaWsp',wsp:w,token:tok});if(r&&r.ok){D.wsp=w;redraw();setTimeout(()=>m('<span class="cqx-ok">Número guardado ✓</span>'),50)}else m('<span class="cqx-bad">No se pudo guardar.</span>')};
   g('wsA').onclick=()=>D.wsp&&this.afiche(D.wsp);
   g('wsQ').onclick=()=>{const d=g('wsT').value.replace(/\D/g,''),c=(clientes||{})[d];if(!c){m('<span class="cqx-bad">No encuentro esa tienda. Revisa el DNI.</span>');return}this.qrTienda({dni:d,nombre:c.nombre||''})}},
- /* ---------- Ventas en Excel para pasarlas a Keyfacil ---------- */
- async xlsx(){if(window.XLSX)return;await new Promise((ok,mal)=>{const sc=document.createElement('script');sc.src='lib/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>mal(new Error('Sin conexión'));document.head.appendChild(sc)})},
- async exportarKeyfacil(tok,desde,hasta,btn){const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Preparando Excel…'}
+ /* ---------- Ventas oficiales en PDF detallado (para Keyfacil y para revisar) ---------- */
+ async exportarKeyfacil(tok,desde,hasta,btn){const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Preparando PDF…'}
   try{const j=await CQ.get({accion:'ventasExport',desde,hasta,zona:window.CQZ||'',token:tok});if(!j||j.error)throw new Error(j&&j.error==='fechas'?'Elige como máximo 3 meses.':'No se pudo bajar las ventas.');
-   await this.xlsx();const V=j.ventas||[];if(!V.length)throw new Error('No hay ventas en esas fechas.');
-   const doc=d=>!d?'Sin documento':d.length===11?'RUC':'DNI',fila=[];
-   V.forEach(v=>{const base=[this.fF(v.fecha),v.hora,doc(v.dni),v.dni||'',v.cliente||'Cliente final',v.tipo,v.ruta];
-    fila.push([...base,'GLP Llamagas '+v.balon+' kg',v.cant,v.precio,Math.round(v.cant*v.precio*100)/100,v.fise,v.yape,v.efectivo]);
-    if(v.completos>0)fila.push([...base,'Balón vacío '+v.balon+' kg (balón completo)',v.completos,v.penv,Math.round(v.completos*v.penv*100)/100,0,0,0])});
-   const H=['Fecha','Hora','Tipo de documento','N° de documento','Cliente','Tipo de cliente','Ruta o lugar','Producto','Cantidad','Precio unitario (S/)','Importe (S/)','Vales FISE (S/)','Yape (S/)','Efectivo (S/)'];
-   const ws=XLSX.utils.aoa_to_sheet([H,...fila]);ws['!cols']=[10,6,12,13,32,12,18,30,9,12,11,11,9,11].map(w=>({wch:w}));
-   const sin=V.filter(v=>!v.dni),R=[['Resumen'],['Ventas',V.length],['Con DNI o RUC',V.length-sin.length],['Sin documento (boleta a cliente varios)',sin.length],['Balones',V.reduce((a,v)=>a+v.cant,0)],['Importe total (S/)',Math.round(V.reduce((a,v)=>a+v.total,0)*100)/100]];
-   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ventas');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(R),'Resumen');
-   XLSX.writeFile(wb,'Ventas para Keyfacil '+desde+(hasta!==desde?' al '+hasta:'')+'.xlsx');if(btn)btn.textContent='Excel listo ✓';setTimeout(()=>{if(btn){btn.textContent=t0;btn.disabled=false}},2500)}
+   const V=(j.ventas||[]).slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));if(!V.length)throw new Error('No hay ventas en esas fechas.');
+   const s=n=>CQP.sol(n),r2=n=>Math.round(n*100)/100,doc=d=>!d?'—':(d.length===11?'RUC ':'DNI ')+d,per=desde===hasta?this.fF(desde):this.fF(desde)+' al '+this.fF(hasta);
+   const tot=V.reduce((a,v)=>a+v.total,0),bal=V.reduce((a,v)=>a+v.cant,0),fi=V.reduce((a,v)=>a+(+v.fise||0),0),ya=V.reduce((a,v)=>a+(+v.yape||0),0),ef=V.reduce((a,v)=>a+(+v.efectivo||0),0),sin=V.filter(v=>!v.dni);
+   const d=CQP.nuevo({titulo:'Ventas oficiales · '+per,sub:['Depósito, rutas rendidas y distribuidores · con DNI o RUC para Keyfacil']});
+   d.kpis([['Ventas',String(V.length),(V.length-sin.length)+' con DNI o RUC'],['Balones',String(bal),'vendidos'],['Importe total',s(tot),'con balones completos'],['Efectivo',s(ef),'FISE '+s(fi)+' · Yape '+s(ya)]]);
+   const g={};V.forEach(v=>{const k=v.balon+' kg';g[k]=g[k]||{n:0,t:0};g[k].n+=v.cant;g[k].t+=v.cant*v.precio});
+   d.h('Resumen').kv([...Object.entries(g).map(([k,x])=>['GLP '+k,x.n+' balones · '+s(x.t)]),...(V.some(v=>v.completos>0)?[['Balones vacíos (balón completo)',V.reduce((a,v)=>a+(v.completos||0),0)+' · '+s(V.reduce((a,v)=>a+(v.completos||0)*(v.penv||0),0))]]:[]),['Vales FISE',s(fi)],['Yape',s(ya)],['Efectivo',s(ef)],['Sin documento (boleta a cliente varios)',String(sin.length)],['Importe total',s(tot),1]]);
+   const dias=[...new Set(V.map(v=>v.fecha))];
+   dias.forEach(f=>{const L=V.filter(v=>v.fecha===f),F=[];
+    const n=x=>(Math.round((+x||0)*100)/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',n(v.efectivo)]});
+     if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','']})});
+    F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
+    d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
+   await CQP.bajar(d,'Ventas '+desde+(hasta!==desde?' al '+hasta:''));if(btn)btn.textContent='PDF listo ✓';setTimeout(()=>{if(btn){btn.textContent=t0;btn.disabled=false}},2500)}
   catch(e){alert(e.message||'No se pudo.');if(btn){btn.textContent=t0;btn.disabled=false}}},
  /* ---------- Dueño: control (faltantes, balones y vales FISE) ---------- */
  ctl:{d:null,err:'',msg:''},
@@ -2195,7 +2199,7 @@ const CQK = {
   prueba: false, chk: {}, pruebaP: {},                        // modo prueba, guía, precios de prueba
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   TAM: [['10', '10 kg', 1], ['45', '45 kg', 4.5], ['5', '5 kg', 0.5]],  // tamaño, nombre, equivalencia en balones de 10 kg
-  SUBS: [['res', 'Resumen', 'res'], ['kdx', 'Kardex e inventario', 'kdx'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
+  SUBS: [['res', 'Resumen', 'res'], ['kdx', 'Kardex e inventario', 'kdx'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['fy', 'FISE y Yape', 'fy'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
 
   /* ---------- 2. Utilidades ---------- */
   r2: n => Math.round((Number(n) || 0) * 100) / 100,
@@ -2414,6 +2418,7 @@ const CQK = {
       car: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
       pag: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',
       pre: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+      fy: '<path d="M3 7h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4 2 4M17 13h.01"/>',
       kdx: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
       aju: '<circle cx="12" cy="12" r="3"/><path d="M19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5 7 17M17 17l1.5 1.5M5.5 5.5 7 7"/>',
       up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M5 12l7 7 7-7"/>',
@@ -2448,7 +2453,7 @@ const CQK = {
     if (!this.ct) { if (!this.est) setTimeout(() => this.estado(), 0); return this.css() + '<div class="ck-w">' + this.vLlave() + '</div>' }
     if (!this.D) { if (!this.carg) setTimeout(() => this.cargar(), 0); return this.css() + CQ.esq('Abriendo Compras y costos…') }
     const M = this.meses(); if (!M.includes(this.mes)) this.mes = M[0];
-    const cuerpo = { kdx: () => this.vKdx(), res: () => this.vRes(), car: () => this.vCar(), pag: () => this.vPag(), pre: () => this.vPre(), aju: () => this.vAju() }[this.sub] || (() => '');
+    const cuerpo = { fy: () => this.vFy(), kdx: () => this.vKdx(), res: () => this.vRes(), car: () => this.vCar(), pag: () => this.vPag(), pre: () => this.vPre(), aju: () => this.vAju() }[this.sub] || (() => '');
     return this.css() + '<div class="ck-w">' + this.vCab(M) + this.vBanner() + cuerpo() + '</div>';
   },
   vCab(M) {
@@ -2577,7 +2582,7 @@ const CQK = {
        <p class="ck-nota">Lo que pagas cubre primero las cargas más antiguas. Si sobra, queda como saldo a tu favor para la siguiente.</p>`);
     const pagos = this.pg ? this.vFormPago() : this.tarjeta(`Pagos de ${this.mesTxt(this.mes)}`,
       o.P.length ? `<div class="ck-rows">${o.P.slice().reverse().map(p => `<div class="ck-f">
-          <div class="ck-fl"><span>${this.fF(p.fecha)}</span><small>${p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito' + (p.datos.banco ? ' · ' + this.e(p.datos.banco) : '')}${p.datos.ref ? ' · ' + this.e(p.datos.ref) : ''}${p.datos.cp ? ' · comprobante ' + this.e(p.datos.cp) : ''}</small>${p.datos.forma === 'nota' ? '' : `<small>${this.pSplitTxt(p.datos.monto)}</small>`}</div>
+          <div class="ck-fl"><span>${this.fF(p.fecha)}</span><small>${p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito' + (p.datos.banco ? ' · ' + this.e(p.datos.banco) : '')}${p.datos.ref ? ' · ' + this.e(p.datos.ref) : ''}${p.datos.cp ? ' · comprobante ' + this.e(p.datos.cp) : ''}${p.datos.de ? ' · salió de ' + ({ fise: 'FISE', yape: 'Yape', efectivo: 'efectivo' }[p.datos.de] || '') : ''}</small>${p.datos.forma === 'nota' ? '' : `<small>${this.pSplitTxt(p.datos.monto)}</small>`}</div>
           <b class="ck-fv">${s(p.datos.monto)}</b><button class="ck-x" data-k="anuP" data-id="${p.id}" aria-label="Anular pago">×</button></div>`).join('')}
           ${this.fila('Total del mes', s(o.P.reduce((a, p) => a + (+p.datos.monto || 0), 0)), { c: 'tot' })}</div>`
         : this.vacio('No hay pagos este mes.'),
@@ -2653,6 +2658,61 @@ const CQK = {
       return { ...x, st, fis, dif: Object.fromEntries(this.KT.map(([t]) => [t, fis[t] - st[t]])) } }).reverse();
     return this._k = { D: this.D, M, ent, out, stock: sal, desde, cts };
   },
+  CTA: { fise: 'FISE', yape: 'Yape' },
+  caja() {  // movimientos de FISE y Yape en orden, con saldo por cuenta
+    if (this._cj && this._cj.D === this.D) return this._cj;
+    const D = this.D, M = [], TX = { fise: 'Vales FISE', yape: 'Yape' };
+    (D.caja || []).forEach(x => ['fise', 'yape'].forEach(c => { if (+x[c]) M.push({ f: x.f, o: 2, cta: c, tipo: 'ent', det: x.o, mot: TX[c] + ' de ventas', m: +x[c], auto: 1, yp: c === 'yape' ? (x.yp || {}) : null }) }));
+    D.movs.filter(m => m.tipo === 'caja').forEach(m => { const x = m.datos; M.push({ f: String(m.fecha), o: x.motivo === 'Saldo inicial' ? 0 : 3, cta: x.cta, tipo: x.mov === 'salida' ? 'sal' : 'ent', det: x.motivo + (x.per ? ' · ' + x.per : '') + (x.nota ? ' · ' + x.nota : ''), mot: x.motivo, m: +x.monto || 0, id: m.id, man: 1, por: m.por, per: x.per || '' }) });
+    D.movs.filter(m => m.tipo === 'pago' && (m.datos.de === 'fise' || m.datos.de === 'yape')).forEach(m => { const x = m.datos; M.push({ f: String(m.fecha), o: 4, cta: x.de, tipo: 'sal', det: 'Pago a Llamagas' + (x.banco ? ' · ' + x.banco : '') + (x.ref ? ' · op. ' + x.ref : ''), mot: 'Pago a Llamagas', m: +x.monto || 0, pago: 1 }) });
+    M.sort((a, b) => a.f.localeCompare(b.f) || a.o - b.o);
+    const sal = { fise: 0, yape: 0 }; M.forEach(m => { sal[m.cta] = this.r2(sal[m.cta] + (m.tipo === 'ent' ? m.m : -m.m)); m.s = sal[m.cta] });
+    return this._cj = { D: this.D, M, saldo: sal };
+  },
+  vFy() {
+    if (this.cjF) return this.vFyForm();
+    const c = this.cj || 'fise', N = this.CTA[c], s = x => this.s(x), du = this.D.dueno, mes = this.mes, J = this.caja();
+    const A = J.M.filter(m => m.cta === c), L = A.filter(m => m.f.startsWith(mes)), ant = A.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1].s : 0;
+    const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), lla = L.filter(m => m.pago).reduce((a, m) => a + m.m, 0);
+    const sw = `<div class="ck-kt">${Object.entries(this.CTA).map(([k, t]) => `<button data-k="cjC" data-c="${k}" aria-pressed="${c === k}">${t}</button>`).join('')}</div>`;
+    const kp = `<div class="ck-kpis">${this.kpi('Saldo de ' + N, s(J.saldo[c]), 'hoy, con todo lo registrado', { main: 1, vc: J.saldo[c] < 0 ? 'bad' : '' })}${this.kpi('Entró en ' + this.mesTxt(mes), s(ent), ((n) => n === 1 ? '1 reporte de ventas' : n + ' reportes de ventas')(L.filter(m => m.auto).length))}${this.kpi('Salió en ' + this.mesTxt(mes), s(sal), ((n) => n === 1 ? '1 salida' : n + ' salidas')(L.filter(m => m.tipo === 'sal').length))}${this.kpi('Pagado a Llamagas', s(lla), 'con ' + N + ' en ' + this.mesTxt(mes))}</div>`;
+    const tabla = `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Detalle</th><th class="r">Entra</th><th class="r">Sale</th><th class="r">Saldo</th><th></th></tr></thead><tbody>
+      <tr class="ck-tsub"><td>${this.fF(mes + '-01')}</td><td>Saldo anterior</td><td></td><td></td><td class="r"><b>${s(sAnt)}</b></td><td></td></tr>
+      ${L.map(m => `<tr><td>${this.fF(m.f)}</td><td>${this.e(m.det)}<small>${this.e(m.auto ? (m.yp && Object.keys(m.yp).length ? Object.entries(m.yp).map(([n, v]) => n + ' ' + this.s(v)).join(' · ') + (Math.abs(Object.values(m.yp).reduce((a, v) => a + v, 0) - m.m) > 0.005 ? ' · sin repartir ' + this.s(m.m - Object.values(m.yp).reduce((a, v) => a + v, 0)) : '') : m.yp ? 'Yape sin repartir entre personas' : m.mot) : m.pago ? 'registrado en Pagos y deuda' : (m.por || ''))}</small></td><td class="r">${m.tipo === 'ent' ? '<b class="ck-ent">+' + s(m.m) + '</b>' : ''}</td><td class="r">${m.tipo === 'sal' ? '<b class="ck-sal">−' + s(m.m) + '</b>' : ''}</td><td class="r ${m.s < 0 ? 'bad' : ''}"><b>${s(m.s)}</b></td><td>${m.man && du ? `<button class="ck-x" data-k="cjX" data-id="${m.id}" aria-label="Anular movimiento">×</button>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>${L.length ? '' : this.vacio('No hay movimientos de ' + N + ' en ' + this.mesTxt(mes) + '.')}`;
+    const acts = `<div class="ck-acts" style="flex-wrap:wrap"><button class="btn" data-k="fyPdf">${this.ico('pdf', 16)} PDF de ${N}</button>` + (du ? `<button class="btn" data-k="cjN" data-m="entrada">+ Entrada</button><button class="btn" data-k="cjN" data-m="salida">− Salida</button><button class="btn p" data-k="cjPag">Pagar a Llamagas con ${N}</button>` : '') + '</div>';
+    const mot = {}; L.filter(m => m.tipo === 'sal').forEach(m => mot[m.mot] = (mot[m.mot] || 0) + m.m);
+    const motH = Object.keys(mot).length ? `<div class="ck-rows">${Object.entries(mot).sort((a, b) => b[1] - a[1]).map(([k, v]) => this.fila(this.e(k), s(v))).join('')}${this.fila('Total que salió', s(sal), { c: 'tot' })}</div>` : this.vacio('No salió dinero de ' + N + ' este mes.');
+    const aviso = A.some(m => m.mot === 'Saldo inicial') ? '' : `<p class="ck-nota">Para que el saldo sea real, anota el <b>saldo inicial</b> de ${N} con «+ Entrada» → Saldo inicial (lo que había el día que empiezas a contar).</p>`;
+    // Yape: cuánto le llegó a cada persona (lo reparte la oficina en la rendición y en el depósito)
+    let perH = '';
+    if (c === 'yape') {
+      const P = {}, nom = (this.D.yapeCtas || []).slice(), add = (n, k, v) => { if (!P[n]) { P[n] = { e: 0, s: 0, eT: 0, sT: 0 }; if (!nom.includes(n)) nom.push(n) } P[n][k] += v };
+      nom.forEach(n => P[n] = { e: 0, s: 0, eT: 0, sT: 0 });
+      let sinA = 0, sinT = 0;
+      A.forEach(m => { const mm = m.f.startsWith(mes);
+        if (m.auto) { const yp = m.yp || {}, r = m.m - Object.values(yp).reduce((a, v) => a + v, 0); Object.entries(yp).forEach(([n, v]) => { add(n, 'eT', v); if (mm) add(n, 'e', v) }); if (r > 0.005) { sinT += r; if (mm) sinA += r } }
+        else if (m.per) { const k = m.tipo === 'ent' ? 'e' : 's'; add(m.per, k + 'T', m.m); if (mm) add(m.per, k, m.m) } });
+      perH = this.tarjeta('¿A qué Yape llegó?', `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Persona</th><th class="r">Le llegó en ${this.mesTxt(mes)}</th><th class="r">Salió</th><th class="r">Saldo hoy</th></tr></thead><tbody>
+        ${nom.map(n => `<tr><td><b>${this.e(n)}</b></td><td class="r">${s(P[n].e)}</td><td class="r">${P[n].s ? '−' + s(P[n].s) : ''}</td><td class="r"><b>${s(P[n].eT - P[n].sT)}</b></td></tr>`).join('')}
+        ${sinT > 0.005 ? `<tr><td class="bad">Sin repartir</td><td class="r">${s(sinA)}</td><td></td><td class="r bad">${s(sinT)}</td></tr>` : ''}</tbody></table></div>`,
+        { d: 'La oficina lo anota al registrar el Yape: en la rendición («¿A qué Yape llegó?») y en las ventas del depósito. Para que el saldo de cada una baje, elige su nombre al anotar una salida de Yape.' });
+    }
+    return sw + this.tarjeta(N + ' · ' + this.mesTxt(mes), kp + aviso, { d: c === 'fise' ? 'Entra lo que se reportó con vales FISE en las ventas oficiales (depósito, rutas rendidas y distribuidores). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : 'Entra lo que se cobró por Yape en las ventas oficiales. Sale lo que registras: pagos a Llamagas, retiros y otros usos.' })
+      + perH + this.tarjeta('Movimientos', tabla + acts, { d: 'Cada línea con su motivo. Los pagos a Llamagas hechos con ' + N + ' también quedan en «Pagos y deuda».' })
+      + this.tarjeta('¿En qué se usó?', motH, { d: 'Salidas de ' + this.mesTxt(mes) + ' por motivo.' });
+  },
+  MOT: { entrada: ['Saldo inicial', 'Transferencia recibida', 'Otro ingreso'], salida: ['Retiro a caja (efectivo)', 'Depósito al banco', 'Gasto de la empresa', 'Pago a proveedor', 'Otro uso'] },
+  vFyForm() {
+    const E = this.cjF, N = this.CTA[E.cta], mot = this.MOT[E.mov].filter(m => E.cta === 'fise' || m !== 'Cobro de vales FISE');
+    return this.tarjeta((E.mov === 'salida' ? 'Salida de ' : 'Entrada a ') + N, `<div class="ck-kt">${['entrada', 'salida'].map(m => `<button data-k="cjM" data-v="${m}" aria-pressed="${E.mov === m}">${m === 'entrada' ? 'Entra dinero' : 'Sale dinero'}</button>`).join('')}</div>
+      <span class="lbl">Motivo</span><div class="ck-kt">${mot.map(o => `<button data-k="cjO" data-v="${this.e(o)}" aria-pressed="${E.motivo === o}">${this.e(o)}</button>`).join('')}</div>
+      ${E.cta === 'yape' && (this.D.yapeCtas || []).length ? `<span class="lbl">¿De qué Yape? <small>(opcional)</small></span><div class="ck-kt">${this.D.yapeCtas.map(n => `<button data-k="cjP" data-v="${this.e(n)}" aria-pressed="${E.per === n}">${this.e(n)}</button>`).join('')}</div>` : ''}
+      <div class="ck-g2f">${this.campo('cjFe', 'Fecha', E.fecha, { tipo: 'date', attr: 'data-cf="fecha"' })}${this.campo('cjMo', 'Monto', E.monto, { im: 'decimal', uni: 'S/', attr: 'data-cf="monto"' })}
+      ${this.campo('cjNt', 'Detalle', E.nota, { attr: 'data-cf="nota"', h: 'Ej.: retiro para vueltos, N° de operación' })}</div>
+      <p class="ck-nota">¿Es un pago a Llamagas? Usa «Pagar a Llamagas con ${N}»: así también baja la deuda en «Pagos y deuda».</p>
+      <div class="ck-acts"><button class="btn no ck-desc" data-k="cjDesc">Descartar</button><button class="btn p" data-k="cjOk">Guardar</button></div>`).replace('<section', '<section data-enter="cjOk"');
+  },
   kCosto(t) { const k = (this.cfg().kdx || {}).costo || {}; if (+k[t] > 0) return +k[t]; const u = this.todo().ult[t]; return u ? +u.p || 0 : 0 },
   vKdx() {
     const K = this.kdx(), cf = this.cfg().kdx || {}, s = x => this.s(x), du = this.D.dueno, ts = this.kT || '10', mes = this.mes;
@@ -2675,7 +2735,7 @@ const CQK = {
       <tr class="ck-tsub"><td>${this.fF(mes + '-01')}</td><td>Saldo anterior</td><td></td><td></td><td class="r"><b>${this.u(sAnt)}</b></td><td></td></tr>
       ${L.map(m => `<tr><td>${this.fF(m.f)}</td><td>${this.e(m.det)}${m.por ? `<small>${this.e(m.por)}</small>` : ''}</td><td class="r">${m.tipo === 'ent' ? '<b class="ck-ent">+' + this.u(m.c[ts]) + '</b>' : ''}</td><td class="r">${m.tipo === 'sal' ? '<b class="ck-sal">−' + this.u(m.c[ts]) + '</b>' : ''}</td><td class="r ${m['s' + ts] < 0 ? 'bad' : ''}"><b>${this.u(m['s' + ts])}</b></td><td>${m.man && du ? `<button class="ck-x" data-k="mvX" data-id="${m.id}" aria-label="Anular movimiento">×</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>${L.length ? '' : this.vacio('No hay movimientos de este tamaño en ' + this.mesTxt(mes) + '.')}`;
-    const acts = `<div class="ck-acts" style="flex-wrap:wrap">${du ? '<button class="btn p" data-k="mvN">+ Movimiento a mano</button>' : ''}<button class="btn" data-k="kXls">${this.ico('xls', 16)} Excel del Kardex</button>${du ? '<button class="btn" data-k="kAjN">Ajustes del Kardex</button>' : ''}</div>`;
+    const acts = `<div class="ck-acts" style="flex-wrap:wrap">${du ? '<button class="btn p" data-k="mvN">+ Movimiento a mano</button>' : ''}<button class="btn" data-k="kPdf">${this.ico('pdf', 16)} PDF del Kardex</button>${du ? '<button class="btn" data-k="kAjN">Ajustes del Kardex</button>' : ''}</div>`;
     const aviso = K.M.some(m => m.o === 0) ? '' : `<p class="ck-nota">Para que el stock sea real, anota el <b>saldo inicial</b>: cuenta los balones llenos del depósito y regístralos con «+ Movimiento a mano» → Saldo inicial. El Kardex cuenta desde el ${this.fF(K.desde)}.</p>`;
     const ctH = K.cts.length ? `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Conteo</th>${this.KT.map(([t, n]) => `<th class="r">${t} kg<br><small>contado / Kardex</small></th>`).join('')}<th></th></tr></thead><tbody>
       ${K.cts.slice(0, 8).map((x, i) => `<tr><td>${this.fF(x.fecha)} ${this.e(x.hora)}<small>${this.e(x.por)}</small></td>${this.KT.map(([t]) => { const d = x.dif[t]; return `<td class="r">${this.u(x.fis[t])} / ${this.u(x.st[t])}${d ? `<br><b class="${d < 0 ? 'ck-sal' : 'ck-ent'}">${d > 0 ? '+' : '−'}${this.u(Math.abs(d))}</b>` : '<br><small>cuadra</small>'}</td>` }).join('')}
@@ -2705,6 +2765,43 @@ const CQK = {
       <div class="ck-grupo"><h4 class="ck-h4">Otros saldos del capital</h4>${k.otros.map((x, i) => `<div class="ck-g2f">${f('kaO' + i, 'Concepto', x.c, { attr: `data-ko="${i}|c"` })}${f('kaM' + i, 'Monto', x.m, { im: 'decimal', uni: 'S/', attr: `data-ko="${i}|m"` })}</div>`).join('')}
       <div class="ck-acts" style="justify-content:flex-start"><button class="btn" data-k="kaOAdd">+ Otro saldo (Yape, caja, banco…)</button></div></div>
       <div class="ck-acts"><button class="btn no ck-desc" data-k="kaDesc">Descartar cambios</button><button class="btn p" data-k="kaOk">Guardar ajustes</button></div>`).replace('<section', '<section data-enter="kaOk"');
+  },
+  async kPdf() {  // Kardex detallado: inventario, movimientos del mes por tamaño, conteos y capital
+    const K = this.kdx(), cf = this.cfg().kdx || {}, s = x => this.s(x), u = x => this.u(x), mes = this.mes;
+    const d = CQP.nuevo({ titulo: 'Kardex e inventario · ' + this.mesTxt(mes), sub: ['Entradas de Llamagas, salidas por ruta, depósito y distribuidor, conteos del depósito · uso privado'] });
+    const val = t => this.r2(Math.max(0, K.stock[t]) * this.kCosto(t));
+    d.kpis([...this.KT.map(([t, n]) => [n, u(K.stock[t]) + ' bal.', 'entraron ' + u(K.ent[t]) + ' · salieron ' + u(K.out[t])]), ['Stock valorizado', s(this.KT.reduce((a, [t]) => a + val(t), 0)), 'stock × costo por balón']]);
+    d.h('Inventario hoy').tabla([{ t: 'Balón', w: 1.2 }, { t: 'Entradas', w: .8, al: 'r' }, { t: 'Salidas', w: .8, al: 'r' }, { t: 'Stock', w: .8, al: 'r' }, { t: 'Costo por balón', w: 1, al: 'r' }, { t: 'Valor', w: 1, al: 'r' }],
+      this.KT.map(([t, n]) => ({ c: [n, u(K.ent[t]), u(K.out[t]), u(K.stock[t]), s(this.kCosto(t)), s(val(t))] })));
+    this.KT.forEach(([t, n]) => {
+      const L = K.M.filter(m => m.f.startsWith(mes) && (m.c[t] || 0)), ant = K.M.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1]['s' + t] : 0;
+      if (!L.length && !sAnt) return;
+      d.h('Kardex de ' + n, this.mesTxt(mes)).tabla([{ t: 'Fecha', w: .8 }, { t: 'Detalle', w: 2.6 }, { t: 'Entrada', w: .7, al: 'r' }, { t: 'Salida', w: .7, al: 'r' }, { t: 'Saldo', w: .7, al: 'r' }],
+        [{ c: [this.fF(mes + '-01'), 'Saldo anterior', '', '', u(sAnt)], bg: 1 }, ...L.map(m => ({ c: [this.fF(m.f), m.det + (m.por ? ' (' + m.por + ')' : ''), m.tipo === 'ent' ? '+' + u(m.c[t]) : '', m.tipo === 'sal' ? '−' + u(m.c[t]) : '', u(m['s' + t])] })),
+         { c: ['', 'Total del mes', '+' + u(L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.c[t], 0)), '−' + u(L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.c[t], 0)), u(L.length ? L[L.length - 1]['s' + t] : sAnt)], b: 1, bg: 1 }]);
+    });
+    if (K.cts.length) d.h('Conteos del depósito', 'contado (llenos + con falla) frente al Kardex').tabla([{ t: 'Conteo', w: 1.4 }, ...this.KT.map(([t]) => ({ t: t + ' kg contado / Kardex', w: 1.2, al: 'r' }))],
+      K.cts.slice(0, 15).map(x => ({ c: [this.fF(x.fecha) + ' ' + x.hora + ' · ' + x.por, ...this.KT.map(([t]) => u(x.fis[t]) + ' / ' + u(x.st[t]) + (x.dif[t] ? ' (' + (x.dif[t] > 0 ? '+' : '−') + u(Math.abs(x.dif[t])) + ')' : ' ✓'))] })));
+    const fise = (this.D.kdx || {}).fise || {}, otros = cf.otros || [], vT = this.KT.reduce((a, [t]) => a + val(t), 0);
+    d.h('Capital del GLP').kv([...this.KT.map(([t, n]) => ['Stock de ' + n, s(val(t))]), ['Vales FISE por cobrar', s(fise.pendiente || 0)], ...otros.map(x => [x.c, s(x.m)]), ['Total capital del GLP', s(vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0)), 1]]);
+    await CQP.bajar(d, 'Kardex_' + mes);
+  },
+  async fyPdf() {  // FISE o Yape del mes: movimientos con motivo, salidas por motivo y reparto por persona
+    const c = this.cj || 'fise', N = this.CTA[c], s = x => this.s(x), mes = this.mes, J = this.caja(), A = J.M.filter(m => m.cta === c), L = A.filter(m => m.f.startsWith(mes)), ant = A.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1].s : 0;
+    const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), lla = L.filter(m => m.pago).reduce((a, m) => a + m.m, 0);
+    const d = CQP.nuevo({ titulo: N + ' · ' + this.mesTxt(mes), sub: ['Entradas de ventas oficiales y salidas con su motivo · uso privado'] });
+    d.kpis([['Saldo de ' + N, s(J.saldo[c]), 'hoy'], ['Entró', s(ent), this.mesTxt(mes)], ['Salió', s(sal), this.mesTxt(mes)], ['Pagado a Llamagas', s(lla), 'con ' + N]]);
+    const det = m => m.det + (m.auto && m.yp && Object.keys(m.yp).length ? ' (' + Object.entries(m.yp).map(([n, v]) => n + ' ' + s(v)).join(', ') + ')' : '') + (m.man && m.por ? ' · anotó ' + m.por : '');
+    d.h('Movimientos', this.mesTxt(mes)).tabla([{ t: 'Fecha', w: .8 }, { t: 'Detalle', w: 3 }, { t: 'Entra', w: .8, al: 'r' }, { t: 'Sale', w: .8, al: 'r' }, { t: 'Saldo', w: .8, al: 'r' }],
+      [{ c: [this.fF(mes + '-01'), 'Saldo anterior', '', '', s(sAnt)], bg: 1 }, ...L.map(m => ({ c: [this.fF(m.f), det(m), m.tipo === 'ent' ? s(m.m) : '', m.tipo === 'sal' ? s(m.m) : '', s(m.s)] })), { c: ['', 'Total del mes', s(ent), s(sal), s(L.length ? L[L.length - 1].s : sAnt)], b: 1, bg: 1 }]);
+    const mot = {}; L.filter(m => m.tipo === 'sal').forEach(m => mot[m.mot] = (mot[m.mot] || 0) + m.m);
+    if (Object.keys(mot).length) d.h('¿En qué se usó?').kv([...Object.entries(mot).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, s(v)]), ['Total que salió', s(sal), 1]]);
+    if (c === 'yape') {
+      const P = {}; (this.D.yapeCtas || []).forEach(n => P[n] = { e: 0, s: 0 }); let sin = 0;
+      L.forEach(m => { if (m.auto) { const yp = m.yp || {}; Object.entries(yp).forEach(([n, v]) => { P[n] = P[n] || { e: 0, s: 0 }; P[n].e += v }); sin += m.m - Object.values(yp).reduce((a, v) => a + v, 0) } else if (m.per) { P[m.per] = P[m.per] || { e: 0, s: 0 }; P[m.per][m.tipo === 'ent' ? 'e' : 's'] += m.m } });
+      d.h('¿A qué Yape llegó?', this.mesTxt(mes)).tabla([{ t: 'Persona', w: 2 }, { t: 'Le llegó', w: 1, al: 'r' }, { t: 'Salió', w: 1, al: 'r' }], [...Object.entries(P).map(([n, x]) => ({ c: [n, s(x.e), x.s ? s(x.s) : ''] })), ...(sin > 0.005 ? [{ c: ['Sin repartir', s(sin), ''] }] : [])]);
+    }
+    await CQP.bajar(d, N + '_' + mes);
   },
   async kXls() {
     try { if (!window.XLSX) await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('Sin conexión para armar el Excel')); document.head.appendChild(sc) }) }
@@ -2794,6 +2891,7 @@ const CQK = {
         <div class="ck-in"><label class="lbl" for="pgF">Fecha</label><input class="inp" type="date" id="pgF" data-pf="fecha" value="${this.e(P.fecha)}"></div>
         <div class="ck-in"><label class="lbl" for="pgM">Monto</label><div class="ck-uni"><span>S/</span><input class="inp" id="pgM" data-pf="monto" inputmode="decimal" value="${this.e(P.monto)}" placeholder="0.00"></div></div></div>
        <span class="lbl">Forma</span><div class="ck-seg"><button data-k="pfDep" aria-pressed="${!nota}">Depósito</button><button data-k="pfNota" aria-pressed="${nota}">Nota de crédito</button></div>
+       ${nota ? '' : `<span class="lbl">¿De dónde sale el dinero?</span><div class="ck-seg">${[['', 'Banco'], ['efectivo', 'Efectivo'], ['fise', 'FISE'], ['yape', 'Yape']].map(([k, t]) => `<button data-k="pDe" data-v="${k}" aria-pressed="${(P.de || '') === k}">${t}</button>`).join('')}</div>`}
        ${nota ? '' : `<span class="lbl">Banco</span><div class="ck-chipsel">${['BBVA', 'BCP', 'BN', 'Interbank', 'Scotiabank'].map(b => `<button data-k="pBan" data-b="${b}" aria-pressed="${P.banco === b}">${b}</button>`).join('')}</div>`}
        <div class="ck-g2f">
         <div class="ck-in"><label class="lbl" for="pgR">${nota ? 'N° de la nota de crédito' : 'N° de operación'}</label><input class="inp" id="pgR" data-pf="ref" maxlength="40" value="${this.e(P.ref)}" placeholder="${nota ? 'F278-0000' : 'opcional'}"></div>
@@ -2936,8 +3034,9 @@ const CQK = {
   bind() {
     const q = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
     q('[data-mf]', i => i.oninput = () => { if (this.mv) this.mv[i.dataset.mf] = i.value });
+    q('[data-cf]', i => i.oninput = () => { if (this.cjF) this.cjF[i.dataset.cf] = i.value });
     q('[data-ka],[data-ko]', i => i.oninput = () => this.kaLeer());
-    if (!this._bu) { this._bu = 1; addEventListener('beforeunload', ev => { if (this.ed || this.pg || this.mv || this.kAj) { ev.preventDefault(); ev.returnValue = '' } }) }
+    if (!this._bu) { this._bu = 1; addEventListener('beforeunload', ev => { if (this.ed || this.pg || this.mv || this.kAj || this.cjF) { ev.preventDefault(); ev.returnValue = '' } }) }
     if (!this.ct) q('[data-kp]', b => b.onclick = () => this.tecla(b.dataset.kp));
     q('[data-k]', b => b.onclick = () => this.accion(b.dataset.k, b));
     q('.ck-carh[data-k]', b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.accion(b.dataset.k, b) } });
@@ -3049,13 +3148,14 @@ const CQK = {
     pfDep() { this.pg.forma = 'deposito'; render() },
     pfNota() { this.pg.forma = 'nota'; render() },
     pBan(b) { this.pg.banco = b.dataset.b; render() },
+    pDe(b) { this.pg.de = b.dataset.v; render() },
     async pgOk(b) {
       const P = this.pg, m = this.n(P.monto);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(P.fecha)) return toast('Pon la fecha del pago');
       if (!(m > 0)) return toast('Pon el monto del pago');
       if (!this.confirmar(this.revisarPago(P, m), P, 'pgOk', b)) return;
       b.disabled = true;
-      const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'pago', fecha: P.fecha, datos: { monto: m, forma: P.forma, banco: P.forma === 'nota' ? '' : P.banco, ref: P.ref, nota: P.nota, cp: P.forma === 'nota' ? '' : String(P.cp || '').trim().toUpperCase() } });
+      const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'pago', fecha: P.fecha, datos: { monto: m, forma: P.forma, banco: P.forma === 'nota' ? '' : P.banco, ref: P.ref, nota: P.nota, cp: P.forma === 'nota' ? '' : String(P.cp || '').trim().toUpperCase(), de: P.forma === 'nota' ? '' : (P.de || '') } });
       b.disabled = false;
       if (!r.ok) return toast(r.msg || 'No se pudo guardar');
       toast('Pago guardado ✓'); this.pg = null; this.mes = P.fecha.slice(0, 7); await this.recargar();
@@ -3067,7 +3167,8 @@ const CQK = {
     },
     // Kardex
     kT(b) { this.kT = b.dataset.t; render() },
-    kXls() { return this.kXls() },
+    kPdf() { return this.kPdf() },
+    fyPdf() { return this.fyPdf() },
     ctAj(b) {  // prepara el ajuste con la diferencia del último conteo (no guarda: el dueño revisa y guarda)
       const x = this.kdx().cts[+b.dataset.i]; if (!x) return;
       const neg = this.KT.filter(([t]) => x.dif[t] < 0), pos = this.KT.filter(([t]) => x.dif[t] > 0);
@@ -3098,6 +3199,28 @@ const CQK = {
     kAjN() { const k = this.cfg().kdx || {}; this.kAj = { desde: k.desde || (this.D.kdx || {}).desde || '', costo: Object.assign({}, k.costo || {}), env: Object.assign({}, k.env || {}), otros: (k.otros || []).map(x => Object.assign({}, x)) }; render() },
     kaNo() { this.kAj = null; render() },
     kaOAdd() { this.kaLeer(); this.kAj.otros.push({ c: '', m: '' }); render() },
+    cjC(b) { this.cj = b.dataset.c; render() },
+    cjN(b) { const m = b.dataset.m; this.cjF = { cta: this.cj || 'fise', mov: m, motivo: this.MOT[m][m === 'entrada' && !this.caja().M.some(x => x.cta === (this.cj || 'fise') && x.mot === 'Saldo inicial') ? 0 : m === 'entrada' ? 1 : 0], fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', nota: '' }; render() },
+    cjM(b) { this.cjF.mov = b.dataset.v; this.cjF.motivo = this.MOT[b.dataset.v][b.dataset.v === 'entrada' ? 1 : 0]; render() },
+    cjO(b) { this.cjF.motivo = b.dataset.v; render() },
+    cjP(b) { this.cjF.per = this.cjF.per === b.dataset.v ? '' : b.dataset.v; render() },
+    cjDesc() { preguntar('¿Descartar este movimiento?', 'Se borra lo que escribiste y no se guarda nada.', 'Descartar', () => { this.cjF = null; render() }, 'no') },
+    async cjOk(b) {
+      const E = this.cjF, m = this.n(E.monto);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(E.fecha)) return toast('Pon la fecha');
+      if (!(m > 0)) return toast('Pon el monto');
+      if (E.mov === 'salida' && m > this.caja().saldo[E.cta] && !E._ok) { E._ok = 1; return preguntar('Revisa antes de guardar', `La salida (${this.s(m)}) es mayor que el saldo de ${this.CTA[E.cta]} (${this.s(this.caja().saldo[E.cta])}).`, 'Sí, está bien', () => this.accion('cjOk', b)) }
+      b.disabled = true; const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'caja', fecha: E.fecha, datos: { cta: E.cta, mov: E.mov, motivo: E.motivo, monto: m, nota: E.nota, per: E.per || '' } }); b.disabled = false;
+      if (!r.ok) return toast(r.msg || 'No se pudo guardar');
+      toast('Movimiento guardado ✓'); this.cjF = null; this.mes = E.fecha.slice(0, 7); await this.recargar();
+    },
+    cjX(b) {
+      const m = this.caja().M.find(x => x.id === b.dataset.id); if (!m) return;
+      preguntar('¿Anular este movimiento?', `${this.fF(m.f)} · ${m.det} · ${this.s(m.m)}. El saldo se vuelve a calcular sin él.`, 'Anular', async () => {
+        const r = await this.post({ accion: 'compraBorrar', id: m.id }); toast(r.ok ? 'Movimiento anulado' : (r.msg || 'No se pudo')); if (r.ok) this.recargar();
+      }, 'no');
+    },
+    cjPag() { const c = this.cj || 'fise'; this.pg = { fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', forma: 'deposito', banco: 'BBVA', ref: '', nota: '', de: c }; this.sub = 'pag'; render() },
     async ppOk(b) {  // guarda el precio de venta de un balón
       const t = b.dataset.t, i = document.querySelector(`[data-pp="${t}"]`), v = this.n(i ? i.value : this.pruebaP[t]);
       if (!(v > 0)) return toast('Escribe el precio de venta.');
@@ -3190,6 +3313,9 @@ const CQK = {
         [...DP.map(p => { const x = this.pSplit(p.datos.monto); return { c: [this.fF(p.fecha), p.datos.cp || 'falta', s(p.datos.monto), s(x.fac), s(x.per)] } }),
          { c: ['Total', '', s(DP.reduce((a, p) => a + (+p.datos.monto || 0), 0)), s(DP.reduce((a, p) => a + this.pSplit(p.datos.monto).fac, 0)), s(DP.reduce((a, p) => a + this.pSplit(p.datos.monto).per, 0))], b: 1, bg: 1 }]) }
     d.h('Cuenta con Llamagas').kv([['Total facturado', s(T.fac)], ['Total pagado', s(T.pag)], [T.favor ? 'Saldo a favor' : 'Deuda actual', s(T.favor || T.deuda), 1], ['Línea de crédito', s(cf.linea)]]);
+    { const J = this.caja(), R = c => { const L = J.M.filter(m => m.cta === c && m.f.startsWith(this.mes)); return [L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), L.filter(m => m.pago).reduce((a, m) => a + m.m, 0)] };
+      const F = R('fise'), Y = R('yape'); if (F[0] || F[1] || Y[0] || Y[1]) d.h('FISE y Yape del mes').tabla([{ t: 'Cuenta', w: 1 }, { t: 'Entró', w: 1, al: 'r' }, { t: 'Salió', w: 1, al: 'r' }, { t: 'Pagado a Llamagas', w: 1.2, al: 'r' }, { t: 'Saldo hoy', w: 1, al: 'r' }],
+        [{ c: ['FISE', s(F[0]), s(F[1]), s(F[2]), s(J.saldo.fise)] }, { c: ['Yape', s(Y[0]), s(Y[1]), s(Y[2]), s(J.saldo.yape)] }]) }
     await CQP.bajar(d, (this.prueba ? 'PRUEBA_' : '') + 'Compras_' + this.mes);
   },
   css() {

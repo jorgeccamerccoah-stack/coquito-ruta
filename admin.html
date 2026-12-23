@@ -114,7 +114,7 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 }
 .rn-pr{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}.rn-pr th{font-size:12px;color:var(--mut);text-align:left;padding:6px}.rn-pr td{padding:7px 6px;border-top:1px solid var(--line2,#E6EAF0);overflow-wrap:anywhere}.rn-pr .r{text-align:right;white-space:nowrap}
 .rn-rl{display:flex;flex-wrap:wrap;gap:8px}.rn-rb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card,#fff);cursor:pointer;min-width:140px;text-align:left;font:inherit;color:inherit}.rn-rb span{font-size:12.5px;color:var(--mut)}.rn-rb[aria-pressed=true]{background:var(--az);color:var(--on);border-color:var(--az)}.rn-rb[aria-pressed=true] span{color:var(--on);opacity:.85}
-.rn-t{width:100%;border-collapse:collapse}.rn-tot td{background:light-dark(#EEF4FB,#16233A)}.rn-tot td:first-child{border-radius:12px 0 0 12px}.rn-tot td:last-child{border-radius:0 12px 12px 0}.rn-calc{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.rn-cua{margin-top:10px;display:grid;gap:4px;font-size:14px}.rn-cua:empty{display:none}.rn-cua>div{padding:8px 12px;border-radius:10px;background:var(--soft)}.rn-cua .bad{background:light-dark(#FDE4E1,#3a1715)}.rn-t th{font-size:13px;color:var(--mut);text-align:center;padding:4px}.rn-t td{padding:5px 4px;vertical-align:top}.rn-t td:first-child{min-width:170px;font-size:14px}.rn-t .inp{width:100%;min-width:64px;text-align:center}.rn-q:disabled{background:var(--soft);color:inherit;opacity:1}@media(max-width:640px){.rn-t td:first-child{min-width:96px;font-size:12.5px}.rn-t .inp{min-width:44px;padding:6px 2px;font-size:15px}.rn-t td{padding:4px 2px}}
+.rn-yp{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft)}.rn-t{width:100%;border-collapse:collapse}.rn-tot td{background:light-dark(#EEF4FB,#16233A)}.rn-tot td:first-child{border-radius:12px 0 0 12px}.rn-tot td:last-child{border-radius:0 12px 12px 0}.rn-calc{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.rn-cua{margin-top:10px;display:grid;gap:4px;font-size:14px}.rn-cua:empty{display:none}.rn-cua>div{padding:8px 12px;border-radius:10px;background:var(--soft)}.rn-cua .bad{background:light-dark(#FDE4E1,#3a1715)}.rn-t th{font-size:13px;color:var(--mut);text-align:center;padding:4px}.rn-t td{padding:5px 4px;vertical-align:top}.rn-t td:first-child{min-width:170px;font-size:14px}.rn-t .inp{width:100%;min-width:64px;text-align:center}.rn-q:disabled{background:var(--soft);color:inherit;opacity:1}@media(max-width:640px){.rn-t td:first-child{min-width:96px;font-size:12.5px}.rn-t .inp{min-width:44px;padding:6px 2px;font-size:15px}.rn-t td{padding:4px 2px}}
 .rn-g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.rn-g>div>.card{margin-top:0}@media(max-width:980px){.rn-g{grid-template-columns:1fr}}
 .ini-h{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 14px}
 .kp>div.kp-main{background:linear-gradient(140deg,var(--az),color-mix(in srgb,var(--az) 62%,#06152c))!important;color:#fff;border:0!important}
@@ -1578,20 +1578,24 @@ const CQX={
    const r=await CQ.post({accion:'empresaWsp',wsp:w,token:tok});if(r&&r.ok){D.wsp=w;redraw();setTimeout(()=>m('<span class="cqx-ok">Número guardado ✓</span>'),50)}else m('<span class="cqx-bad">No se pudo guardar.</span>')};
   g('wsA').onclick=()=>D.wsp&&this.afiche(D.wsp);
   g('wsQ').onclick=()=>{const d=g('wsT').value.replace(/\D/g,''),c=(clientes||{})[d];if(!c){m('<span class="cqx-bad">No encuentro esa tienda. Revisa el DNI.</span>');return}this.qrTienda({dni:d,nombre:c.nombre||''})}},
- /* ---------- Ventas en Excel para pasarlas a Keyfacil ---------- */
- async xlsx(){if(window.XLSX)return;await new Promise((ok,mal)=>{const sc=document.createElement('script');sc.src='lib/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>mal(new Error('Sin conexión'));document.head.appendChild(sc)})},
- async exportarKeyfacil(tok,desde,hasta,btn){const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Preparando Excel…'}
+ /* ---------- Ventas oficiales en PDF detallado (para Keyfacil y para revisar) ---------- */
+ async exportarKeyfacil(tok,desde,hasta,btn){const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Preparando PDF…'}
   try{const j=await CQ.get({accion:'ventasExport',desde,hasta,zona:window.CQZ||'',token:tok});if(!j||j.error)throw new Error(j&&j.error==='fechas'?'Elige como máximo 3 meses.':'No se pudo bajar las ventas.');
-   await this.xlsx();const V=j.ventas||[];if(!V.length)throw new Error('No hay ventas en esas fechas.');
-   const doc=d=>!d?'Sin documento':d.length===11?'RUC':'DNI',fila=[];
-   V.forEach(v=>{const base=[this.fF(v.fecha),v.hora,doc(v.dni),v.dni||'',v.cliente||'Cliente final',v.tipo,v.ruta];
-    fila.push([...base,'GLP Llamagas '+v.balon+' kg',v.cant,v.precio,Math.round(v.cant*v.precio*100)/100,v.fise,v.yape,v.efectivo]);
-    if(v.completos>0)fila.push([...base,'Balón vacío '+v.balon+' kg (balón completo)',v.completos,v.penv,Math.round(v.completos*v.penv*100)/100,0,0,0])});
-   const H=['Fecha','Hora','Tipo de documento','N° de documento','Cliente','Tipo de cliente','Ruta o lugar','Producto','Cantidad','Precio unitario (S/)','Importe (S/)','Vales FISE (S/)','Yape (S/)','Efectivo (S/)'];
-   const ws=XLSX.utils.aoa_to_sheet([H,...fila]);ws['!cols']=[10,6,12,13,32,12,18,30,9,12,11,11,9,11].map(w=>({wch:w}));
-   const sin=V.filter(v=>!v.dni),R=[['Resumen'],['Ventas',V.length],['Con DNI o RUC',V.length-sin.length],['Sin documento (boleta a cliente varios)',sin.length],['Balones',V.reduce((a,v)=>a+v.cant,0)],['Importe total (S/)',Math.round(V.reduce((a,v)=>a+v.total,0)*100)/100]];
-   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ventas');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(R),'Resumen');
-   XLSX.writeFile(wb,'Ventas para Keyfacil '+desde+(hasta!==desde?' al '+hasta:'')+'.xlsx');if(btn)btn.textContent='Excel listo ✓';setTimeout(()=>{if(btn){btn.textContent=t0;btn.disabled=false}},2500)}
+   const V=(j.ventas||[]).slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));if(!V.length)throw new Error('No hay ventas en esas fechas.');
+   const s=n=>CQP.sol(n),r2=n=>Math.round(n*100)/100,doc=d=>!d?'—':(d.length===11?'RUC ':'DNI ')+d,per=desde===hasta?this.fF(desde):this.fF(desde)+' al '+this.fF(hasta);
+   const tot=V.reduce((a,v)=>a+v.total,0),bal=V.reduce((a,v)=>a+v.cant,0),fi=V.reduce((a,v)=>a+(+v.fise||0),0),ya=V.reduce((a,v)=>a+(+v.yape||0),0),ef=V.reduce((a,v)=>a+(+v.efectivo||0),0),sin=V.filter(v=>!v.dni);
+   const d=CQP.nuevo({titulo:'Ventas oficiales · '+per,sub:['Depósito, rutas rendidas y distribuidores · con DNI o RUC para Keyfacil']});
+   d.kpis([['Ventas',String(V.length),(V.length-sin.length)+' con DNI o RUC'],['Balones',String(bal),'vendidos'],['Importe total',s(tot),'con balones completos'],['Efectivo',s(ef),'FISE '+s(fi)+' · Yape '+s(ya)]]);
+   const g={};V.forEach(v=>{const k=v.balon+' kg';g[k]=g[k]||{n:0,t:0};g[k].n+=v.cant;g[k].t+=v.cant*v.precio});
+   d.h('Resumen').kv([...Object.entries(g).map(([k,x])=>['GLP '+k,x.n+' balones · '+s(x.t)]),...(V.some(v=>v.completos>0)?[['Balones vacíos (balón completo)',V.reduce((a,v)=>a+(v.completos||0),0)+' · '+s(V.reduce((a,v)=>a+(v.completos||0)*(v.penv||0),0))]]:[]),['Vales FISE',s(fi)],['Yape',s(ya)],['Efectivo',s(ef)],['Sin documento (boleta a cliente varios)',String(sin.length)],['Importe total',s(tot),1]]);
+   const dias=[...new Set(V.map(v=>v.fecha))];
+   dias.forEach(f=>{const L=V.filter(v=>v.fecha===f),F=[];
+    const n=x=>(Math.round((+x||0)*100)/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',n(v.efectivo)]});
+     if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','']})});
+    F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
+    d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
+   await CQP.bajar(d,'Ventas '+desde+(hasta!==desde?' al '+hasta:''));if(btn)btn.textContent='PDF listo ✓';setTimeout(()=>{if(btn){btn.textContent=t0;btn.disabled=false}},2500)}
   catch(e){alert(e.message||'No se pudo.');if(btn){btn.textContent=t0;btn.disabled=false}}},
  /* ---------- Dueño: control (faltantes, balones y vales FISE) ---------- */
  ctl:{d:null,err:'',msg:''},
@@ -2468,6 +2472,7 @@ function vRen(){
   ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(<b>aparte</b> del total vendido: cuántos se llevaron el gas con su balón · precio del <u>balón completo</u>, gas + balón)</span>','comp','compPre',t=>renCompRef(RA,t))}
   </tbody></table></div><div id="rnCua" class="rn-cua">${renCuadreTxt(RA)}</div></div>`;
  const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">FISE y Yape <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">6. FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">7. Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0"><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
+ <div id="rnYaP">${ypHtml()}</div>
  <div id="rnYaN" style="margin-top:10px" ${num(g.yape)>0||g.yapeNota?'':'hidden'}><label class="lbl" for="g-yan">Detalle de los Yape / Plin <span class="mut" style="font-weight:400">(escribe libremente: de quién, cuánto, número de operación…)</span></label><textarea class="inp" id="g-yan" rows="3" maxlength="600" placeholder="Ej.: S/ 130 de Tienda Rosa, op. 123456 · S/ 67 de Juan Pérez, llegó a las 10:15">${esc(g.yapeNota||'')}</textarea></div></div>`;
  const c=dniOk(rd.dni)?dirCli(rd.dni):null;if(!rd.pMan){const p=difPre().p;rd.precio=p?String(p):''}
  const difC=DIS?'':`<div class="card rn-ed"><h3 style="margin-top:0">3. Tiendas con precio diferenciado en ${RN}</h3>
@@ -2510,6 +2515,30 @@ async function renAbrir(id,nuevo){if(renId&&renId!==id){renFlush();renSoltar()}r
  if(b&&b.datos)renD=Object.assign(renVacio(),b.datos);else if(loc)renD=Object.assign(renVacio(),loc);else renD=renVacio((renL&&renL.items.find(z=>z.id===id))||{});
  if(!Array.isArray(renD.gastos))renD.gastos=[];
  renEstado=!b?'Sin conexión: se guarda en esta computadora':b.por?'Guardado por '+b.por:'';if(b&&b.uso){renSolo=b.uso;render()}else{render();renTomar()}}
+/* ¿A qué Yape llegó? reparto del Yape de la rendición entre las personas de la lista (editable) */
+let ypEd=null;
+const ypL=()=>Array.isArray(D.yapeCtas)&&D.yapeCtas.length?D.yapeCtas:['Srta. Marilyn','Sra. Eleuteria'];
+function ypHtml(){const g=renG(),Y=num(g.yape);if(!(Y>0)&&!ypEd)return '';const A=g.yapeA||{},asig=ypL().reduce((a,n)=>a+num(A[n]),0),f=Math.round((Y-asig)*100)/100;
+ if(ypEd)return `<div class="rn-yp" data-ent="ypOk"><span class="lbl">Nombres de las cuentas Yape</span>${ypEd.map((n,i)=>`<div class="row" style="gap:6px;margin-bottom:6px"><input class="inp" data-ypn="${i}" maxlength="30" value="${esc(n)}" style="flex:1">${ypEd.length>1?`<button class="btn no" data-ypx="${i}" aria-label="Quitar ${esc(n)}" style="min-height:44px">Quitar</button>`:''}</div>`).join('')}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="ypAdd">+ Agregar nombre</button><span style="flex:1"></span><button class="btn p" id="ypOk">Guardar nombres</button></div><p class="mut" style="margin:6px 0 0;font-size:12.5px">Se guarda con Enter o con el botón. Cambia para todas las computadoras.</p></div>`;
+ return `<div class="rn-yp"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="lbl" style="margin:0">¿A qué Yape llegó? <span class="mut" style="font-weight:400">(cuánto le llegó a cada una)</span></span><button class="btn" id="ypEdit" style="min-height:32px;padding:2px 10px;font-size:13px">Editar nombres</button></div>
+  <div class="g3" style="margin-top:6px">${ypL().map((n,i)=>`<div><label class="lbl" for="yp${i}" style="margin-top:0">${esc(n)}</label><div class="row" style="gap:4px"><input class="inp rn-q" id="yp${i}" data-ypa="${esc(n)}" inputmode="decimal" value="${esc(A[n]||'')}" placeholder="0" style="flex:1"><button class="btn" data-yprest="${esc(n)}" title="Poner aquí lo que falta" style="min-height:44px;padding:4px 10px">${f>0?'+ '+sol(f):'✓'}</button></div></div>`).join('')}</div>
+  <div id="ypEst" class="${Math.abs(f)<0.005?'good':'bad'}" style="margin-top:4px;font-size:13.5px;font-weight:600">${ypEst(Y,asig)}</div></div>`}
+function ypEst(Y,asig){const f=Math.round((Y-asig)*100)/100;return Math.abs(f)<0.005?'Repartido completo: '+sol(Y):f>0?'Falta repartir '+sol(f)+' de '+sol(Y):'Repartiste '+sol(-f)+' de más (el Yape es '+sol(Y)+')'}
+function ypBind(){const g=renG(),w=$('#rnYaP');if(!w)return;
+ w.querySelectorAll('[data-ypa]').forEach(i=>i.oninput=()=>{g.yapeA=g.yapeA||{};const v=i.value.replace(/[^\d.,]/g,'').replace(',','.');if(num(v)>0)g.yapeA[i.dataset.ypa]=v;else delete g.yapeA[i.dataset.ypa];renGuardar();const Y=num(g.yape),a=ypL().reduce((s,n)=>s+num((g.yapeA||{})[n]),0),e=$('#ypEst');if(e){e.textContent=ypEst(Y,a);e.className=Math.abs(Y-a)<0.005?'good':'bad'}});
+ w.querySelectorAll('[data-yprest]').forEach(b=>b.onclick=()=>{g.yapeA=g.yapeA||{};const n=b.dataset.yprest,Y=num(g.yape),o=ypL().filter(x=>x!==n).reduce((s,x)=>s+num(g.yapeA[x]),0),v=Math.round((Y-o)*100)/100;if(v>0)g.yapeA[n]=String(v);else delete g.yapeA[n];renGuardar();ypPinta()});
+ const ed=$('#ypEdit');if(ed)ed.onclick=()=>{ypEd=ypL().slice();ypPinta()};
+ w.querySelectorAll('[data-ypn]').forEach(i=>i.oninput=()=>{ypEd[+i.dataset.ypn]=i.value});
+ w.querySelectorAll('[data-ypx]').forEach(b=>b.onclick=()=>{ypEd.splice(+b.dataset.ypx,1);ypPinta()});
+ const ad=$('#ypAdd');if(ad)ad.onclick=()=>{if(ypEd.length>=10)return toast('Máximo 10 nombres');ypEd.push('');ypPinta();const x=w.querySelector('[data-ypn="'+(ypEd.length-1)+'"]');if(x)x.focus()};
+ const ok=$('#ypOk');if(ok)ok.onclick=ypGuardar;
+ w.querySelectorAll('[data-ent] input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ypGuardar()}})}
+function ypPinta(){const w=$('#rnYaP');if(w){w.innerHTML=ypHtml();ypBind()}}
+async function ypGuardar(){const L=ypEd.map(x=>String(x||'').replace(/\s+/g,' ').trim()).filter(Boolean);
+ if(!L.length)return toast('Deja al menos un nombre');if(new Set(L.map(x=>x.toLowerCase())).size!==L.length)return toast('Hay nombres repetidos');
+ const b=$('#ypOk');if(b)b.disabled=true;const ok=await post({accion:'yapeCuentas',lista:L});if(b)b.disabled=false;
+ if(ok){const ant=ypL(),g=renG();if(g.yapeA){const A={};Object.keys(g.yapeA).forEach(n=>{const i=ant.indexOf(n),nn=i>=0&&i<ypEd.length?String(ypEd[i]||'').trim():n;if(L.includes(nn))A[nn]=g.yapeA[n]});g.yapeA=A;renGuardar()}D.yapeCtas=L;ypEd=null;toast('Nombres guardados ✓');ypPinta()}}
 function renGuardar(){const id=renId,x=renMeta();renSync();{const C=renCuenta();renD.res={n:renD.lin.length,bal:C.t.cant,total:C.t.total,entregar:C.entregar,desc:(renDsc()||{}).monto||0}}try{localStorage.setItem('coquito_rend_'+id,JSON.stringify(renD))}catch(e){}
  renEstado='Guardando…';const st=$('#rnSt');if(st)st.textContent=renEstado;clearTimeout(renTimer);
  if(renSolo){renEstado='Solo mirar: la tiene '+renSolo;return}
@@ -2539,7 +2568,8 @@ function bRen(){
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)},g=renG();
  /* números: se guardan y la cuenta se actualiza sin perder el cursor */
  document.querySelectorAll('[data-gk]').forEach(i=>i.oninput=()=>{if(i.dataset.gk==='ca'&&!g.ca)g.ca=g3();(RK.includes(i.dataset.gk)?ra():g)[i.dataset.gk][i.dataset.gt]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
- document.querySelectorAll('[data-gs]').forEach(i=>i.oninput=()=>{g[i.dataset.gs]=i.value.replace(/[^\d.,]/g,'').replace(',','.');if(i.dataset.gs==='yape'){const b=$('#rnYaN');if(b)b.hidden=!(num(g.yape)>0||g.yapeNota)}renGuardar();renPinta()});
+ document.querySelectorAll('[data-gs]').forEach(i=>i.oninput=()=>{g[i.dataset.gs]=i.value.replace(/[^\d.,]/g,'').replace(',','.');if(i.dataset.gs==='yape'){const b=$('#rnYaN');if(b)b.hidden=!(num(g.yape)>0||g.yapeNota);const w=$('#rnYaP');if(w&&!w.contains(document.activeElement)){const h=!!w.innerHTML;if(h!==num(g.yape)>0)ypPinta();else{const e=$('#ypEst');if(e){const a=ypL().reduce((s,n)=>s+num((g.yapeA||{})[n]),0);e.textContent=ypEst(num(g.yape),a);e.className=Math.abs(num(g.yape)-a)<0.005?'good':'bad'}}}}renGuardar();renPinta()});
+ ypBind();
  {const yn=$('#g-yan');if(yn)yn.oninput=()=>{g.yapeNota=yn.value.slice(0,600);renGuardar()}}
  document.querySelectorAll('[data-gd]').forEach(i=>i.oninput=()=>{renD[i.dataset.gd]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
  document.querySelectorAll('.rn-q').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const L=[...document.querySelectorAll('.rn-q:not([disabled])')],k=L.indexOf(i);if(L[k+1])L[k+1].focus()}});
@@ -2607,7 +2637,7 @@ async function pdfRen(){if(!renD)return;renSync();const x=renMeta(),C=renCuenta(
  const DF=g.R.flatMap(R=>R.dif.map(z=>Object.assign({ruta:R.ruta},z)));
  if(DF.length)d.h('Tiendas con precio diferenciado').tabla([{t:'Tienda',w:2},{t:'Ruta',w:1.1},{t:'DNI/RUC',w:1},{t:'Balón',w:.9},{t:'Precio',w:.8,al:'r'},{t:'Importe',w:.9,al:'r'}],DF.map(z=>({c:[z.cli,z.ruta||'-',z.dni||'SIN DNI',ent0(z.cant)+' de '+z.prod+' kg',s(num(z.precio)),s(ent0(z.cant)*num(z.precio))]})));
  d.h('Cuenta por precio').tabla(CQC.pdfCols,CQC.pdfFilas(C));
- d.h('Cuadre del dinero').kv([['Venta total',s(C.t.total)],['6. FISE procesados',ent0(g.v20)+' de S/ 20 · '+ent0(g.v43)+' de S/ 43 = '+s(ent0(g.v20)*20+ent0(g.v43)*43)],['7. Yape / Plin',s(num(g.yape))+(renD.yapeOk?' (revisado)':'')],...(g.yapeNota?[['Detalle de los Yape',String(g.yapeNota)]]:[]),['8. Gastos de ruta',s(renGasto())],...(renD.gastos||[]).map(z=>['   · '+z.tipo+(z.nota?' ('+z.nota+')':'')+(z.ruta&&g.R.length>1?' · '+z.ruta:''),s(num(z.monto))]),['8. Sencillo de la empresa',s(num(renD.vuelto))],['Debe entregar en efectivo',s(C.entregar),1],['9. Entregó',hayD?s(ent):'-',1],['Diferencia',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1]]);
+ d.h('Cuadre del dinero').kv([['Venta total',s(C.t.total)],['6. FISE procesados',ent0(g.v20)+' de S/ 20 · '+ent0(g.v43)+' de S/ 43 = '+s(ent0(g.v20)*20+ent0(g.v43)*43)],['7. Yape / Plin',s(num(g.yape))+(renD.yapeOk?' (revisado)':'')],...ypL().filter(n=>num((g.yapeA||{})[n])>0).map(n=>['   · Yape a '+n,s(num(g.yapeA[n]))]),...(g.yapeNota?[['Detalle de los Yape',String(g.yapeNota)]]:[]),['8. Gastos de ruta',s(renGasto())],...(renD.gastos||[]).map(z=>['   · '+z.tipo+(z.nota?' ('+z.nota+')':'')+(z.ruta&&g.R.length>1?' · '+z.ruta:''),s(num(z.monto))]),['8. Sencillo de la empresa',s(num(renD.vuelto))],['Debe entregar en efectivo',s(C.entregar),1],['9. Entregó',hayD?s(ent):'-',1],['Diferencia',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1]]);
  {const Q=renDsc();if(Q){d.h('Descuento de sueldo','el faltante que no se pudo explicar').kv([['Repartidor',String(x.repartidor||'-')],['Faltante en la cuenta',s(Q.falta)],['Se descuenta de su sueldo',s(Q.monto),1],...(Q.resto>0?[['Queda como faltante (sin descontar)',s(Q.resto)]]:[]),['Motivo',Q.nota||'-'],['Autoriza',(Q.por||'-')+(Q.cuando?' · '+Q.cuando:'')]]);
   d.p('El repartidor declara que no sabe de dónde falta este dinero y acepta que se descuente de su sueldo.','#B42318',9.5)}
   else if(renFalta())d.p('Faltante de '+s(renFalta())+': queda como faltante (no se descuenta del sueldo).','#B42318',9.5)}
@@ -2690,6 +2720,7 @@ function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;de
  <div class="g3"><div><label class="lbl" for="xY" style="margin-top:0">Yape S/</label><input class="inp" id="xY" inputmode="decimal" value="${esc(dep.yape)}" placeholder="0"></div>
  <div><label class="lbl" for="x20" style="margin-top:0">Vales de S/ 20</label><input class="inp" id="x20" inputmode="numeric" value="${esc(dep.f20)}" placeholder="0"></div>
  <div><label class="lbl" for="x43" style="margin-top:0">Vales de S/ 43</label><input class="inp" id="x43" inputmode="numeric" value="${esc(dep.f43)}" placeholder="0"></div></div>
+ <div id="xYP"></div>
  <div class="row" style="justify-content:space-between;margin-top:14px;padding:12px;border-radius:12px;background:var(--soft)"><div><div class="mut">Total</div><b id="xTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">Cobrar en efectivo</div><b id="xEf" style="font-size:30px"></b></div></div>
  <div id="xErr" class="bad" style="margin-top:6px;min-height:22px"></div>
  <label class="lbl" for="xNota">Nota (opcional)</label><input class="inp" id="xNota" maxlength="200" value="${esc(dep.nota)}">
@@ -2724,7 +2755,9 @@ function updDep(){const c=dniOk(dep.dni)?dirCli(dep.dni):null,n=$('#xNom');
  $('#xPh').textContent=dep.pMan?'Precio escrito a mano para esta venta.':precioDep().t;
  if(!dep.eMan){const e=envDep();dep.penv=e?String(e):'';const i=$('#xEnv');if(i&&document.activeElement!==i)i.value=dep.penv}
  const k=cuentaDep();$('#xTot').textContent=sol(k.total);$('#xEf').textContent=sol(Math.max(0,k.ef));
- $('#xErr').textContent=k.ef<0?'El pago (Yape + vales) es mayor que el total: revisa.':''}
+ $('#xErr').textContent=k.ef<0?'El pago (Yape + vales) es mayor que el total: revisa.':'';
+ {const w=$('#xYP');if(w){const L=ypL();if(dep.yaP&&!L.includes(dep.yaP))dep.yaP='';if(k.yape>0&&L.length===1)dep.yaP=L[0];w.innerHTML=k.yape>0?`<span class="lbl">¿A qué Yape llegó?</span><div class="seg">${L.map(n=>`<button data-xyp="${esc(n)}" aria-pressed="${dep.yaP===n}">${esc(n)}</button>`).join('')}</div>`:'';
+  w.querySelectorAll('[data-xyp]').forEach(b=>b.onclick=()=>{dep.yaP=b.dataset.xyp;updDep()})}}}
 function bDepVenta(){
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{dep[b.dataset.dk]=b.dataset.dv;if(b.dataset.dk==='prod')dep.pMan=false;render()});
  const bind=(id,k,f)=>{const i=$(id);i.oninput=()=>{dep[k]=i.value;f&&f();updDep()}};
@@ -2742,12 +2775,13 @@ async function guardarDep(){if(depEnv)return;const k=cuentaDep();
  if(k.fv>k.cant)return e('Los balones completos no pueden ser más que la cantidad');
  if(k.fv>0&&!(k.penv>0))return e('Falta el precio del balón vacío (ponlo en Precios o escríbelo aquí)');
  if(k.ef<0)return e('El pago (Yape + vales) es mayor que el total');
+ if(k.yape>0&&!dep.yaP)return e('Elige a qué Yape llegó el pago');
  const fT=fAtras(),dupV=fT?(D.deposito||[]).filter(v=>v.fecha===fT&&v.estado!=='ANULADA'&&v.cantidad===k.cant&&Math.abs(v.total-k.total)<.01&&(!dep.dni||v.dni===dep.dni)).length:0;
  const ex=await pideFecha(dupV?dupV+' venta(s) de '+k.cant+' balón(es) por '+sol(k.total):'');if(ex===null)return;
  if(!dep.id)dep.id='dep-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
  depEnv=true;const b=$('#xOk');b.disabled=true;b.textContent='Guardando…';
  const c=dniOk(dep.dni)?dirCli(dep.dni):null;
- const ok=await post({accion:'ventaDep',id:dep.id,tipo:dep.tipo,dni:dep.dni,cliente:c?c.nombre:'',prod:dep.prod,...ex,cant:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,yape:k.yape,f20:Math.round(num(dep.f20)),f43:Math.round(num(dep.f43)),nota:[(()=>{const O=listasTam(c,dep.prod);return O.length>1&&!dep.pMan?'Precio '+((O.find(o=>o.i===dep.lista)||O[0]).n):''})(),dep.nota.trim()].filter(Boolean).join(' · ')});
+ const ok=await post({accion:'ventaDep',id:dep.id,tipo:dep.tipo,dni:dep.dni,cliente:c?c.nombre:'',prod:dep.prod,...ex,cant:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,yape:k.yape,f20:Math.round(num(dep.f20)),f43:Math.round(num(dep.f43)),nota:[(()=>{const O=listasTam(c,dep.prod);return O.length>1&&!dep.pMan?'Precio '+((O.find(o=>o.i===dep.lista)||O[0]).n):''})(),k.yape>0&&dep.yaP?'Yape a '+dep.yaP:'',dep.nota.trim()].filter(Boolean).join(' · ')});
  depEnv=false;
  if(ok){const ahora=new Date();D.deposito=D.deposito||[];if(!D.deposito.some(v=>v.id===dep.id))D.deposito.push({id:dep.id,fecha:ex.fecha||hoyL(),hora:ahora.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}),por:ses.nombre,tipo:{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[dep.tipo],cliente:c?c.nombre:'Cliente de planta',dni:dep.dni,balon:dep.prod+' kg',cantidad:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,total:k.total,fise:k.fise,yape:k.yape,efectivo:k.ef,nota:(ex.fecha?MARCA_T+' por '+ses.nombre+': '+ex.motivoFecha+' · ':'')+dep.nota.trim(),estado:'ok'});
   toast('Venta guardada: '+sol(k.total)+(k.ef>0?' · efectivo '+sol(k.ef):''));const t=dep.tipo;dep=depNuevo();dep.tipo=t==='D'||t==='T'?'F':t;depF=ex.fecha||hoyL();depAtras={f:'',mo:''};render();cargar()}
@@ -2796,7 +2830,7 @@ function movDia(f){return conCaja(f,()=>{const M=[];
  for(const g of gastosDia(f))M.push({h:g.hora,t:'Gasto',q:g.tipo,d:(g.nota||'')+(g.factura?' · '+g.factura:''),m:-g.monto,ef:-g.monto,por:g.por,ta:esTarde(g.nota)});
  for(const x of rutasDia(f))M.push({h:x.hora||'',t:'Ruta',q:x.ruta+' · '+x.repartidor,d:(x.vendidos||0)+' balones · venta '+sol(x.total||0)+(x.gasto?' · gastos '+sol(x.gasto):''),m:x.total||0,ef:x.paraCaja||0,por:x.cuentaPor||''});
  return M.sort((a,b)=>String(a.h).localeCompare(String(b.h)))})}
-function vDepRep(){return vDepRep0()+`<div class="card"><h3 style="margin-top:0">Ventas del día para Keyfacil</h3><p class="mut" style="margin:0 0 8px">Baja en Excel todas las ventas oficiales del día (depósito y rutas rendidas), con DNI o RUC, para pasarlas a Keyfacil sin volver a tipearlas.</p><button class="btn" id="kfX" style="width:auto">Bajar Excel para Keyfacil</button></div>`}
+function vDepRep(){return vDepRep0()+`<div class="card"><h3 style="margin-top:0">Ventas del día en PDF</h3><p class="mut" style="margin:0 0 8px">Todas las ventas oficiales del día (depósito y rutas rendidas), con DNI o RUC, producto, FISE, Yape y efectivo, para pasarlas a Keyfacil sin buscarlas.</p><button class="btn" id="kfX" style="width:auto">Bajar PDF de ventas</button></div>`}
 function vDepRep0(){const f=depF||hoyL(),VT=conCaja(f,()=>(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA')),M=movDia(f),sm=t=>M.filter(x=>x.t===t),tot=a=>a.reduce((s,x)=>s+x.ef,0),V=sm('Venta'),G=sm('Gasto'),Ru=sm('Ruta');
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Reporte del día · ${fP(f)}</h2><input class="inp" type="date" id="xF" value="${f}" style="max-width:190px" aria-label="Día"></div>
  <p class="mut" style="margin:6px 0 10px">Todo lo registrado que vale: no se muestran ventas anuladas ni gastos quitados.${D.cajaTodo&&f>=(D.cajaTodo.desde||'')?' Suma el depósito y las rutas de Espinar y Chumbivilcas (una sola caja).':''}</p>
