@@ -433,7 +433,7 @@ const CQ={
 .cq .cqp{position:relative}.cq .cqp button{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:var(--soft);border-radius:8px;padding:0 10px;font-size:13px;cursor:pointer;color:#1F4E8C}
 .cq .cqb.cqb2{background:light-dark(#EEF3F9,#1b2c46);color:light-dark(#1F4E8C,#9CC3FF);border:1.5px solid light-dark(#C9D6E6,#2c4266);box-shadow:none}
 .cq .cqor{display:flex;align-items:center;gap:10px;margin:16px 0 0;color:#8A94A3;font-size:13px}.cq .cqor:before,.cq .cqor:after{content:"";flex:1;height:1px;background:#DCE2EA}
-.cq .cqnum{font:800 64px/1 system-ui,sans-serif;letter-spacing:.06em;text-align:center;color:#1F4E8C;margin:10px 0 14px;padding:16px;border-radius:16px;background:var(--soft,#EEF3F9)}
+.cq .cqnum{font:800 64px/1 system-ui,sans-serif;letter-spacing:.06em;text-align:center;color:light-dark(#1F4E8C,#9CC3FF);margin:10px 0 14px;padding:16px;border-radius:16px;background:light-dark(#EEF3F9,#1b2c46)}
 .cq .cqbar{height:8px;border-radius:99px;background:#DCE2EA;overflow:hidden}.cq .cqbar i{display:block;height:100%;background:#1F4E8C;transition:width .5s linear}
 .cq .cqlogo{width:52px;height:52px;border-radius:14px;background:#1F4E8C;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center;margin-bottom:12px}</style>`,
  /* avisa cuando hay una versión nueva de la página publicada; si listo() dice que no se pierde nada, recarga sola */
@@ -1680,7 +1680,7 @@ const CQLlave = {
 .cqll .i{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;background:#F2A93B;color:#1B2430;display:grid;place-items:center}
 .cqll h2{margin:0 0 6px;font-size:21px}.cqll p{margin:6px 0;font-size:15px;line-height:1.45;color:light-dark(#4A5566,#B8C4D6)}.cqll .cqll-n{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}
 .cqll .cqll-n button{all:unset;box-sizing:border-box;height:72px;border-radius:16px;border:2.5px solid #1F4E8C;background:light-dark(#fff,#15233A);color:light-dark(#1F4E8C,#9CC3FF);font:800 30px system-ui,sans-serif;text-align:center;cursor:pointer}.cqll .cqll-n button:active{background:#1F4E8C;color:#fff}
-.cqll .no{all:unset;box-sizing:border-box;display:block;text-align:center;width:100%;min-height:48px;border:0;border-radius:12px;background:#FDE4E1;color:#B42318;font:700 16px system-ui,sans-serif;cursor:pointer}.cqll .t{font-size:13px;margin-top:10px}.cqll .nv{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;background:#FFF1DB;color:#B45309;font-size:13px;font-weight:700}</style>
+.cqll .no{all:unset;box-sizing:border-box;display:block;text-align:center;width:100%;min-height:48px;border:0;border-radius:12px;background:light-dark(#FDE4E1,#3a1715);color:light-dark(#B42318,#FF8A80);font:700 16px system-ui,sans-serif;cursor:pointer}.cqll .t{font-size:13px;margin-top:10px}.cqll .nv{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;background:light-dark(#FFF1DB,#33240d);color:light-dark(#B45309,#FBBF24);font-size:13px;font-weight:700}</style>
 <div class="b"><div class="i"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
 <h2>${llave ? '¿Agregar otra llave?' : '¿Eres tú entrando?'}</h2>
 <p><b>«${E(x.equipo)}»</b> quiere ${llave ? 'convertirse en otra llave de tu cuenta' : 'entrar a tu <b>' + E(this.APPS[x.app] || 'cuenta') + '</b>'} · ${E(x.hora)}</p>
@@ -1747,10 +1747,10 @@ const CQS = {
   vista(ses) {
     const I = this.I, e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     if (!I) { if (!this.carg) setTimeout(() => this.recargar(ses), 0); return '<div class="card empty">Cargando…</div>' }
-    const css = `<style>.sg .card{padding:18px}.sg h3{margin:0 0 6px;font-size:17px}.sg p{margin:6px 0;line-height:1.45}.sg .ok{color:#15803D}
-.sg .est{display:flex;gap:14px;align-items:center}.sg .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#E3F4E8;color:#15803D}.sg .ic.w{background:#FFF1DB;color:#B45309}
+    const css = `<style>.sg .card{padding:18px}.sg h3{margin:0 0 6px;font-size:17px}.sg p{margin:6px 0;line-height:1.45}.sg .ok{color:light-dark(#15803D,#4ADE80)}
+.sg .est{display:flex;gap:14px;align-items:center}.sg .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80)}.sg .ic.w{background:light-dark(#FFF1DB,#33240d);color:light-dark(#B45309,#FBBF24)}
 .sg ol{margin:8px 0 0;padding-left:20px;line-height:1.6}.sg .cods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.sg .cods code{display:block;padding:10px;border-radius:10px;background:var(--soft,#EEF3F9);font:700 17px ui-monospace,monospace;text-align:center;letter-spacing:.05em}
-.sg .ll{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#E6EBF2)}.sg .ll:last-child{border:0}.sg .num{font:800 54px/1 system-ui;color:#1F4E8C;text-align:center;margin:10px 0}</style>`;
+.sg .ll{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#E6EBF2)}.sg .ll:last-child{border:0}.sg .num{font:800 54px/1 system-ui;color:light-dark(#1F4E8C,#9CC3FF);text-align:center;margin:10px 0}</style>`;
     const ico = (w) => `<div class="ic ${w ? 'w' : ''}"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>`;
     let est;
     if (this.cod) est = `<div class="card" style="border:2px solid #F2A93B"><h3>Tus 8 códigos de rescate</h3>
@@ -2093,7 +2093,7 @@ const CQK = {
       ${this.kpi('Ganancia neta', s(o.neta), o.vEq ? s(o.porBal) + ' por balón' : 'sin ventas en la app', { vc: o.neta < 0 ? 'bad' : 'good' })}
     </div>`;
     const meta = this.tarjeta('Meta del mes',
-      `${this.barra(pm, o.eq >= o.meta ? '#15803D' : '#1F4E8C')}
+      `${this.barra(pm, o.eq >= o.meta ? 'light-dark(#15803D,#4ADE80)' : 'light-dark(#1F4E8C,#7FB2FF)')}
        <p class="ck-meta"><b>${this.u(o.eq, 1)}</b> de ${this.u(o.meta)} balones · ${this.u(pm)}% ${o.falta ? `<span class="bad">· faltan ${this.u(o.falta, 1)}</span>` : `<span class="good">· superada por ${this.u(o.sobra, 1)}</span>`}</p>
        <div class="ck-rows">
         ${this.fila('Bonificación hasta la meta', s(o.bonBase), { d: `${this.u(Math.min(o.eq, o.meta), 1)} balones × ${s(cf.comBase)}` })}
@@ -2174,7 +2174,7 @@ const CQK = {
         ${this.fila(T.favor ? 'Saldo a tu favor' : 'Deuda actual', s(T.favor || T.deuda), { c: 'tot', vc: T.favor ? 'good' : T.deuda ? 'bad' : '' })}
        </div>
        <h4 class="ck-h4">Línea de crédito</h4>
-       ${this.barra(lin ? T.deuda / lin * 100 : 0, T.deuda > lin * 0.85 ? '#B42318' : '#1F4E8C')}
+       ${this.barra(lin ? T.deuda / lin * 100 : 0, T.deuda > lin * 0.85 ? 'light-dark(#B42318,#FF8A80)' : 'light-dark(#1F4E8C,#7FB2FF)')}
        <p class="ck-meta">Usas <b>${s(T.deuda)}</b> de ${s(lin)} · disponible <b class="${lin - T.deuda < 0 ? 'bad' : 'good'}">${s(lin - T.deuda)}</b></p>
        <p class="ck-nota">Lo que pagas cubre primero las cargas más antiguas. Si sobra, queda como saldo a tu favor para la siguiente.</p>`);
     const pagos = this.pg ? this.vFormPago() : this.tarjeta(`Pagos de ${this.mesTxt(this.mes)}`,
@@ -2614,7 +2614,7 @@ const CQK = {
 .ck-w{min-width:0;max-width:100%;--ck-l:light-dark(#E6EBF2,#26354d);--ck-s:light-dark(#F4F7FB,#18263c);font-variant-numeric:tabular-nums}
 .ck-w .card{min-width:0}
 .ck-w .lbl{display:block}
-.ck-w .good{color:#15803D}.ck-w .bad{color:#B42318}
+.ck-w .good{color:light-dark(#15803D,#4ADE80)}.ck-w .bad{color:light-dark(#B42318,#FF8A80)}
 .ck-c{padding:16px 18px}
 .ck-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 12px}
 .ck-ch h3{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
@@ -2635,14 +2635,14 @@ const CQK = {
 .ck-bt[aria-pressed=true]{background:#F2A93B;border-color:#F2A93B;color:#1B2430}
 .ck-mes{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.ck-mes::-webkit-scrollbar{display:none}
 .ck-mes button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--ck-l);background:transparent;color:inherit;font:600 13px system-ui,sans-serif;text-transform:capitalize;cursor:pointer}
-.ck-mes button[aria-pressed=true]{background:var(--az,#1F4E8C);border-color:var(--az,#1F4E8C);color:#fff}
+.ck-mes button[aria-pressed=true]{background:var(--az,#1F4E8C);border-color:var(--az,#1F4E8C);color:var(--on,#fff)}
 .ck-tabs{mask-image:linear-gradient(90deg,#000 90%,transparent);display:flex;padding-right:30px!important;gap:4px;overflow-x:auto;margin-top:10px;padding:4px;border-radius:14px;background:var(--ck-s);scrollbar-width:none}.ck-tabs::-webkit-scrollbar{display:none}
 .ck-tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 13.5px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .ck-tabs button[aria-pressed=true]{background:var(--card,#fff);color:var(--az,#1F4E8C);box-shadow:0 1px 4px #1f4e8c22}
 /* indicadores */
 .ck-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .ck-k{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;background:var(--card,light-dark(#fff,#15233A));border:1px solid var(--ck-l);min-width:0}
-.ck-k.main{background:var(--az,#1F4E8C);border-color:transparent;color:#fff}.ck-k.main .ck-kt,.ck-k.main .ck-kd{color:#ffffffcc}
+.ck-k.main{background:var(--az,#1F4E8C);border-color:transparent;color:var(--on,#fff)}.ck-k.main .ck-kt,.ck-k.main .ck-kd{color:var(--on,#fff);opacity:.82}
 .ck-kt{font-size:12.5px;font-weight:600;color:var(--mut)}
 .ck-kv{font-size:clamp(18px,2.2vw,24px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-kd{font-size:12px;color:var(--mut);line-height:1.3}
@@ -2654,7 +2654,7 @@ const CQK = {
 .ck-fv{flex:none;font-size:14.5px;font-weight:700;white-space:nowrap;text-align:right}
 .ck-f.sub .ck-fl span,.ck-f.sub .ck-fv{font-weight:700}
 .ck-f.tot{margin-top:2px;padding:11px 12px;border:0;border-radius:12px;background:var(--ck-s)}.ck-f.tot .ck-fl span{font-weight:700}.ck-f.tot .ck-fv{font-size:16px;font-weight:800}
-.ck-x{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--ck-l);background:transparent;color:#B42318;font-size:18px;line-height:1;cursor:pointer}
+.ck-x{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--ck-l);background:transparent;color:light-dark(#B42318,#FF8A80);font-size:18px;line-height:1;cursor:pointer}
 .ck-mini .ck-f{padding:7px 0}.ck-mini .ck-fl span{font-size:13.5px}
 /* rejillas */
 .ck-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}.ck-g2>.card{margin:0 0 14px}
@@ -2670,7 +2670,7 @@ const CQK = {
 .ck-seg button{padding:8px 14px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:600 13.5px system-ui,sans-serif;cursor:pointer}
 .ck-seg button[aria-pressed=true]{background:var(--card,#fff);color:var(--az,#1F4E8C);box-shadow:0 1px 4px #1f4e8c22}
 .ck-chipsel{display:flex;gap:6px;flex-wrap:wrap}.ck-chipsel button{padding:7px 12px;border-radius:99px;border:1px solid var(--ck-l);background:transparent;color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer}
-.ck-chipsel button[aria-pressed=true]{background:var(--az,#1F4E8C);border-color:var(--az,#1F4E8C);color:#fff}
+.ck-chipsel button[aria-pressed=true]{background:var(--az,#1F4E8C);border-color:var(--az,#1F4E8C);color:var(--on,#fff)}
 /* barra y meta */
 .ck-bar{height:10px;border-radius:99px;background:var(--ck-l);overflow:hidden}.ck-bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
 /* historial */
@@ -2679,7 +2679,7 @@ const CQK = {
 .ck-hc b{font-size:11px;white-space:nowrap}
 .ck-hb{height:110px;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--ck-l)}
 .ck-hb i{width:38%;max-width:18px;border-radius:5px 5px 0 0;min-height:2px}
-.ck-hb i.c,.ck-ley i.c{background:#1F4E8C}.ck-hb i.v,.ck-ley i.v{background:#F2A93B}
+.ck-hb i.c,.ck-ley i.c{background:light-dark(#1F4E8C,#7FB2FF)}.ck-hb i.v,.ck-ley i.v{background:#F2A93B}
 .ck-hc span{font-size:12px;color:var(--mut);text-transform:capitalize}.ck-hc span.act{color:var(--az,#1F4E8C);font-weight:800}
 .ck-ley{margin:10px 0 0;font-size:12.5px;color:var(--mut)}.ck-ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}.ck-ley i:first-child{margin-left:0}
 /* cargas */
@@ -2688,7 +2688,7 @@ const CQK = {
 .ck-carl{min-width:0}.ck-carl b{display:block;font-size:16.5px}.ck-carl span{font-size:13px;color:var(--mut)}
 .ck-carr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.ck-carr b{font-size:17px;white-space:nowrap}
 .ck-tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
-.ck-tag.ok{background:light-dark(#E3F4E8,#11301c);color:#15803D}.ck-tag.warn{background:light-dark(#FFF1DB,#33240d);color:#B45309}.ck-tag.bad{background:light-dark(#FDE4E1,#3a1715);color:#B42318}
+.ck-tag.ok{background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80)}.ck-tag.warn{background:light-dark(#FFF1DB,#33240d);color:light-dark(#B45309,#FBBF24)}.ck-tag.bad{background:light-dark(#FDE4E1,#3a1715);color:light-dark(#B42318,#FF8A80)}
 .ck-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ck-chips span{padding:4px 9px;border-radius:8px;background:var(--ck-s);font-size:12.5px;white-space:nowrap}
 .ck-facs{margin-top:12px;display:flex;flex-direction:column;gap:8px}.ck-fac1{padding:10px 12px;border-radius:12px;border:1px solid var(--ck-l)}.ck-fac1 .ck-f{padding:0;border:0}.ck-fac1 .ck-chips{margin-top:6px}
 /* formulario de carga */
@@ -2697,8 +2697,8 @@ const CQK = {
 .ck-fmonto{display:flex;justify-content:space-between;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--ck-l);font-size:14px;color:var(--mut)}.ck-fmonto b{color:var(--ink,inherit);font-size:15px}
 .ck-tot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ck-s);font-size:13.5px}.ck-tot>b{font-size:18px}
 /* precios */
-.ck-real{display:flex;flex-direction:column;padding:12px 14px;margin-bottom:6px;border-radius:14px;background:var(--az,#1F4E8C);color:#fff}
-.ck-real span,.ck-real small,.ck-real b{color:#fff}.ck-real span{font-size:12.5px;opacity:.85}.ck-real b{font-size:24px;letter-spacing:-.02em}.ck-real small{font-size:12px;opacity:.85}
+.ck-real{display:flex;flex-direction:column;padding:12px 14px;margin-bottom:6px;border-radius:14px;background:var(--az,#1F4E8C);color:var(--on,#fff)}
+.ck-real span,.ck-real small,.ck-real b{color:var(--on,#fff)}.ck-real span{font-size:12.5px;opacity:.85}.ck-real b{font-size:24px;letter-spacing:-.02em}.ck-real small{font-size:12px;opacity:.85}
 .ck-prueba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;margin-top:12px}
 .ck-gan{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--ck-s)}.ck-gan span{font-size:12px}.ck-gan b{font-size:19px}.ck-gan small{font-size:12px}
 /* candado */
@@ -2706,7 +2706,7 @@ const CQK = {
 .ck-lico{width:60px;height:60px;border-radius:18px;margin:4px auto 8px;display:grid;place-items:center;background:light-dark(#E8EFF8,#1b2c46);color:var(--az,#1F4E8C)}
 .ck-lt{display:block;margin-top:10px;font-size:16px}
 .ck-dots{display:flex;gap:16px;justify-content:center;margin:16px 0 6px}.ck-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--az,#1F4E8C);transition:background .15s,transform .15s}.ck-dots i.on{background:var(--az,#1F4E8C);transform:scale(1.1)}
-.ck-msg{min-height:20px;color:#B42318;font-weight:600;margin:4px 0 8px}
+.ck-msg{min-height:20px;color:light-dark(#B42318,#FF8A80);font-weight:600;margin:4px 0 8px}
 .ck-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}
 .ck-pad button{height:58px;border-radius:16px;border:1px solid var(--ck-l);background:var(--card,light-dark(#fff,#15233A));color:inherit;font:700 22px system-ui,sans-serif;cursor:pointer;transition:transform .08s}
 .ck-pad button:active{transform:scale(.94)}.ck-pad button:disabled{opacity:.4}
@@ -2716,8 +2716,8 @@ const CQK = {
 .ck-guia{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ck-guia li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card,light-dark(#fff,#15233A))}
 .ck-guia li.ok{opacity:.6}.ck-guia li.ok b{text-decoration:line-through}
-.ck-guia li>button{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #F2A93B;background:transparent;color:#B45309;font-weight:800;cursor:pointer}
-.ck-guia li.ok>button{color:#15803D}
+.ck-guia li>button{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #F2A93B;background:transparent;color:light-dark(#B45309,#FBBF24);font-weight:800;cursor:pointer}
+.ck-guia li.ok>button{color:light-dark(#15803D,#4ADE80)}
 .ck-guia li>div{display:flex;flex-direction:column;gap:2px}.ck-guia b{font-size:14px}.ck-guia span{font-size:13px;color:var(--mut);line-height:1.4}
 .ck-imp{border-left:5px solid #1F4E8C}.ck-err{border-left:5px solid #B42318}
 /* celular */
