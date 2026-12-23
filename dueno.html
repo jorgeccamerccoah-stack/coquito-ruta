@@ -1283,10 +1283,10 @@ const CQC={
   {const E=Object.values(env).sort((a,b)=>a.prod.localeCompare(b.prod,'es',{numeric:true})||a.precio-b.precio);if(E.length)grupos.push({k:'E',tit:'Balón completo (balón vacío vendido)',filas:E,cant:E.reduce((a,f)=>a+f.cant,0),total:E.reduce((a,f)=>a+f.total,0),env:true})}
   const clientes=Object.values(cli).sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.cliente.localeCompare(b.cliente,'es'));
   const c={cobEf:0,cobYape:0,f20:0,f43:0,monto:0};for(const x of o.cobros||[]){c.cobEf+=+(x.ef??x.efectivo)||0;c.cobYape+=+x.yape||0;c.f20+=+x.f20||0;c.f43+=+x.f43||0;c.monto+=+x.monto||0}
-  const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0;
-  const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto),fpend=P.r2(Math.max(0,t.fiado-c.monto));
+  const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0,garRec=+o.garRec||0,garDev=+o.garDev||0;
+  const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto+garRec-garDev),fpend=P.r2(Math.max(0,t.fiado-c.monto));
   const nDif=grupos.reduce((a,x)=>a+x.filas.filter(f=>!f.nor).length,0);
-  return {grupos,clientes,t,c,antRec,vuelto,gasto,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
+  return {grupos,clientes,t,c,antRec,vuelto,gasto,garRec,garDev,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
    vales:{n20:t.f20+c.f20,n43:t.f43+c.f43,fav:valesFav,soles:(t.f20+c.f20)*20+(t.f43+c.f43)*43+valesFav*20},yapeTot:P.r2(t.yape+c.cobYape)}},
  detalle(f){return f.env?`Balón vacío · ${f.prod} kg`:f.nor?`Precio normal · ${f.prod} kg`:`${f.cliente}${f.dni?' ('+f.dni+')':''} · ${f.prod} kg`},
  nota(f){return f.env||f.nor?'':(f.base&&Math.abs(f.precio-f.base)>=0.005?`Precio diferenciado (normal ${this.sol(f.base)}, ${f.precio<f.base?'S/ '+this.r2(f.base-f.precio)+' menos':'S/ '+this.r2(f.precio-f.base)+' más'} por balón)`:'Su precio')},
@@ -1296,6 +1296,7 @@ const CQC={
   t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
   ['= Efectivo de las ventas',s(t.ef),1],C.c.cobEf?['+ Fiado cobrado en efectivo',s(C.c.cobEf)]:0,C.antRec?['+ Dinero que dejaron a cuenta',s(C.antRec)]:0,
   C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
+  C.garRec?['+ Garantías que dejaron clientes (se devuelven con el vacío)',s(C.garRec)]:0,C.garDev?['− Garantías devueltas a clientes',s(C.garDev)]:0,
   ['= Efectivo que debe entregar',s(C.entregar),1]];
   if(C.fpend)L.push(['+ Fiado sin cobrar (lo pone el repartidor)',s(C.fpend)],['= Para caja',s(C.caja),1]);
   return L.filter(Boolean)},
@@ -2713,6 +2714,14 @@ const CQK = {
       <p class="ck-nota">¿Es un pago a Llamagas? Usa «Pagar a Llamagas con ${N}»: así también baja la deuda en «Pagos y deuda».</p>
       <div class="ck-acts"><button class="btn no ck-desc" data-k="cjDesc">Descartar</button><button class="btn p" data-k="cjOk">Guardar</button></div>`).replace('<section', '<section data-enter="cjOk"');
   },
+  envK() {  // fierros: salen con garantía, préstamo o balón completo; vuelven cuando el cliente trae su vacío
+    const K = (this.D && this.D.kdx) || {}, ix = { '5': 0, '10': 1, '45': 2 };
+    const M = (K.env || []).map(x => ({ f: x.f, det: x.o, tipo: x.tipo, c: { '5': x.c[0], '10': x.c[1], '45': x.c[2] } })).sort((a, b) => a.f.localeCompare(b.f) || (a.tipo === 'sal' ? 0 : 1) - (b.tipo === 'sal' ? 0 : 1));
+    const G = K.gar || [], fuera = { '5': 0, '10': 0, '45': 0 }, pre = { '5': 0, '10': 0, '45': 0 };
+    G.forEach(g => { if (g.balon in fuera) { fuera[g.balon] += g.cant; if (g.tipo === 'prestamo') pre[g.balon] += g.cant } });
+    const deb = this.r2(G.filter(g => g.tipo === 'garantia').reduce((a, g) => a + g.cant * g.monto, 0));
+    return { M, G, fuera, pre, deb, ix };
+  },
   kCosto(t) { const k = (this.cfg().kdx || {}).costo || {}; if (+k[t] > 0) return +k[t]; const u = this.todo().ult[t]; return u ? +u.p || 0 : 0 },
   vKdx() {
     const K = this.kdx(), cf = this.cfg().kdx || {}, s = x => this.s(x), du = this.D.dueno, ts = this.kT || '10', mes = this.mes;
@@ -2721,12 +2730,21 @@ const CQK = {
     const val = t => this.r2(Math.max(0, K.stock[t]) * this.kCosto(t)), vT = this.KT.reduce((a, [t]) => a + val(t), 0);
     const inv = `<div class="ck-kpis">${this.KT.map(([t, n, cod]) => this.kpi(n, this.u(K.stock[t]) + ' bal.', `entraron ${this.u(K.ent[t])} · salieron ${this.u(K.out[t])}${this.kCosto(t) ? ' · ' + s(val(t)) : ''}`, { main: t === '10', vc: K.stock[t] < 0 ? 'bad' : '' })).join('')}
       ${this.kpi('Stock valorizado', s(vT), 'stock × costo por balón')}</div>`;
-    const env = cf.env || {}, hayEnv = this.KT.some(([t]) => +env[t] > 0);
-    const envH = hayEnv ? `<div class="ck-rows">${this.KT.filter(([t]) => +env[t] > 0).map(([t, n]) => this.fila(`Balones propios de ${t} kg (fierros)`, this.u(env[t]), { d: `${this.u(Math.max(0, K.stock[t]))} llenos en stock · ${this.u(Math.max(0, env[t] - Math.max(0, K.stock[t])))} vacíos, en ruta o con clientes` })).join('')}</div>` : this.vacio('Anota cuántos balones (fierros) tiene la empresa en «Ajustes del Kardex».');
-    const fise = (this.D.kdx || {}).fise || {}, otros = cf.otros || [], cap = vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0);
+    const env = cf.env || {}, hayEnv = this.KT.some(([t]) => +env[t] > 0), EK = this.envK();
+    const envH = (hayEnv ? `<div class="ck-rows">${this.KT.filter(([t]) => +env[t] > 0).map(([t, n]) => this.fila(`Balones propios de ${t} kg (fierros)`, this.u(env[t]), { d: `${this.u(Math.max(0, K.stock[t]))} llenos en stock · ${this.u(EK.fuera[t])} fuera con garantía o préstamo · ${this.u(Math.max(0, env[t] - Math.max(0, K.stock[t]) - EK.fuera[t]))} vacíos o en ruta` })).join('')}</div>` : this.vacio('Anota cuántos balones (fierros) tiene la empresa en «Ajustes del Kardex».'))
+      + (EK.G.length ? `<h4 class="ck-h4">Fuera con clientes</h4><div class="ck-tw"><table class="ck-tab"><thead><tr><th>Desde</th><th>Cliente</th><th>Tipo</th><th class="r">Balones</th><th class="r">Garantía</th><th>Dónde</th></tr></thead><tbody>
+        ${EK.G.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => `<tr><td>${this.fF(g.fecha)}</td><td>${this.e(g.cliente)}${g.dni ? `<small>${this.e(g.dni)}</small>` : ''}</td><td>${g.tipo === 'prestamo' ? 'Préstamo' : 'Garantía'}</td><td class="r">${this.u(g.cant)} de ${this.e(g.balon)} kg</td><td class="r">${g.tipo === 'garantia' ? s(g.cant * g.monto) : '—'}</td><td>${this.e(g.origen)}</td></tr>`).join('')}
+        <tr class="ck-tsub"><td></td><td>Total</td><td></td><td class="r">${this.KT.filter(([t]) => EK.fuera[t]).map(([t]) => this.u(EK.fuera[t]) + ' de ' + t + ' kg').join(' · ')}</td><td class="r">${s(EK.deb)}</td><td></td></tr></tbody></table></div>` : '');
+    // Kardex de envases del mes: lo que sale y vuelve con los clientes
+    const EL = EK.M.filter(m => m.f.startsWith(mes) && (m.c[ts] || 0));
+    const envKx = `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Detalle</th><th class="r">Vuelve</th><th class="r">Sale</th></tr></thead><tbody>
+      ${EL.map(m => `<tr><td>${this.fF(m.f)}</td><td>${this.e(m.det)}</td><td class="r">${m.tipo === 'ent' ? '<b class="ck-ent">+' + this.u(m.c[ts]) + '</b>' : ''}</td><td class="r">${m.tipo === 'sal' ? '<b class="ck-sal">−' + this.u(m.c[ts]) + '</b>' : ''}</td></tr>`).join('')}
+      ${EL.length ? `<tr class="ck-tsub"><td></td><td>Total del mes</td><td class="r">+${this.u(EL.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.c[ts], 0))}</td><td class="r">−${this.u(EL.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.c[ts], 0))}</td></tr>` : ''}</tbody></table></div>${EL.length ? '' : this.vacio('Ningún balón de ' + ts + ' kg salió con garantía, préstamo o balón completo en ' + this.mesTxt(mes) + '.')}`;
+    const fise = (this.D.kdx || {}).fise || {}, otros = cf.otros || [], cap = vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0) - EK.deb;
     const capH = `<div class="ck-rows">${this.KT.map(([t, n]) => this.fila(`Stock de ${t} kg`, s(val(t)), { d: `${this.u(Math.max(0, K.stock[t]))} × ${s(this.kCosto(t))}` })).join('')}
       ${this.fila('Vales FISE por cobrar', s(fise.pendiente || 0), { d: 'desde el ' + this.fF(fise.desde) + ' · se anotan los pagos en Control' })}
       ${otros.map(x => this.fila(this.e(x.c), s(x.m))).join('')}
+      ${EK.deb ? this.fila('− Garantías por devolver a clientes', s(EK.deb), { d: 'dinero de clientes que se devuelve cuando traen su vacío', vc: 'bad' }) : ''}
       ${this.fila('Total capital del GLP', s(cap), { c: 'tot' })}</div>`;
     // Kardex del mes elegido
     const L = K.M.filter(m => m.f.startsWith(mes) && (m.c[ts] || 0)), ant = K.M.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1]['s' + ts] : 0;
@@ -2744,9 +2762,10 @@ const CQK = {
       : this.vacio('Cuando la oficina haga un «Conteo del depósito», aparecerá aquí frente al saldo del Kardex.');
     return this.tarjeta('Inventario', inv + aviso, { d: 'Entradas (cargas de Llamagas y movimientos a mano) − salidas (ventas oficiales: rutas rendidas, depósito y distribuidores) = stock.' })
       + this.tarjeta('Kardex · ' + this.mesTxt(mes), tabla + acts, { d: 'Cada carga suma; resta cada rendición de ruta (con su repartidor), lo vendido en el depósito y lo del distribuidor. Los arreglos y conteos entran como movimiento a mano. El saldo se arrastra mes a mes.' })
+      + this.tarjeta('Envases (fierros) · ' + this.mesTxt(mes), `<div class="ck-kt">${this.KT.map(([t, n]) => `<button data-k="kT" data-t="${t}" aria-pressed="${ts === t}">${n}</button>`).join('')}</div>` + envKx, { d: 'El gas se descuenta como venta; aquí se ve el balón vacío que sale con el cliente (garantía, préstamo o balón completo) y el que vuelve.' })
       + this.tarjeta('Conteos del depósito', ctH, { d: 'Lo que se contó físicamente frente a lo que dice el Kardex.' })
       + this.tarjeta('Capital del GLP', capH, { d: 'Lo que vale tu negocio de gas hoy, como en tu hoja INVENTARIO.' })
-      + this.tarjeta('Balones propios', envH);
+      + this.tarjeta('Balones propios', envH, { d: EK.G.length ? 'Balones que están con clientes con garantía o prestados: vuelven cuando traen su vacío.' : '' });
   },
   vKdxMov() {
     const E = this.mv, b = (k, v, t) => `<button data-k="${k}" data-v="${v}" aria-pressed="${E[k === 'mvT' ? 'mov' : 'origen'] === v}">${t}</button>`;
@@ -2782,8 +2801,12 @@ const CQK = {
     });
     if (K.cts.length) d.h('Conteos del depósito', 'contado (llenos + con falla) frente al Kardex').tabla([{ t: 'Conteo', w: 1.4 }, ...this.KT.map(([t]) => ({ t: t + ' kg contado / Kardex', w: 1.2, al: 'r' }))],
       K.cts.slice(0, 15).map(x => ({ c: [this.fF(x.fecha) + ' ' + x.hora + ' · ' + x.por, ...this.KT.map(([t]) => u(x.fis[t]) + ' / ' + u(x.st[t]) + (x.dif[t] ? ' (' + (x.dif[t] > 0 ? '+' : '−') + u(Math.abs(x.dif[t])) + ')' : ' ✓'))] })));
+    const EK = this.envK();
+    this.KT.forEach(([t, n]) => { const EL = EK.M.filter(m => m.f.startsWith(mes) && (m.c[t] || 0)); if (EL.length) d.h('Envases (fierros) de ' + n, this.mesTxt(mes)).tabla([{ t: 'Fecha', w: .8 }, { t: 'Detalle', w: 3.2 }, { t: 'Vuelve', w: .7, al: 'r' }, { t: 'Sale', w: .7, al: 'r' }], EL.map(m => ({ c: [this.fF(m.f), m.det, m.tipo === 'ent' ? '+' + u(m.c[t]) : '', m.tipo === 'sal' ? '−' + u(m.c[t]) : ''] }))) });
+    if (EK.G.length) d.h('Balones fuera con clientes', 'garantía o préstamo').tabla([{ t: 'Desde', w: .8 }, { t: 'Cliente', w: 2 }, { t: 'Tipo', w: .8 }, { t: 'Balones', w: .9, al: 'r' }, { t: 'Garantía', w: .9, al: 'r' }, { t: 'Dónde', w: 1.4 }],
+      [...EK.G.map(g => ({ c: [this.fF(g.fecha), g.cliente + (g.dni ? ' · ' + g.dni : ''), g.tipo === 'prestamo' ? 'Préstamo' : 'Garantía', u(g.cant) + ' de ' + g.balon + ' kg', g.tipo === 'garantia' ? s(g.cant * g.monto) : '—', g.origen] })), { c: ['', 'Total', '', this.KT.filter(([t]) => EK.fuera[t]).map(([t]) => u(EK.fuera[t]) + ' de ' + t).join(' · '), s(EK.deb), ''], b: 1, bg: 1 }]);
     const fise = (this.D.kdx || {}).fise || {}, otros = cf.otros || [], vT = this.KT.reduce((a, [t]) => a + val(t), 0);
-    d.h('Capital del GLP').kv([...this.KT.map(([t, n]) => ['Stock de ' + n, s(val(t))]), ['Vales FISE por cobrar', s(fise.pendiente || 0)], ...otros.map(x => [x.c, s(x.m)]), ['Total capital del GLP', s(vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0)), 1]]);
+    d.h('Capital del GLP').kv([...this.KT.map(([t, n]) => ['Stock de ' + n, s(val(t))]), ['Vales FISE por cobrar', s(fise.pendiente || 0)], ...otros.map(x => [x.c, s(x.m)]), ...(EK.deb ? [['− Garantías por devolver a clientes', s(EK.deb)]] : []), ['Total capital del GLP', s(vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0) - EK.deb), 1]]);
     await CQP.bajar(d, 'Kardex_' + mes);
   },
   async fyPdf() {  // FISE o Yape del mes: movimientos con motivo, salidas por motivo y reparto por persona

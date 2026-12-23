@@ -1722,10 +1722,10 @@ const CQC={
   {const E=Object.values(env).sort((a,b)=>a.prod.localeCompare(b.prod,'es',{numeric:true})||a.precio-b.precio);if(E.length)grupos.push({k:'E',tit:'Balón completo (balón vacío vendido)',filas:E,cant:E.reduce((a,f)=>a+f.cant,0),total:E.reduce((a,f)=>a+f.total,0),env:true})}
   const clientes=Object.values(cli).sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.cliente.localeCompare(b.cliente,'es'));
   const c={cobEf:0,cobYape:0,f20:0,f43:0,monto:0};for(const x of o.cobros||[]){c.cobEf+=+(x.ef??x.efectivo)||0;c.cobYape+=+x.yape||0;c.f20+=+x.f20||0;c.f43+=+x.f43||0;c.monto+=+x.monto||0}
-  const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0;
-  const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto),fpend=P.r2(Math.max(0,t.fiado-c.monto));
+  const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0,garRec=+o.garRec||0,garDev=+o.garDev||0;
+  const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto+garRec-garDev),fpend=P.r2(Math.max(0,t.fiado-c.monto));
   const nDif=grupos.reduce((a,x)=>a+x.filas.filter(f=>!f.nor).length,0);
-  return {grupos,clientes,t,c,antRec,vuelto,gasto,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
+  return {grupos,clientes,t,c,antRec,vuelto,gasto,garRec,garDev,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
    vales:{n20:t.f20+c.f20,n43:t.f43+c.f43,fav:valesFav,soles:(t.f20+c.f20)*20+(t.f43+c.f43)*43+valesFav*20},yapeTot:P.r2(t.yape+c.cobYape)}},
  detalle(f){return f.env?`Balón vacío · ${f.prod} kg`:f.nor?`Precio normal · ${f.prod} kg`:`${f.cliente}${f.dni?' ('+f.dni+')':''} · ${f.prod} kg`},
  nota(f){return f.env||f.nor?'':(f.base&&Math.abs(f.precio-f.base)>=0.005?`Precio diferenciado (normal ${this.sol(f.base)}, ${f.precio<f.base?'S/ '+this.r2(f.base-f.precio)+' menos':'S/ '+this.r2(f.precio-f.base)+' más'} por balón)`:'Su precio')},
@@ -1735,6 +1735,7 @@ const CQC={
   t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
   ['= Efectivo de las ventas',s(t.ef),1],C.c.cobEf?['+ Fiado cobrado en efectivo',s(C.c.cobEf)]:0,C.antRec?['+ Dinero que dejaron a cuenta',s(C.antRec)]:0,
   C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
+  C.garRec?['+ Garantías que dejaron clientes (se devuelven con el vacío)',s(C.garRec)]:0,C.garDev?['− Garantías devueltas a clientes',s(C.garDev)]:0,
   ['= Efectivo que debe entregar',s(C.entregar),1]];
   if(C.fpend)L.push(['+ Fiado sin cobrar (lo pone el repartidor)',s(C.fpend)],['= Para caja',s(C.caja),1]);
   return L.filter(Boolean)},
