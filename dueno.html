@@ -2215,16 +2215,19 @@ const CQK = {
      P/U = «Precio Venta Unitario» (con IGV, sin percepción) → valor unitario = P/U ÷ 1.18 (6 decimales) → valor de cada línea al céntimo
      → IGV 18 % → Importe total → percepción 2 % → TOTAL A PAGAR (lo que se deposita).
      Las facturas anotadas antes (pv vacío) tenían el P/U con la percepción ya incluida: se respetan tal cual. */
+  // Desde diciembre de 2026 el P/U se anota como sale en la factura (sin percepción); antes (Excel de control) venía con la percepción incluida.
+  PV_DESDE: '2026-12-01',
+  esPv(f) { return String(f.f || '9999') >= this.PV_DESDE },
   fx(f) {
     const r = this.r2, cf = this.cfg(), ig = (+cf.igv || 0) / 100, pc = (+cf.perc || 0) / 100, L = {};
-    if (!f.pv) { let t = 0; this.TAM.forEach(([k]) => { L[k] = r((+f['c' + k] || 0) * (+f['p' + k] || 0)); t += L[k] }); t = r(t);
+    if (!this.esPv(f)) { let t = 0; this.TAM.forEach(([k]) => { L[k] = r((+f['c' + k] || 0) * (+f['p' + k] || 0)); t += L[k] }); t = r(t);
       const imp = r(t / (1 + pc)), val = r(imp / (1 + ig)); return { pv: 0, L, valor: val, igv: r(imp - val), importe: imp, perc: r(t - imp), total: t } }
     let val = 0; this.TAM.forEach(([k]) => { const vu = Math.round((+f['p' + k] || 0) / (1 + ig) * 1e6) / 1e6; L[k] = r((+f['c' + k] || 0) * vu); val += L[k] });
     val = r(val); const igv = r(val * ig), imp = r(val + igv), per = r(imp * pc), tot = r(imp + per);
     return { pv: 1, L, valor: val, igv, importe: imp, perc: per, total: tot };
   },
   // precio por balón con percepción incluida (así se calculan costos y ganancias)
-  pE(f, t) { const p = +f['p' + t] || 0; return f.pv ? p * (1 + (+this.cfg().perc || 0) / 100) : p },
+  pE(f, t) { const p = +f['p' + t] || 0; return this.esPv(f) ? p * (1 + (+this.cfg().perc || 0) / 100) : p },
   tf(f) {  // lo que hay que pagar por una factura (gas con IGV y percepción, o servicio)
     return this.r2(this.fx(f).total + (+f.s || 0));
   },
@@ -2355,7 +2358,7 @@ const CQK = {
       if (!(+f['c' + t] > 0) || !p) return;
       const a = ult[t], fe = f.f || c.fecha;
       if (a && Math.abs(a.p - p) >= 0.005) cambios.push({ t, de: a.p, a: p, fecha: fe, fac: f.n });
-      ult[t] = { p, pf: f.pv ? pf : this.r2(pf / (1 + (+this.cfg().perc || 0) / 100)), fecha: fe, fac: f.n };
+      ult[t] = { p, pf: this.esPv(f) ? pf : this.r2(pf / (1 + (+this.cfg().perc || 0) / 100)), fecha: fe, fac: f.n };
     })));
     return this._c = { D, C, P, cambios, ult, fac: this.r2(fac), pag: this.r2(pag), deuda: this.r2(Math.max(0, fac - pag)), favor: this.r2(Math.max(0, pag - fac)) };
   },
@@ -2693,12 +2696,12 @@ const CQK = {
   /* ---------- 7. Formularios y controles anti-error ---------- */
   nuevaFac(base) {
     const u = this.todo().ult;
-    const pu = t => u[t] ? (u[t].pf || u[t].p) : '';
+    const nv = this.esPv({ f: base || this.D.hoy }), pu = t => u[t] ? (nv ? (u[t].pf || u[t].p) : u[t].p) : '';
     return { n: '', f: base || this.D.hoy, gas: true, pv: 1, c10: '', p10: pu('10'), c45: '', p45: pu('45'), c5: '', p5: pu('5'), s: '', sc: 'Granallado' };
   },
   limpiaF(f) {
     return f.gas
-      ? { n: f.n, f: f.f, pv: f.pv ? 1 : 0, c10: this.n(f.c10), p10: this.n(f.p10), c45: this.n(f.c45), p45: this.n(f.p45), c5: this.n(f.c5), p5: this.n(f.p5), s: 0, sc: '' }
+      ? { n: f.n, f: f.f, pv: this.esPv(f) ? 1 : 0, c10: this.n(f.c10), p10: this.n(f.p10), c45: this.n(f.c45), p45: this.n(f.p45), c5: this.n(f.c5), p5: this.n(f.p5), s: 0, sc: '' }
       : { n: f.n, f: f.f, c10: 0, p10: 0, c45: 0, p45: 0, c5: 0, p5: 0, s: this.n(f.s), sc: f.sc };
   },
   edTot() {
@@ -2720,8 +2723,7 @@ const CQK = {
         ? `<div class="ck-tams"><div class="ck-tamh"><span></span><span>Cantidad</span><span>P/U de la factura</span></div>
             ${this.TAM.map(([t, nm]) => `<div class="ck-tam"><b>${nm}</b><input class="inp" data-ff="${i}|c${t}" inputmode="numeric" value="${this.e(f['c' + t])}" placeholder="0" aria-label="Cantidad de ${nm}">
               <div class="ck-uni"><span>S/</span><input class="inp" data-ff="${i}|p${t}" inputmode="decimal" value="${this.e(f['p' + t])}" placeholder="0.000" aria-label="P/U de ${nm}"></div></div>`).join('')}
-            <div class="ck-seg ck-pvs" style="margin-top:8px"><button data-k="fpv" data-i="${i}" data-v="1" aria-pressed="${!!f.pv}">P/U como en la factura</button><button data-k="fpv" data-i="${i}" data-v="0" aria-pressed="${!f.pv}">P/U con percepción (como antes)</button></div>
-            <small class="ck-nota">${f.pv ? 'Escribe el «Precio Venta Unitario» tal como sale en la factura (con IGV). La percepción se suma sola.' : 'Factura anotada como antes: el P/U ya incluye la percepción.'}</small></div>`
+            <small class="ck-nota">${this.esPv(f) ? 'Escribe el «Precio Venta Unitario» tal como sale en la factura (con IGV). El IGV y la percepción se calculan solos, como en la factura.' : 'Factura anterior a diciembre de 2026: el P/U viene del Excel de control, con la percepción ya incluida.'}</small></div>`
         : `<div class="ck-g2f"><div class="ck-in"><label class="lbl">Concepto</label><input class="inp" data-ff="${i}|sc" value="${this.e(f.sc)}" maxlength="60"></div>
             <div class="ck-in"><label class="lbl">Monto</label><div class="ck-uni"><span>S/</span><input class="inp" data-ff="${i}|s" inputmode="decimal" value="${this.e(f.s)}" placeholder="0.00"></div></div></div>`}
        ${f.gas ? `<div class="ck-fdes" data-fd="${i}">${this.fdes(this.limpiaF(f))}</div>` : ''}
@@ -2766,7 +2768,7 @@ const CQK = {
       else if (!/^[A-Z]\d{3}-\d{3,}$/.test(n)) ojo.push('El número «' + n + '» no parece de Llamagas (ej.: F278-12345)');
       this.TAM.forEach(([t]) => {
         const q = +f['c' + t] || 0, p = this.pE(f, t); if (!q) return;
-        const u = this.precioHasta(t, f.f || E.fecha) || (T.ult[t] && T.ult[t].p), k = f.pv ? 1 + (+this.cfg().perc || 0) / 100 : 1;
+        const u = this.precioHasta(t, f.f || E.fecha) || (T.ult[t] && T.ult[t].p), k = this.esPv(f) ? 1 + (+this.cfg().perc || 0) / 100 : 1;
         if (u && Math.abs(p - u) / u > 0.12) ojo.push('El P/U de ' + N[t] + ' es ' + s(+f['p' + t]) + ' y el último fue ' + s(u / k) + ' (' + (p > u ? '+' : '−') + this.u(Math.abs(p - u) / u * 100) + '%)');
         if (q > 3000) ojo.push(this.u(q) + ' balones de ' + N[t] + ' en una sola factura es mucho');
       });
