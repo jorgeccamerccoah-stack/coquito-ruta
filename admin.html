@@ -878,7 +878,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
   const nav=m===12&&d>=24&&d<=25,an=(m===12&&d===31)||(m===1&&d===1);
   const t=an?'¡Feliz Año Nuevo!':nav?'¡Feliz Navidad!':'¡Felices fiestas!';
   const h=document.createElement('div');h.className='cqx-hola';h.setAttribute('role','status');
-  h.innerHTML=`<span style="font-size:26px" aria-hidden="true">🎄</span><div>${t}<small>Grupo Coquito les desea paz, unión y buenas ventas.</small></div>`;
+  h.innerHTML=`<span style="font-size:26px" aria-hidden="true">🎄</span><div>${t}<small>${/app\.html/.test(location.pathname)?'Les deseamos':'Grupo Coquito les desea'} paz, unión y buenas ventas.</small></div>`;
   document.body.appendChild(h);setTimeout(()=>{h.style.transition='opacity .4s';h.style.opacity='0';setTimeout(()=>h.remove(),450)},4500);h.onclick=()=>h.remove();
  }
 })();
