@@ -2376,7 +2376,10 @@ const CQK = {
     o.gas = r(o.m10 + o.m45 + o.m5); o.compras = r(o.gas + o.serv);
     o.eq = this.eq(o.b10, o.b45, o.b5); o.meta = +cf.meta || 0;
     o.falta = Math.max(0, o.meta - o.eq); o.sobra = Math.max(0, o.eq - o.meta);
-    o.bonBase = r(Math.min(o.eq, o.meta) * (+cf.comBase || 0)); o.bonExtra = r(o.sobra * (+cf.comExtra || 0)); o.bon = r(o.bonBase + o.bonExtra);
+    // la bonificación solo aplica si se llega a la meta: hasta la meta a comBase; desde el balón siguiente, solo el excedente a comExtra
+    o.llega = !o.meta || o.eq >= o.meta;
+    o.bonSi = r((o.meta || o.eq) * (+cf.comBase || 0));               // lo que se gana por llegar a la meta
+    o.bonBase = o.llega ? o.bonSi : 0; o.bonExtra = o.llega ? r(o.sobra * (+cf.comExtra || 0)) : 0; o.bon = r(o.bonBase + o.bonExtra);
     o.flete = r(o.eq * (+cf.flete || 0));
     o.perc = r(o.gas - o.gas / k);  // percepción: adelanto del IGV, no es gasto
     o.costo = {};  // costo por balón sin percepción; si no compró ese tamaño en el mes, el último precio conocido
@@ -2473,9 +2476,10 @@ const CQK = {
        <p class="ck-meta"><b>${this.u(o.eq, 1)}</b> de ${this.u(o.meta)} balones · ${this.u(pm)}% ${o.falta ? `<span class="bad">· faltan ${this.u(o.falta, 1)}</span>` : `<span class="good">· superada por ${this.u(o.sobra, 1)}</span>`}</p>
        <div class="ck-rows">
         ${this.fila('Balones convertidos a 10 kg', this.u(o.eq, 1), { d: [`${this.u(o.b10)} de 10 kg`, o.b45 ? `${this.u(o.b45)} de 45 kg × 4.5 = ${this.u(o.b45 * 4.5, 1)}` : '', o.b5 ? `${this.u(o.b5)} de 5 kg × 0.5 = ${this.u(o.b5 * 0.5, 1)}` : ''].filter(Boolean).join(' + ') + ' (por kilos: 45 kg = 4.5 balones de 10 kg, 5 kg = medio balón)' })}
-        ${this.fila('Bonificación hasta la meta', s(o.bonBase), { d: `${this.u(Math.min(o.eq, o.meta), 1)} balones × ${s(cf.comBase)}` })}
-        ${this.fila('Bonificación sobre la meta', s(o.bonExtra), { d: `${this.u(o.sobra, 1)} balones × ${s(cf.comExtra)}` })}
-        ${this.fila('Bonificación estimada', s(o.bon), { c: 'tot' })}
+        ${o.llega ? this.fila('Bonificación hasta la meta', s(o.bonBase), { d: `${this.u(o.meta || o.eq)} balones × ${s(cf.comBase)}`, vc: 'good' })
+          + this.fila('Bonificación sobre la meta', s(o.bonExtra), { d: o.sobra ? `del balón ${this.u(Math.floor(o.meta) + 1)} al ${this.u(o.eq, 1)}: ${this.u(o.sobra, 1)} balones × ${s(cf.comExtra)}` : 'aún no pasas la meta' })
+          : this.fila('Bonificación', s(0), { d: `no aplica: no llegaste a la meta. Si llegas, ganas ${s(o.bonSi)} (${this.u(o.meta)} × ${s(cf.comBase)}) y desde el balón ${this.u(o.meta + 1)} ${s(cf.comExtra)} por cada uno`, vc: 'bad' })}
+        ${this.fila('Bonificación del mes', s(o.bon), { c: 'tot', d: o.llega ? 'meta cumplida: se suma a la ganancia' : 'no se suma hasta que llegues a la meta' })}
        </div>`,
       { d: '45 kg cuenta 4.5 balones y 5 kg cuenta 0.5, por kilos.' });
     const gan = this.tarjeta('Ganancia real del mes',
@@ -2485,7 +2489,7 @@ const CQK = {
         ${this.fila('Ganancia bruta', s(o.bruta), { c: 'sub' })}
         ${this.fila('− Flete', s(o.flete), { d: `${this.u(o.eq, 1)} balones × ${s(cf.flete)}` })}
         ${this.fila('− Gastos de ruta', s(o.gRuta), { d: 'los que anotan en la app' })}
-        ${this.fila('+ Bonificación de Llamagas', s(o.bon))}
+        ${this.fila('+ Bonificación de Llamagas', s(o.bon), { d: o.llega ? 'meta cumplida' : 'S/ 0: no se llegó a la meta' })}
         ${this.fila('− Gastos fijos del mes', s(o.gFij))}
         ${this.fila('Ganancia neta', s(o.neta), { c: 'tot', vc: o.neta < 0 ? 'bad' : 'good' })}
        </div>
@@ -2597,7 +2601,7 @@ const CQK = {
     const tarjetas = this.TAM.map(([t, nm, f]) => {
       const u = T.ult[t];
       if (!u) return this.tarjeta('Balón de ' + nm, this.vacio('Aún no hay facturas de este balón.'));
-      const pu = u.p, base = pu / igv / pc, cIgv = pu / pc, bon = (+cf.comBase || 0) * f, fl = (+cf.flete || 0) * f, real = cIgv - bon + fl;
+      const pu = u.p, base = pu / igv / pc, cIgv = pu / pc, bonU = (+cf.comBase || 0) * f, bon = o.llega ? bonU : 0, fl = (+cf.flete || 0) * f, real = cIgv - bon + fl;
       const q = o.vend[t], pv = q ? (+o.v['t' + t] || 0) / q : 0, gu = +((cf.pventa || {})[t]) || 0, pr = this.pruebaP[t] !== undefined ? this.n(this.pruebaP[t]) : (gu || this.r2(pv)), sug = mg < 1 ? real / (1 - mg) : 0;
       return this.tarjeta('Balón de ' + nm,
         `<div class="ck-real"><span>Costo real por balón</span><b>${s(real)}</b><small>última factura ${s(pu)} · ${this.fF(u.fecha)}</small></div>
@@ -2605,7 +2609,7 @@ const CQK = {
           ${this.fila('Precio base', s(base), { d: 'sin IGV' })}
           ${this.fila(`+ IGV ${cf.igv}%`, s(base * (igv - 1)))}
           ${this.fila('Costo con IGV', s(cIgv), { c: 'sub', d: `la percepción de ${s(pu - cIgv)} no cuenta: se recupera` })}
-          ${this.fila('− Bonificación', s(bon), { d: `${s(cf.comBase)} × ${f}` })}
+          ${this.fila('− Bonificación', s(bon), { d: o.llega ? `${s(cf.comBase)} × ${f} · meta del mes cumplida` : `no aplica aún: faltan ${this.u(o.falta, 1)} balones para la meta. Si llegas, el costo baja a ${s(real - bonU)}` })}
           ${this.fila('+ Flete', s(fl), { d: `${s(cf.flete)} × ${f}` })}
           ${this.fila('Costo real', s(real), { c: 'tot' })}
          </div>
@@ -2953,7 +2957,7 @@ const CQK = {
     });
     q('[data-pp]', i => i.oninput = () => {  // probar un precio de venta
       const t = i.dataset.pp, u = this.todo().ult[t]; if (!u) return;
-      const cf = this.cfg(), f = { '10': 1, '45': 4.5, '5': 0.5 }[t], real = u.p / (1 + (+cf.perc || 0) / 100) - (+cf.comBase || 0) * f + (+cf.flete || 0) * f, pr = this.n(i.value);
+      const cf = this.cfg(), f = { '10': 1, '45': 4.5, '5': 0.5 }[t], real = u.p / (1 + (+cf.perc || 0) / 100) - (this.delMes(this.mes).llega ? (+cf.comBase || 0) * f : 0) + (+cf.flete || 0) * f, pr = this.n(i.value);
       this.pruebaP[t] = i.value;
       const g = this.$('pg' + t); if (g) g.innerHTML = this.ganHtml(pr - real, pr);
       const e = this.$('ppE' + t); if (e) e.textContent = pr !== (+((cf.pventa || {})[t]) || 0) ? 'Sin guardar · Enter o Guardar' : '';
@@ -3174,7 +3178,7 @@ const CQK = {
     const o = this.delMes(this.mes), T = this.todo(), cf = this.cfg(), s = x => this.s(x), u = (x, d) => this.u(x, d);
     const d = CQP.nuevo({ titulo: (this.prueba ? 'PRUEBA · ' : '') + 'Compras y costos · ' + this.mesTxt(this.mes), sub: ['Cargas de Llamagas, deuda, meta y ganancia real · uso privado del dueño'] });
     d.kpis([['Balones (eq. 10 kg)', u(o.eq, 1), 'meta ' + u(o.meta)], ['Compras del mes', s(o.compras), o.C.length + ' cargas'], [T.favor ? 'Saldo a favor' : 'Deuda con Llamagas', s(T.favor || T.deuda), 'disponible ' + s((+cf.linea || 0) - T.deuda)], ['Ganancia neta', s(o.neta), o.vEq ? s(o.porBal) + ' por balón' : '']]);
-    d.h('Meta y bonificación').kv([['Balones convertidos a 10 kg', u(o.b10) + ' de 10 kg + ' + u(o.b45) + ' de 45 kg × 4.5 + ' + u(o.b5) + ' de 5 kg × 0.5'], ['Balones equivalentes', u(o.eq, 1) + ' de ' + u(o.meta)], [o.falta ? 'Faltan' : 'Sobre la meta', u(o.falta || o.sobra, 1)], ['Bonificación hasta la meta', s(o.bonBase)], ['Bonificación sobre la meta', s(o.bonExtra)], ['Bonificación estimada', s(o.bon), 1]]);
+    d.h('Meta y bonificación').kv([['Balones convertidos a 10 kg', u(o.b10) + ' de 10 kg + ' + u(o.b45) + ' de 45 kg × 4.5 + ' + u(o.b5) + ' de 5 kg × 0.5'], ['Balones equivalentes', u(o.eq, 1) + ' de ' + u(o.meta)], [o.falta ? 'Faltan' : 'Sobre la meta', u(o.falta || o.sobra, 1)], ...(o.llega ? [['Bonificación hasta la meta', s(o.bonBase) + ' (' + u(o.meta || o.eq) + ' × ' + s(cf.comBase) + ')'], ['Bonificación sobre la meta', s(o.bonExtra) + ' (' + u(o.sobra, 1) + ' × ' + s(cf.comExtra) + ')']] : [['Bonificación', 'no aplica: no se llegó a la meta (faltan ' + u(o.falta, 1) + ')']]), ['Bonificación del mes', s(o.bon), 1]]);
     d.h('Ganancia real del mes', 'con las ventas registradas en la app').kv([['Ventas de gas', s(o.vTot)], ['Costo de lo vendido', s(o.cv)], ['Ganancia bruta', s(o.bruta), 1], ['Flete', s(o.flete)], ['Gastos de ruta', s(o.gRuta)], ['Bonificación de Llamagas', s(o.bon)], ['Gastos fijos del mes', s(o.gFij)], ['Ganancia neta', s(o.neta), 1], ['Percepción pagada (adelanto de IGV)', s(o.perc)]]);
     if (o.gFijos.length) d.h('Gastos fijos').tabla([{ t: 'Concepto', w: 3 }, { t: 'Monto', w: 1, al: 'r' }], o.gFijos.map(g => ({ c: [g.c, s(g.m)] })));
     if (o.C.length) d.h('Cargas del mes').tabla([{ t: 'Carga', w: .7 }, { t: 'Fecha', w: .8 }, { t: 'Facturas', w: 1.6 }, { t: '10 kg', w: .6, al: 'r' }, { t: '45 kg', w: .6, al: 'r' }, { t: '5 kg', w: .5, al: 'r' }, { t: 'Flete', w: .8, al: 'r' }, { t: 'Total', w: 1, al: 'r' }, { t: 'Pago', w: .8 }],
