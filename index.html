@@ -864,6 +864,8 @@ const CQI={
   due1:[['¿Qué te muestra el Resumen general?',['Lo vendido y el efectivo que debe haber en caja','Solo los precios','Los mensajes'],0]],
   due2:[['¿Qué eliges al aprobar a alguien?',['Su rol y su zona','Su color favorito','Su ruta del día'],0]],
   due3:[['Si un repartidor olvidó cerrar su ruta, ¿qué haces?',['Tocar "Cerrar" en Historial de rutas','Borrar la ruta','Nada'],0],['Al cerrarla, ¿sus ventas siguen contando?',['Sí','No'],0]],
+  adm5:[['¿Cuándo haces el conteo del depósito?',['Al cerrar el día, cuando todas las rutas ya rindieron','En la mañana, con las rutas afuera','Una vez al año'],0],['¿Para qué sirve «Contar billetes y monedas»?',['Escribes cuántos hay de cada uno y suma solo','Para cambiar precios','Para anular ventas'],0]],
+  due6:[['¿Dónde ves cuánto te debe el FISE?',['En Control: «Vales FISE por cobrar»','En Mensajes','En Usuarios'],0],['Un repartidor tuvo faltante 3 veces este mes. ¿Qué pasa?',['Control te avisa en rojo','No se ve en ningún lado','Se borra solo'],0]],
   due4:[['¿Cómo entras a tu panel desde la PC?',['Escribes tu DNI y en tu celular tocas el número que ves en la PC','Con tu contraseña de siempre','No se puede entrar desde la PC'],0],['Si pierdes tu celular, ¿cómo vuelves a entrar?',['Con uno de tus códigos de rescate','Llamando a la oficina','Con tu contraseña'],0],['Si dejas la PC sola 10 minutos, ¿qué pasa?',['Se bloquea y pide aprobarla desde tu celular','Se apaga','Nada'],0]],
   due5:[['¿Quién puede entrar a Compras y costos?',['Solo el dueño y el sub dueño, con un código de 4 números','Las administradoras','Todos'],0],['¿Para qué sirve el Modo prueba?',['Para practicar sin tocar las cuentas reales','Para borrar las cuentas reales','Para cambiar precios'],0]],
   tie1:[['¿Dónde ves si ya atendieron tu pedido?',['En Mis pedidos','En Mensajes','En Estadísticas'],0]]
@@ -885,6 +887,8 @@ const CQI={
    ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta. Primero pones el TOTAL que vendió en esa ruta; luego, de ese total, cuántos fueron a tiendas. Los clientes finales salen solos.','adm2'],
    ['No puedo escribir en «Clientes finales»','Es porque pusiste el total vendido: los clientes finales se calculan solos (total − tiendas − precio diferenciado). Si borras el total, vuelves a escribirlos a mano.','adm2'],
    ['¿Qué precio pongo en «Balón completo»?','Solo el precio del balón vacío (por ejemplo S/ 100). El gas ya se cobra en la venta. Si pones el gas incluido, la app te avisa.','adm2'],
+   ['Me dice «el total sí cuadra, pero trae 1 lleno menos»','Casi siempre el «Total que vendió» está mal: el balón completo va dentro del total. Toca «Corregir» y revisa.','adm2'],
+   ['¿Cómo cuento el depósito?','Menú, «Conteo del depósito»: escribe llenos, vacíos y con falla, al cerrar el día.','adm5'],
    ['Trajo un balón con falla que le devolvió un cliente','Anótalo en «Balones que trae», fila «Cambios». Cuenta como lleno, así no te sale que faltan llenos.','adm2'],
    ['Me dice que los balones no cuadran','Debajo de «Balones que trae» sale la cuenta: llevó − balones completos = lo que debe traer. Revisa llenos, cambios y vacíos.','adm2'],
    ['¿Puedo rendir rutas de Chumbivilcas?','Sí. Al elegir la ruta, toca la zona Chumbivilcas y su distrito. Es una sola caja.','adm2'],
@@ -899,7 +903,8 @@ const CQI={
    ['¿Cómo hago de mi celular la llave?','Desde tu celular: Seguridad, Mi celular llave, «Usar este celular como llave». Guarda los 8 códigos de rescate que te da.','due4'],
    ['Perdí mi celular','En la PC toca «Entrar con mi celular», luego «Perdí mi celular» y usa uno de tus códigos de rescate. El celular perdido deja de funcionar.','due4'],
    ['La PC se bloqueó sola','Pasa a los 10 minutos sin uso, para que nadie use tu panel si la dejas sola. Vuelve a entrar aprobándolo desde tu celular.','due4'],
-   ['Olvidé el código de Compras y costos','En la pantalla del código toca «Olvidé mi código» y crea uno nuevo.','due5']],
+   ['Olvidé el código de Compras y costos','En la pantalla del código toca «Olvidé mi código» y crea uno nuevo.','due5'],
+   ['¿Cuánto me debe el FISE?','Control: balones, faltantes y FISE. Ahí ves lo recibido, lo cobrado y lo que falta. Anota cada pago del FISE.','due6']],
   tienda:[['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada.','tie1'],['¿Cómo pido gas?','Pedir gas: eliges tu distrito, cuántos balones y tocas Enviar pedido.','tie1'],['¿Cómo sé si ya vienen?','En Mis pedidos ves si está pendiente o atendido.','tie1']]
  },
  async cargar(){if(this.datos)return this.datos;if(!this.cargando)this.cargando=fetch(this.base+'pasos.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>this.datos=j).catch(()=>{this.cargando=null;return null});return this.cargando},
@@ -1206,6 +1211,15 @@ async function bajar(force){if(bajando||!S.cfg.token||!navigator.onLine)return;i
   /* en la pantalla de empezar ruta: al llegar su zona y precios, se vuelve a dibujar (sin perder lo escrito) */
   else if(!S.ruta&&zAntes!==zonaApp()+'|'+JSON.stringify(Object.keys(S.srv.precios||{}))){const keep={},fo=document.activeElement&&document.activeElement.id;document.querySelectorAll('#app input[id]').forEach(i=>keep[i.id]=i.value);render();for(const k in keep){const i=document.getElementById(k);if(i&&keep[k]!=='')i.value=keep[k]}if(fo&&document.getElementById(fo))document.getElementById(fo).focus()}}}catch(e){}bajando=false}
 addEventListener('online',()=>bajar(true));setInterval(()=>bajar(),300000);
+/* Sugerencias del día (una vez al día): cuántos balones llevar por distrito y qué clientes ya deberían comprar */
+let sugB=false;
+async function bajarSug(){if(sugB||!S.cfg.token||!navigator.onLine||(S.sug&&S.sug.hoy===hoy()))return;sugB=true;
+ try{const r=await fetch(S.cfg.url+'?accion=sugerencias&token='+encodeURIComponent(S.cfg.token||''));const j=await r.json();if(j&&j.carga){S.sug={hoy:hoy(),carga:j.carga,toca:j.toca||[]};save();if(!S.ruta)pintaSugC();else if(view==='cli')render()}}catch(e){}sugB=false}
+function sugDe(ruta){const C=(S.sug&&S.sug.carga)||{};let n=0,k=0,dias=0;partes(ruta||'').forEach(d=>{const x=C[d]||C[String(d).toUpperCase()];if(x){n+=+x['10']||0;k++;dias=Math.max(dias,x.dias||0)}});return {n,k,dias}}
+function pintaSugC(){const el=document.getElementById('sugC');if(!el)return;const r=typeof rSel==='string'?rSel:'';if(!r){el.textContent='';return}const x=sugDe(r);
+ el.innerHTML=x.n?`Sugerido: unos <b>${x.n}</b> balones de 10 kg (lo que se vendió en promedio las últimas ${x.dias} veces, más un poco).`:''}
+function tocaRuta(){if(!S.ruta||!S.sug)return [];const dist=partes(S.ruta.nombre).map(x=>x.toUpperCase());return (S.sug.toca||[]).filter(t=>dist.includes(String(t.distrito||'').toUpperCase())).slice(0,20)}
+setTimeout(bajarSug,4000);setInterval(bajarSug,3600000);
 
 
 /* ---------- envío a Google Sheets ---------- */
@@ -1223,7 +1237,7 @@ async function enviar(){if(enviando||!S.cfg.token||!S.cola.length||!navigator.on
 addEventListener('click',e=>{if(e.target&&e.target.id==='sync'&&(!S.cfg.token||S.syncErr==='sesion'))entrarModal()});
 function pintaSync(){const n=S.cola.length,el=$('#sync');el.classList.toggle('p',n>0);el.textContent=(!S.cfg.token||S.syncErr==='sesion')?'Entra con tu DNI':n?(S.syncErr?'Error en la hoja':n+' por enviar'):'Todo enviado';el.classList.toggle('p',n>0||!S.cfg.token||S.syncErr==='sesion');el.style.cursor=(!S.cfg.token||S.syncErr==='sesion')?'pointer':'';el.onclick=(!S.cfg.token||S.syncErr==='sesion')?entrarModal:null}
 /* Entrar con DNI y contraseña: la primera vez y cuando la sesión termina (lo vendido sigue guardado y se envía al entrar) */
-function alEntrar(x){S.cfg.token=x.token;S.cfg.dni=x.dni;S.cfg.nombre=x.nombre;S.cfg.rol=x.rol;if(!S.ruta)S.cfg.conductor=x.nombre;S.syncErr='';save();closeM();render();enviar();bajar(true);toast('Hola, '+x.nombre)}
+function alEntrar(x){setTimeout(()=>bajarSug(),1500);S.cfg.token=x.token;S.cfg.dni=x.dni;S.cfg.nombre=x.nombre;S.cfg.rol=x.rol;if(!S.ruta)S.cfg.conductor=x.nombre;S.syncErr='';save();closeM();render();enviar();bajar(true);toast('Hola, '+x.nombre)}
 function entrarModal(){modal('<div id="lgM"></div><button class="btn sec" id="lgX">Cerrar</button>',sh=>{CQ.pantalla(sh.querySelector('#lgM'),{app:'ruta',titulo:'Entrar',sub:'Lo que vendiste está guardado en el celular y se envía al entrar.',roles:[['repartidor','Repartidor']],onOk:alEntrar});sh.querySelector('#lgX').onclick=closeM})}
 addEventListener('online',enviar);setInterval(enviar,60000);
 
@@ -1452,7 +1466,7 @@ function vInicio(){const dw=new Date().getDay(),hoyP=planDe(dw);const hayHoy=!!(
   <p class="elig" id="rEl"></p></div>
  <div class="card">${S.cfg.conductor?`<div class="row" id="repL"><span><span class="lbl" style="margin:0">Repartidor</span><b>${esc(S.cfg.conductor)}</b>${S.cfg.placa?' · '+esc(S.cfg.placa):''}</span><button class="btn sec" id="repC" style="width:auto;flex:none">Cambiar</button></div>`:''}
   <div class="stack" id="repF" ${S.cfg.conductor?'hidden':''}><label><span class="lbl">Repartidor</span><input class="inp" id="iCond" value="${esc(S.cfg.conductor)}" placeholder="Tu nombre" autocomplete="name"></label><label><span class="lbl">Placa del carro</span><input class="inp" id="iPlaca" value="${esc(S.cfg.placa)}" placeholder="Ej. ABC-123"></label></div></div>
- <div class="card"><div class="grid2"><label><span class="lbl">Balones de 10 kg (tuyos)</span><input class="inp" id="c10" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Sencillo de la empresa (para vueltos)</span><input class="inp" id="cVu" inputmode="decimal" placeholder="S/ 0"></label></div>
+ <div class="card"><div class="grid2"><label><span class="lbl">Balones de 10 kg (tuyos)</span><input class="inp" id="c10" inputmode="numeric" placeholder="0"><span class="note" id="sugC" style="display:block;margin-top:4px"></span></label><label><span class="lbl">Sencillo de la empresa (para vueltos)</span><input class="inp" id="cVu" inputmode="decimal" placeholder="S/ 0"></label></div>
   <details id="mas"><summary>Más: 5 kg, 45 kg, ajenos, puesto fijo</summary><div class="grid2"><label><span class="lbl">5 kg</span><input class="inp" id="c5" inputmode="numeric" placeholder="0"></label><label><span class="lbl">45 kg</span><input class="inp" id="c45" inputmode="numeric" placeholder="0"></label><label><span class="lbl">De otros (no tuyos)</span><input class="inp" id="cAj" inputmode="numeric" placeholder="0"></label><label><span class="lbl">Dejados en puesto fijo</span><input class="inp" id="cPf" inputmode="numeric" placeholder="0"></label></div></details></div>
  <div class="card" id="prD"><b id="prS">${rSel?prTxt(p):'Elige tu ruta para ver sus precios.'}</b><div id="pr"></div><p class="note" style="margin:6px 0 0">Los precios los fija la oficina. Tienda y distribuidor pagan "por mayor" solo en el balón de 10 kg.</p></div>
  <button class="btn na" id="go" style="min-height:58px;font-size:18px">Salir a la ruta</button>
@@ -1468,7 +1482,7 @@ function bindInicio(){const am=$('#agModo');if(am)am.onclick=()=>{S.cfg.modo='ag
   all('[data-i]',x=>x.setAttribute('aria-pressed',modo==='ind'&&(x.dataset.i===rSel||(x.dataset.i==='__n'&&!$('#iRutaN').hidden))));
   all('[data-l]',x=>{const k=multi.indexOf(x.dataset.l);x.setAttribute('aria-pressed',k>=0);x.textContent=(k>=0?(k+1)+'. ':'')+x.dataset.l});
   const el=$('#rEl');el.innerHTML=rSel?`Ruta: <b>${esc(rSel)}</b>`:(modo==='larga'?'Marca al menos dos distritos':'Elige una ruta');
-  const np=preciosDe(rSel);$('#prS').textContent=rSel?prTxt(np):'Elige tu ruta para ver sus precios.'};
+  const np=preciosDe(rSel);$('#prS').textContent=rSel?prTxt(np):'Elige tu ruta para ver sus precios.';pintaSugC()};
  window.coquitoRuta=n=>{rSel=n;const ps=partes(n);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];$('#iRutaN').hidden=true;pinta()};
  document.querySelectorAll('#hoy [data-r]').forEach(b=>b.onclick=()=>window.coquitoRuta(b.dataset.r));
  document.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>{if(zonaVer()===b.dataset.zf)return;S.cfg.zonaVer=b.dataset.zf;rSel='';multi=[];otraAb=true;save();render()});
@@ -1796,11 +1810,12 @@ let cliL=[];
 function vCli(){const q=cliQ.trim().toUpperCase(),dist=S.ruta?partes(S.ruta.nombre).map(x=>x.toUpperCase()):[],ord={distribuidor:0,tienda:1,general:2};
  const T=listaCli();let F=q?T.filter(x=>(x.nombre||'').toUpperCase().includes(q)||x.dni.includes(q)||(x.dist||'').toUpperCase().includes(q)):T.filter(x=>x.clase!=='general'||dist.includes((x.dist||'').toUpperCase()));
  F.sort((a,b)=>(dist.includes((b.dist||'').toUpperCase())-dist.includes((a.dist||'').toUpperCase()))||(ord[a.clase]??3)-(ord[b.clase]??3)||a.nombre.localeCompare(b.nombre));cliL=F.slice(0,60);
- return `<h2>Clientes</h2><input class="inp" id="cQ" value="${esc(cliQ)}" placeholder="Buscar por nombre, DNI o distrito" autocomplete="off" inputmode="search">
+ const TK=q?[]:tocaRuta();
+ return `<h2>Clientes</h2>${TK.length?`<div class="card" style="border-left:5px solid #F28C28"><b>Les toca comprar (${TK.length})</b><p class="note" style="margin:2px 0 8px">Clientes de tu ruta que ya pasaron el tiempo en que suelen comprar. Pásales la voz o llámalos.</p>${TK.map(t=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b>${esc(t.nombre)}</b><br><span class="note">${esc(t.distrito)} · compra cada ${t.cada} días · última hace ${t.dias}</span></span><span style="display:flex;gap:6px;flex:none">${t.cel?`<a class="btn sec" style="width:auto" href="tel:${esc(String(t.cel).replace(/[^\d+]/g,''))}">Llamar</a>`:''}<button class="btn" style="width:auto" data-tk="${esc(t.dni)}">Ver</button></span></div>`).join('')}</div>`:''}<input class="inp" id="cQ" value="${esc(cliQ)}" placeholder="Buscar por nombre, DNI o distrito" autocomplete="off" inputmode="search">
  <p class="note" style="margin:8px 0 10px">${q?F.length+' encontrado'+(F.length===1?'':'s'):'Tiendas y distribuidores, primero los de tu ruta. Escribe para buscar a cualquiera.'}${F.length>60?' · se muestran 60':''}</p>
  <div class="card" id="cLs">${cliL.length?cliL.map((x,i)=>`<div class="cl-it"><div class="m"><b>${esc(x.nombre||'Sin nombre')}</b><span>${esc(NCLASE[x.clase]||'Cliente')}${x.dist?' · '+esc(x.dist):''}${x.dni?' · DNI '+esc(x.dni):''}</span>${precioTxt(x)?`<span>Precio: ${precioTxt(x)}</span>`:''}${x.ref?`<span>${esc(x.ref)}</span>`:''}</div>
   <div class="bt">${x.cel?`<a class="btn sec" href="tel:${esc(String(x.cel).replace(/[^\d+]/g,''))}" aria-label="Llamar a ${esc(x.nombre)}">Llamar</a>`:''}<button class="btn" data-cv="${i}">Vender</button></div></div>`).join(''):'<p class="note" style="margin:0">No hay clientes para mostrar.</p>'}</div>`}
-function bindCli(){const q=$('#cQ');let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{cliQ=q.value;const p=q.selectionStart;$('#app').innerHTML=vCli();bindCli();const n=$('#cQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}},180)};
+function bindCli(){document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{cliQ=b.dataset.tk;render()});const q=$('#cQ');let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{cliQ=q.value;const p=q.selectionStart;$('#app').innerHTML=vCli();bindCli();const n=$('#cQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}},180)};
  document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const x=cliL[+b.dataset.cv];if(!x)return;
   const go=()=>{const d=nuevo();if(x.dni){const c=cliDni(x.dni);d.dni=x.dni;d.cliente=c?c.nombre:x.nombre;if(esDistri(c)){const tp=c.clase==='tienda'?'T':'D',O=preciosCli(c,'10');d.tipo=tp;d.lista=(O[0]||{i:'0'}).i;d.precio=precioCli(c,'10',d.lista)||precioDe(tp,'10')}else{d.tipo='F';d.precio=precioDe('F','10')}}
    else{d.tipo=x.clase==='tienda'?'T':x.clase==='distribuidor'?'D':'F';d.cliente=x.nombre;d.precio=precioDe(d.tipo,'10')}d.cel=x.cel||'';d.ref=x.ref||'';draft=d;view='vender';render()};

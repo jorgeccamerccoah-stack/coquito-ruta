@@ -478,6 +478,29 @@
 ]
 },
 {
+"id": "adm5",
+"rol": "admin",
+"t": "Conteo del depósito y contar billetes",
+"pasos": [
+{
+"img": "adm5-1.webp",
+"txt": "Al cerrar el día, en «Conteo del depósito» escribe cuántos balones llenos, vacíos y con falla hay en el depósito.",
+"x": 6.41,
+"y": 34.99,
+"w": 27.69,
+"h": 5.45
+},
+{
+"img": "adm5-2.webp",
+"txt": "Toca «Guardar conteo». No ves cuánto debería haber: el dueño compara tu conteo.",
+"x": 6.41,
+"y": 70.46,
+"w": 39.82,
+"h": 5.21
+}
+]
+},
+{
 "id": "sup1",
 "rol": "superadmin",
 "t": "Cuenta de administradoras",
@@ -640,6 +663,37 @@
 {
 "img": "due5-2.webp",
 "txt": "Ahí anotas lo que compras a planta y ves tu ganancia real por balón. Con «Modo prueba» practicas sin tocar las cuentas reales."
+}
+]
+},
+{
+"id": "due6",
+"rol": "dueno",
+"t": "Control: balones, faltantes y FISE",
+"pasos": [
+{
+"img": "due6-1.webp",
+"txt": "Aquí ves qué repartidor tuvo faltantes este mes y cuántas veces. Si pasa 3 veces, te avisa.",
+"x": 2.56,
+"y": 15.88,
+"w": 94.87,
+"h": 11.02
+},
+{
+"img": "due6-2.webp",
+"txt": "Con el conteo de la oficina, ves si faltan balones llenos o vacíos en el depósito.",
+"x": 2.56,
+"y": 28.55,
+"w": 94.87,
+"h": 32.58
+},
+{
+"img": "due6-3.webp",
+"txt": "En «Vales FISE por cobrar» ves cuánto te debe el FISE. Cuando te paguen, anota el monto aquí.",
+"x": 36.15,
+"y": 105.81,
+"w": 27.69,
+"h": 4.74
 }
 ]
 },
