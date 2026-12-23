@@ -938,7 +938,11 @@ const CQI={
    ['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada de lo que registraste.','rep1'],
    ['Me salió "entra otra vez con tu DNI"','Tu sesión se cerró. Toca el aviso de arriba o la pantalla que aparece y entra con tu DNI y contraseña. Lo vendido no se pierde.','rep1']],
   agente:[['¿Cómo empiezo mi jornada?','En Antes toca "Empezar jornada" y anota los balones que recibes.','age1'],['¿Cuándo cuento?','Al final, en Cierre: cuentas lo que te queda y la app saca lo vendido.','age1']],
-  admin:[['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
+  admin:[['El cliente se lleva el balón y deja garantía','En la venta elige «Deja garantía» y pon el monto: se cobra aparte del gas. Cuando traiga su vacío, en el menú «Garantías y préstamos» toca «Devolvió su vacío» y devuélvele el dinero.','adm1'],
+   ['Le presté un balón a un cliente','En la venta elige «Préstamo», o en «Garantías y préstamos» regístralo solo. Queda a su nombre hasta que lo devuelva.','adm1'],
+   ['En ruta dejaron garantía o devolvieron un vacío','En «Rendir cuenta», sección «Garantías y préstamos en ruta». Cambia lo que debe entregar y los vacíos que debe traer.','adm2'],
+   ['¿A qué Yape llegó el pago?','En la rendición y en la venta del depósito eliges a quién le llegó el Yape. Los nombres se cambian en «Editar nombres».','adm2'],
+   ['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
    ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta. Primero pones el TOTAL que vendió en esa ruta; luego, de ese total, cuántos fueron a tiendas. Los clientes finales salen solos.','adm2'],
    ['No puedo escribir en «Clientes finales»','Es porque pusiste el total vendido: los clientes finales se calculan solos (total − tiendas − precio diferenciado). Si borras el total, vuelves a escribirlos a mano.','adm2'],
    ['¿Cómo anoto un balón completo?','Va APARTE del «Total que vendió»: en la fila 5 pones cuántos y el precio del balón completo (gas + balón, por ejemplo S/ 167). Sale de la carga: no vuelve lleno ni vacío.','adm2'],
@@ -950,7 +954,9 @@ const CQI={
    ['¿Cómo cambio el precio de todas las rutas?','Rutas y precios: escribe el precio en "Un precio para todas", toca "Poner en todas las rutas" y luego "Guardar todos los cambios".','adm3'],
    ['¿Dónde cambio el precio del depósito?','En Rutas y precios, recuadro "Depósito · precio de planta".','adm3']],
   superadmin:[['¿Cómo saco la cuenta de una administradora?','Cuenta de administradoras: abre su nombre, revisa lo que registró y escribe lo que te entregó.','sup1']],
-  dueno:[['¿Cuánto efectivo debe haber en caja?','Resumen general: el número grande "Efectivo que debe haber en caja", ya restados los gastos.','due1'],
+  dueno:[['¿Dónde veo los balones con garantía o prestados?','En Compras y costos, «Kardex e inventario»: «Envases (fierros)» y «Balones propios». La garantía por devolver se resta del capital.','due5'],
+   ['¿Dónde veo el FISE y el Yape?','En Compras y costos, «FISE y Yape»: lo que entró de las ventas, lo que salió con su motivo y cuánto le llegó a cada persona.','due5'],
+   ['¿Cuánto efectivo debe haber en caja?','Resumen general: el número grande "Efectivo que debe haber en caja", ya restados los gastos.','due1'],
    ['¿Cómo apruebo a un trabajador nuevo?','Solicitudes: eliges su rol y zona y tocas Aprobar.','due2'],
    ['Un repartidor no cerró su ruta','Historial de rutas: toca "Cerrar" en su ruta y escribe el motivo.','due3'],
    ['¿Quién anuló una venta?','Anulaciones y motivos: ahí sale quién, cuándo y por qué.','due3'],
@@ -1930,14 +1936,16 @@ function render(){
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
  const rolesInd=()=>{const R=(ses&&ses.roles)||[ses&&ses.rol];return esDueno()?['admin','superadmin']:R.includes('superadmin')?['admin','superadmin']:['admin']};
-const vistas={ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml()};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
+const vistas={gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml()};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
+  /* orden por el trabajo del día: lo que entra (ventas y rendiciones), los balones, los clientes, el seguimiento y la configuración */
   grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
-   {t:'Día a día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'ped',t:'Pedidos',n:np},{k:'cnt',t:'Conteo del depósito',ic:'dep'}]},
+   {t:'Ventas del día',items:[{k:'dep',t:'Depósito'},{k:'ren',t:'Rendir cuenta',n:nr},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'ped',t:'Pedidos',n:np}]},
+   {t:'Balones',items:[{k:'gar',t:'Garantías y préstamos',ic:'deu',n:D?garAb().length:0,v:1},{k:'cnt',t:'Conteo del depósito',ic:'dep'},{k:'viv',t:'Rutas en vivo',n:enRuta,v:1}]},
    {t:'Clientes y cobros',items:[{k:'cli',t:'Clientes',n:nn},{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf}]},
-   {t:'Control',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[])]},
-   {t:'Ajustes',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]},
+   {t:'Seguimiento',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[])]},
+   {t:'Configuración',items:[{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]},
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Resumen general',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
@@ -1947,7 +1955,7 @@ const vistas={ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,adm:v
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='ini'?bIni:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
+ if(D)(tab==='ini'?bIni:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 /* Lo escrito y no guardado sobrevive cuando la pantalla se vuelve a dibujar (al guardar otra fila o al actualizarse) */
@@ -2874,7 +2882,7 @@ function vGar(){const A=garAb(),q=gq.trim().toLowerCase(),L=q?A.filter(g=>g.clie
  <div class="kp"><div><span class="mut">Balones fuera</span><b>${A.reduce((a,g)=>a+g.cant,0)}</b><span class="mut">${Object.entries(bF).map(([b,n])=>n+' de '+b+' kg').join(' · ')||'ninguno'}</span></div><div><span class="mut">Garantías por devolver</span><b>${sol(tG)}</b><span class="mut">dinero de clientes</span></div><div><span class="mut">Préstamos</span><b>${A.filter(g=>g.tipo==='prestamo').reduce((a,g)=>a+g.cant,0)}</b><span class="mut">balones sin garantía</span></div></div>
  <label class="lbl" for="gaQ">Buscar por nombre o DNI</label><input class="inp" id="gaQ" value="${esc(gq)}" placeholder="Ej.: Quispe o 4512…" autocomplete="off">
  ${L.length?`<div class="wrap" style="margin-top:8px"><table><thead><tr><th>Desde</th><th>Cliente</th><th>Balón</th><th class="r">Garantía</th><th>Dónde</th><th></th></tr></thead><tbody>${L.map(g=>`<tr><td>${fe(g.fecha)}</td><td><b>${esc(g.cliente)}</b>${g.dni?'<div class="mut">'+esc(g.dni)+'</div>':''}</td><td>${g.cant} de ${esc(g.balon)} kg<div class="mut">${GAR_T[g.tipo]}</div></td><td class="r">${g.tipo==='garantia'?sol(garTot(g)):'—'}</td><td class="mut">${esc(g.origen)}</td><td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn ok" data-gdev="${esc(g.id)}" style="min-height:38px">Devolvió su vacío</button>${g.origen==='Depósito'?`<button class="btn no" data-gan="${esc(g.id)}" style="min-height:38px" aria-label="Anular">×</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:`<p class="mut">${q?'No hay balones fuera de ese cliente.':'No hay balones fuera.'}</p>`}</div>
- <div class="card" data-gform><h3 style="margin-top:0">Registrar garantía o préstamo</h3><p class="mut" style="margin:-4px 0 8px">Si además compra el gas, regístralo en «Venta de gas» y elige ahí «Deja garantía» o «Préstamo»: se guardan juntos. Aquí solo cuando el balón sale sin venta.</p>
+ <div class="card" data-gform><h3 style="margin-top:0">Registrar garantía o préstamo</h3><p class="mut" style="margin:-4px 0 8px">Si además compra el gas, regístralo en «Venta de gas» y elige ahí «Deja garantía» o «Préstamo»: se guardan juntos. Aquí solo cuando el balón sale sin venta. Lo de ruta se anota en «Rendir cuenta».</p>
  <div class="seg">${Object.entries(GAR_T).map(([k,t])=>`<button data-gnt="${k}" aria-pressed="${gn.tipo===k}">${t}</button>`).join('')}</div>
  <div class="g3"><div><label class="lbl" for="gnD">DNI o RUC</label><input class="inp" id="gnD" inputmode="numeric" maxlength="11" value="${esc(gn.dni)}" autocomplete="off"><div class="mut" id="gnDn">${c?esc(c.nombre):gn.dni?'No está en Clientes: escribe el nombre':''}</div></div>
  <div><label class="lbl" for="gnC">Nombre</label><input class="inp" id="gnC" maxlength="80" value="${esc(c?c.nombre:gn.cli)}" ${c?'readonly':''}></div>
@@ -2915,8 +2923,8 @@ function vGasto(){const seg=(v)=>`<button class="chipf" data-gt="${esc(v)}" aria
 function listaGastos(){const L=gastosDia(depF).slice().reverse();
  return `<div class="card wrap"><h3>Gastos del día</h3>${L.length?`<table><thead><tr><th>Hora</th><th>Gasto</th><th>Factura / boleta</th><th class="r">Monto</th><th class="hide-s">Registró</th><th></th></tr></thead><tbody>${L.map(g=>`<tr><td>${esc(g.hora)}${tagT(g.nota)}</td><td><b>${esc(g.tipo)}</b>${g.nota?`<div class="mut">${esc(g.nota)}</div>`:''}</td><td>${g.factura?`<span class="tag">${esc(g.factura)}</span>`:'<span class="mut">Sin comprobante</span>'}</td><td class="r"><b>${sol(g.monto)}</b></td><td class="hide-s mut">${esc(g.por||'')}</td><td class="r"><button class="btn no" data-ga="${esc(g.id)}" style="min-height:36px;padding:4px 10px">Anular</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay gastos este día.</div>'}</div>`}
 function vDep(){if(!depF)depF=hoyL();
- return `<div class="card"><span class="lbl" style="margin-top:0">¿Qué vas a registrar?</span><div class="seg"><button data-dm="venta" aria-pressed="${depModo==='venta'}" style="min-height:52px;font-size:17px">Venta de gas</button><button data-dm="gasto" aria-pressed="${depModo==='gasto'}" style="min-height:52px;font-size:17px">Gasto</button><button data-dm="gar" aria-pressed="${depModo==='gar'}" style="min-height:52px;font-size:17px">Garantías y préstamos${garAb().length?' ('+garAb().length+')':''}</button><button data-dm="rep" aria-pressed="${depModo==='rep'}" style="min-height:52px;font-size:17px">Reporte</button></div></div>
- ${depModo==='gar'?vGar():depModo==='rep'?vDepRep():(depModo==='venta'?vDepVenta():vGasto())+resumenDep()+(depModo==='venta'?listaVentas()+listaGastos():listaGastos()+listaVentas())}`}
+ return `<div class="card"><span class="lbl" style="margin-top:0">¿Qué vas a registrar?</span><div class="seg"><button data-dm="venta" aria-pressed="${depModo==='venta'}" style="min-height:52px;font-size:17px">Venta de gas</button><button data-dm="gasto" aria-pressed="${depModo==='gasto'}" style="min-height:52px;font-size:17px">Gasto</button><button data-dm="rep" aria-pressed="${depModo==='rep'}" style="min-height:52px;font-size:17px">Reporte</button></div></div>
+ ${depModo==='rep'?vDepRep():(depModo==='venta'?vDepVenta():vGasto())+resumenDep()+(depModo==='venta'?listaVentas()+listaGastos():listaGastos()+listaVentas())}`}
 /* caja única: para el día de hoy se usan los datos de todas las zonas */
 function conCaja(f,fn){const D0=D,CT=D.cajaTodo&&f>=(D.cajaTodo.desde||D.cajaTodo.fecha)&&f<=D.cajaTodo.fecha?D.cajaTodo:null;try{if(CT)D=Object.assign({},D0,{deposito:CT.deposito,gastos:CT.gastos,rendRec:CT.rendRec,rutas:CT.rutas});return fn()}finally{D=D0}}
 /* movimientos válidos del día (sin anulados ni quitados), en orden de hora */
@@ -2941,7 +2949,6 @@ function bDep(){document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>
  document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{depF=b.dataset.vt;depModo='rep';tab='dep';render()});
  if($('#daF'))$('#daF').onchange=e=>{const v=e.target.value||hoyL();if(v>hoyL()){toast('No se registra en días futuros');depAtras.f=''}else if(v<hace10()){toast('Solo hasta 10 días atrás');depAtras.f=''}else depAtras.f=v===hoyL()?'':v;render();if($('#daM'))$('#daM').focus()};
  if($('#daM'))$('#daM').oninput=e=>depAtras.mo=e.target.value;
- if(depModo==='gar')return bGar();
  if(depModo==='rep')return;
  if(depModo==='venta')return bDepVenta();
  document.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gas.tipo=b.dataset.gt;render()});
@@ -3039,7 +3046,7 @@ function vIni(){const h=hoyL(),fe=(x=>x.charAt(0).toUpperCase()+x.slice(1))(new 
  const zR=z=>R.filter(x=>zDe(x.ruta)===z),zTxt=ZI().zonas.length>1&&CT?ZI().zonas.map(z=>{const A=zR(z);return A.length?`${esc(ZNOM[z]||z)}: ${A.length} · ${sol(A.reduce((a,x)=>a+(x.paraCaja||0),0))}`:''}).filter(Boolean).join(' · '):'';
  const sinCuenta=D.rendAbiertas||0,npe=(D.pendientes||[]).filter(p=>p.estado==='abierto').length,np=D.pedidos.filter(x=>x.estado==='pendiente').length,nf=D.fiados.filter(f=>f.estado==='por descontar').length,nn=Object.values(D.clientes).filter(c=>!c.revisado).length;
  const enR=(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length;
- const P=[[enR,(enR===1?'repartidor está':'repartidores están')+' en ruta ahora','viv','Ver en vivo','viv'],[sinCuenta,'rendiciones por confirmar','ren','Abrir','ren'],[npe,'pendientes de repartidores con clientes','deu','Ver','deu'],[np,'pedidos de tiendas y distribuidores','ped','Atender','ped'],[nf,'fiados de ruta sin cobrar','fia','Ver','fia'],[nn,'clientes nuevos por revisar','cli','Revisar','cli'],[D.deudas.length,'deudas de la empresa con clientes','deu','Ver','deu']].filter(x=>x[0]>0);
+ const P=[[enR,(enR===1?'repartidor está':'repartidores están')+' en ruta ahora','viv','Ver en vivo','viv'],[sinCuenta,'rendiciones por confirmar','ren','Abrir','ren'],[npe,'pendientes de repartidores con clientes','deu','Ver','deu'],[np,'pedidos de tiendas y distribuidores','ped','Atender','ped'],[nf,'fiados de ruta sin cobrar','fia','Ver','fia'],[nn,'clientes nuevos por revisar','cli','Revisar','cli'],[D.deudas.length,'deudas de la empresa con clientes','deu','Ver','deu'],[garAb().length,'balones fuera con garantía o préstamo','gar','Ver','gar']].filter(x=>x[0]>0);
  const gN=garDepNet(h),caja=efD-gd+gN+pc;
  return `<div data-cq-cuadros></div><div class="ini-h"><div><span class="mut">${esc(fe)}</span><h2 style="margin:2px 0 0">Hola, ${esc(String(ses.nombre||'').split(' ')[0].toLowerCase().replace(/^./,c=>c.toUpperCase()))}</h2></div></div>
  <div class="kp">
@@ -3119,7 +3126,7 @@ function pdfDis(){const L=listaDis(),S=statsDis();
  return [d,'Tarifario_'+hoyL()]}
 
 /* ---------- Reportes PDF de cada módulo ---------- */
-const PDFS={adm:'Cuenta de administradoras',ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
+const PDFS={gar:'Garantías y préstamos',adm:'Cuenta de administradoras',ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
 const fP=f=>String(f||'').split('-').reverse().join('/');
 const fe=f=>esc(fP(f));
 const quien=()=>'Preparado por '+ses.nombre;
@@ -3179,7 +3186,13 @@ function pdfPre(){const ks=rutasLista(),P=k=>D.precios[k]||{};
  d.h('Precios por distrito').tabla([{t:'Distrito',w:1.6},{t:'10 kg final',w:1,al:'r'},{t:'10 kg por mayor',w:1,al:'r'},{t:'5 kg',w:.9,al:'r'},{t:'45 kg',w:.9,al:'r'},{t:'Balón vacío',w:.9,al:'r'},{t:'Actualizó',w:1.5}],ks.map(k=>({c:[k,v(P(k).f10),v(P(k).m10),v(P(k).f5),v(P(k).f45),v(P(k).e10||P(k).e5||P(k).e45),P(k).por?P(k).por+' '+String(P(k).fecha||'').slice(0,10):'-']})));
  d.h('Clientes con precio propio',L.length+' cliente(s)').tabla([{t:'Cliente',w:2.4},{t:'Distrito',w:1.2},{t:'10 kg',w:.8,al:'r'},{t:'5 kg',w:.8,al:'r'},{t:'45 kg',w:.8,al:'r'}],L.map(([k,c])=>({c:[c.nombre+' · '+k,c.distrito||'-',v(c.p10),v(c.p5),v(c.p45)]})),{vacio:'Ningún cliente tiene precio propio.'});
  return [d,'Lista_de_precios_'+hoyL()]}
-async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const f={adm:pdfAdm,ini:()=>pdfDia(hoyL()),dep:()=>pdfDia(depF||hoyL()),cie:pdfCie,fia:pdfFia,ped:pdfPed,deu:pdfDeu,cli:pdfCli,dis:pdfDis,pre:pdfPre}[tab];
+function pdfGar(){const A=garAb(),tG=A.filter(g=>g.tipo==='garantia').reduce((a,g)=>a+garTot(g),0),bF={};A.forEach(g=>bF[g.balon]=(bF[g.balon]||0)+g.cant);
+ const d=CQP.nuevo({titulo:'Balones fuera con garantía o préstamo',sub:[quien()],hero:[['Balones fuera',String(A.reduce((a,g)=>a+g.cant,0)),Object.entries(bF).map(([b,n])=>n+' de '+b+' kg').join(' · ')||'ninguno','caja'],['Garantías por devolver',sol(tG),'dinero de clientes','dinero'],['Préstamos',String(A.filter(g=>g.tipo==='prestamo').reduce((a,g)=>a+g.cant,0)),'balones sin garantía','ruta']]});
+ d.h('Pendientes',A.length+' registro(s)').tabla([{t:'Desde',w:.8},{t:'Cliente',w:2.2},{t:'Tipo',w:.9},{t:'Balones',w:1},{t:'Garantía',w:.9,al:'r'},{t:'Dónde',w:1.8},{t:'Registró',w:1.2}],A.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(g=>({c:[fP(g.fecha),g.cliente+(g.dni?' · '+g.dni:''),GAR_T[g.tipo],g.cant+' de '+g.balon+' kg',g.tipo==='garantia'?sol(garTot(g)):'—',g.origen,g.por]})),{vacio:'No hay balones fuera.'});
+ const H=garTodas().filter(g=>g.estado==='devuelta').sort((a,b)=>(b.devFecha||'').localeCompare(a.devFecha||''));
+ if(H.length)d.h('Devueltos (últimos 31 días)').tabla([{t:'Devolvió',w:.8},{t:'Cliente',w:2.2},{t:'Balones',w:1},{t:'Garantía',w:.9,al:'r'},{t:'Dónde',w:1.8},{t:'Registró',w:1.2}],H.map(g=>({c:[fP(g.devFecha),g.cliente,g.cant+' de '+g.balon+' kg',g.tipo==='garantia'?sol(garTot(g)):'préstamo',g.devOrigen,g.devPor]})));
+ return [d,'Garantias_'+hoyL()]}
+async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const f={gar:pdfGar,adm:pdfAdm,ini:()=>pdfDia(hoyL()),dep:()=>pdfDia(depF||hoyL()),cie:pdfCie,fia:pdfFia,ped:pdfPed,deu:pdfDeu,cli:pdfCli,dis:pdfDis,pre:pdfPre}[tab];
  if(f){const [d,n]=f();await CQP.bajar(d,n);toast('PDF listo')}}catch(e){console.error(e);toast('No se pudo armar el PDF')}if(b)b.disabled=false}
 /* ---------- red ---------- */
 function preguntar(t,m,si,fn){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row"><button class="btn" id="pNo">Cancelar</button><button class="btn no" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
