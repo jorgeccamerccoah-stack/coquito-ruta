@@ -1602,7 +1602,7 @@ function bRes(){document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>
 /* ===== Compras y costos (control de carga Llamagas) =====
    Privado: solo dueño y sub dueño, y además un código de 4 dígitos. El código nunca se guarda en el equipo:
    el servidor da una llave temporal (30 min) que vive solo en memoria; se cierra sola a los 10 min sin uso. */
-const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:'',olv:false,msg:'',ab:{},carg:false,tIn:0,pruebaP:{},
+const CQK={prueba:false,chk:{},ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:'',olv:false,msg:'',ab:{},carg:false,tIn:0,pruebaP:{},
  MESES:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
  TAM:[['10','10 kg',1],['45','45 kg',4.5],['5','5 kg',0.5]],
  r2:n=>Math.round((Number(n)||0)*100)/100,
@@ -1623,10 +1623,10 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   let oc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)oc=Date.now();else if(this.ct&&oc&&Date.now()-oc>120000)this.cerrar('Se cerró por seguridad (saliste de la app).')});
   addEventListener('keydown',e=>{if(this.ct||typeof tab==='undefined'||tab!=='cmp'||!document.getElementById('ckPad')||this.olv)return;if(/^\d$/.test(e.key))this.tecla(e.key);else if(e.key==='Backspace')this.tecla('<')})},
  async estado(){this.est={carg:1};const j=await CQ.get({accion:'comprasEstado',token:ses.token});this.est=j&&!j.error?j:{error:j&&j.error||'red'};if(tab==='cmp')render()},
- async cargar(){if(!this.ct||this.carg)return;this.carg=true;const j=await CQ.get({accion:'compras',token:ses.token,ct:this.ct});this.carg=false;
+ async cargar(){if(!this.ct||this.carg)return;this.carg=true;const j=await CQ.get({accion:'compras',token:ses.token,ct:this.ct,prueba:this.prueba?'1':'0'});this.carg=false;
   if(!j||j.error){if(j&&j.error==='codigo')return this.cerrar('Vuelve a escribir tu código.');toast(j&&j.error==='red'?'Sin conexión':'No se pudo leer');return}
   this.D=j;if(!this.mes)this.mes=j.hoy.slice(0,7);if(tab==='cmp')render()},
- async post(o){const r=await CQ.post({...o,token:ses.token,ct:this.ct});if(r&&r.error==='codigo'){this.cerrar('Vuelve a escribir tu código.');return {ok:false}}if(r&&r.error==='sesion'){salir('Tu sesión terminó. Vuelve a entrar.');return {ok:false}}return r||{ok:false}},
+ async post(o){const r=await CQ.post({...o,prueba:this.prueba,token:ses.token,ct:this.ct});if(r&&r.error==='codigo'){this.cerrar('Vuelve a escribir tu código.');return {ok:false}}if(r&&r.error==='sesion'){salir('Tu sesión terminó. Vuelve a entrar.');return {ok:false}}return r||{ok:false}},
  tecla(k){if(k==='<'){if(this.dig)this.dig=this.dig.slice(0,-1)}else if(this.dig.length<4)this.dig+=k;this.pintaPin();if(this.dig.length===4)setTimeout(()=>this.enviarPin(),120)},
  pintaPin(){const p=document.getElementById('ckDots');if(p)p.innerHTML=[0,1,2,3].map(i=>`<i class="${i<this.dig.length?'on':''}"></i>`).join('');const m=document.getElementById('ckMsg');if(m)m.textContent=this.msg},
  async enviarPin(){const E=this.est||{};let pin=this.dig;
@@ -1681,10 +1681,23 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   const M=this.meses();if(!M.includes(this.mes))this.mes=M[0];const du=this.D.dueno;
   const subs=[['res','Resumen'],['car','Cargas'],['pag','Pagos y deuda'],['pre','Precios y margen'],['aju','Ajustes']];
   return this.css()+'<div class="ck-w">'+`<div class="card ck-cab"><div class="row" style="justify-content:space-between;gap:10px;align-items:center"><div><b style="font-size:18px">Compras a Llamagas</b><div class="mut" style="font-size:13px">Cargas, deuda, meta, bonificación y ganancia real · privado</div></div>
-   <div class="row" style="gap:8px"><button class="btn" data-k="pdf">PDF del mes</button><button class="btn" data-k="lock" title="Cerrar con llave">${this.icoCandado().replace('width="30" height="30"','width="18" height="18"')} Cerrar</button></div></div>
+   <div class="row" style="gap:8px"><button class="btn ck-pb" data-k="modoP" aria-pressed="${this.prueba}">${this.prueba?'✓ ':''}Modo prueba</button><button class="btn" data-k="pdf">PDF del mes</button><button class="btn" data-k="lock" title="Cerrar con llave">${this.icoCandado().replace('width="30" height="30"','width="18" height="18"')} Cerrar</button></div></div>
    <div class="ck-mes">${M.map(m=>`<button class="chipf" data-mes="${m}" aria-pressed="${m===this.mes}">${this.mesTxt(m)}</button>`).join('')}</div>
-   <div class="seg ck-sub">${subs.map(([k,t])=>`<button data-sub="${k}" aria-pressed="${this.sub===k}">${t}</button>`).join('')}</div></div>`+
+   <div class="seg ck-sub">${subs.map(([k,t])=>`<button data-sub="${k}" aria-pressed="${this.sub===k}">${t}</button>`).join('')}</div></div>`+this.vBanner()+
    ({res:()=>this.vRes(),car:()=>this.vCar(),pag:()=>this.vPag(),pre:()=>this.vPre(),aju:()=>this.vAju()}[this.sub]||(()=>''))()+'</div>'},
+ vBanner(){if(!this.prueba)return '';const ab=this.chk._ab!==false,s=x=>this.s(x);
+  const G=[['Importa tu Excel de control de carga','Cargas → Importar Excel. Antes de guardar te muestra cuántas cargas, facturas y pagos encontró: compáralo con tu Excel.'],
+   ['Revisa el Resumen del mes importado','Los balones equivalentes y la bonificación deben salir iguales a los totales de abajo de tu hoja «Cont. Carga». El flete sale distinto porque tu Excel contaba mal los de 45 kg y 5 kg.'],
+   ['Revisa Pagos y deuda','El total pagado debe ser la suma de los depósitos y notas de crédito reales. Tu Excel sumaba de más porque contaba dos veces los saldos que pasaba a la carga siguiente.'],
+   ['Abre cada carga y compárala con su factura','Mismo N°, cantidades, P/U y total. Puede variar 1 céntimo porque aquí cada línea se redondea como en la factura.'],
+   ['Prueba los controles','Anota otra vez una factura que ya está (debe bloquear); pon un P/U 10 veces menor (debe preguntar); registra otra vez un pago que ya existe (debe avisar).'],
+   ['Revisa Precios y margen','La bonificación del balón de 45 kg debe ser 4.5 veces la de 10 kg, como tu hoja «Para Precios». Escribe un precio de venta y mira la ganancia.'],
+   ['Anota gastos fijos y baja el PDF','En Resumen agrega los gastos del mes y baja el PDF: la ganancia neta debe bajar en lo que anotaste.'],
+   ['Al terminar, borra todo lo de prueba','Botón de abajo. Tus cuentas reales nunca se tocan.']];
+  const n=G.filter((g,i)=>this.chk[i]).length;
+  return `<div class="card ck-pban"><div class="row" style="justify-content:space-between;gap:10px;align-items:flex-start"><div><b>MODO PRUEBA</b> · lo que anotes aquí se guarda aparte y <b>no se mezcla</b> con tus cuentas reales.</div><button class="btn" data-k="guia">${ab?'Ocultar guía':'Ver guía'} (${n}/${G.length})</button></div>
+   ${ab?`<ol class="ck-guia">${G.map(([t,d],i)=>`<li class="${this.chk[i]?'ok':''}"><button data-k="chk" data-i="${i}" aria-pressed="${!!this.chk[i]}" aria-label="Marcar paso ${i+1}">${this.chk[i]?'✓':''}</button><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ol>`:''}
+   ${this.D.dueno?`<div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn no" data-k="borrarP">Borrar todos los datos de prueba</button></div>`:''}</div>`},
  barra(p,col){p=Math.max(0,Math.min(100,p));return `<div class="ck-bar"><i style="width:${p}%;background:${col||'var(--az,#1F4E8C)'}"></i></div>`},
  vRes(){const o=this.delMes(this.mes),T=this.todo(),cf=this.cfg(),s=x=>this.s(x),pm=o.meta?o.eq/o.meta*100:0,lin=+cf.linea||0,disp=lin-T.deuda;
   const camb=T.cambios.filter(c=>String(c.fecha).startsWith(this.mes));
@@ -1768,7 +1781,7 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   const dentro={};F.forEach((f,i)=>{const n=String(f.n||'').trim().toUpperCase();
    if(n&&vistos[n])mal.push('La factura '+n+' ya está en la carga N° '+(vistos[n].datos.num||'')+' del '+this.fF(vistos[n].fecha));
    if(n&&dentro[n])mal.push('La factura '+n+' está dos veces en esta carga');dentro[n]=1;
-   if(!n)ojo.push('La factura '+(i+1)+' no tiene número');else if(!/^[A-Z]\d{3}-\d{3,}$/.test(n))ojo.push('El número «'+n+'» no parece de Llamagas (ej.: F278-45221)');
+   if(!n)ojo.push('La factura '+(i+1)+' no tiene número');else if(!/^[A-Z]\d{3}-\d{3,}$/.test(n))ojo.push('El número «'+n+'» no parece de Llamagas (ej.: F278-12345)');
    this.TAM.forEach(([t])=>{const q=+f['c'+t]||0,p=+f['p'+t]||0;if(!q)return;const u=this.precioHasta(t,f.f||E.fecha)||(T.ult[t]&&T.ult[t].p);
     if(u&&Math.abs(p-u)/u>0.12)ojo.push('El P/U de '+N[t]+' es '+s(p)+' y el último fue '+s(u)+' ('+(p>u?'+':'−')+this.u(Math.abs(p-u)/u*100,0)+'%)');
     if(q>3000)ojo.push(this.u(q)+' balones de '+N[t]+' en una sola factura es mucho')});
@@ -1827,6 +1840,10 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   if(k==='olvOk'){const pw=document.getElementById('ckPw').value,nv=document.getElementById('ckNv').value.trim();if(!/^\d{4}$/.test(nv)){this.msg='El código nuevo debe tener 4 números.';return this.pintaPin()}
    b.disabled=true;const r=await CQ.post({accion:'comprasOlvide',pass:pw,nuevo:nv,token:ses.token});b.disabled=false;if(r&&r.ok){this.ct=r.ct;this.olv=false;this.msg='';this.est.hayPin=true;toast('Código nuevo creado ✓');this.toque();render();this.cargar()}else{this.msg=(r&&r.msg)||'No se pudo';this.pintaPin()}return}
   if(k==='lock'){this.cerrar('');toast('Compras cerrado con llave');return}
+  if(k==='modoP'){this.prueba=!this.prueba;this.ed=null;this.pg=null;this.imp=null;this.mes='';toast(this.prueba?'Modo prueba: nada se mezcla con tus cuentas reales':'Volviste a tus cuentas reales');await this.recargar();return}
+  if(k==='guia'){this.chk._ab=this.chk._ab===false;render();return}
+  if(k==='chk'){this.chk[b.dataset.i]=!this.chk[b.dataset.i];render();return}
+  if(k==='borrarP'){preguntar('¿Borrar todos los datos de prueba?','Se borran las cargas, pagos y ajustes del modo prueba. Tus cuentas reales no se tocan.','Borrar prueba',async()=>{const r=await this.post({accion:'comprasBorrarPrueba'});toast(r.ok?'Datos de prueba borrados':(r.msg||'No se pudo'));if(r.ok){this.chk={};this.mes='';this.recargar()}},'no');return}
   if(k==='xl'){const i=document.getElementById('ckXl');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return;this.imp={nombre:f.name,cargas:[],pagos:[],prog:null};toast('Leyendo el Excel…');
    try{await this.libXlsx();const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true,cellFormula:true});this.imp=Object.assign({nombre:f.name,prog:null},this.marcarDup(this.leerExcel(wb)))}catch(e){this.imp={nombre:f.name,err:e.message||'Formato no reconocido'}}render()};i.click();return}
   if(k==='xlNo'){this.imp=null;render();return}
@@ -1871,7 +1888,7 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
    b.disabled=true;const r=await this.post({accion:'comprasCambiarPin',actual:a,nuevo:nv});b.disabled=false;toast(r.ok?'Código cambiado ✓':(r.msg||'No se pudo'));if(r.ok){document.getElementById('cpA').value='';document.getElementById('cpN').value=''}return}},
  async recargar(){this.D=null;this._c=null;render();await this.cargar()},
  async pdf(){const o=this.delMes(this.mes),T=this.todo(),cf=this.cfg(),s=x=>this.s(x),u=(x,d)=>this.u(x,d);
-  const d=CQP.nuevo({titulo:'Compras y costos · '+this.mesTxt(this.mes),sub:['Cargas de Llamagas, deuda, meta y ganancia real · uso privado del dueño']});
+  const d=CQP.nuevo({titulo:(this.prueba?'PRUEBA · ':'')+'Compras y costos · '+this.mesTxt(this.mes),sub:['Cargas de Llamagas, deuda, meta y ganancia real · uso privado del dueño']});
   d.kpis([['Balones (eq. 10 kg)',u(o.eq,1),'meta '+u(o.meta)],['Compras del mes',s(o.compras),o.C.length+' cargas'],[T.favor?'Saldo a favor':'Deuda con Llamagas',s(T.favor||T.deuda),'disponible '+s((+cf.linea||0)-T.deuda)],['Ganancia neta',s(o.neta),o.vEq?s(o.porBal)+' por balón':'']]);
   d.h('Meta y bonificación').kv([['Balones equivalentes',u(o.eq,1)+' de '+u(o.meta)],[o.falta?'Faltan':'Sobre la meta',u(o.falta||o.sobra,1)],['Bonificación hasta la meta',s(o.bonBase)],['Bonificación sobre la meta',s(o.bonExtra)],['Bonificación estimada',s(o.bon),1]]);
   d.h('Ganancia real del mes','con las ventas registradas en la app').kv([['Ventas de gas',s(o.vTot)],['Costo de lo vendido',s(o.cv)],['Ganancia bruta',s(o.bruta),1],['Flete',s(o.flete)],['Gastos de ruta',s(o.gRuta)],['Bonificación de Llamagas',s(o.bon)],['Gastos fijos del mes',s(o.gFij)],['Ganancia neta',s(o.neta),1],['Percepción pagada (adelanto de IGV)',s(o.perc)]]);
@@ -1879,7 +1896,7 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   if(o.C.length)d.h('Cargas del mes').tabla([{t:'Carga',w:.7},{t:'Fecha',w:.8},{t:'Facturas',w:1.6},{t:'10 kg',w:.6,al:'r'},{t:'45 kg',w:.6,al:'r'},{t:'5 kg',w:.5,al:'r'},{t:'Flete',w:.8,al:'r'},{t:'Total',w:1,al:'r'},{t:'Pago',w:.8}],o.C.map(c=>({c:['N° '+(c.datos.num||'-'),this.fF(c.fecha),(c.datos.facturas||[]).map(f=>f.n).filter(Boolean).join(', '),u(c.b10),u(c.b45),u(c.b5),s(c.flete),s(c.total),c.ep]})));
   if(o.P.length)d.h('Pagos a Llamagas').tabla([{t:'Fecha',w:.8},{t:'Forma',w:1.4},{t:'Referencia',w:1.2},{t:'Monto',w:1,al:'r'}],o.P.map(p=>({c:[this.fF(p.fecha),p.datos.forma==='nota'?'Nota de crédito':'Depósito '+(p.datos.banco||''),p.datos.ref||'-',s(p.datos.monto)]})));
   d.h('Cuenta con Llamagas').kv([['Total facturado',s(T.fac)],['Total pagado',s(T.pag)],[T.favor?'Saldo a favor':'Deuda actual',s(T.favor||T.deuda),1],['Línea de crédito',s(cf.linea)]]);
-  await CQP.bajar(d,'Compras_'+this.mes)},
+  await CQP.bajar(d,(this.prueba?'PRUEBA_':'')+'Compras_'+this.mes)},
  css(){return `<style>.ck-lock{max-width:420px;margin:10px auto;text-align:center}.ck-ico{width:60px;height:60px;border-radius:18px;margin:4px auto 8px;display:grid;place-items:center;background:light-dark(#E8EFF8,#1b2c46);color:var(--az,#1F4E8C)}
 .ck-lock h2{margin:0 0 4px}.ck-t{display:block;margin-top:10px;font-size:16px}.ck-dots{display:flex;gap:16px;justify-content:center;margin:16px 0 6px}.ck-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--az,#1F4E8C);transition:background .15s,transform .15s}.ck-dots i.on{background:var(--az,#1F4E8C);transform:scale(1.1)}
 .ck-msg{min-height:20px;color:#B42318;font-weight:600;margin:4px 0 8px}.ck-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}.ck-pad button{height:58px;border-radius:16px;border:1px solid light-dark(#DCE2EA,#2a3b55);background:light-dark(#fff,#15233A);color:inherit;font:700 22px system-ui,sans-serif;cursor:pointer;transition:transform .08s,background .15s}.ck-pad button:active{transform:scale(.94);background:light-dark(#E8EFF8,#1b2c46)}.ck-pad button:disabled{opacity:.4}
@@ -1890,6 +1907,8 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
 .ck-hist{display:flex;gap:8px;align-items:flex-end;padding-top:6px}.ck-hc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.ck-hb{height:110px;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}.ck-hb i{width:40%;max-width:18px;border-radius:5px 5px 0 0;min-height:2px}.ck-hb i.c,.ck-lg.c{background:#1F4E8C}.ck-hb i.v,.ck-lg.v{background:#F2A93B}.ck-hc b{font-size:10.5px;white-space:nowrap}.ck-hc span{font-size:11px;color:var(--mut);text-transform:capitalize}.ck-lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px}
 .ck-cp{padding:6px 10px;border-radius:10px;margin:4px 0;font-size:14px}.ck-cp.sube{background:light-dark(#FDECEA,#3a1715);color:#B42318}.ck-cp.baja{background:light-dark(#E7F5EC,#10301d);color:#15803D}
 .ck-tf input{min-height:40px}.ck-tf td,.ck-tf th{padding:4px}.ck-tot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:12px 14px;border-radius:12px;background:light-dark(#EEF3F9,#1a2a42)}.ck-tot b{font-size:18px}
+.ck-pban{border:2px dashed #F2A93B;background:light-dark(#FFF8EC,#2b2112)}.ck-pb[aria-pressed=true]{background:#F2A93B;color:#1B2430;border-color:#F2A93B}
+.ck-guia{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.ck-guia li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:light-dark(#fff,#15233A)}.ck-guia li.ok{opacity:.65}.ck-guia li.ok b{text-decoration:line-through}.ck-guia li>button{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #F2A93B;background:transparent;color:#15803D;font-weight:800;cursor:pointer}.ck-guia li>div{display:flex;flex-direction:column;gap:2px}.ck-guia span{font-size:13px;color:var(--mut)}
 .ck-gan{display:flex;flex-direction:column;padding:8px 12px;border-radius:12px;background:light-dark(#F3F6FA,#1a2a42)}.ck-car .tag{margin-top:4px;display:inline-block}</style>`}
 };
 /*COMP-FIN*/
