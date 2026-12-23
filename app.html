@@ -491,7 +491,7 @@ const CQ={
    el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`${typeof CQT!=='undefined'?CQT.boton('flot'):''}<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">
     <label for="cqP">Contraseña</label>${pw('cqP')}${m}<button class="cqb" id="cqOk">Entrar</button>
-    ${o.celular?'<div class="cqor">o</div><button class="cqb cqb2" id="cqCel">Soy dueño: entrar con mi celular</button>':''}
+    ${o.celular?'<div class="cqor">o</div><button class="cqb cqb2" id="cqCel">'+E(o.txtCel||'Soy dueño: entrar con mi celular')+'</button>':''}
     <p style="margin:14px 0 0">¿No tienes cuenta? <button class="cql" id="cqPedir">Pedir acceso</button></p><p style="margin:0;font-size:13px">¿Olvidaste tu contraseña? Pídele al dueño que te ponga una nueva.</p>`
    :modo==='celular'?`<h1>${E(o.titulo)}</h1><p>Escribe tu DNI. A tu <b>celular llave</b> le llegará un aviso para que apruebes la entrada. Sin contraseña.</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">${m}
@@ -1066,7 +1066,9 @@ const CQM={abierto:false,
    clientes, proveedores y ticket. Si no hay señal, lo anotado espera en el equipo y se envía solo. */
 const APP=(new URLSearchParams(location.search).get('a')||'wilfredo').toLowerCase().replace(/[^a-z0-9]/g,'')||'wilfredo',APPK='app_'+APP;
 const NOMB={wilfredo:'Wilfredo'}[APP]||APP;
-let ses=CQ.leer(APPK),X=null,tab='ini',vista=null,enviando=false;
+/* sesión: la de esta app o, si el dueño ya entró a su panel en este equipo, la suya (igual que en la oficina) */
+const sesD=()=>CQ.leer('dueno'),esDueno=()=>{const d=sesD();return !!(ses&&d&&d.token===ses.token)};
+let ses=CQ.leer(APPK)||sesD(),X=null,tab='ini',vista=null,enviando=false;
 const LS={get(k,d){try{const v=localStorage.getItem(k+'_'+APP);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k+'_'+APP,JSON.stringify(v))}catch(e){}}};
 let PEND=LS.get('wpend',[]),PANU=LS.get('wanu',[]);
 const hoyL=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
@@ -1081,12 +1083,24 @@ const PROD0=[{pid:'10',nombre:'Balón de 10 kg'},{pid:'5',nombre:'Balón de 5 kg
 const CATS=['Combustible','Mantenimiento','Comida','Pagos y sueldos','Otros'];
 const PAGOS=[['efectivo','Efectivo'],['yape','Yape / Plin'],['otro','Transferencia u otro']];
 
-function salir(m){CQ.guardar(APPK,null);ses=null;X=null;render();if(m)toast(m)}
+/* el dueño entra con celular llave: en una PC se cierra sola tras los mismos minutos sin uso que su panel */
+const Bloq={min:0,t:Date.now(),tk:'',
+ async iniciar(){if(!ses||!(X&&X.yo&&X.yo.dev)||this.tk===ses.token)return;const tk=this.tk=ses.token,j=await CQ.get({accion:'llaves',token:tk});
+  if(!j||j.error){if(this.tk===tk)this.tk='';return}if(!ses||ses.token!==tk)return;
+  this.min=j.bloqueo&&!j.llave&&(j.soloCelular||!matchMedia('(pointer:coarse)').matches)?j.bloqueo:0;this.toque(true)},
+ toque(f){const n=Date.now();if(!f&&n-this.t<5000)return;this.t=n;if(this.min)try{localStorage.setItem('coquito_act',String(n))}catch(e){}},
+ revisar(){if(!this.min||!ses)return;let t=this.t;try{t=Math.max(t,+localStorage.getItem('coquito_act')||0)}catch(e){}
+  if(Date.now()-t>this.min*60000){const d=esDueno();CQ.post({accion:'cerrarMiSesion',motivo:'inactivo',token:ses.token});if(d)CQ.guardar('dueno',null);CQ.modoCel=true;salir('Se cerró por seguridad: pasó un rato sin uso.')}}};
+['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,()=>Bloq.toque(),{passive:true}));
+document.addEventListener('visibilitychange',()=>Bloq.revisar());setInterval(()=>Bloq.revisar(),15000);
+// si el dueño sale o se bloquea en su panel, esta pestaña también se cierra
+addEventListener('storage',e=>{if(e.key==='coquito_ses_dueno'&&ses&&!CQ.leer(APPK)&&!esDueno())salir('Saliste de tu panel. Vuelve a entrar.')});
+function salir(m){Bloq.min=0;Bloq.tk='';CQ.guardar(APPK,null);ses=null;X=null;render();if(m)toast(m)}
 async function cargar(){if(!ses)return;const j=await CQ.get({accion:'appLeer',app:APP,token:ses.token});
  if(j.error==='sesion'||j.error==='cambiar')return salir('Tu sesión terminó. Vuelve a entrar.');
  if(j.error==='permiso')return salir('Tu cuenta no tiene esta app.');
  if(j.error||!j.movs){if(!X){X=LS.get('wcache',null)}toast('Sin conexión: ves lo último guardado');render();return}
- X=j;LS.set('wcache',j);render();enviarPend()}
+ X=j;LS.set('wcache',j);render();Bloq.iniciar();enviarPend()}
 /* ---- enviar (con cola si no hay señal) ---- */
 async function enviarPend(){if(enviando||!ses||(!PEND.length&&!PANU.length))return;enviando=true;
  try{while(PEND.length){const p=PEND[0],r=await CQ.post(Object.assign({accion:'appMov',app:APP,token:ses.token},p));if(!r||!r.ok){if(r&&(r.error==='sesion'||r.error==='permiso'))return salir('Tu sesión terminó. Vuelve a entrar.');break}
@@ -1245,7 +1259,7 @@ function pdfRes(S){const v=vista,f0=v.m==='dia'?v.f:v.mes+'-01',f1=v.m==='dia'?v
  CQP.bajar(d,'Resumen_'+(v.m==='dia'?v.f:v.mes))}
 
 function render(){const r=$('#root');
- if(!ses){CQ.pantalla(r,{app:APPK,titulo:'Mi negocio · '+NOMB,sub:'Compras, ventas, gastos y ganancias de tu negocio.',roles:[[APPK,NOMB]],onOk:x=>{ses=x;CQ.guardar(APPK,x);render();cargar()}});return}
+ if(!ses){CQ.pantalla(r,{app:APPK,titulo:'Mi negocio · '+NOMB,sub:'Compras, ventas, gastos y ganancias de tu negocio.',roles:[[APPK,NOMB]],celular:true,txtCel:'Soy el desarrollador: entrar con mi celular llave',onOk:x=>{ses=x;CQ.guardar(APPK,x);render();cargar()}});return}
  if(!X){r.innerHTML=`<main style="max-width:640px;margin:0 auto;padding:14px"><div class="card mut">Cargando tu negocio…</div></main>`;return}
  const S=E(),np=PEND.length+PANU.length;
  const SEC={ini:vIni,ven:vVen,com:vCom,gas:vGas,res:vRes,inv:vInv,pre:vPre,cli:s=>vCon(s,'cliente'),pro:s=>vCon(s,'proveedor')};
@@ -1254,11 +1268,11 @@ function render(){const r=$('#root');
  r.innerHTML=CQM.html({titulo:S.cfg.negocio||NOMB,sub:'Mi negocio · '+(X.yo?X.yo.nombre:''),tab,conTitulo:true,
   grupos:[{t:'Día a día',items:[{k:'ini',t:'Inicio',ic:'res'},{k:'ven',t:'Vender',ic:'dep'},{k:'com',t:'Comprar',ic:'ped'},{k:'gas',t:'Gastos',ic:'sol'}]},
    {t:'Mi negocio',items:[{k:'res',t:'Resumen y ganancias',ic:'con'},{k:'inv',t:'Inventario',ic:'cie'},{k:'cli',t:'Clientes',ic:'cli'},{k:'pro',t:'Proveedores',ic:'usu'},{k:'pre',t:'Precios y ajustes',ic:'pre'}]}],
-  extras:[{id:'wAct',t:'Actualizar',ic:'rf'},{id:'sl',t:'Salir',ic:'sal'}],contenido:dev+sync+(SEC[tab]||vIni)(S)});
+  extras:[{id:'wAct',t:'Actualizar',ic:'rf'},{id:'sl',t:esDueno()?'Volver a mi panel':'Salir',ic:'sal'}],contenido:dev+sync+(SEC[tab]||vIni)(S)});
  CQM.bind(t=>{tab=t;vista=null;render();scrollTo(0,0)});bind(S)}
 
 function bind(S){const q=(s,f)=>document.querySelectorAll(s).forEach(f),on=(s,f)=>{const e=$(s);if(e)f(e)};
- on('#sl',e=>e.onclick=()=>{if(confirm('¿Salir de tu cuenta?'))salir()});on('#wAct',e=>e.onclick=()=>{cargar();toast('Actualizando…')});on('#wSy',e=>e.onclick=enviarPend);
+ on('#sl',e=>e.onclick=()=>{if(esDueno())return location.href='dueno.html';if(confirm('¿Salir de tu cuenta?'))salir()});on('#wAct',e=>e.onclick=()=>{cargar();toast('Actualizando…')});on('#wSy',e=>e.onclick=enviarPend);
  q('[data-go]',b=>b.onclick=()=>{tab=b.dataset.go;vista=null;render();scrollTo(0,0)});
  q('[data-quitar]',b=>b.onclick=()=>quitar(b.dataset.quitar));q('[data-tk]',b=>b.onclick=()=>ticket(b.dataset.tk));
  const v=vista||{};
