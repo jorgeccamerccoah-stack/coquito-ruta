@@ -114,7 +114,7 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 }
 .rn-pr{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}.rn-pr th{font-size:12px;color:var(--mut);text-align:left;padding:6px}.rn-pr td{padding:7px 6px;border-top:1px solid var(--line2,#E6EAF0);overflow-wrap:anywhere}.rn-pr .r{text-align:right;white-space:nowrap}
 .rn-rl{display:flex;flex-wrap:wrap;gap:8px}.rn-rb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card,#fff);cursor:pointer;min-width:140px;text-align:left;font:inherit;color:inherit}.rn-rb span{font-size:12.5px;color:var(--mut)}.rn-rb[aria-pressed=true]{background:var(--az);color:var(--on);border-color:var(--az)}.rn-rb[aria-pressed=true] span{color:var(--on);opacity:.85}
-.rn-t{width:100%;border-collapse:collapse}.rn-t th{font-size:13px;color:var(--mut);text-align:center;padding:4px}.rn-t td{padding:5px 4px;vertical-align:top}.rn-t td:first-child{min-width:170px;font-size:14px}.rn-t .inp{width:100%;min-width:64px;text-align:center}.rn-q:disabled{background:var(--soft);color:inherit;opacity:1}@media(max-width:640px){.rn-t td:first-child{min-width:96px;font-size:12.5px}.rn-t .inp{min-width:44px;padding:6px 2px;font-size:15px}.rn-t td{padding:4px 2px}}
+.rn-t{width:100%;border-collapse:collapse}.rn-tot td{background:light-dark(#EEF4FB,#16233A)}.rn-tot td:first-child{border-radius:12px 0 0 12px}.rn-tot td:last-child{border-radius:0 12px 12px 0}.rn-calc{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:light-dark(#E3F4E8,#11301c);color:light-dark(#15803D,#4ADE80);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.rn-cua{margin-top:10px;display:grid;gap:4px;font-size:14px}.rn-cua:empty{display:none}.rn-cua>div{padding:8px 12px;border-radius:10px;background:var(--soft)}.rn-cua .bad{background:light-dark(#FDE4E1,#3a1715)}.rn-t th{font-size:13px;color:var(--mut);text-align:center;padding:4px}.rn-t td{padding:5px 4px;vertical-align:top}.rn-t td:first-child{min-width:170px;font-size:14px}.rn-t .inp{width:100%;min-width:64px;text-align:center}.rn-q:disabled{background:var(--soft);color:inherit;opacity:1}@media(max-width:640px){.rn-t td:first-child{min-width:96px;font-size:12.5px}.rn-t .inp{min-width:44px;padding:6px 2px;font-size:15px}.rn-t td{padding:4px 2px}}
 .rn-g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.rn-g>div>.card{margin-top:0}@media(max-width:980px){.rn-g{grid-template-columns:1fr}}
 .ini-h{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 14px}
 .kp>div.kp-main{background:linear-gradient(140deg,var(--az),color-mix(in srgb,var(--az) 62%,#06152c))!important;color:#fff;border:0!important}
@@ -2008,10 +2008,10 @@ function renG(){if(renD.g)return renRutas(renD.g);
  if(String(renD.v20||'')!==''&&!v20)g.v20=renD.v20;if(String(renD.v43||'')!==''&&!v43)g.v43=renD.v43;
  return renD.g=renRutas(g)}
 /* Varias rutas en una rendición: cada ruta guarda lo vendido allí (y sus precios); llevó, FISE, Yape, gastos y dinero son del total */
-const RK=['tie','tiePre','fin','finPre','comp','compPre','dis','disPre'];let renRA=0;
+const RK=['tot','tie','tiePre','fin','finPre','comp','compPre','dis','disPre'];let renRA=0;
 function renRutas(g){if(!Array.isArray(g.R)||!g.R.length){g.R=[{id:'r0',ruta:String(renMeta().ruta||'').toUpperCase(),tie:g.tie||g3(),tiePre:g.tiePre||g3(),fin:g.fin||g3(),finPre:g.finPre||g3(),comp:g.comp||g3(),compPre:g.compPre||g3(),dif:Array.isArray(g.dif)?g.dif:[],dis:g3(),disPre:g3()}];for(const k of [...RK,'dif'])delete g[k]}
- for(const R of g.R){for(const k of RK)if(!R[k]||typeof R[k]!=='object')R[k]=g3();if(!Array.isArray(R.dif))R.dif=[]}return g}
-const rutaNueva=n=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),ruta:n,tie:g3(),tiePre:g3(),fin:g3(),finPre:g3(),comp:g3(),compPre:g3(),dif:[],dis:g3(),disPre:g3()});
+ for(const R of g.R){for(const k of RK)if(!R[k]||typeof R[k]!=='object')R[k]=g3();if(!Array.isArray(R.dif))R.dif=[]}for(const k of ['carga','ll','va','ca'])if(!g[k]||typeof g[k]!=='object')g[k]=g3();return g}
+const rutaNueva=n=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),ruta:n,tot:g3(),tie:g3(),tiePre:g3(),fin:g3(),finPre:g3(),comp:g3(),compPre:g3(),dif:[],dis:g3(),disPre:g3()});
 const ra=()=>{const g=renG();if(renRA>=g.R.length)renRA=g.R.length-1;if(renRA<0)renRA=0;return g.R[renRA]};
 /* con qué precio se cobra en cada ruta: 'ruta' (precios de la ruta: tiendas, finales…) o 'suyo' (su precio propio por balón) */
 const misListas=()=>{const dn=renMeta().dni||'';return dniOk(dn)?listasCli(dirCli(dn)):[]};
@@ -2031,20 +2031,30 @@ function renPorRuta(){const g=renG();return g.R.map(R=>{const A=(renD.lin||[]).f
 const ent0=v=>Math.max(0,Math.round(num(v)));
 function renPre(R,k,t){const v=String(R[k+'Pre'][t]||'').trim();if(v!=='')return num(v);const std=stdRuta(R.ruta||renMeta().ruta);return std(k==='fin'?'F':'T',t)||0}
 const renEnvPre=(R,t)=>{const v=String(R.compPre[t]||'').trim();return v!==''?num(v):+(preRuta(R.ruta||renMeta().ruta)['e'+t]||0)};
+function renCuadreTxt(R){const P=TAMS.filter(t=>renTieneTot(R,t)).map(t=>{const T=ent0(R.tot[t]),ti=ent0(R.tie[t]),di=renDifN(R,t),f=T-ti-di;
+ return `<div class="${f<0?'bad':''}"><b>${t} kg:</b> total ${T} = ${ti} tiendas por mayor + ${di} precio diferenciado + <b>${Math.max(0,f)} clientes finales</b>${ent0(R.comp[t])?` · de ellos ${ent0(R.comp[t])} con balón completo`:''}${f<0?' · <b>revisa: las tiendas pasan el total</b>':''}</div>`});
+ return P.length?P.join(''):''}
+/* Clientes finales: si se anotó el total vendido en la ruta, son lo que queda (total − tiendas por mayor − precio diferenciado); si no, lo que se escribió a mano */
+const renTieneTot=(R,t)=>String((R.tot||{})[t]||'').trim()!=='';
+const renDifN=(R,t)=>R.dif.filter(z=>z.prod===t).reduce((a,z)=>a+ent0(z.cant),0);
+function renFinN(R,t,nm,err){if(!renTieneTot(R,t))return ent0(R.fin[t]);const T=ent0(R.tot[t]),ti=ent0(R.tie[t]),di=renDifN(R,t),f=T-ti-di;
+ if(f<0&&err)err.push(`En ${nm||'la ruta'}, ${t} kg: tiendas por mayor (${ti}) + precio diferenciado (${di}) suman ${ti+di}, más que el total vendido (${T}).`);return Math.max(0,f)}
 /* Arma las ventas a partir de los grupos y reparte FISE, Yape y balones completos entre ellas */
 function renDerivar(){const g=renG(),L=[],err=[],M=renMeta();
  g.R.forEach((R,i)=>{const ru=R.ruta||'',nm=ru||('la ruta '+(i+1)),A=[],ln=o=>A.push(Object.assign({fv:0,penv:0,f20:0,f43:0,yape:0,ruta:ru},o)),sf='-'+i;
   if(!ru)err.push('Falta el nombre de la ruta '+(i+1));
   if(cob(R)==='suyo'){for(const t of TAMS){const n=ent0(R.dis[t]);if(n){const p=renDisPre(R,t);if(!(p>0))err.push(`Falta el precio de ${t} kg en ${nm}`);ln({id:'gd'+t+sf,tipo:'D',dni:M.dni||'',cli:M.repartidor||'Distribuidor',prod:t,cant:n,precio:p})}}}
   else{
-   for(const t of TAMS){const n=ent0(R.fin[t]);if(n){const p=renPre(R,'fin',t);if(!(p>0))err.push(`Falta el precio de cliente final de ${t} kg en ${nm}`);ln({id:'gf'+t+sf,tipo:'F',dni:'',cli:'Clientes finales',prod:t,cant:n,precio:p})}}
+   for(const t of TAMS){const n=renFinN(R,t,nm,err);if(n){const p=renPre(R,'fin',t);if(!(p>0))err.push(`Falta el precio de cliente final de ${t} kg en ${nm}`);ln({id:'gf'+t+sf,tipo:'F',dni:'',cli:'Clientes finales',prod:t,cant:n,precio:p})}}
    for(const t of TAMS){const n=ent0(R.tie[t]);if(n){const p=renPre(R,'tie',t);if(!(p>0))err.push(`Falta el precio por mayor de ${t} kg en ${nm}`);ln({id:'gt'+t+sf,tipo:'T',dni:'',cli:'Tiendas (precio por mayor)',prod:t,cant:n,precio:p})}}
    for(const z of R.dif){ln({id:z.id,tipo:'T',dni:z.dni||'',cli:z.cli||'Tienda',prod:z.prod,cant:ent0(z.cant),precio:num(z.precio)});if(!(ent0(z.cant)>0))err.push('Falta la cantidad de '+(z.cli||'una tienda'));if(!(num(z.precio)>0))err.push('Falta el precio de '+(z.cli||'una tienda'))}
    /* balones completos: primero a clientes finales del mismo tamaño, dentro de la misma ruta */
-   for(const t of TAMS){let n=ent0(R.comp[t]);if(!n)continue;const pe=renEnvPre(R,t);if(!(pe>0))err.push(`Falta el precio del balón vacío de ${t} kg en ${nm}`);
+   for(const t of TAMS){let n=ent0(R.comp[t]);if(!n)continue;const pe=renEnvPre(R,t),ref=+(preRuta(R.ruta||M.ruta)['e'+t]||0)||Math.max(0,...Object.values((D&&D.precios)||{}).map(q=>+((q||{})['e'+t])||0));if(!(pe>0))err.push(`Falta el precio del balón vacío de ${t} kg en ${nm}`);
+    else if(ref&&pe>ref*1.3)err.push(`En ${nm}, el precio del balón vacío de ${t} kg (${sol(pe)}) parece incluir el gas: pon solo el precio del vacío (${sol(ref)}). El gas ya se cobra en la venta.`);
     for(const l of A)if(n&&l.prod===t){const k=Math.min(n,l.cant-l.fv);l.fv+=k;l.penv=pe;n-=k}
     if(n)err.push(`En ${nm} hay ${n} balón(es) completo(s) de ${t} kg de más: son más que los vendidos de ese tamaño`)}}
   L.push(...A)});
+ for(const t of TAMS){const c=ent0(g.carga[t]),v=L.filter(l=>l.prod===t).reduce((a,l)=>a+l.cant,0);if(String(g.carga[t]||'')!==''&&v>c)err.push(`Suman ${v} balones de ${t} kg vendidos, pero llevó ${c}. Revisa que no se haya contado dos veces.`)}
  const tot=l=>Math.round((l.cant*l.precio+l.fv*l.penv)*100)/100,cap=l=>Math.round((tot(l)-l.f20*20-l.f43*43-l.yape)*100)/100;
  /* vales FISE: los de 43 primero, a quien le alcance */
  for(const [k,v] of [['f43',43],['f20',20]]){let n=ent0(g['v'+v]);for(const l of L)while(n&&cap(l)>=v-0.001){l[k]++;n--}if(n)err.push(`Los vales FISE de S/ ${v} pasan lo vendido (sobran ${n})`)}
@@ -2053,8 +2063,12 @@ function renDerivar(){const g=renG(),L=[],err=[],M=renMeta();
  return {lin:L,err}}
 function renSync(){if(!renD)return{lin:[],err:[]};const r=renDerivar();renD.lin=r.lin;renD.v20=renD.g.v20;renD.v43=renD.g.v43;return r}
 /* cuadre de balones: lo que llevó − lo vendido = llenos que trae; vacíos = vendidos − completos */
-function renBal(){const g=renG(),o={};for(const t of TAMS){const v=renD.lin.filter(l=>l.prod===t).reduce((a,l)=>a+l.cant,0),fv=renD.lin.filter(l=>l.prod===t).reduce((a,l)=>a+l.fv,0),c=ent0(g.carga[t]);
-  o[t]={lleva:c,vend:v,llEsp:c-v,vaEsp:v-fv,ll:String(g.ll[t]||'')===''?null:ent0(g.ll[t]),va:String(g.va[t]||'')===''?null:ent0(g.va[t])}}return o}
+function renBal(){const g=renG(),o={};if(!g.ca)g.ca=g3();for(const t of TAMS){const v=renD.lin.filter(l=>l.prod===t).reduce((a,l)=>a+l.cant,0),fv=renD.lin.filter(l=>l.prod===t).reduce((a,l)=>a+l.fv,0),c=ent0(g.carga[t]);
+  const ll0=String(g.ll[t]||'')===''?null:ent0(g.ll[t]),ca=ent0(g.ca[t]);
+  /* el cambio (balón con falla que el cliente devolvió) regresa a planta como lleno */
+  o[t]={lleva:c,vend:v,comp:fv,llEsp:c-v,vaEsp:v-fv,totEsp:c-fv,ca,llS:ll0,ll:ll0==null&&!ca?null:(ll0||0)+ca,va:String(g.va[t]||'')===''?null:ent0(g.va[t])}}return o}
+function renTraeTxt(){if(!renD)return'';const B=renBal();return TAMS.filter(t=>B[t].lleva).map(t=>{const b=B[t],trae=(b.ll||0)+(b.va||0),hay=b.ll!=null||b.va!=null,okT=trae===b.totEsp;
+ return `<div class="${hay&&!okT?'bad':''}"><b>${t} kg:</b> llevó ${b.lleva}${b.comp?` − ${b.comp} balón(es) completo(s)`:''} = <b>debe traer ${b.totEsp}</b> (${b.llEsp} llenos + ${b.vaEsp} vacíos)${hay?` · trae ${trae}: ${b.ll||0} llenos${b.ca?' (con '+b.ca+' cambio'+(b.ca>1?'s':'')+')':''} + ${b.va||0} vacíos ${okT?'✓':'· <b>no cuadra</b>'}`:''}</div>`}).join('')}
 /* Faltante de la rendición: si el repartidor no sabe de dónde falta, la administradora puede descontarlo de su sueldo (queda en el PDF). No cambia la caja: solo deja constancia. */
 const renFalta=()=>{if(!renD||String(renD.dinero||'')==='')return 0;const d=Math.round((num(renD.dinero)-renCuenta().entregar)*100)/100;return d<-0.005?-d:0};
 const renDsc=()=>{const f=renFalta(),x=renD&&renD.desc;if(!f||!x||!x.si)return null;const m=Math.round(Math.min(f,num(x.monto))*100)/100;return m>0?{monto:m,falta:f,resto:Math.round((f-m)*100)/100,nota:String(x.nota||''),por:x.por||'',cuando:x.cuando||''}:null};
@@ -2077,7 +2091,7 @@ let renDsK='';
 function renDescPinta(forzar){const w=$('#rnDs');if(!w)return;const k=renFalta()+'|'+!!(renD.desc&&renD.desc.si)+'|'+!!(renD.recibida||renSolo);if(!forzar&&k===renDsK)return;renDsK=k;w.innerHTML=renDescHtml();renDescBind()}
 function renResHtml(){const r=renSync(),C=renCuenta(),s=sol,g=renG(),B=renBal();
  const ent=num(renD.dinero),hayD=String(renD.dinero||'')!=='',dif=Math.round((ent-C.entregar)*100)/100,bt=(a,b)=>a===b?'good':'bad';
- const filasB=TAMS.filter(t=>B[t].lleva||B[t].vend||B[t].ll!=null||B[t].va!=null).map(t=>{const b=B[t];return `<tr><td>${t} kg</td><td class="r">${b.lleva}</td><td class="r">${b.vend}</td><td class="r ${b.ll==null?'':bt(b.ll,b.llEsp)}">${b.llEsp}${b.ll==null?'':' / trae '+b.ll}</td><td class="r ${b.va==null?'':bt(b.va,b.vaEsp)}">${b.vaEsp}${b.va==null?'':' / trae '+b.va}</td></tr>`}).join('');
+ const filasB=TAMS.filter(t=>B[t].lleva||B[t].vend||B[t].ll!=null||B[t].va!=null).map(t=>{const b=B[t];return `<tr><td>${t} kg</td><td class="r">${b.lleva}</td><td class="r">${b.vend}</td><td class="r ${b.ll==null?'':bt(b.ll,b.llEsp)}">${b.llEsp}${b.ll==null?'':' / trae '+b.ll+(b.ca?` <span class="mut">(${b.llS||0} + ${b.ca} cambio${b.ca>1?'s':''})</span>`:'')}</td><td class="r ${b.va==null?'':bt(b.va,b.vaEsp)}">${b.vaEsp}${b.va==null?'':' / trae '+b.va}</td></tr>`}).join('');
  const PR=renPorRuta();
  return `${r.err.length?`<div class="dif no" style="margin:0 0 10px"><b>Revisa:</b> ${r.err.map(esc).join(' · ')}</div>`:''}
  ${PR.length>1?`<table class="rn-pr"><thead><tr><th>Por ruta</th><th class="r">Balones</th><th class="r">${esDis()?'A su precio':'Venta'}</th></tr></thead><tbody>${PR.map(p=>`<tr><td>${esc(p.ruta)}</td><td class="r">${p.bal}</td><td class="r">${s(p.total)}</td></tr>`).join('')}</tbody></table>`:''}
@@ -2091,7 +2105,8 @@ function renResHtml(){const r=renSync(),C=renCuenta(),s=sol,g=renG(),B=renBal();
   <tr><td>Dinero que entrega (contado)</td><td class="r">${hayD?s(ent):'—'}</td></tr>
   <tr class="b"><td>Diferencia</td><td class="r ${!hayD?'':Math.abs(dif)<0.005?'good':'bad'}">${!hayD?'—':Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))}</td></tr></tbody></table>
  ${filasB?`<h3 style="margin:14px 0 6px">Balones</h3><div class="wrap"><table class="cqc"><thead><tr><th></th><th class="r">Llevó</th><th class="r">Vendió</th><th class="r">Llenos que debe traer</th><th class="r">Vacíos que debe traer</th></tr></thead><tbody>${filasB}</tbody></table></div>`:''}`}
-function renPinta(){const a=$('#rnRes');if(a)a.innerHTML=renResHtml();renDescPinta();renPorRuta().forEach((p,i)=>{const e=$('#rnRT'+i);if(e)e.textContent=p.bal+' bal. · '+sol(p.total)});const c=$('#rnCta');if(c)c.innerHTML=CQC.html(renCuenta())}
+function renPinta(){const RA0=renD&&renD.g&&renD.g.R?ra():null;if(RA0){for(const t of TAMS){const c=$('#rnFinC-'+t),i=$('#g-fin-'+t),on=renTieneTot(RA0,t);if(c){c.hidden=!on;c.textContent=renFinN(RA0,t)}if(i)i.style.display=on?'none':''}const ft=$('#rnFinT');if(ft)ft.textContent=TAMS.some(t=>renTieneTot(RA0,t))?'lo que queda: se calcula solo':'si pusiste el total, se calcula solo';const cu=$('#rnCua');if(cu)cu.innerHTML=renCuadreTxt(RA0);const tr=$('#rnTrae');if(tr)tr.innerHTML=renTraeTxt()}
+ const a=$('#rnRes');if(a)a.innerHTML=renResHtml();renDescPinta();renPorRuta().forEach((p,i)=>{const e=$('#rnRT'+i);if(e)e.textContent=p.bal+' bal. · '+sol(p.total)});const c=$('#rnCta');if(c)c.innerHTML=CQC.html(renCuenta())}
 let rd={dni:'',cli:'',prod:'10',cant:'',precio:'',pMan:false,lista:0};
 function difPre(){const c=dniOk(rd.dni)?dirCli(rd.dni):null,O=listasTam(c,rd.prod);if(O.length){const x=O.find(o=>o.i===rd.lista)||O[0];return {p:x.p,t:'Precio «'+x.n+'» de su ficha',n:x.n}}const u=ra().dif.filter(z=>z.dni&&z.dni===rd.dni&&z.prod===rd.prod).pop();return u?{p:num(u.precio),t:'Mismo precio que la anterior'}:{p:0,t:'Escribe el precio que le cobró'}}
 /* Elegir ruta como en la app del repartidor: zona → un distrito o ruta larga (en orden), o la que reportó desde su celular, o escrita a mano */
@@ -2160,12 +2175,15 @@ function vRen(){
   ${TAMS.map(t=>{const O=[...misListas().filter(l=>+l[t]>0).map(l=>({n:'«'+l.n+'»',p:+l[t]})),...(std('T',t)?[{n:'Ruta (por mayor)',p:std('T',t)}]:[]),...(std('F',t)&&std('F',t)!==std('T',t)?[{n:'Ruta (final)',p:std('F',t)}]:[])],cur=renDisPre(RA,t);
    return O.length&&(ent0(RA.dis[t])||t==='10')?`<span class="lbl">Precio de ${t} kg: elige</span><div class="seg rn-pp">${O.map(o=>`<button data-dpt="${t}" data-dpp="${o.p}" aria-pressed="${Math.abs(o.p-cur)<0.001}">${esc(o.n)} · ${sol(o.p)}</button>`).join('')}</div>`:''}).join('')}
   ${!misListas().length?'<p class="mut" style="margin:8px 0 0;font-size:13px">No tiene precios en su ficha: elige el de la ruta o escríbelo. Para guardarle sus precios, ve a Distribuidores y tiendas.</p>':''}</div>`
- :`<div class="card rn-ed"><h3 style="margin-top:0">Lo que vendió en ${RN}</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
-  ${fila(2,'Tiendas por mayor <span class="mut" style="font-weight:400">(precio normal)</span>','tie','tiePre',t=>std('T',t))}
-  <tr><td colspan="4"><b>3. Tiendas distribuidoras con precio diferenciado</b> <span class="mut">· abajo, una por una</span></td></tr>
-  ${fila(4,'Clientes finales','fin','finPre',t=>std('F',t))}
-  ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(se llevaron también el balón; precio del vacío)</span>','comp','compPre',t=>+(preRuta(RA.ruta||x.ruta)['e'+t]||0))}
-  </tbody></table></div></div>`;
+ :`<div class="card rn-ed"><h3 style="margin-top:0">Lo que vendió en ${RN}</h3>
+  <p class="mut" style="margin:-4px 0 10px;font-size:13.5px">Primero el <b>total</b> que vendió en esta ruta. Luego, <b>de ese total</b>, cuántos fueron a tiendas. Los clientes finales se calculan solos: son lo que queda.</p>
+  <div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
+  <tr class="rn-tot"><td><b>Total que vendió en ${RN}</b><div class="mut" style="font-weight:400;font-size:12.5px">todos los balones de gas, a quien sea</div></td>${TAMS.map(t=>`<td>${inp('tot',t,'0')}</td>`).join('')}</tr>
+  ${fila(2,'De ese total: tiendas por mayor <span class="mut" style="font-weight:400">(precio normal)</span>','tie','tiePre',t=>std('T',t))}
+  <tr><td colspan="4"><b>3. De ese total: tiendas con precio diferenciado</b> <span class="mut">· abajo, una por una</span>${TAMS.map(t=>renDifN(RA,t)?` <span class="pl" style="font-size:12px;padding:2px 8px">${renDifN(RA,t)} de ${t} kg</span>`:'').join('')}</td></tr>
+  <tr><td><b>4. Clientes finales</b><div class="mut" style="font-weight:400;font-size:12.5px" id="rnFinT">${TAMS.some(t=>renTieneTot(RA,t))?'lo que queda: se calcula solo':'si pusiste el total, se calcula solo'}</div></td>${TAMS.map(t=>`<td><div class="rn-calc" id="rnFinC-${t}" ${renTieneTot(RA,t)?'':'hidden'}>${renFinN(RA,t)}</div>${inp('fin',t,'0',renTieneTot(RA,t)?'display:none':'')}${inp('finPre',t,std('F',t)?'S/ '+std('F',t):'precio','margin-top:4px;font-size:13px;min-height:34px')}</td>`).join('')}</tr>
+  ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(de los vendidos, cuántos se llevaron también el balón vacío · precio <u>solo del vacío</u>, sin el gas)</span>','comp','compPre',t=>+(preRuta(RA.ruta||x.ruta)['e'+t]||0))}
+  </tbody></table></div><div id="rnCua" class="rn-cua">${renCuadreTxt(RA)}</div></div>`;
  const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">FISE y Yape <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">6. FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">7. Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0"><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
  <div id="rnYaN" style="margin-top:10px" ${num(g.yape)>0||g.yapeNota?'':'hidden'}><label class="lbl" for="g-yan">Detalle de los Yape / Plin <span class="mut" style="font-weight:400">(escribe libremente: de quién, cuánto, número de operación…)</span></label><textarea class="inp" id="g-yan" rows="3" maxlength="600" placeholder="Ej.: S/ 130 de Tienda Rosa, op. 123456 · S/ 67 de Juan Pérez, llegó a las 10:15">${esc(g.yapeNota||'')}</textarea></div></div>`;
  const c=dniOk(rd.dni)?dirCli(rd.dni):null;if(!rd.pMan){const p=difPre().p;rd.precio=p?String(p):''}
@@ -2184,7 +2202,8 @@ function vRen(){
   <div class="g3" style="align-items:end"><div><label class="lbl" for="rgM">Monto S/</label><input class="inp" id="rgM" inputmode="decimal" value="${esc(rg.monto)}" placeholder="0.00"></div><div><label class="lbl" for="rgN">Detalle <span class="mut" style="font-weight:400">(qué fue)</span></label><input class="inp" id="rgN" maxlength="80" value="${esc(rg.nota)}" placeholder="Ej.: llanta pinchada"></div><div><button class="btn p" id="rgOk" style="width:100%;min-height:46px">Agregar gasto</button></div></div>
   ${G.length?`<table class="cqc" style="margin-top:10px"><tbody>${G.map((q,i)=>`<tr><td>${esc(q.tipo)}${q.nota?' · <span class="mut">'+esc(q.nota)+'</span>':''}${q.ruta&&g.R.length>1?' <span class="pl" style="font-size:11.5px;padding:2px 7px">'+esc(q.ruta)+'</span>':''}</td><td class="r">${sol(num(q.monto))}</td><td class="r" style="width:1%"><button class="btn no" data-rgx="${i}" style="min-height:34px;padding:2px 10px">Quitar</button></td></tr>`).join('')}<tr class="b"><td>Total de gastos</td><td class="r">${sol(renGasto())}</td><td></td></tr></tbody></table>`:'<p class="mut" style="margin:10px 0 0">Sin gastos.</p>'}</div>`;
  const vuelta=`<div class="card rn-ed"><h3 style="margin-top:0">10. Balones que trae de vuelta</h3><div class="wrap"><table class="rn-t"><thead><tr><th></th><th>10 kg</th><th>5 kg</th><th>45 kg</th></tr></thead><tbody>
-  <tr><td><b>Llenos</b></td>${TAMS.map(t=>`<td>${inp('ll',t,'0')}</td>`).join('')}</tr><tr><td><b>Vacíos</b></td>${TAMS.map(t=>`<td>${inp('va',t,'0')}</td>`).join('')}</tr></tbody></table></div></div>`;
+  <tr><td><b>Llenos</b></td>${TAMS.map(t=>`<td>${inp('ll',t,'0')}</td>`).join('')}</tr><tr><td><b>Cambios</b><div class="mut" style="font-weight:400;font-size:12.5px">balones con falla que devolvió el cliente: cuentan como llenos</div></td>${TAMS.map(t=>`<td>${inp('ca',t,'0')}</td>`).join('')}</tr><tr><td><b>Vacíos</b></td>${TAMS.map(t=>`<td>${inp('va',t,'0')}</td>`).join('')}</tr></tbody></table></div>
+  <div id="rnTrae" class="rn-cua">${renTraeTxt()}</div></div>`;
  const res=`<div class="card rn-ed rn-fin"><h3 style="margin-top:0">9. Dinero que entrega</h3>
   <input class="inp rn-q" id="rnD" data-gd="dinero" inputmode="decimal" value="${esc(renD.dinero)}" placeholder="S/ 0.00" style="font-size:22px;font-weight:800" aria-label="Dinero que entrega">
   <div id="rnRes" style="margin-top:12px">${renResHtml()}</div><div id="rnDs">${renDescHtml()}</div>
@@ -2236,7 +2255,7 @@ function bRen(){
  if(!renD)return;
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)},g=renG();
  /* números: se guardan y la cuenta se actualiza sin perder el cursor */
- document.querySelectorAll('[data-gk]').forEach(i=>i.oninput=()=>{(RK.includes(i.dataset.gk)?ra():g)[i.dataset.gk][i.dataset.gt]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
+ document.querySelectorAll('[data-gk]').forEach(i=>i.oninput=()=>{if(i.dataset.gk==='ca'&&!g.ca)g.ca=g3();(RK.includes(i.dataset.gk)?ra():g)[i.dataset.gk][i.dataset.gt]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
  document.querySelectorAll('[data-gs]').forEach(i=>i.oninput=()=>{g[i.dataset.gs]=i.value.replace(/[^\d.,]/g,'').replace(',','.');if(i.dataset.gs==='yape'){const b=$('#rnYaN');if(b)b.hidden=!(num(g.yape)>0||g.yapeNota)}renGuardar();renPinta()});
  {const yn=$('#g-yan');if(yn)yn.oninput=()=>{g.yapeNota=yn.value.slice(0,600);renGuardar()}}
  document.querySelectorAll('[data-gd]').forEach(i=>i.oninput=()=>{renD[i.dataset.gd]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
@@ -2300,7 +2319,7 @@ async function pdfRen(){if(!renD)return;renSync();const x=renMeta(),C=renCuenta(
     {c:[n+': precio diferenciado',...TAMS.map(t=>R.dif.filter(z=>z.prod===t).reduce((a,z)=>a+ent0(z.cant),0)||'-')]},
     {c:[n+': clientes finales',...TAMS.map(t=>q('fin',t)?q('fin',t)+' x '+s(renPre(R,'fin',t)):'-')]},
     {c:[n+': balón completo (vacío)',...TAMS.map(t=>q('comp',t)?q('comp',t)+' x '+s(renEnvPre(R,t)):'-')]}]}),
-  {c:['10. Llenos que trae / debe traer',...TAMS.map(t=>(B[t].ll==null?'-':B[t].ll)+' / '+B[t].llEsp)]},
+  {c:['10. Llenos que trae / debe traer',...TAMS.map(t=>(B[t].ll==null?'-':B[t].ll+(B[t].ca?' (con '+B[t].ca+' cambio)':''))+' / '+B[t].llEsp)]},
   {c:['10. Vacíos que trae / debe traer',...TAMS.map(t=>(B[t].va==null?'-':B[t].va)+' / '+B[t].vaEsp)]}]);
  const DF=g.R.flatMap(R=>R.dif.map(z=>Object.assign({ruta:R.ruta},z)));
  if(DF.length)d.h('Tiendas con precio diferenciado').tabla([{t:'Tienda',w:2},{t:'Ruta',w:1.1},{t:'DNI/RUC',w:1},{t:'Balón',w:.9},{t:'Precio',w:.8,al:'r'},{t:'Importe',w:.9,al:'r'}],DF.map(z=>({c:[z.cli,z.ruta||'-',z.dni||'SIN DNI',ent0(z.cant)+' de '+z.prod+' kg',s(num(z.precio)),s(ent0(z.cant)*num(z.precio))]})));
