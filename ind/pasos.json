@@ -8,15 +8,15 @@
 "img": "rep1-1.webp",
 "txt": "Para empezar el día, elige tu ruta. Toca la ruta de hoy, o abre \"Elegir otra ruta\" para buscar otra.",
 "x": 7.44,
-"y": 18.46,
+"y": 31.32,
 "w": 85.13,
-"h": 6.16
+"h": 37.44
 },
 {
 "img": "rep1-2.webp",
 "txt": "Escribe cuántos balones de diez kilos llevas en el carro.",
 "x": 7.44,
-"y": 47.09,
+"y": 47.03,
 "w": 41.03,
 "h": 5.92
 },
@@ -24,7 +24,7 @@
 "img": "rep1-3.webp",
 "txt": "Pon el sencillo que te dio la empresa para dar vueltos. Ese dinero se devuelve al rendir.",
 "x": 51.54,
-"y": 47.07,
+"y": 47.02,
 "w": 41.03,
 "h": 5.92
 },
@@ -32,7 +32,7 @@
 "img": "rep1-4.webp",
 "txt": "Revisa y toca \"Salir a la ruta\".",
 "x": 3.59,
-"y": 70.66,
+"y": 70.6,
 "w": 92.82,
 "h": 6.87
 },
@@ -79,7 +79,7 @@
 "img": "rep2-4.webp",
 "txt": "Si paga con vales FISE, súmalos aquí. Su valor se descuenta solo del total.",
 "x": 36.67,
-"y": 47.42,
+"y": 47.46,
 "w": 11.79,
 "h": 5.45
 },
@@ -87,7 +87,7 @@
 "img": "rep2-5.webp",
 "txt": "Elige cómo paga el resto: efectivo, Yape o fiado de hoy. Lo fiado se cobra el mismo día.",
 "x": 36.49,
-"y": 60.79,
+"y": 60.83,
 "w": 27.01,
 "h": 6.16
 },
@@ -192,6 +192,45 @@
 "y": 62.77,
 "w": 92.82,
 "h": 6.87
+}
+]
+},
+{
+"id": "rep5",
+"rol": "repartidor",
+"t": "Balón con falla y lo que traes",
+"pasos": [
+{
+"img": "rep5-1.webp",
+"txt": "En «Carga y ruta» ves lo que llevas, lo que vendiste y lo que te queda.",
+"x": 51.54,
+"y": 38.15,
+"w": 44.87,
+"h": 13.27
+},
+{
+"img": "rep5-2.webp",
+"txt": "Aquí sale el total de balones que debes traer. Si vendiste un balón completo, ese no vuelve: llevaste 40 y vendiste 1 completo, traes 39.",
+"x": 7.44,
+"y": 62.11,
+"w": 85.13,
+"h": 4.83
+},
+{
+"img": "rep5-3.webp",
+"txt": "Si un cliente te devuelve un balón con falla y le das uno bueno, toca «+ Cambio: balón con falla».",
+"x": 7.44,
+"y": 68.36,
+"w": 85.13,
+"h": 5.92
+},
+{
+"img": "rep5-4.webp",
+"txt": "Pon cuántos y toca «Anotar cambio». Tus números no cambian: ese balón vuelve a planta contado como lleno.",
+"x": 4.36,
+"y": 58.45,
+"w": 91.28,
+"h": 5.92
 }
 ]
 },
@@ -320,35 +359,75 @@
 },
 {
 "img": "adm2-3.webp",
-"txt": "Pregúntale en orden: cuántos vendió a tiendas, a clientes finales y con precio diferenciado.",
-"x": 36.64,
-"y": 47.32,
-"w": 18.23,
+"txt": "Primero escribe el TOTAL de balones que vendió en esa ruta.",
+"x": 39.87,
+"y": 47.23,
+"w": 17.16,
 "h": 5.45
 },
 {
 "img": "adm2-4.webp",
-"txt": "Luego los vales FISE procesados, el Yape y sus gastos de ruta.",
-"x": 6.41,
+"txt": "Luego, de ese total, cuántos fueron a tiendas por mayor y con precio diferenciado.",
+"x": 39.87,
 "y": 47.29,
-"w": 42.31,
+"w": 17.16,
 "h": 5.45
 },
 {
 "img": "adm2-5.webp",
+"txt": "Los clientes finales ya no se escriben: salen solos (total menos tiendas menos precio diferenciado).",
+"x": 0.0,
+"y": 0.0,
+"w": 0.0,
+"h": 0.0
+},
+{
+"img": "adm2-6.webp",
+"txt": "Si vendió balón completo, pon cuántos y en su precio SOLO el del balón vacío. El gas ya se cobra en la venta.",
+"x": 39.87,
+"y": 47.24,
+"w": 17.16,
+"h": 5.45
+},
+{
+"img": "adm2-7.webp",
+"txt": "Luego los vales FISE procesados, el Yape y sus gastos de ruta.",
+"x": 6.41,
+"y": 47.32,
+"w": 42.31,
+"h": 5.45
+},
+{
+"img": "adm2-8.webp",
+"txt": "En «Balones que trae» anota llenos, cambios (balón con falla) y vacíos. El cambio cuenta como lleno.",
+"x": 39.19,
+"y": 47.3,
+"w": 17.38,
+"h": 5.45
+},
+{
+"img": "adm2-9.webp",
+"txt": "Debajo sale cuánto debe traer: lo que llevó menos los balones completos. Si no cuadra, te avisa.",
+"x": 6.41,
+"y": 45.48,
+"w": 87.18,
+"h": 9.11
+},
+{
+"img": "adm2-10.webp",
 "txt": "Al final escribe el dinero que te entrega.",
 "x": 6.41,
-"y": 46.93,
+"y": 46.9,
 "w": 87.18,
 "h": 6.15
 },
 {
-"img": "adm2-6.webp",
+"img": "adm2-11.webp",
 "txt": "La cuenta sale sola: si cuadra, sobra o falta. Recíbela y la caja del día se actualiza.",
 "x": 6.41,
-"y": 18.48,
+"y": 24.61,
 "w": 87.18,
-"h": 62.98
+"h": 50.8
 }
 ]
 },
@@ -436,6 +515,14 @@
 },
 {
 "img": "due1-2.webp",
+"txt": "Arriba, en grande, sale el efectivo que debe haber en caja; al lado, lo vendido.",
+"x": 2.56,
+"y": 30.33,
+"w": 94.87,
+"h": 39.4
+},
+{
+"img": "due1-3.webp",
 "txt": "Elige el periodo: hoy, siete días, este mes o un rango de fechas.",
 "x": 6.41,
 "y": 32.58,
@@ -443,7 +530,7 @@
 "h": 4.27
 },
 {
-"img": "due1-3.webp",
+"img": "due1-4.webp",
 "txt": "Puedes ver las dos zonas juntas o cada una por separado.",
 "x": 6.41,
 "y": 23.1,
@@ -451,7 +538,7 @@
 "h": 4.27
 },
 {
-"img": "due1-4.webp",
+"img": "due1-5.webp",
 "txt": "Baja el PDF para guardarlo o enviarlo.",
 "x": 58.58,
 "y": 12.44,
@@ -511,6 +598,48 @@
 "y": 25.83,
 "w": 67.18,
 "h": 4.74
+}
+]
+},
+{
+"id": "due4",
+"rol": "dueno",
+"t": "Tu celular llave",
+"pasos": [
+{
+"img": "due4-1.webp",
+"txt": "Desde tu celular entra a «Mi celular llave» y toca «Usar este celular como llave». Guarda los 8 códigos de rescate que te da.",
+"x": 6.41,
+"y": 51.36,
+"w": 58.83,
+"h": 5.21
+},
+{
+"img": "due4-2.webp",
+"txt": "Para entrar desde la PC, escribe tu DNI y en tu celular llave toca el mismo número que ves en la PC. Ya no usas contraseña."
+},
+{
+"img": "due4-3.webp",
+"txt": "Si pierdes tu celular, entra con uno de tus códigos de rescate. Si dejas la PC sola 10 minutos, se bloquea y la apruebas desde tu celular."
+}
+]
+},
+{
+"id": "due5",
+"rol": "dueno",
+"t": "Compras y costos",
+"pasos": [
+{
+"img": "due5-1.webp",
+"txt": "«Compras y costos» es privado: solo el dueño y el sub dueño entran, con un código de 4 números.",
+"x": 14.1,
+"y": 44.31,
+"w": 71.79,
+"h": 31.04
+},
+{
+"img": "due5-2.webp",
+"txt": "Ahí anotas lo que compras a planta y ves tu ganancia real por balón. Con «Modo prueba» practicas sin tocar las cuentas reales."
 }
 ]
 },
