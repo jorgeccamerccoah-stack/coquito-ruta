@@ -2598,7 +2598,7 @@ const CQK = {
       const u = T.ult[t];
       if (!u) return this.tarjeta('Balón de ' + nm, this.vacio('Aún no hay facturas de este balón.'));
       const pu = u.p, base = pu / igv / pc, cIgv = pu / pc, bon = (+cf.comBase || 0) * f, fl = (+cf.flete || 0) * f, real = cIgv - bon + fl;
-      const q = o.vend[t], pv = q ? (+o.v['t' + t] || 0) / q : 0, pr = this.n(this.pruebaP[t]) || this.r2(pv), sug = mg < 1 ? real / (1 - mg) : 0;
+      const q = o.vend[t], pv = q ? (+o.v['t' + t] || 0) / q : 0, gu = +((cf.pventa || {})[t]) || 0, pr = this.pruebaP[t] !== undefined ? this.n(this.pruebaP[t]) : (gu || this.r2(pv)), sug = mg < 1 ? real / (1 - mg) : 0;
       return this.tarjeta('Balón de ' + nm,
         `<div class="ck-real"><span>Costo real por balón</span><b>${s(real)}</b><small>última factura ${s(pu)} · ${this.fF(u.fecha)}</small></div>
          <div class="ck-rows">
@@ -2609,8 +2609,9 @@ const CQK = {
           ${this.fila('+ Flete', s(fl), { d: `${s(cf.flete)} × ${f}` })}
           ${this.fila('Costo real', s(real), { c: 'tot' })}
          </div>
-         <div class="ck-prueba">${this.campo('pp' + t, 'Precio de venta', pr ? pr : '', { im: 'decimal', uni: 'S/', attr: `data-pp="${t}"`, h: pv ? 'promedio real del mes: ' + s(pv) : 'escribe uno para probar' })}
+         <div data-enter="ppOk"><div class="ck-prueba">${this.campo('pp' + t, 'Precio de venta', pr ? pr : '', { im: 'decimal', uni: 'S/', attr: `data-pp="${t}"`, h: (gu ? 'guardado: ' + s(gu) : 'aún sin guardar') + (pv ? ' · promedio real del mes: ' + s(pv) : '') })}
           <div class="ck-gan" id="pg${t}">${this.ganHtml(pr - real, pr)}</div></div>
+          ${this.D.dueno ? `<div class="ck-acts"><span class="ck-nota" id="ppE${t}" style="margin:0 auto 0 0">${this.pruebaP[t] !== undefined && this.n(this.pruebaP[t]) !== gu ? 'Sin guardar · Enter o Guardar' : ''}</span><button class="btn p" data-k="ppOk" data-t="${t}">Guardar precio</button></div>` : ''}</div>
          <p class="ck-nota">Para ganar el <b>${cf.margen}%</b> del precio, vende a <b>${s(sug)}</b>.</p>`);
     }).join('');
     const C = T.cambios.slice(-12).reverse();
@@ -2955,6 +2956,7 @@ const CQK = {
       const cf = this.cfg(), f = { '10': 1, '45': 4.5, '5': 0.5 }[t], real = u.p / (1 + (+cf.perc || 0) / 100) - (+cf.comBase || 0) * f + (+cf.flete || 0) * f, pr = this.n(i.value);
       this.pruebaP[t] = i.value;
       const g = this.$('pg' + t); if (g) g.innerHTML = this.ganHtml(pr - real, pr);
+      const e = this.$('ppE' + t); if (e) e.textContent = pr !== (+((cf.pventa || {})[t]) || 0) ? 'Sin guardar · Enter o Guardar' : '';
     });
   },
   accion(k, b) { const fn = this.ACC[k]; if (fn) return fn.call(this, b) },
@@ -3092,6 +3094,13 @@ const CQK = {
     kAjN() { const k = this.cfg().kdx || {}; this.kAj = { desde: k.desde || (this.D.kdx || {}).desde || '', costo: Object.assign({}, k.costo || {}), env: Object.assign({}, k.env || {}), otros: (k.otros || []).map(x => Object.assign({}, x)) }; render() },
     kaNo() { this.kAj = null; render() },
     kaOAdd() { this.kaLeer(); this.kAj.otros.push({ c: '', m: '' }); render() },
+    async ppOk(b) {  // guarda el precio de venta de un balón
+      const t = b.dataset.t, i = document.querySelector(`[data-pp="${t}"]`), v = this.n(i ? i.value : this.pruebaP[t]);
+      if (!(v > 0)) return toast('Escribe el precio de venta.');
+      b.disabled = true; const r = await this.post({ accion: 'comprasConfig', cfg: { pventa: { [t]: v } } }); b.disabled = false;
+      if (!r.ok) return toast(r.msg || 'No se pudo guardar');
+      delete this.pruebaP[t]; toast('Precio de venta guardado ✓'); await this.recargar();
+    },
     async kaOk(b) {
       this.kaLeer(); const k = this.kAj;
       b.disabled = true; const r = await this.post({ accion: 'comprasConfig', cfg: { kdx: { desde: k.desde, costo: k.costo, env: k.env, otros: k.otros.map(x => ({ c: String(x.c).trim(), m: this.n(x.m) })).filter(x => x.c) } } }); b.disabled = false;
