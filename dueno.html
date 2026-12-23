@@ -881,7 +881,7 @@ const CQI={
   adm5:[['¿Cuándo haces el conteo del depósito?',['Al cerrar el día, cuando todas las rutas ya rindieron','En la mañana, con las rutas afuera','Una vez al año'],0],['¿Para qué sirve «Contar billetes y monedas»?',['Escribes cuántos hay de cada uno y suma solo','Para cambiar precios','Para anular ventas'],0]],
   due6:[['¿Dónde ves cuánto te debe el FISE?',['En Control: «Vales FISE por cobrar»','En Mensajes','En Usuarios'],0],['Un repartidor tuvo faltante 3 veces este mes. ¿Qué pasa?',['Control te avisa en rojo','No se ve en ningún lado','Se borra solo'],0]],
   due4:[['¿Cómo entras a tu panel desde la PC?',['Escribes tu DNI y en tu celular tocas el número que ves en la PC','Con tu contraseña de siempre','No se puede entrar desde la PC'],0],['Si pierdes tu celular, ¿cómo vuelves a entrar?',['Con uno de tus códigos de rescate','Llamando a la oficina','Con tu contraseña'],0],['Si dejas la PC sola 10 minutos, ¿qué pasa?',['Se bloquea y pide aprobarla desde tu celular','Se apaga','Nada'],0]],
-  due5:[['¿Quién puede entrar a Compras y costos?',['Solo el dueño y el sub dueño, con un código de 4 números','Las administradoras','Todos'],0],['¿Para qué sirve el Modo prueba?',['Para practicar sin tocar las cuentas reales','Para borrar las cuentas reales','Para cambiar precios'],0]],
+  due5:[['¿Cómo se calcula el stock del Kardex?',['Entradas (cargas y movimientos a mano) menos las ventas oficiales','Lo escribe la oficina cada día','Solo con las cargas'],0],['¿Quién puede entrar a Compras y costos?',['Solo el dueño y el sub dueño, con un código de 4 números','Las administradoras','Todos'],0],['¿Para qué sirve el Modo prueba?',['Para practicar sin tocar las cuentas reales','Para borrar las cuentas reales','Para cambiar precios'],0]],
   tie1:[['¿Dónde ves si ya atendieron tu pedido?',['En Mis pedidos','En Mensajes','En Estadísticas'],0]]
  },
  /* Mis dudas: [pregunta, respuesta, lección] */
@@ -918,6 +918,7 @@ const CQI={
    ['Perdí mi celular','En la PC toca «Entrar con mi celular», luego «Perdí mi celular» y usa uno de tus códigos de rescate. El celular perdido deja de funcionar.','due4'],
    ['La PC se bloqueó sola','Pasa a los 10 minutos sin uso, para que nadie use tu panel si la dejas sola. Vuelve a entrar aprobándolo desde tu celular.','due4'],
    ['Olvidé el código de Compras y costos','En la pantalla del código toca «Olvidé mi código» y crea uno nuevo.','due5'],
+   ['¿Dónde veo cuántos balones tengo en stock?','Compras y costos → «Kardex e inventario». Se llena solo con las cargas y las ventas. La primera vez anota el saldo inicial con «+ Movimiento a mano».','due5'],
    ['¿Cuánto me debe el FISE?','Control: balones, faltantes y FISE. Ahí ves lo recibido, lo cobrado y lo que falta. Anota cada pago del FISE.','due6']],
   tienda:[['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada.','tie1'],['¿Cómo pido gas?','Pedir gas: eliges tu distrito, cuántos balones y tocas Enviar pedido.','tie1'],['¿Cómo sé si ya vienen?','En Mis pedidos ves si está pendiente o atendido.','tie1']]
  },
@@ -2194,7 +2195,7 @@ const CQK = {
   prueba: false, chk: {}, pruebaP: {},                        // modo prueba, guía, precios de prueba
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   TAM: [['10', '10 kg', 1], ['45', '45 kg', 4.5], ['5', '5 kg', 0.5]],  // tamaño, nombre, equivalencia en balones de 10 kg
-  SUBS: [['res', 'Resumen', 'res'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
+  SUBS: [['res', 'Resumen', 'res'], ['kdx', 'Kardex e inventario', 'kdx'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
 
   /* ---------- 2. Utilidades ---------- */
   r2: n => Math.round((Number(n) || 0) * 100) / 100,
@@ -2388,6 +2389,7 @@ const CQK = {
       car: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
       pag: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',
       pre: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+      kdx: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
       aju: '<circle cx="12" cy="12" r="3"/><path d="M19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5 7 17M17 17l1.5 1.5M5.5 5.5 7 7"/>',
       up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M5 12l7 7 7-7"/>',
       xls: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12l4 5M13 12l-4 5"/>',
@@ -2421,7 +2423,7 @@ const CQK = {
     if (!this.ct) { if (!this.est) setTimeout(() => this.estado(), 0); return this.css() + '<div class="ck-w">' + this.vLlave() + '</div>' }
     if (!this.D) { if (!this.carg) setTimeout(() => this.cargar(), 0); return this.css() + CQ.esq('Abriendo Compras y costos…') }
     const M = this.meses(); if (!M.includes(this.mes)) this.mes = M[0];
-    const cuerpo = { res: () => this.vRes(), car: () => this.vCar(), pag: () => this.vPag(), pre: () => this.vPre(), aju: () => this.vAju() }[this.sub] || (() => '');
+    const cuerpo = { kdx: () => this.vKdx(), res: () => this.vRes(), car: () => this.vCar(), pag: () => this.vPag(), pre: () => this.vPre(), aju: () => this.vAju() }[this.sub] || (() => '');
     return this.css() + '<div class="ck-w">' + this.vCab(M) + this.vBanner() + cuerpo() + '</div>';
   },
   vCab(M) {
@@ -2572,6 +2574,87 @@ const CQK = {
   ganHtml(g, pr) {
     if (!pr) return '<span class="mut">Ganancia por balón</span><b>–</b>';
     return `<span class="mut">Ganancia por balón</span><b class="${g < 0 ? 'bad' : 'good'}">${this.s(g)}</b><small class="mut">${this.u(g / pr * 100, 1)}% del precio</small>`;
+  },
+  /* ---------- Kardex e inventario: entradas (cargas de Llamagas y movimientos a mano) − salidas (ventas oficiales) = stock ---------- */
+  KT: [['5', 'GLP x 5 kg', 1], ['10', 'GLP x 10 kg', 2], ['45', 'GLP x 45 kg', 3]],
+  kdx() {  // movimientos del Kardex en orden, con saldo por tamaño
+    if (this._k && this._k.D === this.D) return this._k;
+    const D = this.D, K = D.kdx || { desde: D.hoy, dias: {}, fise: {} }, desde = K.desde, M = [];
+    D.movs.filter(m => m.tipo === 'carga' && String(m.fecha) >= desde).forEach(m => {
+      const c = { '5': 0, '10': 0, '45': 0 }; (m.datos.facturas || []).forEach(f => this.KT.forEach(([t]) => c[t] += +f['c' + t] || 0));
+      if (c['5'] || c['10'] || c['45']) M.push({ f: String(m.fecha), o: 1, tipo: 'ent', det: 'Carga N° ' + (m.datos.num || '-') + ' de Llamagas', c, id: m.id, carga: 1 });
+    });
+    D.movs.filter(m => m.tipo === 'ajuste' && String(m.fecha) >= desde).forEach(m => {
+      const x = m.datos, c = { '5': +x.c5 || 0, '10': +x.c10 || 0, '45': +x.c45 || 0 };
+      M.push({ f: String(m.fecha), o: x.origen === 'Saldo inicial' ? 0 : 2, tipo: x.mov === 'salida' ? 'sal' : 'ent', det: x.origen + (x.nota ? ' · ' + x.nota : ''), c, id: m.id, man: 1, por: m.por });
+    });
+    Object.entries(K.dias || {}).forEach(([f, v]) => M.push({ f, o: 3, tipo: 'sal', det: 'Ventas del día', c: { '5': v[0], '10': v[1], '45': v[2] } }));
+    M.sort((a, b) => a.f.localeCompare(b.f) || a.o - b.o);
+    const sal = { '5': 0, '10': 0, '45': 0 }, ent = { '5': 0, '10': 0, '45': 0 }, out = { '5': 0, '10': 0, '45': 0 };
+    M.forEach(m => this.KT.forEach(([t]) => { const n = m.c[t] || 0; if (m.tipo === 'ent') { ent[t] += n; sal[t] += n } else { out[t] += n; sal[t] -= n } m['s' + t] = sal[t] }));
+    return this._k = { D: this.D, M, ent, out, stock: sal, desde };
+  },
+  kCosto(t) { const k = (this.cfg().kdx || {}).costo || {}; if (+k[t] > 0) return +k[t]; const u = this.todo().ult[t]; return u ? +u.p || 0 : 0 },
+  vKdx() {
+    const K = this.kdx(), cf = this.cfg().kdx || {}, s = x => this.s(x), du = this.D.dueno, ts = this.kT || '10', mes = this.mes;
+    if (this.mv) return this.vKdxMov();
+    if (this.kAj) return this.vKdxAju();
+    const val = t => this.r2(Math.max(0, K.stock[t]) * this.kCosto(t)), vT = this.KT.reduce((a, [t]) => a + val(t), 0);
+    const inv = `<div class="ck-kpis">${this.KT.map(([t, n, cod]) => this.kpi(n, this.u(K.stock[t]) + ' bal.', `entraron ${this.u(K.ent[t])} · salieron ${this.u(K.out[t])}${this.kCosto(t) ? ' · ' + s(val(t)) : ''}`, { main: t === '10', vc: K.stock[t] < 0 ? 'bad' : '' })).join('')}
+      ${this.kpi('Stock valorizado', s(vT), 'stock × costo por balón')}</div>`;
+    const env = cf.env || {}, hayEnv = this.KT.some(([t]) => +env[t] > 0);
+    const envH = hayEnv ? `<div class="ck-rows">${this.KT.filter(([t]) => +env[t] > 0).map(([t, n]) => this.fila(`Balones propios de ${t} kg (fierros)`, this.u(env[t]), { d: `${this.u(Math.max(0, K.stock[t]))} llenos en stock · ${this.u(Math.max(0, env[t] - Math.max(0, K.stock[t])))} vacíos, en ruta o con clientes` })).join('')}</div>` : this.vacio('Anota cuántos balones (fierros) tiene la empresa en «Ajustes del Kardex».');
+    const fise = (this.D.kdx || {}).fise || {}, otros = cf.otros || [], cap = vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0);
+    const capH = `<div class="ck-rows">${this.KT.map(([t, n]) => this.fila(`Stock de ${t} kg`, s(val(t)), { d: `${this.u(Math.max(0, K.stock[t]))} × ${s(this.kCosto(t))}` })).join('')}
+      ${this.fila('Vales FISE por cobrar', s(fise.pendiente || 0), { d: 'desde el ' + this.fF(fise.desde) + ' · se anotan los pagos en Control' })}
+      ${otros.map(x => this.fila(this.e(x.c), s(x.m))).join('')}
+      ${this.fila('Total capital del GLP', s(cap), { c: 'tot' })}</div>`;
+    // Kardex del mes elegido
+    const L = K.M.filter(m => m.f.startsWith(mes) && (m.c[ts] || 0)), ant = K.M.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1]['s' + ts] : 0;
+    const tabla = `<div class="ck-kt">${this.KT.map(([t, n]) => `<button data-k="kT" data-t="${t}" aria-pressed="${ts === t}">${n}</button>`).join('')}</div>
+      <div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Detalle</th><th class="r">Entrada</th><th class="r">Salida</th><th class="r">Saldo</th><th></th></tr></thead><tbody>
+      <tr class="ck-tsub"><td>${this.fF(mes + '-01')}</td><td>Saldo anterior</td><td></td><td></td><td class="r"><b>${this.u(sAnt)}</b></td><td></td></tr>
+      ${L.map(m => `<tr><td>${this.fF(m.f)}</td><td>${this.e(m.det)}${m.por ? `<small>${this.e(m.por)}</small>` : ''}</td><td class="r">${m.tipo === 'ent' ? '<b class="ck-ent">+' + this.u(m.c[ts]) + '</b>' : ''}</td><td class="r">${m.tipo === 'sal' ? '<b class="ck-sal">−' + this.u(m.c[ts]) + '</b>' : ''}</td><td class="r ${m['s' + ts] < 0 ? 'bad' : ''}"><b>${this.u(m['s' + ts])}</b></td><td>${m.man && du ? `<button class="ck-x" data-k="mvX" data-id="${m.id}" aria-label="Anular movimiento">×</button>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>${L.length ? '' : this.vacio('No hay movimientos de este tamaño en ' + this.mesTxt(mes) + '.')}`;
+    const acts = `<div class="ck-acts" style="flex-wrap:wrap">${du ? '<button class="btn p" data-k="mvN">+ Movimiento a mano</button>' : ''}<button class="btn" data-k="kXls">${this.ico('xls', 16)} Excel del Kardex</button>${du ? '<button class="btn" data-k="kAjN">Ajustes del Kardex</button>' : ''}</div>`;
+    const aviso = K.M.some(m => m.o === 0) ? '' : `<p class="ck-nota">Para que el stock sea real, anota el <b>saldo inicial</b>: cuenta los balones llenos del depósito y regístralos con «+ Movimiento a mano» → Saldo inicial. El Kardex cuenta desde el ${this.fF(K.desde)}.</p>`;
+    return this.tarjeta('Inventario', inv + aviso, { d: 'Entradas (cargas de Llamagas y movimientos a mano) − salidas (ventas oficiales: rutas rendidas, depósito y distribuidores) = stock.' })
+      + this.tarjeta('Kardex · ' + this.mesTxt(mes), tabla + acts, { d: 'Cada carga suma, cada día de ventas resta. El saldo se arrastra mes a mes.' })
+      + this.tarjeta('Capital del GLP', capH, { d: 'Lo que vale tu negocio de gas hoy, como en tu hoja INVENTARIO.' })
+      + this.tarjeta('Balones propios', envH);
+  },
+  vKdxMov() {
+    const E = this.mv, b = (k, v, t) => `<button data-k="${k}" data-v="${v}" aria-pressed="${E[k === 'mvT' ? 'mov' : 'origen'] === v}">${t}</button>`;
+    return this.tarjeta('Movimiento a mano', `<div class="ck-kt">${b('mvT', 'entrada', 'Entrada')}${b('mvT', 'salida', 'Salida')}</div>
+      <div class="ck-kt">${['Saldo inicial', 'Arreglo', 'Otro proveedor', 'Préstamo', 'Merma o pérdida'].map(o => b('mvO', o, o)).join('')}</div>
+      <div class="ck-g2f">${this.campo('mvF', 'Fecha', E.fecha, { tipo: 'date', attr: 'data-mf="fecha"' })}${this.KT.map(([t, n]) => this.campo('mv' + t, n, E['c' + t], { im: 'numeric', uni: 'bal.', attr: `data-mf="c${t}"` })).join('')}
+      ${this.campo('mvNt', 'Nota', E.nota, { attr: 'data-mf="nota"', h: 'Ej.: conteo físico del 23/12' })}</div>
+      <p class="ck-nota">Las cargas de Llamagas y las ventas entran solas: aquí solo lo que no pasa por la app (saldo inicial, arreglos, préstamos entre distribuidores, balones perdidos).</p>
+      <div class="ck-acts"><button class="btn" data-k="mvNo">Cancelar</button><button class="btn p" data-k="mvOk">Guardar movimiento</button></div>`);
+  },
+  vKdxAju() {
+    const k = this.kAj, f = (id, t, v, o) => this.campo(id, t, v, o);
+    return this.tarjeta('Ajustes del Kardex', `<div class="ck-grupo"><h4 class="ck-h4">Desde cuándo cuenta</h4><div class="ck-g2f">${f('kaD', 'Fecha de inicio', k.desde, { tipo: 'date', attr: 'data-ka="desde"', h: 'Ventas y cargas desde esta fecha' })}</div></div>
+      <div class="ck-grupo"><h4 class="ck-h4">Costo por balón (para valorizar el stock)</h4><div class="ck-g2f">${this.KT.map(([t, n]) => f('kaC' + t, n, k.costo[t] || '', { im: 'decimal', uni: 'S/', attr: `data-ka="costo.${t}"`, h: 'Vacío = último precio de compra (' + this.s(this.todo().ult[t] ? this.todo().ult[t].p : 0) + ')' })).join('')}</div></div>
+      <div class="ck-grupo"><h4 class="ck-h4">Balones propios de la empresa (fierros)</h4><div class="ck-g2f">${this.KT.map(([t, n]) => f('kaE' + t, 'Balones de ' + t + ' kg', k.env[t] || '', { im: 'numeric', uni: 'bal.', attr: `data-ka="env.${t}"` })).join('')}</div></div>
+      <div class="ck-grupo"><h4 class="ck-h4">Otros saldos del capital</h4>${k.otros.map((x, i) => `<div class="ck-g2f">${f('kaO' + i, 'Concepto', x.c, { attr: `data-ko="${i}|c"` })}${f('kaM' + i, 'Monto', x.m, { im: 'decimal', uni: 'S/', attr: `data-ko="${i}|m"` })}</div>`).join('')}
+      <div class="ck-acts" style="justify-content:flex-start"><button class="btn" data-k="kaOAdd">+ Otro saldo (Yape, caja, banco…)</button></div></div>
+      <div class="ck-acts"><button class="btn" data-k="kaNo">Cancelar</button><button class="btn p" data-k="kaOk">Guardar ajustes</button></div>`);
+  },
+  async kXls() {
+    try { if (!window.XLSX) await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('Sin conexión para armar el Excel')); document.head.appendChild(sc) }) }
+    catch (e) { return toast(e.message) }
+    const K = this.kdx(), cod = { '5': 1, '10': 2, '45': 3 }, nom = { '5': 'GLP X 05 KLS', '10': 'GLP X 10 KLS', '45': 'GLP X 45 KLS' }, d = f => { const [a, m, x] = f.split('-'); return new Date(+a, +m - 1, +x) };
+    const ent = [['ORIGEN', 'CODIGO', 'DESCRIPCION', 'FECHA', 'CANTIDAD']], sal = [['CODIGO', 'DESCRIPCION', 'FECHA', 'CANTIDAD', 'DETALLE']];
+    K.M.forEach(m => this.KT.forEach(([t]) => { const n = m.c[t] || 0; if (!n) return; if (m.tipo === 'ent') ent.push([m.carga ? 'LLAMAGAS' : String(m.det).split(' · ')[0].toUpperCase(), cod[t], nom[t], d(m.f), n]); else sal.push([cod[t], nom[t], d(m.f), n, m.det]) }));
+    const inv = [['CODIGO', 'DESCRIPCION', 'ENTRADA', 'SALIDA', 'STOCK', 'COSTO', 'VALOR']];
+    this.KT.forEach(([t]) => inv.push([cod[t], nom[t], K.ent[t], K.out[t], K.stock[t], this.kCosto(t), this.r2(Math.max(0, K.stock[t]) * this.kCosto(t))]));
+    const fise = (this.D.kdx || {}).fise || {}, otros = (this.cfg().kdx || {}).otros || [];
+    inv.push([], ['', 'CAPITAL DEL GLP'], ['', 'Stock valorizado', '', '', '', '', this.KT.reduce((a, [t]) => a + this.r2(Math.max(0, K.stock[t]) * this.kCosto(t)), 0)], ['', 'Vales FISE por cobrar', '', '', '', '', +fise.pendiente || 0], ...otros.map(x => ['', x.c, '', '', '', '', +x.m || 0]));
+    const tot = inv.slice(-2 - otros.length).reduce((a, r) => a + (+r[6] || 0), 0); inv.push(['', 'TOTAL CAPITAL DEL GLP', '', '', '', '', this.r2(tot)]);
+    const wb = XLSX.utils.book_new(), hoja = (A, n, w) => { const ws = XLSX.utils.aoa_to_sheet(A, { cellDates: true }); ws['!cols'] = w.map(x => ({ wch: x })); Object.keys(ws).forEach(k => { if (ws[k] && ws[k].t === 'd') ws[k].z = 'dd/mm/yyyy' }); XLSX.utils.book_append_sheet(wb, ws, n) };
+    hoja(inv, 'INVENTARIO', [8, 26, 10, 10, 10, 9, 12]); hoja(ent, 'ENTRADA', [16, 8, 16, 12, 10]); hoja(sal, 'SALIDA', [8, 16, 12, 10, 22]);
+    XLSX.writeFile(wb, 'Kardex Llamagas ' + this.D.hoy + '.xlsx'); toast('Excel del Kardex listo ✓');
   },
   vAju() {
     const cf = this.cfg(), du = this.D.dueno, dis = du ? '' : 'disabled';
@@ -2773,8 +2856,10 @@ const CQK = {
   },
 
   /* ---------- 9. Acciones ---------- */
+  kaLeer() { const k = this.kAj; if (!k) return; document.querySelectorAll('[data-ka]').forEach(i => { const [a, t] = i.dataset.ka.split('.'); if (t) k[a][t] = i.value; else k[a] = i.value }); document.querySelectorAll('[data-ko]').forEach(i => { const [n, c] = i.dataset.ko.split('|'); if (k.otros[+n]) k.otros[+n][c] = i.value }) },
   bind() {
     const q = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+    q('[data-mf]', i => i.oninput = () => { if (this.mv) this.mv[i.dataset.mf] = i.value });
     if (!this.ct) q('[data-kp]', b => b.onclick = () => this.tecla(b.dataset.kp));
     q('[data-k]', b => b.onclick = () => this.accion(b.dataset.k, b));
     q('[data-mes]', b => b.onclick = () => { this.mes = b.dataset.mes; this.ed = null; this.pg = null; render() });
@@ -2880,6 +2965,37 @@ const CQK = {
       b.disabled = false;
       if (!r.ok) return toast(r.msg || 'No se pudo guardar');
       toast('Pago guardado ✓'); this.pg = null; this.mes = P.fecha.slice(0, 7); await this.recargar();
+    },
+    // Kardex
+    kT(b) { this.kT = b.dataset.t; render() },
+    kXls() { return this.kXls() },
+    mvN() { this.mv = { mov: 'entrada', origen: this.kdx().M.some(m => m.o === 0) ? 'Arreglo' : 'Saldo inicial', fecha: this.D.hoy, c5: '', c10: '', c45: '', nota: '' }; render() },
+    mvNo() { this.mv = null; render() },
+    mvT(b) { this.mv.mov = b.dataset.v; render() },
+    mvO(b) { this.mv.origen = b.dataset.v; if (/Merma/.test(b.dataset.v)) this.mv.mov = 'salida'; if (/Saldo/.test(b.dataset.v)) this.mv.mov = 'entrada'; render() },
+    async mvOk(b) {
+      const E = this.mv; if (!/^\d{4}-\d{2}-\d{2}$/.test(E.fecha)) return toast('Pon la fecha');
+      const c = { c5: Math.round(this.n(E.c5)), c10: Math.round(this.n(E.c10)), c45: Math.round(this.n(E.c45)) };
+      if (!c.c5 && !c.c10 && !c.c45) return toast('Pon al menos una cantidad');
+      if ([c.c5, c.c10, c.c45].some(x => x < 0)) return toast('Las cantidades van sin signo: elige Entrada o Salida');
+      b.disabled = true; const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'ajuste', fecha: E.fecha, datos: Object.assign({ mov: E.mov, origen: E.origen, nota: E.nota }, c) }); b.disabled = false;
+      if (!r.ok) return toast(r.msg || 'No se pudo guardar');
+      toast('Movimiento guardado ✓'); this.mv = null; this.mes = E.fecha.slice(0, 7); await this.recargar();
+    },
+    mvX(b) {
+      const m = this.kdx().M.find(x => x.id === b.dataset.id); if (!m) return;
+      preguntar('¿Anular este movimiento?', `${this.fF(m.f)} · ${m.det}. El stock se vuelve a calcular sin él.`, 'Anular', async () => {
+        const r = await this.post({ accion: 'compraBorrar', id: m.id }); toast(r.ok ? 'Movimiento anulado' : (r.msg || 'No se pudo')); if (r.ok) this.recargar();
+      }, 'no');
+    },
+    kAjN() { const k = this.cfg().kdx || {}; this.kAj = { desde: k.desde || (this.D.kdx || {}).desde || '', costo: Object.assign({}, k.costo || {}), env: Object.assign({}, k.env || {}), otros: (k.otros || []).map(x => Object.assign({}, x)) }; render() },
+    kaNo() { this.kAj = null; render() },
+    kaOAdd() { this.kaLeer(); this.kAj.otros.push({ c: '', m: '' }); render() },
+    async kaOk(b) {
+      this.kaLeer(); const k = this.kAj;
+      b.disabled = true; const r = await this.post({ accion: 'comprasConfig', cfg: { kdx: { desde: k.desde, costo: k.costo, env: k.env, otros: k.otros.map(x => ({ c: String(x.c).trim(), m: this.n(x.m) })).filter(x => x.c) } } }); b.disabled = false;
+      if (!r.ok) return toast(r.msg || 'No se pudo');
+      this.kAj = null; toast('Ajustes del Kardex guardados ✓'); await this.recargar();
     },
     // gastos fijos y ajustes
     gAdd() { this.gastos(L => { const c = this.$('ckGc').value.trim(), m = this.n(this.$('ckGm').value); if (!c) return toast('Escribe el concepto'), false; if (!(m > 0)) return toast('Pon el monto'), false; L.push({ c, m }) }, 'Gasto agregado') },
@@ -2991,6 +3107,17 @@ const CQK = {
 .ck-tabs{mask-image:linear-gradient(90deg,#000 90%,transparent);display:flex;padding-right:30px!important;gap:4px;overflow-x:auto;margin-top:10px;padding:4px;border-radius:14px;background:var(--ck-s);scrollbar-width:none}.ck-tabs::-webkit-scrollbar{display:none}
 .ck-tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 13.5px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .ck-tabs button[aria-pressed=true]{background:var(--card,#fff);color:var(--az,#1F4E8C);box-shadow:0 1px 4px #1f4e8c22}
+.ck-kt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ck-kt button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 13.5px system-ui,sans-serif;cursor:pointer}
+.ck-kt button[aria-pressed=true]{background:var(--az,#1F4E8C);border-color:var(--az,#1F4E8C);color:var(--on,#fff)}
+.ck-tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.ck-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.ck-tab th{text-align:left;font:700 11.5px system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);background:var(--ck-s);padding:9px 10px;position:sticky;top:0}
+.ck-tab td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.ck-tab td small{display:block;color:var(--mut);font-size:12px}
+.ck-tab .r{text-align:right;white-space:nowrap}.ck-tab .bad{color:var(--bad)}
+.ck-tab .ck-tsub td{background:var(--ck-s);color:var(--mut)}
+.ck-ent{color:light-dark(#15803D,#4ADE80)}.ck-sal{color:light-dark(#B42318,#F87171)}
 /* indicadores */
 .ck-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .ck-k{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;background:var(--card,light-dark(#fff,#15233A));border:1px solid var(--ck-l);min-width:0}
