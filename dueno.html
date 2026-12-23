@@ -2228,6 +2228,8 @@ const CQK = {
   },
   // precio por balón con percepción incluida (así se calculan costos y ganancias)
   pE(f, t) { const p = +f['p' + t] || 0; return this.esPv(f) ? p * (1 + (+this.cfg().perc || 0) / 100) : p },
+  pSplit(m) { const k = 1 + (+this.cfg().perc || 0) / 100, fac = this.r2((+m || 0) / k); return { fac, per: this.r2((+m || 0) - fac) } },
+  pSplitTxt(m) { const x = this.pSplit(m), pc = +this.cfg().perc || 0; return `${this.s(x.fac)} a la factura + <b>${this.s(x.per)}</b> de percepción (${pc} %)` },
   tf(f) {  // lo que hay que pagar por una factura (gas con IGV y percepción, o servicio)
     return this.r2(this.fx(f).total + (+f.s || 0));
   },
@@ -2487,7 +2489,7 @@ const CQK = {
         ${this.fila('Ganancia neta', s(o.neta), { c: 'tot', vc: o.neta < 0 ? 'bad' : 'good' })}
        </div>
        ${o.sinCosto.length ? `<p class="ck-nota bad">Falta el precio de compra de ${o.sinCosto.join(', ')}: anota una carga con ese balón.</p>` : ''}
-       <p class="ck-nota">Percepción pagada: <b>${s(o.perc)}</b>. No es gasto: es un adelanto del IGV que se descuenta en tu declaración.</p>`,
+       <p class="ck-nota">Percepción de las compras del mes: <b>${s(o.perc)}</b>. No es gasto: es saldo a favor en SUNAT que tu contador aplica en la declaración, al IGV y, si sobra, a la renta. Lo pagado en depósitos está en «Pagos y deuda».</p>`,
       { d: 'Con lo que vendiste de verdad (rutas y depósito) y el costo de Llamagas.' });
     const fijos = this.tarjeta('Gastos fijos',
       `${o.gFijos.length ? `<div class="ck-rows">${o.gFijos.map((g, i) => `<div class="ck-f"><div class="ck-fl"><span>${this.e(g.c)}</span></div><b class="ck-fv">${s(g.m)}</b>${this.D.dueno ? `<button class="ck-x" data-k="gx" data-i="${i}" aria-label="Quitar ${this.e(g.c)}">×</button>` : ''}</div>`).join('')}
@@ -2553,16 +2555,24 @@ const CQK = {
        <p class="ck-nota">Lo que pagas cubre primero las cargas más antiguas. Si sobra, queda como saldo a tu favor para la siguiente.</p>`);
     const pagos = this.pg ? this.vFormPago() : this.tarjeta(`Pagos de ${this.mesTxt(this.mes)}`,
       o.P.length ? `<div class="ck-rows">${o.P.slice().reverse().map(p => `<div class="ck-f">
-          <div class="ck-fl"><span>${this.fF(p.fecha)}</span><small>${p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito' + (p.datos.banco ? ' · ' + this.e(p.datos.banco) : '')}${p.datos.ref ? ' · ' + this.e(p.datos.ref) : ''}</small></div>
+          <div class="ck-fl"><span>${this.fF(p.fecha)}</span><small>${p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito' + (p.datos.banco ? ' · ' + this.e(p.datos.banco) : '')}${p.datos.ref ? ' · ' + this.e(p.datos.ref) : ''}${p.datos.cp ? ' · comprobante ' + this.e(p.datos.cp) : ''}</small>${p.datos.forma === 'nota' ? '' : `<small>${this.pSplitTxt(p.datos.monto)}</small>`}</div>
           <b class="ck-fv">${s(p.datos.monto)}</b><button class="ck-x" data-k="anuP" data-id="${p.id}" aria-label="Anular pago">×</button></div>`).join('')}
           ${this.fila('Total del mes', s(o.P.reduce((a, p) => a + (+p.datos.monto || 0), 0)), { c: 'tot' })}</div>`
         : this.vacio('No hay pagos este mes.'),
       { acc: '<button class="btn p" data-k="pgN">+ Registrar pago</button>' });
     const porPagar = this.tarjeta('Cargas por pagar', pend.length
       ? `<div class="ck-rows">${pend.map(c => { const v = c.datos.vence, venc = v && v < hoy;
-          return this.fila(`Carga N° ${c.datos.num || '-'} · ${this.fF(c.fecha)}`, s(c.pend), { d: `total ${s(c.total)} · pagado ${s(c.pagado)}${v ? ` · <span class="${venc ? 'bad' : ''}">vence ${this.fF(v)}${venc ? ' (vencida)' : ''}</span>` : ''}`, vc: 'bad' }) }).join('')}</div>`
+          const xp = this.pSplit(c.pend);
+          return this.fila(`Carga N° ${c.datos.num || '-'} · ${this.fF(c.fecha)}`, s(c.pend), { d: `falta ${s(xp.fac)} de la factura + ${s(xp.per)} de percepción · total ${s(c.total)} · pagado ${s(c.pagado)}${v ? ` · <span class="${venc ? 'bad' : ''}">vence ${this.fF(v)}${venc ? ' (vencida)' : ''}</span>` : ''}`, vc: 'bad' }) }).join('')}</div>`
       : `<p class="good ck-meta">✓ Todas las cargas están pagadas.</p>`);
-    return `<div class="ck-g2">${cuenta}${pagos}</div>` + porPagar;
+    const D = o.P.filter(p => p.datos.forma !== 'nota'), totP = this.r2(D.reduce((a, p) => a + this.pSplit(p.datos.monto).per, 0)), sinC = D.filter(p => !p.datos.cp).length;
+    const perc = this.tarjeta(`Percepciones de ${this.mesTxt(this.mes)}`,
+      D.length ? `<div class="ck-rows">${D.map(p => this.fila(`${this.fF(p.fecha)} · ${p.datos.cp ? 'Comprobante ' + this.e(p.datos.cp) : '<span class="bad">falta el N° de comprobante</span>'}`, s(this.pSplit(p.datos.monto).per), { d: `depósito de ${s(p.datos.monto)} → ${s(this.pSplit(p.datos.monto).fac)} a la factura` })).join('')}
+        ${this.fila('Total de percepciones del mes', s(totP), { c: 'tot' })}</div>
+        <p class="ck-nota">Es tu saldo a favor en SUNAT: tu contador lo aplica en la declaración del mes, primero al IGV y, si sobra, al impuesto a la renta. No es gasto.${sinC ? ` <b>${sinC} depósito${sinC > 1 ? 's' : ''} sin N° de comprobante:</b> anótalo cuando Llamagas lo mande.` : ''}</p>
+        <div class="ck-acts"><button class="btn" data-k="percCp">Copiar para el contador</button></div>`
+        : this.vacio('No hay depósitos este mes.'), { d: 'Lo que Llamagas se quedó como percepción en cada depósito, como en sus comprobantes.' });
+    return `<div class="ck-g2">${cuenta}${pagos}</div>` + porPagar + perc;
   },
   vPre() {
     const T = this.todo(), cf = this.cfg(), s = x => this.s(x), o = this.delMes(this.mes), igv = 1 + (+cf.igv || 0) / 100, pc = 1 + (+cf.perc || 0) / 100, mg = (+cf.margen || 0) / 100;
@@ -2751,7 +2761,9 @@ const CQK = {
        ${nota ? '' : `<span class="lbl">Banco</span><div class="ck-chipsel">${['BBVA', 'BCP', 'BN', 'Interbank', 'Scotiabank'].map(b => `<button data-k="pBan" data-b="${b}" aria-pressed="${P.banco === b}">${b}</button>`).join('')}</div>`}
        <div class="ck-g2f">
         <div class="ck-in"><label class="lbl" for="pgR">${nota ? 'N° de la nota de crédito' : 'N° de operación'}</label><input class="inp" id="pgR" data-pf="ref" maxlength="40" value="${this.e(P.ref)}" placeholder="${nota ? 'F278-0000' : 'opcional'}"></div>
-        <div class="ck-in"><label class="lbl" for="pgN">Nota</label><input class="inp" id="pgN" data-pf="nota" maxlength="200" value="${this.e(P.nota)}" placeholder="opcional"></div></div>
+        <div class="ck-in"><label class="lbl" for="pgN">Nota</label><input class="inp" id="pgN" data-pf="nota" maxlength="200" value="${this.e(P.nota)}" placeholder="opcional"></div>
+        ${nota ? '' : `<div class="ck-in"><label class="lbl" for="pgC">N° de comprobante de percepción</label><input class="inp" id="pgC" data-pf="cp" maxlength="20" value="${this.e(P.cp || '')}" placeholder="PR05-0000"><small>Llamagas lo manda después de cada depósito</small></div>`}</div>
+       ${nota ? '' : `<p class="ck-meta" id="pgSp">${+this.n(P.monto) > 0 ? 'Llamagas lo separa así: ' + this.pSplitTxt(this.n(P.monto)) : 'Escribe el monto: verás cuánto va a la factura y cuánto es percepción.'}</p>`}
        <div class="ck-acts"><button class="btn" data-k="pgNo">Cancelar</button><button class="btn p" data-k="pgOk">Guardar pago</button></div>`);
   },
   // factura repetida: bloquea · precio muy distinto, cantidad rara, número raro o fecha lejana: pregunta
@@ -2893,7 +2905,7 @@ const CQK = {
     q('[data-mes]', b => b.onclick = () => { this.mes = b.dataset.mes; this.ed = null; this.pg = null; render() });
     q('[data-sub]', b => b.onclick = () => { this.sub = b.dataset.sub; render() });
     q('[data-ef]', i => i.oninput = () => { this.ed[i.dataset.ef] = i.value });
-    q('[data-pf]', i => i.oninput = () => { this.pg[i.dataset.pf] = i.value });
+    q('[data-pf]', i => i.oninput = () => { this.pg[i.dataset.pf] = i.value; const sp = this.$('pgSp'); if (sp && i.dataset.pf === 'monto') { const m = this.n(i.value); sp.innerHTML = m > 0 ? 'Llamagas lo separa así: ' + this.pSplitTxt(m) : 'Escribe el monto: verás cuánto va a la factura y cuánto es percepción.' } });
     q('[data-ff]', i => i.oninput = () => {  // factura: actualiza su monto y el total sin redibujar
       const [k, c] = i.dataset.ff.split('|'), f = this.ed.facturas[+k]; f[c] = i.value;
       const m = document.querySelector(`[data-fm="${k}"]`); if (m) m.textContent = this.s(this.tf(this.limpiaF(f)));
@@ -2991,10 +3003,15 @@ const CQK = {
       if (!(m > 0)) return toast('Pon el monto del pago');
       if (!this.confirmar(this.revisarPago(P, m), P, 'pgOk', b)) return;
       b.disabled = true;
-      const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'pago', fecha: P.fecha, datos: { monto: m, forma: P.forma, banco: P.forma === 'nota' ? '' : P.banco, ref: P.ref, nota: P.nota } });
+      const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'pago', fecha: P.fecha, datos: { monto: m, forma: P.forma, banco: P.forma === 'nota' ? '' : P.banco, ref: P.ref, nota: P.nota, cp: P.forma === 'nota' ? '' : String(P.cp || '').trim().toUpperCase() } });
       b.disabled = false;
       if (!r.ok) return toast(r.msg || 'No se pudo guardar');
       toast('Pago guardado ✓'); this.pg = null; this.mes = P.fecha.slice(0, 7); await this.recargar();
+    },
+    percCp() {
+      const o = this.delMes(this.mes), D = o.P.filter(p => p.datos.forma !== 'nota'), L = D.map(p => { const x = this.pSplit(p.datos.monto); return `${this.fF(p.fecha)}\t${p.datos.cp || '(sin comprobante)'}\tDepósito ${this.s(p.datos.monto)}\tFactura ${this.s(x.fac)}\tPercepción ${this.s(x.per)}` });
+      const t = `Percepciones de ${this.mesTxt(this.mes)} - Coquito CC & CH S.R.L.\n` + L.join('\n') + `\nTotal de percepciones: ${this.s(D.reduce((a, p) => a + this.pSplit(p.datos.monto).per, 0))}`;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copiado: pégalo en WhatsApp o correo para tu contador')).catch(() => { prompt('Copia este texto:', t) });
     },
     // Kardex
     kT(b) { this.kT = b.dataset.t; render() },
@@ -3101,6 +3118,10 @@ const CQK = {
       o.C.map(c => ({ c: ['N° ' + (c.datos.num || '-'), this.fF(c.fecha), (c.datos.facturas || []).map(f => f.n).filter(Boolean).join(', '), u(c.b10), u(c.b45), u(c.b5), s(c.flete), s(c.total), c.ep] })));
     if (o.P.length) d.h('Pagos a Llamagas').tabla([{ t: 'Fecha', w: .8 }, { t: 'Forma', w: 1.4 }, { t: 'Referencia', w: 1.2 }, { t: 'Monto', w: 1, al: 'r' }],
       o.P.map(p => ({ c: [this.fF(p.fecha), p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito ' + (p.datos.banco || ''), p.datos.ref || '-', s(p.datos.monto)] })));
+    { const DP = o.P.filter(p => p.datos.forma !== 'nota');
+      if (DP.length) d.h('Percepciones del mes', 'saldo a favor en SUNAT · para el contador').tabla([{ t: 'Fecha', w: .8 }, { t: 'Comprobante', w: 1.1 }, { t: 'Depósito', w: 1, al: 'r' }, { t: 'A la factura', w: 1, al: 'r' }, { t: 'Percepción', w: 1, al: 'r' }],
+        [...DP.map(p => { const x = this.pSplit(p.datos.monto); return { c: [this.fF(p.fecha), p.datos.cp || 'falta', s(p.datos.monto), s(x.fac), s(x.per)] } }),
+         { c: ['Total', '', s(DP.reduce((a, p) => a + (+p.datos.monto || 0), 0)), s(DP.reduce((a, p) => a + this.pSplit(p.datos.monto).fac, 0)), s(DP.reduce((a, p) => a + this.pSplit(p.datos.monto).per, 0))], b: 1, bg: 1 }]) }
     d.h('Cuenta con Llamagas').kv([['Total facturado', s(T.fac)], ['Total pagado', s(T.pag)], [T.favor ? 'Saldo a favor' : 'Deuda actual', s(T.favor || T.deuda), 1], ['Línea de crédito', s(cf.linea)]]);
     await CQP.bajar(d, (this.prueba ? 'PRUEBA_' : '') + 'Compras_' + this.mes);
   },
