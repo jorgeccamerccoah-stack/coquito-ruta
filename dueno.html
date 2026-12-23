@@ -879,7 +879,7 @@ const CQI={
   due2:[['¿Qué eliges al aprobar a alguien?',['Su rol y su zona','Su color favorito','Su ruta del día'],0]],
   due3:[['Si un repartidor olvidó cerrar su ruta, ¿qué haces?',['Tocar "Cerrar" en Historial de rutas','Borrar la ruta','Nada'],0],['Al cerrarla, ¿sus ventas siguen contando?',['Sí','No'],0]],
   adm5:[['¿Cuándo haces el conteo del depósito?',['Al cerrar el día, cuando todas las rutas ya rindieron','En la mañana, con las rutas afuera','Una vez al año'],0],['¿Para qué sirve «Contar billetes y monedas»?',['Escribes cuántos hay de cada uno y suma solo','Para cambiar precios','Para anular ventas'],0]],
-  due6:[['¿Dónde ves cuánto te debe el FISE?',['En Compras y costos › «FISE y Yape»','En Mensajes','En Usuarios'],0],['Un repartidor tuvo faltante 3 veces este mes. ¿Qué pasa?',['«Faltantes de repartidores» te avisa en rojo','No se ve en ningún lado','Se borra solo'],0]],
+  due6:[['¿Dónde ves cuánto te debe el FISE?',['En el menú «FISE»','En Mensajes','En Usuarios'],0],['Un repartidor tuvo faltante 3 veces este mes. ¿Qué pasa?',['«Faltantes de repartidores» te avisa en rojo','No se ve en ningún lado','Se borra solo'],0]],
   due4:[['¿Cómo entras a tu panel desde la PC?',['Escribes tu DNI y en tu celular tocas el número que ves en la PC','Con tu contraseña de siempre','No se puede entrar desde la PC'],0],['Si pierdes tu celular, ¿cómo vuelves a entrar?',['Con uno de tus códigos de rescate','Llamando a la oficina','Con tu contraseña'],0],['Si dejas la PC sola 10 minutos, ¿qué pasa?',['Se bloquea y pide aprobarla desde tu celular','Se apaga','Nada'],0]],
   due5:[['¿Cómo se calcula el stock del Kardex?',['Entradas (cargas y movimientos a mano) menos las ventas oficiales','Lo escribe la oficina cada día','Solo con las cargas'],0],['¿Quién puede entrar a Compras y costos?',['Solo el dueño y el sub dueño, con un código de 4 números','Las administradoras','Todos'],0],['¿Para qué sirve el Modo prueba?',['Para practicar sin tocar las cuentas reales','Para borrar las cuentas reales','Para cambiar precios'],0]],
   tie1:[['¿Dónde ves si ya atendieron tu pedido?',['En Mis pedidos','En Mensajes','En Estadísticas'],0]]
@@ -900,7 +900,7 @@ const CQI={
   admin:[['El cliente se lleva el balón y deja garantía','En la venta elige «Deja garantía» y pon el monto: se cobra aparte del gas. Cuando traiga su vacío, en el menú «Garantías y préstamos» toca «Devolvió su vacío» y devuélvele el dinero.','adm1'],
    ['Le presté un balón a un cliente','En la venta elige «Préstamo», o en «Garantías y préstamos» regístralo solo. Queda a su nombre hasta que lo devuelva.','adm1'],
    ['En ruta dejaron garantía o devolvieron un vacío','En «Rendir cuenta», sección «Garantías y préstamos en ruta». Cambia lo que debe entregar y los vacíos que debe traer.','adm2'],
-   ['¿A qué Yape llegó el pago?','En la rendición y en la venta del depósito eliges a quién le llegó el Yape. Los nombres se cambian en «Editar nombres».','adm2'],
+   ['¿A qué Yape llegó el pago?','En la rendición y en la venta del depósito, cada persona tiene su lista: anota cada Yape uno por uno (monto y Enter) y el total se suma solo. Los nombres se cambian en «Editar nombres».','adm2'],
    ['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
    ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta. Primero pones el TOTAL que vendió en esa ruta; luego, de ese total, cuántos fueron a tiendas. Los clientes finales salen solos.','adm2'],
    ['No puedo escribir en «Clientes finales»','Es porque pusiste el total vendido: los clientes finales se calculan solos (total − tiendas − precio diferenciado). Si borras el total, vuelves a escribirlos a mano.','adm2'],
@@ -914,7 +914,7 @@ const CQI={
    ['¿Dónde cambio el precio del depósito?','En Rutas y precios, recuadro "Depósito · precio de planta".','adm3']],
   superadmin:[['¿Cómo saco la cuenta de una administradora?','Cuenta de administradoras: abre su nombre, revisa lo que registró y escribe lo que te entregó.','sup1']],
   dueno:[['¿Dónde veo los balones con garantía o prestados?','En Compras y costos, «Kardex e inventario»: «Envases (fierros)» y «Balones propios». La garantía por devolver se resta del capital.','due5'],
-   ['¿Dónde veo el FISE y el Yape?','En Compras y costos, «FISE y Yape»: lo que entró de las ventas, lo que salió con su motivo y cuánto le llegó a cada persona.','due5'],
+   ['¿Dónde veo el FISE y el Yape?','En el menú, bajo «Dinero e inventario»: «FISE» y «Yape», cada uno aparte. Ahí ves lo que entró, lo que salió con su motivo y, en Yape, cuánto le llegó a cada persona.','due5'],
    ['¿Cuánto efectivo debe haber en caja?','Resumen general: el número grande "Efectivo que debe haber en caja", ya restados los gastos.','due1'],
    ['¿Cómo apruebo a un trabajador nuevo?','Solicitudes: eliges su rol y zona y tocas Aprobar.','due2'],
    ['Un repartidor no cerró su ruta','Historial de rutas: toca "Cerrar" en su ruta y escribe el motivo.','due3'],
@@ -925,7 +925,7 @@ const CQI={
    ['La PC se bloqueó sola','Pasa a los 10 minutos sin uso, para que nadie use tu panel si la dejas sola. Vuelve a entrar aprobándolo desde tu celular.','due4'],
    ['Olvidé el código de Compras y costos','En la pantalla del código toca «Olvidé mi código» y crea uno nuevo.','due5'],
    ['¿Dónde veo cuántos balones tengo en stock?','Compras y costos → «Kardex e inventario». Se llena solo con las cargas y las ventas. La primera vez anota el saldo inicial con «+ Movimiento a mano».','due5'],
-   ['¿Cuánto me debe el FISE?','Compras y costos › «FISE y Yape», tarjeta «Lo que te debe el FISE»: lo recibido, lo cobrado y lo que falta. Ahí anotas cada pago del FISE.','due6']],
+   ['¿Cuánto me debe el FISE?','En el menú «FISE», tarjeta «Lo que te debe el FISE»: lo recibido, lo cobrado y lo que falta. Ahí anotas cada pago del FISE.','due6']],
   tienda:[['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada.','tie1'],['¿Cómo pido gas?','Pedir gas: eliges tu distrito, cuántos balones y tocas Enviar pedido.','tie1'],['¿Cómo sé si ya vienen?','En Mis pedidos ves si está pendiente o atendido.','tie1']]
  },
  async cargar(){if(this.datos)return this.datos;if(!this.cargando)this.cargando=fetch(this.base+'pasos.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>this.datos=j).catch(()=>{this.cargando=null;return null});return this.cargando},
@@ -1549,27 +1549,27 @@ async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',zona:ZV,t
 function render(){const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'dueno',celular:true,titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño'],['subdueno','Sub dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
  const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
- if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1,eva:1,dsc:1,cmp:1,seg:1,ctl:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
+ if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1,eva:1,dsc:1,cmp:1,fise:1,yape:1,seg:1,ctl:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
  r.innerHTML=CQM.html({titulo:soloRes()?'Resumen general':'Panel del dueño',sub:ses.nombre+' · '+(estado||(D?'Al día':'Cargando…')),tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]}]:
    /* orden: cómo va el negocio → dinero e inventario (privado) → personas → seguridad → sistema */
    [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]},
-   {t:'Dinero e inventario · privado',items:[{k:'cmp',t:'Compras y costos',ic:'pre'}]},
+   {t:'Dinero e inventario · privado',items:[{k:'cmp',t:'Compras y costos',ic:'pre'},{k:'fise',t:'FISE',ic:'fia'},{k:'yape',t:'Yape',ic:'fia'}]},
    {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'eva',t:'Evaluaciones',ic:'cie'},{k:'ctl',t:'Faltantes de repartidores',ic:'cie'},{k:'dsc',t:'Descuentos de sueldo',ic:'deu'},{k:'msj',t:'Mensajes'}]},
    {t:'Seguridad',items:[{k:'seg',t:'Mi celular llave',ic:'equ'},{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'acc',t:'Accesos'},{k:'anu',t:'Anulaciones y motivos',ic:'deu'}]},
    {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]},
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['dueno'])}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[...(!soloVer()||tieneR('admin','superadmin')?[{href:'admin.html',t:'Oficina y depósito',ic:'dep'}]:[]),...(!soloVer()||tieneR('repartidor','agente')?[{href:'index.html',t:'App del repartidor',ic:'rut'}]:[]),{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado):`<div class="card empty">${esc(estado)}</div>`):(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,cmp:()=>CQK.vista(),ctl:()=>CQX.ctlHtml(),seg:()=>CQS.vista(ses),ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
+  contenido:!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado):`<div class="card empty">${esc(estado)}</div>`):(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,cmp:()=>CQK.vista(),fise:()=>CQK.vista('fise'),yape:()=>CQK.vista('yape'),ctl:()=>CQX.ctlHtml(),seg:()=>CQS.vista(ses),ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
  CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem();if(tab==='eva')cargarEva();if(tab==='dsc')cargarDsc();if(tab==='ctl'){CQX.ctl.d=null;CQX.ctl.err=''}});
  document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;window.CQZ=ZV;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='viv')CQV.cargar();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  r.classList.toggle('ro',soloVer()&&!soloRes());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar();if(tab==='viv')CQV.cargar()};$('#sl').onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,eva:bEva,dsc:bDsc,cmp:()=>CQK.bind(),ctl:()=>CQX.ctlBind(ses.token,render),seg:()=>CQS.bind(ses),ind:()=>CQI.bind()})[tab]()}
+ if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,eva:bEva,dsc:bDsc,cmp:()=>CQK.bind(),fise:()=>CQK.bind(),yape:()=>CQK.bind(),ctl:()=>CQX.ctlBind(ses.token,render),seg:()=>CQS.bind(ses),ind:()=>CQI.bind()})[tab]()}
 
 
 /* ---------- Gráficos: ventas, balones, pagos, rutas, repartidores y clientes por día, semana, mes o año ---------- */
@@ -2152,7 +2152,7 @@ const CQX={
    ${alerta.length?`<p style="margin:0 0 8px"><b class="cqx-bad">Atención:</b> ${alerta.map(r=>`<b>${e(r.n)}</b> tuvo faltante ${r.veces} ${r.veces>1?'veces':'vez'} este mes (${s(r.total)})`).join(' · ')}. Puedes descontarlo en «Descuentos de sueldo».</p>`:''}
    ${F.length?F.map(m=>`<details ${m.mes===mesAct?'open':''}><summary style="cursor:pointer;font-weight:700;margin:6px 0">${e(this.mesT(m.mes))} · ${m.reps.length} repartidor${m.reps.length>1?'es':''} con faltante</summary>
     <table class="cqx-t"><thead><tr><th>Repartidor</th><th>Veces</th><th>Total que faltó</th></tr></thead><tbody>${m.reps.map(r=>`<tr title="${e(r.rutas.map(x=>this.fF(x.fecha)+' '+x.ruta+': '+s(x.falta)).join('\n'))}"><td>${e(r.n)}<div class="mut" style="font-size:12px">${r.rutas.slice(-4).map(x=>this.fF(x.fecha)+' · '+e(x.ruta)+' · '+s(x.falta)).join('<br>')}</div></td><td class="${r.veces>=3?'cqx-bad':''}">${r.veces}</td><td class="cqx-bad">${s(r.total)}</td></tr>`).join('')}</tbody></table></details>`).join(''):'<p class="mut" style="margin:0">Ningún repartidor tuvo faltante en los últimos meses. 👍</p>'}</div>`;
-  const nota=`<div class="card"><p class="mut" style="margin:0">Los <b>balones y conteos del depósito</b> están en Compras y costos › «Kardex e inventario». Lo que te debe el <b>FISE</b> y sus pagos, en Compras y costos › «FISE y Yape».</p></div>`;
+  const nota=`<div class="card"><p class="mut" style="margin:0">Los <b>balones y conteos del depósito</b> están en Compras y costos › «Kardex e inventario». Lo que te debe el <b>FISE</b> y sus pagos, en el menú «FISE» (junto a Compras y costos).</p></div>`;
   return fal+nota},
  /* Vales FISE por cobrar: se muestra dentro de Compras y costos › FISE y Yape */
  fiseHtml(){this.css();const C=this.ctl,e=this.e,s=this.s;
@@ -2205,7 +2205,8 @@ const CQK = {
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   TAM: [['10', '10 kg', 1], ['45', '45 kg', 4.5], ['5', '5 kg', 0.5]],  // tamaño, nombre, equivalencia en balones de 10 kg
   // en el orden del ciclo: lo que compras → lo que pagas → lo que tienes → el dinero que entra → a cuánto vender → ajustes
-  SUBS: [['res', 'Resumen', 'res'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['kdx', 'Kardex e inventario', 'kdx'], ['fy', 'FISE y Yape', 'fy'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
+  SUBS: [['res', 'Resumen', 'res'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['kdx', 'Kardex e inventario', 'kdx'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
+  // «FISE» y «Yape» son módulos aparte del menú (mismo candado y mismos datos): CQK.vista('fise') / CQK.vista('yape')
 
   /* ---------- 2. Utilidades ---------- */
   r2: n => Math.round((Number(n) || 0) * 100) / 100,
@@ -2243,13 +2244,14 @@ const CQK = {
   tf(f) {  // lo que hay que pagar por una factura (gas con IGV y percepción, o servicio)
     return this.r2(this.fx(f).total + (+f.s || 0));
   },
+  enMod() { return typeof tab !== 'undefined' && (tab === 'cmp' || tab === 'fise' || tab === 'yape') },  // pantallas que usan este módulo
   cfg() { return (this.D && this.D.cfg) || {} },
   $(id) { return document.getElementById(id) },
 
   /* ---------- 3. Llave (código de 4 dígitos) ---------- */
   cerrar(msg) {
     Object.assign(this, { ct: '', D: null, _c: null, _k: null, ver: null, imp: null, dig: '', dig1: '', olv: false, msg: msg || '', est: null });
-    if (typeof tab !== 'undefined' && tab === 'cmp') render();
+    if (typeof tab !== 'undefined' && this.enMod()) render();
   },
   toque() { clearTimeout(this.tIn); if (this.ct) this.tIn = setTimeout(() => this.cerrar('Se cerró por seguridad (10 minutos sin uso).'), 600000) },
   iniGlobal() {
@@ -2261,7 +2263,7 @@ const CQK = {
       else if (this.ct && oc && Date.now() - oc > 120000) this.cerrar('Se cerró por seguridad (saliste de la app).');
     });
     addEventListener('keydown', e => {  // el teclado de la PC también sirve para el código
-      if (this.ct || typeof tab === 'undefined' || tab !== 'cmp' || !this.$('ckPad') || this.olv) return;
+      if (this.ct || typeof tab === 'undefined' || !this.enMod() || !this.$('ckPad') || this.olv) return;
       if (/^\d$/.test(e.key)) this.tecla(e.key); else if (e.key === 'Backspace') this.tecla('<');
     });
   },
@@ -2269,7 +2271,7 @@ const CQK = {
     this.est = { carg: 1 };
     const j = await CQ.get({ accion: 'comprasEstado', token: ses.token });
     this.est = j && !j.error ? j : { error: (j && j.error) || 'red' };
-    if (tab === 'cmp') render();
+    if (this.enMod()) render();
   },
   async cargar() {
     if (!this.ct || this.carg) return;
@@ -2279,7 +2281,7 @@ const CQK = {
     if (!j || j.error) { if (j && j.error === 'codigo') return this.cerrar('Vuelve a escribir tu código.'); toast(j && j.error === 'red' ? 'Sin conexión' : 'No se pudo leer'); return }
     this.D = j; this._c = null;
     if (!this.mes) this.mes = j.hoy.slice(0, 7);
-    if (tab === 'cmp') render();
+    if (this.enMod()) render();
   },
   async recargar() { this.D = null; this._c = null; render(); await this.cargar() },
   async post(o) {
@@ -2454,7 +2456,9 @@ const CQK = {
   },
 
   /* ---------- 6. Pestañas ---------- */
-  vista() {
+  vista(modo) {
+    this.modo = modo === 'fise' || modo === 'yape' ? modo : '';
+    if (this.modo) { this.sub = 'fy'; this.cj = this.modo; this.cjF = this.cjF && this.cjF.cta === this.modo ? this.cjF : null } else if (this.sub === 'fy') this.sub = 'res';
     this.iniGlobal();
     if (!this.ct) { if (!this.est) setTimeout(() => this.estado(), 0); return this.css() + '<div class="ck-w">' + this.vLlave() + '</div>' }
     if (!this.D) { if (!this.carg) setTimeout(() => this.cargar(), 0); return this.css() + CQ.esq('Abriendo Compras y costos…') }
@@ -2464,14 +2468,14 @@ const CQK = {
   },
   vCab(M) {
     return `<section class="card ck-cab">
-      <div class="ck-top"><div><b class="ck-tt">Compras a Llamagas</b><span class="ck-ts">${this.mesTxt(this.mes)}${this.prueba ? ' · modo prueba' : ''}</span></div>
+      <div class="ck-top"><div><b class="ck-tt">${this.modo === 'fise' ? 'FISE' : this.modo === 'yape' ? 'Yape' : 'Compras a Llamagas'}</b><span class="ck-ts">${this.mesTxt(this.mes)}${this.prueba ? ' · modo prueba' : ''}</span></div>
         <div class="ck-ib">
           <button class="ck-bt ck-pb" data-k="modoP" aria-pressed="${this.prueba}" title="Modo prueba">${this.ico('test')}<span>Prueba</span></button>
-          <button class="ck-bt" data-k="pdf" title="PDF del mes">${this.ico('pdf')}<span>PDF</span></button>
+          <button class="ck-bt" data-k="${this.modo ? 'fyPdf' : 'pdf'}" title="PDF del mes">${this.ico('pdf')}<span>PDF</span></button>
           <button class="ck-bt" data-k="lock" title="Cerrar con llave">${this.ico('lock')}<span>Cerrar</span></button>
         </div></div>
       <div class="ck-mes" role="tablist" aria-label="Mes">${M.map(m => `<button data-mes="${m}" aria-pressed="${m === this.mes}">${this.mesCorto(m)}</button>`).join('')}</div>
-      <nav class="ck-tabs" aria-label="Secciones">${this.SUBS.map(([k, t, i]) => `<button data-sub="${k}" aria-pressed="${this.sub === k}">${this.ico(i, 16)}<span>${t}</span></button>`).join('')}</nav>
+      ${this.modo ? '' : `<nav class="ck-tabs" aria-label="Secciones">${this.SUBS.map(([k, t, i]) => `<button data-sub="${k}" aria-pressed="${this.sub === k}">${this.ico(i, 16)}<span>${t}</span></button>`).join('')}</nav>`}
     </section>`;
   },
   vRes() {
@@ -2680,7 +2684,7 @@ const CQK = {
     const c = this.cj || 'fise', N = this.CTA[c], s = x => this.s(x), du = this.D.dueno, mes = this.mes, J = this.caja();
     const A = J.M.filter(m => m.cta === c), L = A.filter(m => m.f.startsWith(mes)), ant = A.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1].s : 0;
     const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), lla = L.filter(m => m.pago).reduce((a, m) => a + m.m, 0);
-    const sw = `<div class="ck-kt">${Object.entries(this.CTA).map(([k, t]) => `<button data-k="cjC" data-c="${k}" aria-pressed="${c === k}">${t}</button>`).join('')}</div>`;
+    const sw = this.modo ? '' : `<div class="ck-kt">${Object.entries(this.CTA).map(([k, t]) => `<button data-k="cjC" data-c="${k}" aria-pressed="${c === k}">${t}</button>`).join('')}</div>`;
     const kp = `<div class="ck-kpis">${this.kpi('Saldo de ' + N, s(J.saldo[c]), 'hoy, con todo lo registrado', { main: 1, vc: J.saldo[c] < 0 ? 'bad' : '' })}${this.kpi('Entró en ' + this.mesTxt(mes), s(ent), ((n) => n === 1 ? '1 reporte de ventas' : n + ' reportes de ventas')(L.filter(m => m.auto).length))}${this.kpi('Salió en ' + this.mesTxt(mes), s(sal), ((n) => n === 1 ? '1 salida' : n + ' salidas')(L.filter(m => m.tipo === 'sal').length))}${this.kpi('Pagado a Llamagas', s(lla), 'con ' + N + ' en ' + this.mesTxt(mes))}</div>`;
     const tabla = `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Detalle</th><th class="r">Entra</th><th class="r">Sale</th><th class="r">Saldo</th><th></th></tr></thead><tbody>
       <tr class="ck-tsub"><td>${this.fF(mes + '-01')}</td><td>Saldo anterior</td><td></td><td></td><td class="r"><b>${s(sAnt)}</b></td><td></td></tr>
@@ -2748,7 +2752,7 @@ const CQK = {
       ${EL.length ? `<tr class="ck-tsub"><td></td><td>Total del mes</td><td class="r">+${this.u(EL.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.c[ts], 0))}</td><td class="r">−${this.u(EL.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.c[ts], 0))}</td></tr>` : ''}</tbody></table></div>${EL.length ? '' : this.vacio('Ningún balón de ' + ts + ' kg salió con garantía, préstamo o balón completo en ' + this.mesTxt(mes) + '.')}`;
     const fise = (this.D.kdx || {}).fise || {}, otros = cf.otros || [], cap = vT + (+fise.pendiente || 0) + otros.reduce((a, x) => a + (+x.m || 0), 0) - EK.deb;
     const capH = `<div class="ck-rows">${this.KT.map(([t, n]) => this.fila(`Stock de ${t} kg`, s(val(t)), { d: `${this.u(Math.max(0, K.stock[t]))} × ${s(this.kCosto(t))}` })).join('')}
-      ${this.fila('Vales FISE por cobrar', s(fise.pendiente || 0), { d: 'desde el ' + this.fF(fise.desde) + ' · los pagos del FISE se anotan en «FISE y Yape»' })}
+      ${this.fila('Vales FISE por cobrar', s(fise.pendiente || 0), { d: 'desde el ' + this.fF(fise.desde) + ' · los pagos del FISE se anotan en el menú «FISE»' })}
       ${otros.map(x => this.fila(this.e(x.c), s(x.m))).join('')}
       ${EK.deb ? this.fila('− Garantías por devolver a clientes', s(EK.deb), { d: 'dinero de clientes que se devuelve cuando traen su vacío', vc: 'bad' }) : ''}
       ${this.fila('Total capital del GLP', s(cap), { c: 'tot' })}</div>`;
@@ -3235,7 +3239,7 @@ const CQK = {
         const r = await this.post({ accion: 'compraBorrar', id: m.id }); toast(r.ok ? 'Movimiento anulado' : (r.msg || 'No se pudo')); if (r.ok) this.recargar();
       }, 'no');
     },
-    cjPag() { const c = this.cj || 'fise'; this.pg = { fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', forma: 'deposito', banco: 'BBVA', ref: '', nota: '', de: c }; this.sub = 'pag'; render() },
+    cjPag() { const c = this.cj || 'fise'; this.pg = { fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', forma: 'deposito', banco: 'BBVA', ref: '', nota: '', de: c }; this.sub = 'pag'; if (this.modo && typeof tab !== 'undefined') { tab = 'cmp'; this.modo = '' } render() },
     async ppOk(b) {  // guarda el precio de venta de un balón
       const t = b.dataset.t, i = document.querySelector(`[data-pp="${t}"]`), v = this.n(i ? i.value : this.pruebaP[t]);
       if (!(v > 0)) return toast('Escribe el precio de venta.');

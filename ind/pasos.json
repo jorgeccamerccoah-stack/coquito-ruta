@@ -662,7 +662,7 @@
 },
 {
 "img": "due5-2.webp",
-"txt": "Ahí anotas lo que compras a planta y ves tu ganancia real por balón. En «Kardex e inventario» ves tu stock, los balones fuera con garantía o préstamo, el capital del GLP y bajas el PDF del Kardex. En «FISE y Yape» ves el dinero que entra y sale, con su motivo. Con «Modo prueba» practicas sin tocar las cuentas reales."
+"txt": "Ahí anotas lo que compras a planta y ves tu ganancia real por balón. En «Kardex e inventario» ves tu stock, los balones fuera con garantía o préstamo, el capital del GLP y bajas el PDF del Kardex. En el menú «FISE» y «Yape» (aparte) ves el dinero que entra y sale, con su motivo. Con «Modo prueba» practicas sin tocar las cuentas reales."
 }
 ]
 },
@@ -681,7 +681,7 @@
 },
 {
 "img": "due6-2.webp",
-"txt": "Los balones y conteos del depósito están en Compras y costos › «Kardex e inventario». Lo que te debe el FISE y sus pagos, en Compras y costos › «FISE y Yape»."
+"txt": "Los balones y conteos del depósito están en Compras y costos › «Kardex e inventario». Lo que te debe el FISE y sus pagos, en el menú «FISE» (junto a Compras y costos)."
 }
 ]
 },
