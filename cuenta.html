@@ -1396,12 +1396,16 @@ function renderF(){if(!EN[ctab])return;clearTimeout(_rf);const r=$('#root'),a=do
  r.querySelectorAll('main details').forEach((d,i)=>{if(ab[i])d.open=true});scrollTo(0,y)}
 
 /* ---- todo lo que se calcula a partir de lo anotado ---- */
+/* Precios: mientras el distribuidor no ponga el suyo, vale el que administración fija en «Rutas y precios» (el de su distrito o, si no hay, el de Espinar) */
+const deCoquito=()=>{const a=(C&&C.precios)||{},z=a[String((C&&C.distrito)||dist||'').trim().toUpperCase()],b=z&&(z.f10||z.m10)?z:a.ESPINAR||{},x=(u,t)=>({u:num(u),t:num(t)||num(u)});
+ return {'10':x(b.f10,b.m10),'5':x(b.f5),'45':x(b.f45)}};
 function E(){const anu=new Set(PANU.map(a=>a.id));
  const M=[...((X&&X.movs)||[]).filter(m=>m.estado!=='anulado'&&!anu.has(m.id)),...PEND.filter(p=>!anu.has(p.id)).map(p=>({id:p.id,fecha:p.fecha,hora:p.hora,tipo:p.tipo,d:p.datos,por:'',estado:'pend'}))];
  const P={},orden=[];PROD0.forEach(x=>{P[x.pid]=Object.assign({pu:0,pt:0,ini:0},x);orden.push(x.pid)});
  const C={},_c=0;
  M.forEach(m=>{if(m.tipo==='producto'&&m.d.pid){if(!P[m.d.pid]){P[m.d.pid]={pid:m.d.pid,nombre:'Producto',pu:0,pt:0,ini:0};orden.push(m.d.pid)}Object.assign(P[m.d.pid],m.d)}
   if(m.tipo==='contacto'&&m.d.cid)C[m.d.cid]=Object.assign({},C[m.d.cid]||{},m.d);});
+ {const B=deCoquito();orden.forEach(k=>{const p=P[k],b=B[k]||{u:0,t:0};p.auU=!num(p.pu);p.auT=!num(p.pt);p.cu=b.u;p.ct=b.t;if(p.auU)p.pu=b.u;if(p.auT)p.pt=b.t})}
  const prods=orden.map(k=>P[k]).filter(p=>p.activo!==false);
  const stock={},costo={};orden.forEach(k=>{stock[k]=ent(P[k].ini);costo[k]=num(P[k].costoIni)});
  const ops=M.filter(m=>m.tipo==='compra'||m.tipo==='venta'||m.tipo==='gasto').map((m,i)=>({m,i})).sort((a,b)=>(a.m.fecha+a.m.hora).localeCompare(b.m.fecha+b.m.hora)||a.i-b.i).map(x=>x.m);
@@ -1433,7 +1437,7 @@ function vIni(S){const h=hoyL(),R=rango(S,h,h),mes=h.slice(0,7),RM=rango(S,mes+'
  <div class="card"><h2>Hoy · ${fF(h)}</h2><div class="w-ks">${kpi('Vendiste',sol(R.vt),R.n+' balón(es)','main')}${kpi('Ganancia bruta',sol(R.bruta),'ventas − lo que te costó')}${kpi('Gastos',sol(R.gt),R.G.length+' gasto(s)')}${kpi('Ganancia neta',sol(R.neta),'lo que de verdad ganaste',R.neta<0?'bad':'good')}</div></div>
  ${avSC(RM.sc)}<div class="card"><h2>Tu inventario</h2><div class="w-inv">${S.prods.map(p=>`<div class="${S.stock[p.pid]<0?'bad':S.stock[p.pid]<=3?'warn':''}"><span>${esc(p.nombre)}</span><b>${S.stock[p.pid]||0}</b><small>balones</small></div>`).join('')}</div>${S.prods.some(p=>S.stock[p.pid]<0)?'<p class="bad" style="margin:8px 0 0;font-size:14px">Hay inventario en negativo: falta anotar una compra o el inventario inicial (menú «Inventario»).</p>':''}</div>
  <div class="card"><h2>Este mes · ${mesTxt(mes)}</h2>${fila('Ventas',sol(RM.vt),RM.n+' balón(es)')}${fila('Ganancia bruta',sol(RM.bruta))}${fila('Gastos',sol(RM.gt))}${fila('Ganancia neta',sol(RM.neta),'',RM.neta<0?'bad tot':'good tot')}<button class="btn sec" data-go="res" style="margin-top:10px">Ver resumen completo</button></div>
- ${S.prods.every(p=>!p.pu&&!p.pt)?`<div class="card w-aviso"><b>Primer paso:</b> pon tus precios de venta (unidad y tienda) en <button class="w-lnk" data-go="pre">Mis precios</button>.</div>`:''}`}
+ ${S.prods.every(p=>p.auU&&p.auT)?`<div class="card w-aviso">Estás vendiendo con los <b>precios de Coquito</b>. Si a tus clientes les cobras otro precio, ponlo en <button class="w-lnk" data-go="pre">Mis precios</button>.</div>`:''}`}
 
 /* venta */
 function vVen(S){const v=vista&&vista.t==='ven'?vista:(vista={t:'ven',cli:'',tp:'unidad',pago:'efectivo',it:{},pr:{},nota:'',f:hoyL(),nuevo:null});
@@ -1507,8 +1511,8 @@ function vInv(S){return `<div class="card"><h2>Inventario</h2><p class="mut" sty
  <button class="btn" id="iOk">Guardar inventario inicial</button></div>`}
 
 /* precios y ajustes */
-function vPre(S){return `<div class="card" id="wPre"><h2>Precios de venta</h2><p class="mut" style="margin-top:0;font-size:14px">Al vender eliges «Precio unidad» o «Precio tienda». Igual puedes cambiar el precio en cada venta.</p>
- ${S.prods.map(p=>`<h3 class="w-h3">${esc(p.nombre)}</h3><div class="w-g2"><div><label for="pu${p.pid}">Precio unidad (S/)</label><input id="pu${p.pid}" data-pu="${p.pid}" inputmode="decimal" value="${esc(p.pu||'')}" placeholder="0.00"></div><div><label for="pt${p.pid}">Precio tienda (S/)</label><input id="pt${p.pid}" data-pt="${p.pid}" inputmode="decimal" value="${esc(p.pt||'')}" placeholder="0.00"></div></div>`).join('')}
+function vPre(S){return `<div class="card" id="wPre"><h2>Precios de venta</h2><p class="mut" style="margin-top:0;font-size:14px">Al vender eliges «Precio unidad» o «Precio tienda». Si dejas una casilla vacía, se usa el precio de Coquito y cambia solo cuando administración lo cambia. Tu precio lo ves solo tú. Igual puedes cambiar el precio en cada venta.</p>
+ ${S.prods.map(p=>`<h3 class="w-h3">${esc(p.nombre)}</h3><div class="w-g2"><div><label for="pu${p.pid}">Precio unidad (S/)</label><input id="pu${p.pid}" data-pu="${p.pid}" inputmode="decimal" value="${p.auU?'':esc(p.pu)}" placeholder="${p.cu?'Coquito: '+p.cu:'0.00'}"><p class="mut" style="margin:4px 0 0;font-size:12.5px">${p.auU?(p.cu?'Usas el de Coquito: '+sol(p.cu):'Sin precio todavía'):'Tu precio'+(p.cu?' · Coquito: '+sol(p.cu):'')}</p></div><div><label for="pt${p.pid}">Precio tienda (S/)</label><input id="pt${p.pid}" data-pt="${p.pid}" inputmode="decimal" value="${p.auT?'':esc(p.pt)}" placeholder="${p.ct?'Coquito: '+p.ct:'0.00'}"><p class="mut" style="margin:4px 0 0;font-size:12.5px">${p.auT?(p.ct?'Usas el de Coquito: '+sol(p.ct):'Sin precio todavía'):'Tu precio'+(p.ct?' · Coquito: '+sol(p.ct):'')}</p></div></div>`).join('')}
  <button class="btn" id="pOk">Guardar precios</button></div>`}
 
 /* clientes y proveedores */
@@ -1576,7 +1580,7 @@ function bind(S){const q=(s,f)=>document.querySelectorAll(s).forEach(f),on=(s,f)
    anotar('contacto',{cid:e.cid||nid('k'),clase:v.t,nombre:e.nombre,dni:e.dni||'',cel:e.cel||'',dir:e.dir||'',tipo:v.t==='cliente'?(e.tipo||'cliente'):'',activo:true});v.ed=null;toast('Guardado');render()});
   on('#kDel',b=>b.onclick=()=>{if(!confirm('¿Quitar a '+v.ed.nombre+' de la lista? Sus ventas o compras anteriores se quedan.'))return;anotar('contacto',{cid:v.ed.cid,activo:false});v.ed=null;render()})}
  if(ctab==='inv'){on('#iOk',b=>b.onclick=()=>{let n=0;S.prods.forEach(p=>{const a=ent($('#ii'+p.pid).value),c=num($('#ic'+p.pid).value);if(a!==ent(p.ini)||c!==num(p.costoIni)){anotar('producto',{pid:p.pid,ini:a,costoIni:c});n++}});toast(n?'Inventario inicial guardado':'No cambiaste nada');render()})}
- if(ctab==='pre'){on('#pOk',b=>b.onclick=()=>{let n=0;S.prods.forEach(p=>{const u=num($('#pu'+p.pid).value),t=num($('#pt'+p.pid).value);if(u!==num(p.pu)||t!==num(p.pt)){anotar('producto',{pid:p.pid,pu:u,pt:t});n++}});toast(n?'Precios guardados':'No cambiaste nada');render()});
+ if(ctab==='pre'){on('#pOk',b=>b.onclick=()=>{let n=0;S.prods.forEach(p=>{const u=num($('#pu'+p.pid).value),t=num($('#pt'+p.pid).value);const x={pid:p.pid};if(u!==(p.auU?0:num(p.pu)))x.pu=u;if(t!==(p.auT?0:num(p.pt)))x.pt=t;if('pu' in x||'pt' in x){anotar('producto',x);n++}});toast(n?'Precios guardados':'No cambiaste nada');render()});
   on('#wPre',w=>w.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#pOk').click()}})}}
 function leeK(v){const g=id=>{const e=$(id);return e?e.value.trim():''};Object.assign(v.ed,{nombre:g('#kN').toUpperCase(),dni:g('#kD').replace(/\D/g,''),cel:g('#kC'),dir:g('#kA')})}
 function conNuevo(v,p,clase,elegir){const on=(s,f)=>{const e=$(s);if(e)f(e)},lee=()=>{const n=$('#'+p+'N'),d=$('#'+p+'D');if(n)v.nuevo.nombre=n.value;if(d)v.nuevo.dni=d.value.replace(/\D/g,'')};
@@ -1608,16 +1612,18 @@ const MUESTRA=(()=>{let k='';try{k=new URLSearchParams(location.search).get('mue
 if(MUESTRA){
  const D0='00000000',dis=MUESTRA==='distribuidor',f=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'}),ok={ok:true,msg:'ok'};
  const limpia=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('cqneg_')&&k.endsWith('_'+D0)).forEach(k=>localStorage.removeItem(k))}catch(e){}};limpia();addEventListener('pagehide',limpia);
- const cu={negocio:dis,mensajes:[],nombre:dis?'DISTRIBUIDOR DE EJEMPLO':'TIENDA DE EJEMPLO',dni:D0,rol:MUESTRA,distrito:'ESPINAR',wsp:'',precio:dis?{p10:62.5,p5:0,p45:0,listas:[]}:{p10:65,p5:0,p45:0,listas:[]},
-  precios:{ESPINAR:{f10:67,m10:65,f5:40,f45:280},PALLPATA:{f10:67,m10:65,f5:40,f45:280}},
+ /* precios reales de administración: los deja en este equipo el panel del dueño o el de oficina */
+ const PR=(()=>{try{const p=JSON.parse(localStorage.getItem('cq_precios')||'null');if(p&&p.ESPINAR&&p.ESPINAR.f10)return p}catch(e){}return {ESPINAR:{f10:66,m10:64,f5:0,f45:0}}})(),PE=PR.ESPINAR,PU=PE.f10,PM=PE.m10||PE.f10,PC=dis?PM-1.5:PM;
+ const cu={negocio:dis,mensajes:[],nombre:dis?'DISTRIBUIDOR DE EJEMPLO':'TIENDA DE EJEMPLO',dni:D0,rol:MUESTRA,distrito:'ESPINAR',wsp:'',precio:dis?{p10:PC,p5:0,p45:0,listas:[]}:{p10:0,p5:0,p45:0,listas:[]},
+  precios:PR,
   garantias:[{fecha:f(6),tipo:'garantia',balon:'10',cant:1,monto:100}],deudas:[{fecha:f(3),detalle:'Ejemplo: 2 vales FISE de S/ 20 a favor'}],
-  compras:[[0,20],[7,15],[15,25],[32,18]].map(([d,n])=>({fecha:f(d),ruta:'Depósito',balon:'10 kg',cantidad:n,precio:dis?62.5:65,total:n*(dis?62.5:65)})),
+  compras:[[0,20],[7,15],[15,25],[32,18]].map(([d,n])=>({fecha:f(d),ruta:'Depósito',balon:'10 kg',cantidad:n,precio:PC,total:n*PC})),
   pedidos:[{id:'ped-muestra1',fecha:f(0),hora:'09:20',distrito:'ESPINAR',k10:10,k5:0,k45:0,nota:'',estado:'pendiente'},{id:'ped-muestra2',fecha:f(7),hora:'10:05',distrito:'ESPINAR',k10:15,k5:2,k45:0,nota:'',estado:'atendido'}]};
  let i=0;const m=(tipo,dia,hora,d)=>({id:'mue-'+(++i),fecha:f(dia),hora,tipo,d,por:cu.nombre,estado:'ok',motivo:''}),it=(cant,x)=>[Object.assign({pid:'10',cant},x)];
- const movs=!dis?[]:[m('producto',20,'08:00',{pid:'10',pu:67,pt:65,ini:12,costoIni:62}),m('producto',20,'08:00',{pid:'5',pu:40,pt:38,ini:4,costoIni:33}),
+ const movs=!dis?[]:[m('producto',20,'08:00',{pid:'10',ini:12,costoIni:PC}),m('producto',20,'08:00',{pid:'5',ini:4,costoIni:33}),
   m('contacto',20,'08:05',{cid:'k-m1',clase:'proveedor',nombre:'PROVEEDOR DE EJEMPLO',dni:'',cel:'',dir:'',activo:true}),m('contacto',20,'08:06',{cid:'k-m2',clase:'cliente',nombre:'BODEGA DE EJEMPLO',dni:'',cel:'',dir:'',tipo:'tienda',activo:true}),
-  m('compra',7,'08:30',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(30,{costo:62.5}),nota:''}),m('venta',6,'11:00',{cli:'k-m2',cliNom:'BODEGA DE EJEMPLO',tp:'tienda',pago:'efectivo',items:it(12,{precio:65}),nota:''}),m('gasto',6,'12:00',{cat:'Combustible',monto:40,nota:''}),
-  m('compra',0,'07:40',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(20,{costo:62.5}),nota:''}),m('venta',0,'08:10',{cli:'',cliNom:'',tp:'unidad',pago:'yape',items:it(3,{precio:67}),nota:''}),m('gasto',0,'08:15',{cat:'Comida',monto:15,nota:''})];
+  m('compra',7,'08:30',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(30,{costo:PC}),nota:''}),m('venta',6,'11:00',{cli:'k-m2',cliNom:'BODEGA DE EJEMPLO',tp:'tienda',pago:'efectivo',items:it(12,{precio:PM}),nota:''}),m('gasto',6,'12:00',{cat:'Combustible',monto:40,nota:''}),
+  m('compra',0,'07:40',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(20,{costo:PC}),nota:''}),m('venta',0,'08:10',{cli:'',cliNom:'',tp:'unidad',pago:'yape',items:it(3,{precio:PU}),nota:''}),m('gasto',0,'08:15',{cat:'Comida',monto:15,nota:''})];
  const copia=o=>JSON.parse(JSON.stringify(o));
  CQ.get=async p=>p.accion==='cuenta'?copia(cu):p.accion==='negocio'?{yo:{nombre:cu.nombre,dni:D0},movs:copia(movs),hoy:f(0)}:{error:'red'};
  CQ.post=async d=>{
@@ -1696,6 +1702,10 @@ function render(){const r=$('#root');
   ped={k10:0,k5:0,k45:0};toast('Pedido enviado');cargar()};
  bindLista()}
 render();if(ses)cargar();CQ.version();
+/* si administración cambia un precio, aquí se ve sin volver a entrar (al volver a la app y cada 3 minutos) */
+async function alDia(){if(!ses||!C||document.visibilityState!=='visible')return;const tk=ses.token,j=await CQ.get({accion:'cuenta',token:tk});if(!ses||ses.token!==tk||!j||j.error)return;
+ const igual=JSON.stringify([C.precios,C.precio])===JSON.stringify([j.precios,j.precio]);C=j;guardaC();if(igual)return;const a=document.activeElement;if(NEG.es(ctab))NEG._t.renderF();else if(!(a&&a.matches('input,textarea,select')))render()}
+document.addEventListener('visibilitychange',alDia);setInterval(alDia,180000);
 
 {const _r=render;render=function(){_r();const m=document.querySelector('#root main');if(m&&window.CQA)CQA.vista(m,'c'+(typeof C!=='undefined'&&C?1:0))}}
 </script>

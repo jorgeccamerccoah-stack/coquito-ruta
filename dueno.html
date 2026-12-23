@@ -1652,6 +1652,7 @@ const soloRes=()=>!!(D&&D.solo);
 async function post(o){if(soloVer()){toast('Eres Sub dueño: puedes ver y bajar PDF, pero no cambiar nada.');return{ok:false,msg:'Solo lectura'}}const r=await CQ.post({...o,token:ses.token});if(r.error==='sesion'||r.error==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return{ok:false}}
  if(r&&r.ok)CQAv.show('Guardado','ok');else CQAv.show('No se guardó: '+CQAv.amable(String((r&&(r.msg||r.error))||'sin conexión')),'error');return r}
 async function cargar(solo){if(!ses)return;let j=await CQ.get({accion:'dueno',token:ses.token});
+ try{if(j&&j.precios&&j.precios.ESPINAR)localStorage.setItem('cq_precios',JSON.stringify(j.precios))}catch(e){} // para la vista de muestra
  if(solo===true&&!j.error&&D&&CQ.igual('dueno',j)){D=j;const s=$('#st');if(s)s.textContent='Al día';if(tab==='res')cargarRes(true);return}  // nada cambió: no redibuja
  CQ.igual('dueno',j);for(const k in GRA)delete GRA[k];if(tab==='gra')setTimeout(cargarGra,50);
  if(j.error==='permiso'){const r=await CQ.get({accion:'resumen',desde,hasta,zona:ZV,token:ses.token});if(!r.error){j={solo:true,yo:{nombre:ses.nombre,roles:['superadmin']},usuarios:[],equipos:[],accesos:[],sesiones:[]};R=r;if(!{res:1,viv:1,rut:1,gra:1}[tab])tab='res'}}
