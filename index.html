@@ -1907,7 +1907,7 @@ const WB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,55
 const tw=(s,b,z)=>{let w=0;for(const ch of s){const c=ch.normalize('NFD').charCodeAt(0);w+=c>=32&&c<=126?(b?WB:WR)[c-32]:556}return w*z/1000};
 const WIN={8211:150,8212:151,8216:145,8217:146,8220:147,8221:148,8226:149,8230:133,8364:128,8722:45};
 const pe=s=>{let o='';for(const ch of s){let c=ch.charCodeAt(0);c=WIN[c]||(c>255?63:c);const x=String.fromCharCode(c);o+=(x==='('||x===')'||x==='\\')?'\\'+x:x}return o};
-function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='#6B7280',LN='#DCE2EA',BG='#EEF2F8';
+function pdf(R){const PW=595,PH=842,M=40,X1=M,X2=PW-M,AW=X2-X1,A={a0:'#F3F7FC',a1:'#E3EDF8',a2:'#C4D7EF',a3:'#7FA3D4',a4:'#2F63A8',a5:'#1A3F73',a6:'#0B2545'},AZ=A.a5,GR='#4A5668',LN=A.a1,BG=A.a0;
  const pages=[];let cs='',y;
  const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255].map(v=>(v/255).toFixed(3)).join(' ')};
  const page=()=>{if(cs)pages.push(cs);cs='';y=PH-M};page();
@@ -1918,22 +1918,24 @@ function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='
  const wrap=(segs,z,maxW)=>{const ws=[];for(const[tx,b]of segs)for(const w of tx.split(/ +/))if(w)ws.push([w,b]);const lines=[];let cur=[],cw=0;
   for(const w of ws){const ww=tw(w[0],w[1],z),sp=cur.length?tw(' ',0,z):0;if(cur.length&&cw+sp+ww>maxW){lines.push(cur);cur=[];cw=0}cw+=(cur.length?tw(' ',0,z):0)+ww;cur.push(w)}if(cur.length)lines.push(cur);return lines};
  const para=(segs,z,c,gap)=>{for(const l of wrap(segs,z,AW)){need(z*1.4);y-=z*1.4;let x=X1;for(const[w,b]of l){T(w,x,y,z,b,c);x+=tw(w,b,z)+tw(' ',0,z)}}y-=gap||0};
- const H=s=>{need(40);y-=24;T(s,X1,y,13,1,AZ);y-=8};
+ const franja=(yy,h)=>{[A.a1,A.a2,A.a3,A.a4,A.a5,A.a6].forEach((c,i)=>box(X1+i*AW/6,yy,AW/6+0.2,h,c))};
+ const H=s=>{need(40);y-=24;box(X1,y-2,4,12,A.a4);T(s.toUpperCase(),X1+10,y,10.5,1,A.a5);y-=7;cs+=`${rgb(A.a3)} RG 0.8 w ${X1} ${y.toFixed(2)} m ${X2} ${y.toFixed(2)} l S\n`;y-=1};
  const table=(cols,rows,head)=>{const xs=[];let acc=X1;for(const c of cols){xs.push(acc);acc+=c.w*AW}
   const cx=(i,al)=>al==='r'?xs[i]+cols[i].w*AW-6:al==='c'?xs[i]+cols[i].w*AW/2:xs[i]+6;
-  if(head){need(24);y-=16;cols.forEach((c,i)=>T(c.t,cx(i,c.al),y,9,1,GR,c.al));y-=7;hr(y)}
+  if(head){need(26);box(X1,y-22,AW,20,A.a1);y-=15;cols.forEach((c,i)=>T(String(c.t).toUpperCase(),cx(i,c.al),y,7.6,1,A.a6,c.al));y-=7;cs+=`${rgb(A.a5)} RG 1 w ${X1} ${y.toFixed(2)} m ${X2} ${y.toFixed(2)} l S\n`}
   for(const r of rows){const nl=r.nota?wrap([[r.nota,0]],7.5,cols[1].w*AW*1.7):[];const h=22+nl.length*10;need(h);
    if(r.bg)box(X1,y-h,AW,h,r.bg);const by=y-15;r.c.forEach((v,i)=>{let tx=String(v);const mw=cols[i].w*AW-12;while(tx.length>1&&tw(tx,r.b,10)>mw)tx=tx.slice(0,-2)+'…';T(tx,cx(i,cols[i].al),by,10,r.b,'#111827',cols[i].al)});
    nl.forEach((l,k)=>T(l.map(w=>w[0]).join(' '),cx(1),by-11-k*10,7.5,0,GR));y-=h;hr(y)}};
  // encabezado
- y-=20;T('Reporte de ruta '+R.nombre,X1,y,22,1,AZ);y-=13;T(R.sub1,X1,y,8.5,0,GR);y-=11;T(R.sub2,X1,y,8.5,0,GR);y-=10;
+ box(0,PH-84,PW,84,A.a0);[A.a1,A.a2,A.a3,A.a4,A.a5,A.a6].forEach((c,i)=>box(i*PW/6,PH-6,PW/6+0.2,6,c));box(X1,y-30,30,30,A.a5);T('C',X1+15,y-22,17,1,'#FFFFFF','c');T('COQUITO',X1+40,y-12,13,1,A.a6);T('Distribuidora autorizada Llamagas',X1+40,y-25,8.5,0,A.a5);y=PH-84-6;
+ y-=20;T('Reporte de ruta '+R.nombre,X1,y,20,1,A.a6);y-=13;T(R.sub1,X1,y,8.5,0,GR);y-=11;T(R.sub2,X1,y,8.5,0,GR);y-=10;
  const fiadoTxt=R.fiado?[['con',0],[sol(R.fiado),1],['de fiado sin cobrar que cubre el repartidor',0]]:[['sin nada fiado',0]];
  const devTxt=R.contado==null?[['(lo verifica la oficina).',0]]:R.dev>=0.005?[['y sobran',0],[sol(R.dev)+'.',1]]:R.dev<=-0.005?[['y faltan',0],[sol(-R.dev),1],['en el conteo.',0]]:[['y el dinero cuadra.',0]];
  y-=6;para([['Vendiste',0],[R.vendidos+' balones',1],['por',0],[sol(R.total)+',',1],...fiadoTxt.map((x,i,a)=>i===a.length-1?[x[0]+'.',x[1]]:x),[R.contado==null?'Efectivo a entregar:':'A caja van',0],[sol(R.caja),1],...devTxt],10.5,'#111827',10);
  // tarjetas
  const K=[['Balones vendidos',R.vendidos,R.enc?R.enc+(R.enc===1?' encargo por entregar':' encargos por entregar'):'Todo entregado'],['Total vendido',sol(R.total),R.fiado?'Fiado sin cobrar: '+sol(R.fiado):'Fiado: S/ 0'],['Efectivo de ventas',sol(R.efTot),R.yape?'Yape: '+sol(R.yape):'Cobrado en billetes'],['Vales FISE',R.vales,'Valen '+sol(R.valesS)],R.contado==null?['Efectivo a entregar',sol(R.caja),'Lo verifica la oficina']:[R.dev>=0?'Sobra':'Falta',sol(Math.abs(R.dev)),R.dev>=0.005?'Revisar el conteo':R.dev>-0.005?'Cuadra':'Revisar el conteo']];
- const kw=AW/5,kh=76;need(kh+6);y-=kh;K.forEach((k,i)=>{const x=X1+i*kw,last=i===4;box(x+1,y,kw-2,kh,last?(R.contado==null?'#DCE6F3':R.dev>=0?'#E4F4E9':'#FDE4E1'):BG);box(x+1,y+52,kw-2,0.6,'#FFFFFF');box(x+1,y+22,kw-2,0.6,'#FFFFFF');
-  T(k[0],x+kw/2,y+60,8.5,0,GR,'c');T(k[1],x+kw/2,y+31,16,1,'#111827','c');T(k[2],x+kw/2,y+8,7.5,0,GR,'c')});y-=4;
+ const kw=AW/5,kh=76;need(kh+6);y-=kh;K.forEach((k,i)=>{const x=X1+i*kw,last=i===4,os=last&&R.contado!=null&&R.dev<0;box(x+1,y,kw-2,kh,last?(os?A.a5:A.a2):BG);box(x+1,y,kw-2,3,last?A.a6:A.a4);box(x+1,y+52,kw-2,0.6,'#FFFFFF');box(x+1,y+22,kw-2,0.6,'#FFFFFF');
+  T(k[0],x+kw/2,y+60,8.5,0,os?A.a1:GR,'c');T(k[1],x+kw/2,y+31,16,1,os?'#FFFFFF':A.a6,'c');T(k[2],x+kw/2,y+8,7.5,0,os?A.a1:GR,'c')});y-=4;
  // cuenta por precio (misma que ve la oficina)
  H('Cuenta por precio');table([{t:'',w:.01},...CQC.pdfCols.map((c,i)=>i?c:{...c,w:c.w-.01})],CQC.pdfFilas(R.cuenta).map(x=>({...x,c:['',...x.c]})),1);
  H('Cuenta para la oficina');table([{w:.66},{w:.34,al:'r'}],[...CQC.cadena(R.cuenta),...CQC.ademas(R.cuenta)].map(r=>({c:[r[0],r[1]],b:r[2],bg:r[2]?BG:0})));
@@ -1949,6 +1951,7 @@ function pdf(R){const PW=595,PH=842,M=44,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='
  if(R.favR.length){H('A favor de clientes (por validar en la oficina)');const sg=n=>(n>0?'+':'')+n;table([{w:.5},{w:.5,al:'r'}],R.favR.map(([c,x])=>({c:[c,[x.balon?sg(x.balon)+(Math.abs(x.balon)===1?' balón pagado':' balones pagados'):'',x.fise?sg(x.fise)+' vale FISE':'',x.fierro?sg(x.fierro)+' fierro':'',x.efectivo?(x.efectivo>0?'+':'−')+sol(Math.abs(x.efectivo))+' anticipo':''].filter(Boolean).join(' · ')]})))}
  y-=8;for(const n of R.notas)para([[n,0]],8.5,GR);para([[`Registrado en la app Coquito Ruta por ${R.conductor||'el repartidor'}${R.placa?' (placa '+R.placa+')':''} el ${R.fechaL}.`,0]],8.5,GR);
  pages.push(cs);
+ pages.forEach((c,i)=>{const pg='Página '+(i+1)+' de '+pages.length;pages[i]=c+`${rgb(A.a2)} RG 0.6 w ${X1} ${M-14} m ${X2} ${M-14} l S\n${rgb(A.a4)} rg ${X1} ${M-27} 6 6 re f\nBT /F1 7.5 Tf ${rgb(GR)} rg ${X1+11} ${M-26} Td (${pe('Coquito · Reporte de ruta '+R.nombre)}) Tj ET\nBT /F2 7.5 Tf ${rgb(A.a5)} rg ${(X2-tw(pg,1,7.5)).toFixed(2)} ${M-26} Td (${pe(pg)}) Tj ET\n`});
  const O=[],N=4+pages.length*2;O[1]='<< /Type /Catalog /Pages 2 0 R >>';
  O[2]=`<< /Type /Pages /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] /Count ${pages.length} >>`;
  O[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';O[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';

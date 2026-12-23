@@ -1124,55 +1124,69 @@ const CQP={
  sol(n){return 'S/ '+(Math.round((Number(n)||0)*100)/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})},
  fe(f){return String(f||'').split('-').reverse().join('/')},
  ahora(){return new Date().toLocaleString('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})},
- /* o: {titulo, sub:[líneas], h:true para hoja horizontal} */
- nuevo(o){const P=this,PW=o.h?842:595,PH=o.h?595:842,M=40,X1=M,X2=PW-M,AW=X2-X1,AZ='#1F4E8C',GR='#5B6675',LN='#D5DCE6',SO='#EEF2F8',NA='#F28C28';
-  const pages=[];let cs='',y=0,cab=null;
+ /* Familia de azules, del más claro al más oscuro. En blanco y negro se ven como grises distintos:
+    los rellenos son claros (el texto encima siempre se lee) y la estructura va con líneas. */
+ AZ:{a0:'#F3F7FC',a1:'#E3EDF8',a2:'#C4D7EF',a3:'#7FA3D4',a4:'#2F63A8',a5:'#1A3F73',a6:'#0B2545'},
+ /* o: {titulo, sub:[líneas]} · todas las hojas van en vertical (A4) */
+ nuevo(o){const P=this,A=P.AZ,PW=595,PH=842,M=38,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D';
+  const pages=[];let cs='',y=0,cab=null,zebra=0;
   const d={titulo:o.titulo};
-  const T=(s,x,yy,z,b,c,al)=>{s=String(s);if(al==='r')x-=P.tw(s,b,z);if(al==='c')x-=P.tw(s,b,z)/2;cs+=`BT /${b?'F2':'F1'} ${z} Tf ${P.rgb(c||'#111827')} rg ${x.toFixed(2)} ${yy.toFixed(2)} Td (${P.pe(s)}) Tj ET\n`};
+  const T=(s,x,yy,z,b,c,al)=>{s=String(s);if(al==='r')x-=P.tw(s,b,z);if(al==='c')x-=P.tw(s,b,z)/2;cs+=`BT /${b?'F2':'F1'} ${z} Tf ${P.rgb(c||TX)} rg ${x.toFixed(2)} ${yy.toFixed(2)} Td (${P.pe(s)}) Tj ET\n`};
   const box=(x,yy,w,h,c)=>{cs+=`${P.rgb(c)} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f\n`};
-  const hr=(yy,c,w,x1,x2)=>{cs+=`${P.rgb(c||LN)} RG ${w||0.6} w ${(x1??X1).toFixed(2)} ${yy.toFixed(2)} m ${(x2??X2).toFixed(2)} ${yy.toFixed(2)} l S\n`};
+  const rect=(x,yy,w,h,c,lw)=>{cs+=`${P.rgb(c)} RG ${lw||0.6} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S\n`};
+  const hr=(yy,c,w,x1,x2)=>{cs+=`${P.rgb(c||A.a2)} RG ${w||0.6} w ${(x1??X1).toFixed(2)} ${yy.toFixed(2)} m ${(x2??X2).toFixed(2)} ${yy.toFixed(2)} l S\n`};
   const wrap=(s,b,z,maxW)=>{const out=[];for(const par of String(s??'').split('\n')){let cur='';for(const w of par.split(/ +/)){if(!w)continue;const t=cur?cur+' '+w:w;if(cur&&P.tw(t,b,z)>maxW){out.push(cur);cur=w}else cur=t;
      while(P.tw(cur,b,z)>maxW&&cur.length>1){let k=cur.length;while(k>1&&P.tw(cur.slice(0,k),b,z)>maxW)k--;out.push(cur.slice(0,k));cur=cur.slice(k)}}out.push(cur)}return out};
   // recorta con «…» lo que no cabe en una sola línea
   const fit=(s,b,z,maxW)=>{s=String(s??'');if(P.tw(s,b,z)<=maxW)return s;while(s.length>1&&P.tw(s+'…',b,z)>maxW)s=s.slice(0,-1);return s+'…'};
-  const pagina=()=>{if(cs)pages.push(cs);cs='';y=PH-M;
-   if(pages.length){T(fit(o.titulo,1,9,AW*0.58),X1,y-8,9,1,AZ);T(fit(o.sub&&o.sub[0]||'',0,8,AW*0.4),X2,y-8,8,0,GR,'r');y-=18;hr(y);y-=4;if(cab)cab()}};
-  const need=h=>{if(y-h<M+22)pagina()};
-  // portada de la primera hoja: marca, título y datos
-  pagina();box(X1,y-30,30,30,NA);T('C',X1+15,y-21,17,1,'#111111','c');T('COQUITO',X1+40,y-13,13,1,AZ);T('Distribuidora autorizada Llamagas · Espinar',X1+40,y-26,8.5,0,GR);
-  T('Generado el '+P.ahora(),X2,y-13,8.5,0,GR,'r');y-=44;
-  for(const l of wrap(o.titulo,1,19,AW)){y-=22;T(l,X1,y,19,1,'#111827')}
+  // franja de colores (claro → oscuro) que firma cada hoja
+  const franja=(yy,h)=>{const C=[A.a1,A.a2,A.a3,A.a4,A.a5,A.a6],w=AW/C.length;C.forEach((c,i)=>box(X1+i*w,yy,w+0.2,h,c))};
+  const pagina=()=>{if(cs)pages.push(cs);cs='';y=PH-M;zebra=0;
+   if(pages.length){franja(PH-14,4);T(fit(o.titulo,1,9.5,AW*0.6),X1,y-6,9.5,1,A.a5);T(fit(o.sub&&o.sub[0]||'',0,8,AW*0.38),X2,y-6,8,0,GR,'r');y-=14;hr(y,A.a3,0.8);y-=4;if(cab)cab()}};
+  const need=h=>{if(y-h<M+24)pagina()};
+  // cabecera de la primera hoja: marca, título y datos
+  pagina();
+  box(0,PH-92,PW,92,A.a0);franja(PH-6,6);hr(PH-92,A.a2,0.8,0,PW);
+  box(X1,y-36,36,36,A.a5);rect(X1+3,y-33,30,30,A.a3,0.8);T('C',X1+18,y-25,20,1,'#FFFFFF','c');
+  T('COQUITO',X1+46,y-15,15,1,A.a6);T('Distribuidora autorizada Llamagas · Espinar y Chumbivilcas',X1+46,y-29,8.5,0,A.a5);
+  T('Generado el',X2,y-13,7.5,0,GR,'r');T(P.ahora(),X2,y-25,9,1,A.a5,'r');
+  y=PH-92-8;
+  for(const l of wrap(o.titulo,1,20,AW)){y-=24;T(l,X1,y,20,1,A.a6)}
   for(const s of (o.sub||[]))for(const l of wrap(s,0,9.5,AW)){y-=13;T(l,X1,y,9.5,0,GR)}
-  y-=10;hr(y,AZ,1.4);y-=6;
-  /* cajas de cifras: [[título, valor, nota, destacado]] */
-  d.kpis=(L,n)=>{L=L.filter(Boolean);if(!L.length)return d;n=n||Math.min(4,L.length);const g=8,w=(AW-g*(n-1))/n,h=50;
-   for(let i=0;i<L.length;i+=n){need(h+8);y-=8;L.slice(i,i+n).forEach(([t,v,nt,m],j)=>{const x=X1+j*(w+g);box(x,y-h,w,h,m?AZ:SO);
-     T(fit(t,0,8,w-14),x+8,y-13,8,0,m?'#D6E2F3':GR);let vz=14;while(vz>8&&P.tw(String(v),1,vz)>w-14)vz-=.5;T(fit(v,1,vz,w-14),x+8,y-31,vz,1,m?'#FFFFFF':'#111827');if(nt)T(fit(nt,0,7.5,w-14),x+8,y-43,7.5,0,m?'#D6E2F3':GR)});y-=h}
-   return d};
-  d.h=(s,nota)=>{const nw=nota?Math.min(P.tw(nota,0,8.5),AW*0.4)+12:0,L=wrap(String(s).toUpperCase(),1,10.5,AW-nw);need(32+L.length*13);y-=22;
-   L.forEach((l,k)=>{if(k)y-=13;T(l,X1,y,10.5,1,AZ)});if(nota)T(fit(nota,0,8.5,AW*0.4),X2,y+(L.length-1)*13,8.5,0,GR,'r');y-=6;hr(y,AZ,0.8);return d};
-  d.p=(s,c,z)=>{z=z||9.5;for(const l of wrap(s,0,z,AW)){need(z*1.45);y-=z*1.45;T(l,X1,y,z,0,c||'#111827')}y-=3;return d};
-  d.kv=(L)=>{L=L.filter(Boolean);for(const [k,v,b]of L){const kl=wrap(k,0,9.5,AW*0.45),vl=wrap(String(v),1,9.5,AW*0.52),n=Math.max(kl.length,vl.length);need(6+n*13);y-=15;
-   kl.forEach((l,i)=>T(l,X1,y-i*13,9.5,0,GR));vl.forEach((l,i)=>T(l,X2,y-i*13,9.5,1,'#111827','r'));y-=(n-1)*13+4;hr(y,'#E6EBF2',0.5)}return d};
+  y-=10;box(X1,y-2,56,3,A.a4);hr(y-1,A.a2,0.6,X1+60,X2);y-=10;
+  /* cajas de cifras: [[título, valor, nota, destacado]] · en vertical van de 2 o 3 por fila */
+  d.kpis=(L,n)=>{L=L.filter(Boolean);if(!L.length)return d;n=Math.min(n||3,3,L.length);if(L.length===4)n=2;const g=8,w=(AW-g*(n-1))/n,h=52;
+   for(let i=0;i<L.length;i+=n){need(h+8);y-=8;L.slice(i,i+n).forEach(([t,v,nt,m],j)=>{const x=X1+j*(w+g);
+     if(m){box(x,y-h,w,h,A.a5);box(x,y-h,4,h,A.a3)}else{box(x,y-h,w,h,A.a0);rect(x,y-h,w,h,A.a2,0.6);box(x,y-h,4,h,A.a4)}
+     T(fit(String(t).toUpperCase(),1,7,w-18),x+12,y-13,7,1,m?A.a2:A.a4);let vz=15;while(vz>8&&P.tw(String(v),1,vz)>w-18)vz-=.5;T(fit(v,1,vz,w-18),x+12,y-32,vz,1,m?'#FFFFFF':A.a6);if(nt)T(fit(nt,0,7.5,w-18),x+12,y-45,7.5,0,m?A.a1:GR)});y-=h}
+   y-=2;return d};
+  d.h=(s,nota)=>{const nw=nota?Math.min(P.tw(nota,0,8.5),AW*0.4)+12:0,L=wrap(String(s).toUpperCase(),1,10.5,AW-nw-12);need(34+L.length*13);y-=24;
+   box(X1,y-2,4,11+(L.length-1)*13,A.a4);L.forEach((l,k)=>{if(k)y-=13;T(l,X1+10,y,10.5,1,A.a5)});if(nota)T(fit(nota,0,8.5,AW*0.4),X2,y+(L.length-1)*13,8.5,0,GR,'r');y-=7;hr(y,A.a3,0.8);return d};
+  d.p=(s,c,z)=>{z=z||9.5;for(const l of wrap(s,0,z,AW)){need(z*1.45);y-=z*1.45;T(l,X1,y,z,0,c||TX)}y-=3;return d};
+  d.kv=(L)=>{L=L.filter(Boolean);for(const [k,v,b]of L){const kl=wrap(k,b?1:0,9.5,AW*0.5),vl=wrap(String(v),1,9.5,AW*0.46),n=Math.max(kl.length,vl.length),h=n*13+6;need(h+2);
+   if(b)box(X1,y-h,AW,h,A.a1);y-=13;kl.forEach((l,i)=>T(l,X1+6,y-i*13,9.5,b?1:0,b?A.a6:GR));vl.forEach((l,i)=>T(l,X2-6,y-i*13,9.5,1,b?A.a6:TX,'r'));y-=(n-1)*13+(b?7:5);hr(y,A.a1,0.5)}return d};
   d.esp=h=>{y-=h||8;return d};
-  /* tabla: cols [{t, w (fracción), al:'r'|'c'}], filas [{c:[...], b, bg, gris, nota}] */
+  /* tabla: cols [{t, w (fracción), al:'r'|'c'}], filas [{c:[...], b, bg, gris, nota}] · la letra se achica si hay muchas columnas */
   d.tabla=(cols,filas,op)=>{op=op||{};const sum=cols.reduce((a,c)=>a+(c.w||1),0),xs=[];let acc=X1;for(const c of cols){xs.push(acc);acc+=(c.w||1)/sum*AW}
-   const ww=i=>(cols[i].w||1)/sum*AW,cx=(i,al)=>al==='r'?xs[i]+ww(i)-5:al==='c'?xs[i]+ww(i)/2:xs[i]+5,z=op.z||8.8;
-   const encab=()=>{const hl=cols.map((c,i)=>wrap(c.t,1,7.8,ww(i)-10)),n=Math.max(...hl.map(l=>l.length));need(14+n*9);y-=4;box(X1,y-n*9-7,AW,n*9+7,SO);
-    hl.forEach((ls,i)=>ls.forEach((l,k)=>T(l,cx(i,cols[i].al),y-10-k*9,7.8,1,GR,cols[i].al)));y-=n*9+7};
+   const nc=cols.length,ww=i=>(cols[i].w||1)/sum*AW,pad=nc>=8?3:4.5,cx=(i,al)=>al==='r'?xs[i]+ww(i)-pad:al==='c'?xs[i]+ww(i)/2:xs[i]+pad,
+     z=op.z||(nc>=9?7:nc>=7?7.6:nc>=5?8.3:8.8),hz=nc>=8?6.6:7.2;
+   const hzc=cols.map((c,i)=>{let q=hz;const lw=Math.max(...String(c.t).toUpperCase().split(/ +/).map(w=>P.tw(w,1,1)));while(q>5.2&&lw*q>ww(i)-pad*2)q-=0.2;return q});
+   const encab=()=>{const hl=cols.map((c,i)=>wrap(String(c.t).toUpperCase(),1,hzc[i],ww(i)-pad*2)),n=Math.max(...hl.map(l=>l.length)),hh=n*(hz+2)+9;need(hh+18);y-=4;
+    box(X1,y-hh,AW,hh,A.a1);hr(y-hh,A.a5,1.1);hr(y,A.a3,0.5);
+    hl.forEach((ls,i)=>ls.forEach((l,k)=>T(l,cx(i,cols[i].al),y-hz-4-k*(hz+2),hzc[i],1,A.a6,cols[i].al)));y-=hh;zebra=0};
    if(!filas.length){need(26);y-=18;T(op.vacio||'Sin registros.',X1+4,y,9.5,0,GR);y-=6;return d}
    cab=encab;encab();
-   for(const r of filas){const ls=r.c.map((v,i)=>wrap(v,r.b,z,ww(i)-10)),n=Math.max(1,...ls.map(l=>l.length)),nl=r.nota?wrap(r.nota,0,7.6,AW-14):[];
-    const h=n*(z+2.6)+8+nl.length*9.5;if(y-h<M+22){pagina()}
-    if(r.bg)box(X1,y-h,AW,h,r.bg);
-    ls.forEach((L,i)=>L.forEach((l,k)=>T(l,cx(i,cols[i].al),y-z-3-k*(z+2.6),z,r.b,r.gris?'#8A94A3':r.rojo?'#B42318':'#111827',cols[i].al)));
-    nl.forEach((l,k)=>T(l,X1+5,y-n*(z+2.6)-9-k*9.5,7.6,0,GR));
-    y-=h;hr(y,'#E3E8EF',0.5)}
+   for(const r of filas){const ls=r.c.map((v,i)=>wrap(v,r.b,z,ww(i)-pad*2)),n=Math.max(1,...ls.map(l=>l.length)),nl=r.nota?wrap(r.nota,0,7.4,AW-12):[];
+    const h=n*(z+2.6)+7+nl.length*9.2;if(y-h<M+24){pagina()}
+    const fondo=r.bg?(r.b?A.a1:A.a0):(zebra++%2?A.a0:null);if(fondo)box(X1,y-h,AW,h,fondo);if(r.b)box(X1,y-h,3,h,A.a4);
+    ls.forEach((L,i)=>L.forEach((l,k)=>T(l,cx(i,cols[i].al),y-z-2.5-k*(z+2.6),z,r.b,r.gris?'#6B7686':r.rojo?'#A61B1B':r.b?A.a6:TX,cols[i].al)));
+    nl.forEach((l,k)=>T(l,X1+pad+2,y-n*(z+2.6)-8-k*9.2,7.4,0,GR));
+    y-=h;hr(y,r.b?A.a3:A.a1,r.b?0.8:0.5)}
    cab=null;y-=2;return d};
   d.bytes=()=>{if(cs)pages.push(cs);cs='';const N=pages.length;
    // pie de cada hoja con su número
-   pages.forEach((c,i)=>{pages[i]=c+`${P.rgb(LN)} RG 0.5 w ${X1} ${M} m ${X2} ${M} l S\n`+`BT /F1 7.5 Tf ${P.rgb(GR)} rg ${X1} ${M-11} Td (${P.pe(fit('Coquito · '+o.titulo,0,7.5,AW-90))}) Tj ET\n`+
-    `BT /F1 7.5 Tf ${P.rgb(GR)} rg ${(X2-P.tw('Página '+(i+1)+' de '+N,0,7.5)).toFixed(2)} ${M-11} Td (${P.pe('Página '+(i+1)+' de '+N)}) Tj ET\n`});
+   pages.forEach((c,i)=>{const pg='Página '+(i+1)+' de '+N;pages[i]=c+`${P.rgb(A.a2)} RG 0.6 w ${X1} ${M-2} m ${X2} ${M-2} l S\n`+`${P.rgb(A.a4)} rg ${X1} ${M-15} 6 6 re f\n`+`BT /F1 7.5 Tf ${P.rgb(GR)} rg ${X1+11} ${M-14} Td (${P.pe(fit('Coquito · '+o.titulo,0,7.5,AW-100))}) Tj ET\n`+
+    `BT /F2 7.5 Tf ${P.rgb(A.a5)} rg ${(X2-P.tw(pg,1,7.5)).toFixed(2)} ${M-14} Td (${P.pe(pg)}) Tj ET\n`});
    const O=[],K=4+N*2;O[1]='<< /Type /Catalog /Pages 2 0 R >>';O[2]=`<< /Type /Pages /Kids [${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}] /Count ${N} >>`;
    O[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';O[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
    pages.forEach((c,i)=>{O[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;O[6+2*i]=`<< /Length ${c.length} >>\nstream\n${c}endstream`});
