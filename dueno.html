@@ -1712,8 +1712,39 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   <div class="card"><h3 style="margin-top:0">Últimos meses</h3><div class="ck-hist">${h6.map(x=>`<div class="ck-hc" title="${this.mesTxt(x.m)}"><div class="ck-hb"><i style="height:${x.o.eq/mx*100}%" class="c"></i><i style="height:${x.o.vEq/mx*100}%" class="v"></i></div><b class="${x.o.neta<0?'bad':''}">${x.o.vEq||x.o.eq?this.s(x.o.neta).replace('S/ ','S/'):'–'}</b><span>${this.MESES[+x.m.slice(5)-1].slice(0,3)}</span></div>`).join('')}</div>
    <p class="mut" style="font-size:12.5px;margin:6px 0 0"><i class="ck-lg c"></i> comprados · <i class="ck-lg v"></i> vendidos · abajo, la ganancia neta</p>
    ${camb.length?`<h3 style="margin:14px 0 6px">Cambios de precio de Llamagas</h3>${camb.map(c=>`<div class="ck-cp ${c.a>c.de?'sube':'baja'}">${c.a>c.de?'▲':'▼'} <b>${c.t} kg</b>: ${s(c.de)} → ${s(c.a)} (${c.a>c.de?'+':'−'}${s(Math.abs(c.a-c.de)).replace('S/ ','S/ ')}) · ${this.fF(c.fecha)}</div>`).join('')}`:''}</div></div>`},
+ vImp(){const I=this.imp;if(!I)return '';const s=x=>this.s(x);
+  if(I.err)return `<div class="card" style="border-left:5px solid #B42318"><b>No se pudo leer el Excel.</b><p class="mut" style="margin:6px 0 0">${this.e(I.err)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-k="xlNo">Cerrar</button></div></div>`;
+  const C=I.cargas.filter(c=>!c.dup),P=I.pagos.filter(p=>!p.dup),bal=C.reduce((a,c)=>a+this.carga({datos:c}).eq,0),tot=C.reduce((a,c)=>a+this.carga({datos:c}).total,0),pt=P.reduce((a,p)=>a+p.monto,0);
+  return `<div class="card" style="border-left:5px solid #1F4E8C"><h3 style="margin-top:0">Importar «${this.e(I.nombre)}»</h3>
+   ${I.prog!=null?`<p>Guardando… <b>${I.prog}</b> de ${C.length+P.length}</p>${this.barra(I.prog/Math.max(1,C.length+P.length)*100)}`:`
+   <table class="cqc"><tbody><tr><td>Cargas nuevas (${C.reduce((a,c)=>a+c.facturas.length,0)} facturas)</td><td class="r"><b>${C.length}</b></td></tr><tr><td>Balones equivalentes de 10 kg</td><td class="r">${this.u(bal,1)}</td></tr><tr><td>Total facturado</td><td class="r">${s(tot)}</td></tr>
+   <tr><td>Pagos nuevos (depósitos y notas de crédito)</td><td class="r"><b>${P.length}</b> · ${s(pt)}</td></tr>${I.cargas.length-C.length||I.pagos.length-P.length?`<tr><td colspan="2" class="mut">Ya estaban registrados y no se repiten: ${I.cargas.length-C.length} cargas y ${I.pagos.length-P.length} pagos.</td></tr>`:''}</tbody></table>
+   ${C.length?`<div class="wrap" style="margin-top:8px"><table class="cqc"><thead><tr><th>Carga</th><th>Fecha</th><th>Facturas</th><th class="r">Balones</th><th class="r">Total</th></tr></thead><tbody>${C.map(c=>{const k=this.carga({datos:c});return `<tr><td>N° ${c.num}</td><td>${this.fF(c.fecha)}</td><td>${c.facturas.map(f=>this.e(f.n)).join(', ')}</td><td class="r">${this.u(k.eq,1)}</td><td class="r">${s(k.total)}</td></tr>`}).join('')}</tbody></table></div>`:''}
+   <p class="mut" style="font-size:12.5px;margin:8px 0 0">Los saldos que el Excel pasa de una carga a otra no se importan: el sistema los calcula solo. Tampoco se importan sus fórmulas con error.</p>
+   <div class="row" style="gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-k="xlNo">Cancelar</button>${C.length||P.length?`<button class="btn p" data-k="xlOk">Importar ${C.length} cargas y ${P.length} pagos</button>`:''}</div>`}</div>`},
+ hash(t){let h=5381;for(const c of String(t))h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)},
+ async libXlsx(){if(window.XLSX)return;await new Promise((ok,mal)=>{const sc=document.createElement('script');sc.src='lib/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>mal(new Error('Sin conexión para abrir Excel'));document.head.appendChild(sc)})},
+ /* Lee el Excel "Control de Carga" (hoja con bloques CONTROL DEUDA DE CARGA + hoja Depositos) */
+ leerExcel(wb){const f2=d=>d instanceof Date&&!isNaN(d)?new Date(d.getTime()-d.getTimezoneOffset()*60000+43200000).toISOString().slice(0,10):'';const num=v=>typeof v==='number'?v:0;
+  const hojaCarga=wb.SheetNames.map(n=>wb.Sheets[n]).find(h=>Object.values(h).some(c=>c&&c.v==='CONTROL DEUDA DE CARGA'));if(!hojaCarga)throw new Error('No encontré la hoja de cargas (con el título «CONTROL DEUDA DE CARGA»).');
+  const cel=(h,r,c)=>h[XLSX.utils.encode_cell({r,c})],val=(h,r,c)=>{const x=cel(h,r,c);return x?x.v:undefined},rg=XLSX.utils.decode_range(hojaCarga['!ref']);
+  const cargas=[];let cur=null;
+  for(let r=rg.s.r;r<=rg.e.r;r++){if(val(hojaCarga,r,3)==='CONTROL DEUDA DE CARGA'){cur={num:0,facturas:[]};cargas.push(cur);continue}
+   const n=String(val(hojaCarga,r,2)||'').trim();if(!cur||!/^[A-Z]\d{3}-\d+$/i.test(n))continue;const fe=f2(val(hojaCarga,r,1));if(!fe)continue;
+   const f={n,f:fe,c10:num(val(hojaCarga,r,3)),p10:num(val(hojaCarga,r,4)),c45:num(val(hojaCarga,r,6)),p45:num(val(hojaCarga,r,7)),c5:num(val(hojaCarga,r,9)),p5:num(val(hojaCarga,r,10))};
+   if(!f.c10&&!f.c45&&!f.c5){const m=String(val(hojaCarga,r,15)||'').match(/granallado\s*([\d.,]+)/i),s=m?Number(m[1].replace(',','.')):num(val(hojaCarga,r,13));if(!(s>0))continue;cur.facturas.push({n,f:fe,s,sc:'Granallado'});continue}
+   cur.facturas.push(f)}
+  const C=cargas.filter(c=>c.facturas.length).map(c=>Object.assign(c,{fecha:c.facturas.map(f=>f.f).sort()[0]}));
+  const pm={};C.forEach(c=>{const m=c.fecha.slice(0,7);c.num=pm[m]=(pm[m]||0)+1});
+  const pagos=[],hd=wb.Sheets[wb.SheetNames.find(n=>/^dep[oó]sitos$/i.test(n.trim()))];
+  if(hd){const r2=XLSX.utils.decode_range(hd['!ref']);for(let r=r2.s.r;r<=r2.e.r;r++){const e=cel(hd,r,4),fe=f2(val(hd,r,5)),g=String(val(hd,r,6)||'').trim();
+   if(!e||e.f||typeof e.v!=='number'||!(e.v>0)||!fe||val(hd,r,3)==null)continue; /* lo que tiene fórmula es saldo arrastrado: no es un pago */
+   const nota=/nota/i.test(g);pagos.push({fecha:fe,monto:Math.round(e.v*100)/100,forma:nota?'nota':'deposito',banco:nota?'':g.slice(0,30),ref:nota?g.replace(/nota de cr[eé]dito/i,'').trim().slice(0,40):''})}}
+  return {cargas:C,pagos}},
+ marcarDup(I){const T=this.todo(),fac=new Set(),pg=new Set();T.C.forEach(c=>(c.datos.facturas||[]).forEach(f=>f.n&&fac.add(f.n)));T.P.forEach(p=>pg.add(p.fecha+'|'+this.r2(p.datos.monto)));
+  I.cargas.forEach(c=>c.dup=c.facturas.every(f=>fac.has(f.n)));I.pagos.forEach(p=>p.dup=pg.has(p.fecha+'|'+this.r2(p.monto)));return I},
  vCar(){const o=this.delMes(this.mes),s=x=>this.s(x);if(this.ed)return this.vForm();
-  return `<div class="card"><div class="row" style="justify-content:space-between;gap:10px"><div><h3 style="margin:0">Cargas de ${this.mesTxt(this.mes)}</h3><p class="mut" style="margin:4px 0 0;font-size:13px">Cada carga es un viaje a planta: sus facturas de Llamagas (gas y servicios como el granallado).</p></div><button class="btn p" data-k="nueva">+ Nueva carga</button></div></div>
+  return `<div class="card"><div class="row" style="justify-content:space-between;gap:10px"><div><h3 style="margin:0">Cargas de ${this.mesTxt(this.mes)}</h3><p class="mut" style="margin:4px 0 0;font-size:13px">Cada carga es un viaje a planta: sus facturas de Llamagas (gas y servicios como el granallado).</p></div><div class="row" style="gap:8px"><button class="btn" data-k="xl">Importar Excel</button><button class="btn p" data-k="nueva">+ Nueva carga</button></div></div><input type="file" id="ckXl" accept=".xlsx,.xlsm,.xls" hidden></div>${this.vImp()}
   ${!o.C.length?'<div class="card empty">No hay cargas este mes. Toca <b>+ Nueva carga</b>.</div>':o.C.slice().reverse().map(c=>{const F=c.datos.facturas||[],ab=this.ab[c.id];
    return `<div class="card ck-car"><div class="row" style="justify-content:space-between;gap:10px;align-items:flex-start;cursor:pointer" data-k="ab" data-id="${c.id}"><div><b style="font-size:17px">Carga N° ${c.datos.num||'-'}</b> <span class="mut">· ${this.fF(c.fecha)}</span><div class="mut" style="font-size:13px">${[c.b10&&this.u(c.b10)+' de 10 kg',c.b45&&this.u(c.b45)+' de 45 kg',c.b5&&this.u(c.b5)+' de 5 kg'].filter(Boolean).join(' · ')||'Solo servicios'} · ${F.length} factura${F.length===1?'':'s'} · flete ${s(c.flete)}</div></div>
     <div style="text-align:right"><b style="font-size:18px">${s(c.total)}</b><div><span class="tag ${c.ep==='Pagada'?'f':'w'}" style="${c.ep==='Pendiente'?'background:#FDE4E1;color:#B42318':''}">${c.ep}${c.ep==='Parcial'?' · falta '+s(c.pend):''}</span></div></div></div>
@@ -1781,6 +1812,14 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   if(k==='olvOk'){const pw=document.getElementById('ckPw').value,nv=document.getElementById('ckNv').value.trim();if(!/^\d{4}$/.test(nv)){this.msg='El código nuevo debe tener 4 números.';return this.pintaPin()}
    b.disabled=true;const r=await CQ.post({accion:'comprasOlvide',pass:pw,nuevo:nv,token:ses.token});b.disabled=false;if(r&&r.ok){this.ct=r.ct;this.olv=false;this.msg='';this.est.hayPin=true;toast('Código nuevo creado ✓');this.toque();render();this.cargar()}else{this.msg=(r&&r.msg)||'No se pudo';this.pintaPin()}return}
   if(k==='lock'){this.cerrar('');toast('Compras cerrado con llave');return}
+  if(k==='xl'){const i=document.getElementById('ckXl');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return;this.imp={nombre:f.name,cargas:[],pagos:[],prog:null};toast('Leyendo el Excel…');
+   try{await this.libXlsx();const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true,cellFormula:true});this.imp=Object.assign({nombre:f.name,prog:null},this.marcarDup(this.leerExcel(wb)))}catch(e){this.imp={nombre:f.name,err:e.message||'Formato no reconocido'}}render()};i.click();return}
+  if(k==='xlNo'){this.imp=null;render();return}
+  if(k==='xlOk'){const I=this.imp,C=I.cargas.filter(c=>!c.dup),P=I.pagos.filter(p=>!p.dup);I.prog=0;render();let mal=0;
+   for(const c of C){const r=await this.post({accion:'compraGuardar',id:'cm-xc-'+this.hash(c.facturas.map(f=>f.n).join(',')),tipo:'carga',fecha:c.fecha,datos:{num:c.num,facturas:c.facturas,nota:'Importado de '+I.nombre}});if(!r.ok)mal++;I.prog++;render()}
+   for(const p of P){const r=await this.post({accion:'compraGuardar',id:'cm-xp-'+this.hash(p.fecha+'|'+p.monto+'|'+p.banco+'|'+p.ref),tipo:'pago',fecha:p.fecha,datos:p});if(!r.ok)mal++;I.prog++;render()}
+   const m={};C.forEach(c=>{const k=c.fecha.slice(0,7);m[k]=(m[k]||0)+1});const top=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];
+   this.imp=null;if(top)this.mes=top;toast(mal?'Importado con '+mal+' errores: revisa la conexión y vuelve a importar (no se repite)':'Excel importado ✓');await this.recargar();return}
   if(k==='pdf')return this.pdf();
   if(k==='ab'){this.ab[b.dataset.id]=!this.ab[b.dataset.id];render();return}
   if(k==='nueva'){const o=this.delMes(this.mes),hoy=this.D.hoy,f=hoy.startsWith(this.mes)?hoy:this.mes+'-01';this.ed={id0:'',fecha:f,num:String((o.C.reduce((a,c)=>Math.max(a,+c.datos.num||0),0))+1),vence:'',nota:'',facturas:[this.nuevaFac(f)]};render();return}
