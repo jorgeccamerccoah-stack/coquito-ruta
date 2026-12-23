@@ -2211,9 +2211,22 @@ const CQK = {
   id() { return 'cm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) },
   hash(t) { let h = 5381; for (const c of String(t)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36) },
   eq(c10, c45, c5) { return (+c10 || 0) + 4.5 * (+c45 || 0) + 0.5 * (+c5 || 0) },  // por kilos, como cuenta Llamagas
-  tf(f) {  // monto de una factura: cada línea redondeada al céntimo, como la factura
-    const r = this.r2;
-    return r(r((+f.c10 || 0) * (+f.p10 || 0)) + r((+f.c45 || 0) * (+f.p45 || 0)) + r((+f.c5 || 0) * (+f.p5 || 0)) + (+f.s || 0));
+  /* Factura de Llamagas, calculada igual que la imprime Llamagas:
+     P/U = «Precio Venta Unitario» (con IGV, sin percepción) → valor unitario = P/U ÷ 1.18 (6 decimales) → valor de cada línea al céntimo
+     → IGV 18 % → Importe total → percepción 2 % → TOTAL A PAGAR (lo que se deposita).
+     Las facturas anotadas antes (pv vacío) tenían el P/U con la percepción ya incluida: se respetan tal cual. */
+  fx(f) {
+    const r = this.r2, cf = this.cfg(), ig = (+cf.igv || 0) / 100, pc = (+cf.perc || 0) / 100, L = {};
+    if (!f.pv) { let t = 0; this.TAM.forEach(([k]) => { L[k] = r((+f['c' + k] || 0) * (+f['p' + k] || 0)); t += L[k] }); t = r(t);
+      const imp = r(t / (1 + pc)), val = r(imp / (1 + ig)); return { pv: 0, L, valor: val, igv: r(imp - val), importe: imp, perc: r(t - imp), total: t } }
+    let val = 0; this.TAM.forEach(([k]) => { const vu = Math.round((+f['p' + k] || 0) / (1 + ig) * 1e6) / 1e6; L[k] = r((+f['c' + k] || 0) * vu); val += L[k] });
+    val = r(val); const igv = r(val * ig), imp = r(val + igv), per = r(imp * pc), tot = r(imp + per);
+    return { pv: 1, L, valor: val, igv, importe: imp, perc: per, total: tot };
+  },
+  // precio por balón con percepción incluida (así se calculan costos y ganancias)
+  pE(f, t) { const p = +f['p' + t] || 0; return f.pv ? p * (1 + (+this.cfg().perc || 0) / 100) : p },
+  tf(f) {  // lo que hay que pagar por una factura (gas con IGV y percepción, o servicio)
+    return this.r2(this.fx(f).total + (+f.s || 0));
   },
   cfg() { return (this.D && this.D.cfg) || {} },
   $(id) { return document.getElementById(id) },
@@ -2312,7 +2325,11 @@ const CQK = {
     const F = m.datos.facturas || [], r = this.r2, o = { b10: 0, b45: 0, b5: 0, m10: 0, m45: 0, m5: 0, serv: 0 };
     F.forEach(f => {
       o.b10 += +f.c10 || 0; o.b45 += +f.c45 || 0; o.b5 += +f.c5 || 0;
-      o.m10 += r((+f.c10 || 0) * (+f.p10 || 0)); o.m45 += r((+f.c45 || 0) * (+f.p45 || 0)); o.m5 += r((+f.c5 || 0) * (+f.p5 || 0));
+      // monto por tamaño con IGV y percepción; los céntimos de redondeo van al tamaño más grande para que sume igual que la factura
+      const x = this.fx(f), m = {}; let sm = 0, big = '10';
+      this.TAM.forEach(([t]) => { m[t] = x.pv ? r(x.L[t] * x.total / (x.valor || 1)) : x.L[t]; sm += m[t]; if (m[t] > (m[big] || 0)) big = t });
+      if (x.pv) m[big] = r(m[big] + x.total - r(sm));
+      o.m10 += m['10']; o.m45 += m['45']; o.m5 += m['5'];
       o.serv += +f.s || 0;
     });
     o.total = r(o.m10 + o.m45 + o.m5 + o.serv);
@@ -2334,17 +2351,17 @@ const CQK = {
     });
     const cambios = [], ult = {};  // cambios de precio de Llamagas, por tamaño y en orden de fecha
     C.forEach(c => (c.datos.facturas || []).forEach(f => this.TAM.forEach(([t]) => {
-      const p = +f['p' + t] || 0;
+      const p = this.r2(this.pE(f, t) * 1000) / 1000, pf = +f['p' + t] || 0;
       if (!(+f['c' + t] > 0) || !p) return;
       const a = ult[t], fe = f.f || c.fecha;
       if (a && Math.abs(a.p - p) >= 0.005) cambios.push({ t, de: a.p, a: p, fecha: fe, fac: f.n });
-      ult[t] = { p, fecha: fe, fac: f.n };
+      ult[t] = { p, pf: f.pv ? pf : this.r2(pf / (1 + (+this.cfg().perc || 0) / 100)), fecha: fe, fac: f.n };
     })));
     return this._c = { D, C, P, cambios, ult, fac: this.r2(fac), pag: this.r2(pag), deuda: this.r2(Math.max(0, fac - pag)), favor: this.r2(Math.max(0, pag - fac)) };
   },
   precioHasta(t, hasta) {  // último P/U pagado de un tamaño hasta una fecha
     let r = null;
-    this.todo().C.forEach(c => { if (String(c.fecha) <= hasta) (c.datos.facturas || []).forEach(f => { if (+f['c' + t] > 0 && +f['p' + t] > 0) r = +f['p' + t] }) });
+    this.todo().C.forEach(c => { if (String(c.fecha) <= hasta) (c.datos.facturas || []).forEach(f => { if (+f['c' + t] > 0 && +f['p' + t] > 0) r = this.pE(f, t) }) });
     return r;
   },
   delMes(mes) {  // todo lo de un mes: compras, meta, bonificación, flete y ganancia real
@@ -2676,16 +2693,22 @@ const CQK = {
   /* ---------- 7. Formularios y controles anti-error ---------- */
   nuevaFac(base) {
     const u = this.todo().ult;
-    return { n: '', f: base || this.D.hoy, gas: true, c10: '', p10: u['10'] ? u['10'].p : '', c45: '', p45: u['45'] ? u['45'].p : '', c5: '', p5: u['5'] ? u['5'].p : '', s: '', sc: 'Granallado' };
+    const pu = t => u[t] ? (u[t].pf || u[t].p) : '';
+    return { n: '', f: base || this.D.hoy, gas: true, pv: 1, c10: '', p10: pu('10'), c45: '', p45: pu('45'), c5: '', p5: pu('5'), s: '', sc: 'Granallado' };
   },
   limpiaF(f) {
     return f.gas
-      ? { n: f.n, f: f.f, c10: this.n(f.c10), p10: this.n(f.p10), c45: this.n(f.c45), p45: this.n(f.p45), c5: this.n(f.c5), p5: this.n(f.p5), s: 0, sc: '' }
+      ? { n: f.n, f: f.f, pv: f.pv ? 1 : 0, c10: this.n(f.c10), p10: this.n(f.p10), c45: this.n(f.c45), p45: this.n(f.p45), c5: this.n(f.c5), p5: this.n(f.p5), s: 0, sc: '' }
       : { n: f.n, f: f.f, c10: 0, p10: 0, c45: 0, p45: 0, c5: 0, p5: 0, s: this.n(f.s), sc: f.sc };
   },
   edTot() {
     const c = this.carga({ datos: { facturas: this.ed.facturas.map(f => this.limpiaF(f)) } });
     return `<span>${this.u(c.b10)} de 10 kg · ${this.u(c.b45)} de 45 · ${this.u(c.b5)} de 5 · <b>${this.u(c.eq, 1)}</b> equivalentes · flete ${this.s(c.flete)}</span><b>Total ${this.s(c.total)}</b>`;
+  },
+  fdes(f) {  // desglose como el pie de la factura de Llamagas
+    const x = this.fx(f), cf = this.cfg(), s = v => this.s(v);
+    return `<div class="ck-rows ck-fdr">${this.fila('Valor de venta (operaciones gravadas)', s(x.valor), { d: this.TAM.filter(([t]) => +f['c' + t]).map(([t, nm]) => `${this.u(f['c' + t])} × ${nm} a ${x.pv ? (Math.round((+f['p' + t] || 0) / (1 + (+cf.igv || 0) / 100) * 1e6) / 1e6).toFixed(6) : '-'} = ${s(x.L[t])}`).join(' · ') })}
+      ${this.fila(`IGV (${+cf.igv || 0} %)`, s(x.igv))}${this.fila('Importe total', s(x.importe), { c: 'sub' })}${this.fila(`Percepción (${+cf.perc || 0} %)`, s(x.perc))}</div>`;
   },
   vForm() {
     const E = this.ed;
@@ -2697,10 +2720,12 @@ const CQK = {
         ? `<div class="ck-tams"><div class="ck-tamh"><span></span><span>Cantidad</span><span>P/U de la factura</span></div>
             ${this.TAM.map(([t, nm]) => `<div class="ck-tam"><b>${nm}</b><input class="inp" data-ff="${i}|c${t}" inputmode="numeric" value="${this.e(f['c' + t])}" placeholder="0" aria-label="Cantidad de ${nm}">
               <div class="ck-uni"><span>S/</span><input class="inp" data-ff="${i}|p${t}" inputmode="decimal" value="${this.e(f['p' + t])}" placeholder="0.000" aria-label="P/U de ${nm}"></div></div>`).join('')}
-            <small class="ck-nota">El P/U como sale en la factura: con IGV y percepción.</small></div>`
+            <div class="ck-seg ck-pvs" style="margin-top:8px"><button data-k="fpv" data-i="${i}" data-v="1" aria-pressed="${!!f.pv}">P/U como en la factura</button><button data-k="fpv" data-i="${i}" data-v="0" aria-pressed="${!f.pv}">P/U con percepción (como antes)</button></div>
+            <small class="ck-nota">${f.pv ? 'Escribe el «Precio Venta Unitario» tal como sale en la factura (con IGV). La percepción se suma sola.' : 'Factura anotada como antes: el P/U ya incluye la percepción.'}</small></div>`
         : `<div class="ck-g2f"><div class="ck-in"><label class="lbl">Concepto</label><input class="inp" data-ff="${i}|sc" value="${this.e(f.sc)}" maxlength="60"></div>
             <div class="ck-in"><label class="lbl">Monto</label><div class="ck-uni"><span>S/</span><input class="inp" data-ff="${i}|s" inputmode="decimal" value="${this.e(f.s)}" placeholder="0.00"></div></div></div>`}
-       <p class="ck-fmonto">Monto de la factura <b data-fm="${i}">${this.s(this.tf(this.limpiaF(f)))}</b></p>`,
+       ${f.gas ? `<div class="ck-fdes" data-fd="${i}">${this.fdes(this.limpiaF(f))}</div>` : ''}
+       <p class="ck-fmonto">${f.gas ? 'Total a pagar (a depositar)' : 'Monto de la factura'} <b data-fm="${i}">${this.s(this.tf(this.limpiaF(f)))}</b></p>`,
       { c: 'ck-facf', acc: `<div class="ck-ib"><div class="ck-seg"><button data-k="fgas" data-i="${i}" aria-pressed="${f.gas}">Gas</button><button data-k="fser" data-i="${i}" aria-pressed="${!f.gas}">Servicio</button></div>${E.facturas.length > 1 ? `<button class="ck-x" data-k="fx" data-i="${i}" aria-label="Quitar factura">×</button>` : ''}</div>` })).join('');
     return this.tarjeta(E.id0 ? 'Editar carga' : 'Nueva carga',
       `<div class="ck-g3f">
@@ -2740,9 +2765,9 @@ const CQK = {
       if (!n) ojo.push('La factura ' + (i + 1) + ' no tiene número');
       else if (!/^[A-Z]\d{3}-\d{3,}$/.test(n)) ojo.push('El número «' + n + '» no parece de Llamagas (ej.: F278-12345)');
       this.TAM.forEach(([t]) => {
-        const q = +f['c' + t] || 0, p = +f['p' + t] || 0; if (!q) return;
-        const u = this.precioHasta(t, f.f || E.fecha) || (T.ult[t] && T.ult[t].p);
-        if (u && Math.abs(p - u) / u > 0.12) ojo.push('El P/U de ' + N[t] + ' es ' + s(p) + ' y el último fue ' + s(u) + ' (' + (p > u ? '+' : '−') + this.u(Math.abs(p - u) / u * 100) + '%)');
+        const q = +f['c' + t] || 0, p = this.pE(f, t); if (!q) return;
+        const u = this.precioHasta(t, f.f || E.fecha) || (T.ult[t] && T.ult[t].p), k = f.pv ? 1 + (+this.cfg().perc || 0) / 100 : 1;
+        if (u && Math.abs(p - u) / u > 0.12) ojo.push('El P/U de ' + N[t] + ' es ' + s(+f['p' + t]) + ' y el último fue ' + s(u / k) + ' (' + (p > u ? '+' : '−') + this.u(Math.abs(p - u) / u * 100) + '%)');
         if (q > 3000) ojo.push(this.u(q) + ' balones de ' + N[t] + ' en una sola factura es mucho');
       });
       if (f.f && E.fecha && Math.abs(new Date(f.f) - new Date(E.fecha)) > 20 * 864e5) ojo.push('La factura ' + (n || i + 1) + ' tiene fecha ' + this.fF(f.f) + ', lejos de la carga');
@@ -2750,6 +2775,7 @@ const CQK = {
     const m = E.fecha.slice(0, 7), num = +E.num;
     if (num && T.C.some(c => c.id !== E.id0 && String(c.fecha).startsWith(m) && +c.datos.num === num)) ojo.push('Ya hay una carga N° ' + num + ' en ' + this.mesTxt(m));
     if (E.fecha > this.D.hoy) ojo.push('La fecha es de un día que aún no llega');
+    if (E.vence && E.vence < E.fecha) mal.push('«Vence el pago» (' + this.fF(E.vence) + ') es antes de la fecha de la carga. Revisa el año.');
     return { mal, ojo };
   },
   revisarPago(P, m) {
@@ -2869,6 +2895,7 @@ const CQK = {
     q('[data-ff]', i => i.oninput = () => {  // factura: actualiza su monto y el total sin redibujar
       const [k, c] = i.dataset.ff.split('|'), f = this.ed.facturas[+k]; f[c] = i.value;
       const m = document.querySelector(`[data-fm="${k}"]`); if (m) m.textContent = this.s(this.tf(this.limpiaF(f)));
+      const dd = document.querySelector(`[data-fd="${k}"]`); if (dd) dd.innerHTML = this.fdes(this.limpiaF(f));
       const t = this.$('ckTot'); if (t) t.innerHTML = this.edTot();
     });
     q('[data-pp]', i => i.oninput = () => {  // probar un precio de venta
@@ -2930,6 +2957,7 @@ const CQK = {
     fAdd() { this.ed.facturas.push(this.nuevaFac(this.ed.fecha)); render() },
     fx(b) { this.ed.facturas.splice(+b.dataset.i, 1); render() },
     fgas(b) { this.ed.facturas[+b.dataset.i].gas = true; render() },
+    fpv(b) { this.ed.facturas[+b.dataset.i].pv = b.dataset.v === '1' ? 1 : 0; render() },
     fser(b) { this.ed.facturas[+b.dataset.i].gas = false; render() },
     edNo() { this.ed = null; render() },
     async edOk(b) {
@@ -3117,7 +3145,8 @@ const CQK = {
 .ck-tab td small{display:block;color:var(--mut);font-size:12px}
 .ck-tab .r{text-align:right;white-space:nowrap}.ck-tab .bad{color:var(--bad)}
 .ck-tab .ck-tsub td{background:var(--ck-s);color:var(--mut)}
-.ck-ent{color:light-dark(#15803D,#4ADE80)}.ck-sal{color:light-dark(#B42318,#F87171)}
+.ck-ent{color:light-dark(#15803D,#4ADE80)}
+.ck-fdes{margin-top:10px;padding:4px 12px;border-radius:12px;background:var(--ck-s)}.ck-fdr{margin:0}.ck-pvs button{font-size:12.5px}.ck-sal{color:light-dark(#B42318,#F87171)}
 /* indicadores */
 .ck-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .ck-k{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;background:var(--card,light-dark(#fff,#15233A));border:1px solid var(--ck-l);min-width:0}
