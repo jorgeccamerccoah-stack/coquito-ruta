@@ -1614,7 +1614,7 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
  mesTxt(m){const [a,b]=String(m).split('-');return this.MESES[+b-1]+' '+a},
  id(){return 'cm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)},
  eq(c10,c45,c5){return (+c10||0)+4.5*(+c45||0)+0.5*(+c5||0)}, /* balones equivalentes de 10 kg (por kilos) */
- tf(f){return (+f.c10||0)*(+f.p10||0)+(+f.c45||0)*(+f.p45||0)+(+f.c5||0)*(+f.p5||0)+(+f.s||0)},
+ tf(f){const r=n=>Math.round(n*100)/100;return r(r((+f.c10||0)*(+f.p10||0))+r((+f.c45||0)*(+f.p45||0))+r((+f.c5||0)*(+f.p5||0))+(+f.s||0))}, /* cada línea redondeada al céntimo, como en la factura */
  cfg(){return (this.D&&this.D.cfg)||{}},
  /* ---------- llave ---------- */
  cerrar(msg){this.ct='';this.D=null;this.ed=null;this.pg=null;this.dig='';this.dig1='';this.olv=false;this.msg=msg||'';this.est=null;if(typeof tab!=='undefined'&&tab==='cmp')render()},
@@ -1653,7 +1653,7 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
  icoCandado(){return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>'},
  /* ---------- cálculos ---------- */
  carga(m){const F=(m.datos.facturas||[]),o={b10:0,b45:0,b5:0,m10:0,m45:0,m5:0,serv:0,total:0};
-  F.forEach(f=>{o.b10+=+f.c10||0;o.b45+=+f.c45||0;o.b5+=+f.c5||0;o.m10+=(+f.c10||0)*(+f.p10||0);o.m45+=(+f.c45||0)*(+f.p45||0);o.m5+=(+f.c5||0)*(+f.p5||0);o.serv+=+f.s||0});
+  const r=n=>Math.round(n*100)/100;F.forEach(f=>{o.b10+=+f.c10||0;o.b45+=+f.c45||0;o.b5+=+f.c5||0;o.m10+=r((+f.c10||0)*(+f.p10||0));o.m45+=r((+f.c45||0)*(+f.p45||0));o.m5+=r((+f.c5||0)*(+f.p5||0));o.serv+=+f.s||0});
   o.total=this.r2(o.m10+o.m45+o.m5+o.serv);o.eq=this.eq(o.b10,o.b45,o.b5);o.flete=this.r2(o.eq*(+this.cfg().flete||0));return o},
  todo(){if(this._c&&this._c.D===this.D)return this._c;const D=this.D,by=(a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.cuando).localeCompare(String(b.cuando));
   const C=D.movs.filter(m=>m.tipo==='carga').map(m=>Object.assign({},m,this.carga(m))).sort(by),P=D.movs.filter(m=>m.tipo==='pago').sort(by);
@@ -1762,6 +1762,21 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   <div class="card"><button class="btn" data-k="fAdd">+ Agregar otra factura</button><label class="lbl" for="ckNo" style="margin-top:12px">Nota <span class="mut" style="font-weight:400">(opcional)</span></label><input class="inp" id="ckNo" data-ef="nota" maxlength="200" value="${this.e(E.nota)}" placeholder="Ej.: carga del camión de Juan">
    <div class="ck-tot" id="ckTot">${tot}</div>
    <div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-k="edNo">Cancelar</button><button class="btn p" data-k="edOk">Guardar carga</button></div></div>`},
+ /* Evita errores al escribir: factura repetida (bloquea); precio muy distinto al último, cantidad rara, número de factura raro o fecha fuera del mes (pregunta) */
+ revisarCarga(E,F){const T=this.todo(),mal=[],ojo=[],vistos={},s=x=>this.s(x),N={'10':'10 kg','45':'45 kg','5':'5 kg'};
+  T.C.forEach(c=>{if(c.id!==E.id0)(c.datos.facturas||[]).forEach(f=>{if(f.n)vistos[f.n.toUpperCase()]=c})});
+  const dentro={};F.forEach((f,i)=>{const n=String(f.n||'').trim().toUpperCase();
+   if(n&&vistos[n])mal.push('La factura '+n+' ya está en la carga N° '+(vistos[n].datos.num||'')+' del '+this.fF(vistos[n].fecha));
+   if(n&&dentro[n])mal.push('La factura '+n+' está dos veces en esta carga');dentro[n]=1;
+   if(!n)ojo.push('La factura '+(i+1)+' no tiene número');else if(!/^[A-Z]\d{3}-\d{3,}$/.test(n))ojo.push('El número «'+n+'» no parece de Llamagas (ej.: F278-45221)');
+   this.TAM.forEach(([t])=>{const q=+f['c'+t]||0,p=+f['p'+t]||0;if(!q)return;const u=this.precioHasta(t,f.f||E.fecha)||(T.ult[t]&&T.ult[t].p);
+    if(u&&Math.abs(p-u)/u>0.12)ojo.push('El P/U de '+N[t]+' es '+s(p)+' y el último fue '+s(u)+' ('+(p>u?'+':'−')+this.u(Math.abs(p-u)/u*100,0)+'%)');
+    if(q>3000)ojo.push(this.u(q)+' balones de '+N[t]+' en una sola factura es mucho')});
+   if(f.f&&E.fecha&&Math.abs(new Date(f.f)-new Date(E.fecha))>20*864e5)ojo.push('La factura '+(n||i+1)+' tiene fecha '+this.fF(f.f)+', lejos de la carga')});
+  const k=this.carga({datos:{facturas:F}}),m=E.fecha.slice(0,7),num=+E.num;
+  if(num&&T.C.some(c=>c.id!==E.id0&&String(c.fecha).startsWith(m)&&+c.datos.num===num))ojo.push('Ya hay una carga N° '+num+' en '+this.mesTxt(m));
+  if(E.fecha>this.D.hoy)ojo.push('La fecha es de un día que aún no llega');
+  return {mal,ojo,k}},
  limpiaF(f){return f.gas?{n:f.n,f:f.f,c10:this.n(f.c10),p10:this.n(f.p10),c45:this.n(f.c45),p45:this.n(f.p45),c5:this.n(f.c5),p5:this.n(f.p5),s:0,sc:''}:{n:f.n,f:f.f,c10:0,p10:0,c45:0,p45:0,c5:0,p5:0,s:this.n(f.s),sc:f.sc}},
  edTot(){const F=this.ed.facturas.map(f=>this.limpiaF(f)),c=this.carga({datos:{facturas:F}});return `<span>${this.u(c.b10)} de 10 kg · ${this.u(c.b45)} de 45 · ${this.u(c.b5)} de 5 · <b>${this.u(c.eq,1)}</b> equivalentes · flete ${this.s(c.flete)}</span><b>Total ${this.s(c.total)}</b>`},
  vPag(){const T=this.todo(),cf=this.cfg(),s=x=>this.s(x),lin=+cf.linea||0,o=this.delMes(this.mes),pend=T.C.filter(c=>c.pend>=0.01),hoy=this.D.hoy;
@@ -1830,7 +1845,9 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   if(k==='edNo'){this.ed=null;render();return}
   if(k==='edOk'){const E=this.ed;if(!/^\d{4}-\d{2}-\d{2}$/.test(E.fecha))return toast('Pon la fecha de la carga');const F=E.facturas.map(f=>this.limpiaF(f)).filter(f=>f.c10||f.c45||f.c5||f.s);
    if(!F.length)return toast('Anota al menos una factura con balones o un servicio');const sinP=F.find(f=>(f.c10&&!f.p10)||(f.c45&&!f.p45)||(f.c5&&!f.p5));if(sinP)return toast('Falta el P/U de algún balón');
-   b.disabled=true;const r=await this.post({accion:'compraGuardar',id:E.id0||this.id(),tipo:'carga',fecha:E.fecha,datos:{num:this.n(E.num),vence:E.vence,nota:E.nota,facturas:F}});b.disabled=false;
+   const rev=this.revisarCarga(E,F);if(rev.mal.length)return toast(rev.mal[0]);
+   if(rev.ojo.length&&!E._ok){preguntar('Revisa antes de guardar',rev.ojo.join(' · '),'Sí, está bien',()=>{E._ok=1;this.accion('edOk',b)});return}
+   delete E._ok;b.disabled=true;const r=await this.post({accion:'compraGuardar',id:E.id0||this.id(),tipo:'carga',fecha:E.fecha,datos:{num:this.n(E.num),vence:E.vence,nota:E.nota,facturas:F}});b.disabled=false;
    if(!r.ok)return toast(r.msg||'No se pudo guardar');toast('Carga guardada ✓');this.ed=null;this.mes=E.fecha.slice(0,7);await this.recargar();return}
   if(k==='anu'||k==='anuP'){const c=k==='anu'?T.C.find(x=>x.id===b.dataset.id):T.P.find(x=>x.id===b.dataset.id);if(!c)return;
    preguntar(k==='anu'?'¿Anular la carga N° '+(c.datos.num||'')+'?':'¿Anular este pago de '+this.s(c.datos.monto)+'?','Deja de contar en la deuda y en los totales. Queda anotado quién lo anuló.','Anular',async()=>{const r=await this.post({accion:'compraBorrar',id:c.id});toast(r.ok?'Anulado':(r.msg||'No se pudo'));if(r.ok)this.recargar()},'no');return}
@@ -1839,6 +1856,10 @@ const CQK={ct:'',est:null,D:null,mes:'',sub:'res',ed:null,pg:null,dig:'',dig1:''
   if(k==='pfDep'||k==='pfNota'){this.pg.forma=k==='pfNota'?'nota':'deposito';render();return}
   if(k==='pBan'){this.pg.banco=b.dataset.b;render();return}
   if(k==='pgOk'){const P=this.pg,m=this.n(P.monto);if(!/^\d{4}-\d{2}-\d{2}$/.test(P.fecha))return toast('Pon la fecha del pago');if(!(m>0))return toast('Pon el monto del pago');
+   {const T=this.todo(),ojo=[],dup=T.P.find(p=>p.fecha===P.fecha&&Math.abs(+p.datos.monto-m)<0.005);if(dup)ojo.push('Ya hay un pago de '+this.s(m)+' el '+this.fF(P.fecha));
+    if(T.deuda>0&&m>T.deuda*1.5+1000)ojo.push('El pago ('+this.s(m)+') es mucho más que la deuda ('+this.s(T.deuda)+'): quedará como saldo a favor');
+    if(P.fecha>this.D.hoy)ojo.push('La fecha es de un día que aún no llega');
+    if(ojo.length&&!P._ok){preguntar('Revisa antes de guardar',ojo.join(' · '),'Sí, está bien',()=>{P._ok=1;this.accion('pgOk',b)});return}delete P._ok}
    b.disabled=true;const r=await this.post({accion:'compraGuardar',id:this.id(),tipo:'pago',fecha:P.fecha,datos:{monto:m,forma:P.forma,banco:P.forma==='nota'?'':P.banco,ref:P.ref,nota:P.nota}});b.disabled=false;
    if(!r.ok)return toast(r.msg||'No se pudo guardar');toast('Pago guardado ✓');this.pg=null;this.mes=P.fecha.slice(0,7);await this.recargar();return}
   if(k==='gAdd'||k==='gx'){const cf=this.cfg(),G=JSON.parse(JSON.stringify(cf.gastos||{})),L=G[this.mes]=G[this.mes]||[];
