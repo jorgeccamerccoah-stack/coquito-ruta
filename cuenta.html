@@ -53,7 +53,7 @@ select,input,textarea{width:100%;font:inherit;padding:11px;border:1.5px solid va
 :root{
  --ease:cubic-bezier(.22,1,.36,1);--r-card:20px;--na:#F28C28;
  --bg:light-dark(#EDF2F8,#0B1220);
- --card:light-dark(rgba(255,255,255,.55),rgba(26,32,56,.55));
+ --card:light-dark(rgba(255,255,255,.80),rgba(26,32,56,.84));
  --card2:light-dark(rgba(255,255,255,.82),rgba(34,42,70,.92));      /* menús y campos: más sólido */
  --line:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.10));
  --line2:light-dark(rgba(17,17,17,.14),rgba(255,255,255,.18));
@@ -68,14 +68,14 @@ select,input,textarea{width:100%;font:inherit;padding:11px;border:1.5px solid va
  --w:light-dark(#9A4A00,#FFB866);--wb:light-dark(rgba(242,140,40,.16),rgba(255,184,102,.14));
  --sh1:0 1px 1px rgba(17,17,17,.03),0 10px 30px -14px rgba(20,45,85,.20);
  --sh2:0 2px 4px rgba(17,17,17,.05),0 22px 50px -20px rgba(20,45,85,.30);
- --blur:blur(18px) saturate(1.3);
+ --blur:blur(10px) saturate(1.15);
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
 body{background:transparent!important;color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,svg,video{max-width:100%}
 
 /* ---------- 2. Fondo: degradado fijo con manchas difuminadas ---------- */
-body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;transform:translateZ(0);contain:strict;
  background:
   radial-gradient(30% 28% at 10% 14%,light-dark(rgba(255,214,170,.75),rgba(242,140,40,.13)),transparent 70%),
   radial-gradient(38% 34% at 90% 20%,light-dark(rgba(170,200,238,.85),rgba(31,78,140,.30)),transparent 70%),
@@ -84,9 +84,9 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
 
 /* ---------- 3. Tarjetas de vidrio ---------- */
 .card,.kp>div,.kpi,.cqm-side,.cqv-k>div,.pend,.sheet,body .cq .cqc{
- background:var(--card)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+ background:var(--card)!important;
  border:1px solid var(--line)!important;box-shadow:var(--sh1)}
-.card{border-radius:var(--r-card)!important;transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+.card{border-radius:var(--r-card)!important;transition:transform .25s var(--ease)}
 .pend{border-radius:16px!important}
 button.card:hover,.rn-it:hover,.kp>div:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
 h1,h2,h3{letter-spacing:-.015em}
@@ -102,7 +102,7 @@ table,.r{font-variant-numeric:tabular-nums}
 .good{color:var(--ok)}.bad{color:var(--bad)}
 
 /* ---------- 4. Botones (píldora) y campos ---------- */
-button,.btn,.big,.chip,.chipf,.cqm-i,.seg button{transition:transform .15s var(--ease),background-color .15s,color .15s,border-color .15s,box-shadow .2s}
+button,.btn,.big,.chip,.chipf,.cqm-i,.seg button{transition:transform .15s var(--ease),background-color .15s,color .15s,border-color .15s}
 .btn,.big,.chip,.chipf,.seg button,.cqm-hb,.hb,.qa-b,.pend-i{border-radius:999px!important}
 .seg{border-radius:24px!important}
 .btn,.hb,.cqm-hb{min-height:44px}
@@ -298,15 +298,15 @@ html.cq-vt-nav::view-transition-old(cq-sh),html.cq-vt-nav::view-transition-new(c
 @keyframes cqFade{from{opacity:0}to{opacity:1}}
 @keyframes cqFadeOut{from{opacity:1}to{opacity:0}}
 /* magnificación: el JS pone --lupa según la distancia al ratón o al dedo */
-.cqm-side .cqm-i,#nav button,#nav a,.cq-tile{transform-origin:center;transition:transform .18s var(--ease),background-color .15s,box-shadow .2s}
+.cqm-side .cqm-i,#nav button,#nav a,.cq-tile{transform-origin:center;transition:transform .18s var(--ease),background-color .15s}
 .cqm-side .cqm-i{transform-origin:left center;transform:scale(var(--lupa,1))}
 #nav button,#nav a{transform:scale(var(--lupa,1)) translateY(calc((var(--lupa,1) - 1) * -40px))}
 .cq-tile{transform:scale(var(--lupa,1))}
 .cq-tile:active{transform:scale(calc(var(--lupa,1) * .97))}
 /* desenfoque del entorno: al señalar una cifra, las demás pasan a segundo plano */
 @media (hover:hover) and (pointer:fine){
- .kpis>div,.kp>div,.gra-r>div,.cq-tc tr{transition:filter .25s var(--ease),opacity .25s var(--ease),transform .2s var(--ease),box-shadow .2s}
- .kpis:has(>div:hover)>div:not(:hover),.kp:has(>div:hover)>div:not(:hover){filter:blur(1.6px);opacity:.62}
+ .kpis>div,.kp>div,.gra-r>div,.cq-tc tr{transition:opacity .2s var(--ease),transform .2s var(--ease)}
+ .kpis:hover>div,.kp:hover>div{opacity:.72}.kpis>div:hover,.kp>div:hover{opacity:1}
  /* elevar al pasar el ratón (solo lo que se puede tocar o leer como ficha) */
  .kpis>div:hover,.kp>div:hover,.cq-tile:hover,.rn-it:hover,.pend:hover{transform:translateY(-3px) scale(var(--lupa,1));box-shadow:var(--sh2)}
 }
@@ -584,12 +584,18 @@ const CQMov=(()=>{const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)'
  /* aplastar y estirar al soltar el botón principal */
  document.addEventListener('pointerup',e=>{if(quieto())return;const b=e.target.closest&&e.target.closest(PRIM);if(!b||b.disabled)return;b.classList.remove('cq-sq');void b.offsetWidth;b.classList.add('cq-sq');setTimeout(()=>b.classList.remove('cq-sq'),420)},true);
  /* 3: magnificación — en PC el menú lateral y los cuadros crecen al acercar el ratón; en celular, la barra de abajo al deslizar el dedo */
- function lupa(cont,sel,ev,eje,amp){const its=cont.querySelectorAll(sel);its.forEach(i=>{const r=i.getBoundingClientRect(),c=eje==='y'?r.top+r.height/2:r.left+r.width/2,p=eje==='y'?ev.clientY:ev.clientX,d=p-c,s=1+amp*Math.exp(-(d*d)/(2*55*55));i.style.setProperty('--lupa',s.toFixed(3))})}
+ /* primero mide todo, luego cambia todo, y como mucho una vez por cuadro de pantalla: así no se traba */
+ let lupaEv=null,lupaRaf=0;
+ function aplicaLupa(L){for(const[i,v]of L){const p=i.style.getPropertyValue('--lupa');if(Math.abs((+p||1)-v)>.003)i.style.setProperty('--lupa',v.toFixed(3))}}
+ function lupa(cont,sel,ev,eje,amp){const its=[...cont.querySelectorAll(sel)],p=eje==='y'?ev.clientY:ev.clientX;
+  const L=its.map(i=>{const r=i.getBoundingClientRect(),c=eje==='y'?r.top+r.height/2:r.left+r.width/2,d=p-c;return[i,1+amp*Math.exp(-(d*d)/(2*55*55))]});aplicaLupa(L)}
  const suelta=(cont,sel)=>cont.querySelectorAll(sel).forEach(i=>i.style.removeProperty('--lupa'));
- document.addEventListener('pointermove',e=>{if(quieto())return;const t=e.target.closest?e.target:null;if(!t)return;
+ function lupaCuadro(){lupaRaf=0;const e=lupaEv;if(!e)return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;
   const side=raton.matches&&t.closest('.cqm-side');if(side){lupa(side,'.cqm-i',e,'y',.06);return}
   const nav=t.closest('#nav');if(nav&&(raton.matches||e.buttons)){lupa(nav,'button,a',e,'x',.16);return}
-  const tl=raton.matches&&t.closest('.cq-tiles');if(tl){tl.querySelectorAll('.cq-tile').forEach(i=>{const r=i.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d2=dx*dx+dy*dy;i.style.setProperty('--lupa',(1+.05*Math.exp(-d2/(2*110*110))).toFixed(3))})}},{passive:true});
+  const tl=raton.matches&&t.closest('.cq-tiles');if(tl){const its=[...tl.querySelectorAll('.cq-tile')];
+   aplicaLupa(its.map(i=>{const r=i.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);return[i,1+.05*Math.exp(-(dx*dx+dy*dy)/(2*110*110))]}))}}
+ document.addEventListener('pointermove',e=>{if(quieto())return;lupaEv=e;if(!lupaRaf)lupaRaf=requestAnimationFrame(lupaCuadro)},{passive:true});
  document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.cqm-side,#nav,.cq-tiles');if(c&&!c.contains(e.relatedTarget))suelta(c,'.cqm-i,button,a,.cq-tile')},{passive:true});
  document.addEventListener('pointerup',e=>{const c=e.target.closest&&e.target.closest('#nav');if(c&&!raton.matches)setTimeout(()=>suelta(c,'button,a'),180)},{passive:true});
  /* temblor: dato equivocado */
