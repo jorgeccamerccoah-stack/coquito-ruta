@@ -894,7 +894,8 @@ const CQM={abierto:false,
   cie:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   con:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
   fise:'<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
-  yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
+  banco:'<path d="M3 9.5 12 4l9 5.5H3ZM5.5 9.5V17M10 9.5V17M14 9.5V17M18.5 9.5V17M3 20h18"/>',
+ yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
   fia:'<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   ped:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
   deu:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -1051,6 +1052,7 @@ const CQI={
   admin:[['El cliente se lleva el balón y deja garantía','En la venta elige «Deja garantía» y pon el monto: se cobra aparte del gas. Cuando traiga su vacío, en el menú «Garantías y préstamos» toca «Devolvió su vacío» y devuélvele el dinero.','adm1'],
    ['Le presté un balón a un cliente','En la venta elige «Préstamo», o en «Garantías y préstamos» regístralo solo. Queda a su nombre hasta que lo devuelva.','adm1'],
    ['En ruta dejaron garantía o devolvieron un vacío','En «Rendir cuenta», sección «Garantías y préstamos en ruta». Cambia lo que debe entregar y los vacíos que debe traer.','adm2'],
+   ['El cliente pagó por transferencia','En la venta del depósito toca «+ Pagó con transferencia», elige BBVA Continental o Banco de la Nación y escribe el monto. En la rendición, paso «Cobros», anota cada transferencia en su banco. Se descuenta sola del efectivo.','adm2'],
    ['¿A qué Yape llegó el pago?','En la rendición y en la venta del depósito, cada persona tiene su lista: anota cada Yape uno por uno (monto y Enter) y el total se suma solo. Los nombres se cambian en «Editar nombres».','adm2'],
    ['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
    ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta. Primero pones el TOTAL que vendió en esa ruta; luego, de ese total, cuántos fueron a tiendas. Los clientes finales salen solos.','adm2'],
@@ -1700,18 +1702,18 @@ const CQX={
   try{const j=await CQ.get({accion:'ventasExport',desde,hasta,zona:window.CQZ||'',token:tok});if(!j||j.error)throw new Error(j&&j.error==='fechas'?'Elige como máximo 3 meses.':'No se pudo bajar las ventas.');
    const V=(j.ventas||[]).slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));if(!V.length)throw new Error('No hay ventas en esas fechas.');
    const s=n=>CQP.sol(n),r2=n=>Math.round(n*100)/100,doc=d=>!d?'—':(d.length===11?'RUC ':'DNI ')+d,per=desde===hasta?this.fF(desde):this.fF(desde)+' al '+this.fF(hasta);
-   const tot=V.reduce((a,v)=>a+v.total,0),bal=V.reduce((a,v)=>a+v.cant,0),fi=V.reduce((a,v)=>a+(+v.fise||0),0),ya=V.reduce((a,v)=>a+(+v.yape||0),0),ef=V.reduce((a,v)=>a+(+v.efectivo||0),0),sin=V.filter(v=>!v.dni);
+   const tot=V.reduce((a,v)=>a+v.total,0),bal=V.reduce((a,v)=>a+v.cant,0),fi=V.reduce((a,v)=>a+(+v.fise||0),0),ya=V.reduce((a,v)=>a+(+v.yape||0),0),bk=V.reduce((a,v)=>a+(+v.banco||0),0),ef=V.reduce((a,v)=>a+(+v.efectivo||0),0),sin=V.filter(v=>!v.dni);
    const d=CQP.nuevo({titulo:'Ventas oficiales · '+per,sub:['Depósito, rutas rendidas y distribuidores · con DNI o RUC para Keyfacil']});
-   d.kpis([['Ventas',String(V.length),(V.length-sin.length)+' con DNI o RUC'],['Balones',String(bal),'vendidos'],['Importe total',s(tot),'con balones completos'],['Efectivo',s(ef),'FISE '+s(fi)+' · Yape '+s(ya)]]);
+   d.kpis([['Ventas',String(V.length),(V.length-sin.length)+' con DNI o RUC'],['Balones',String(bal),'vendidos'],['Importe total',s(tot),'con balones completos'],['Efectivo',s(ef),'FISE '+s(fi)+' · Yape '+s(ya)+(bk?' · Banco '+s(bk):'')]]);
    const g={};V.forEach(v=>{const k=v.balon+' kg';g[k]=g[k]||{n:0,t:0};g[k].n+=v.cant;g[k].t+=v.cant*v.precio});
-   d.h('Resumen').kv([...Object.entries(g).map(([k,x])=>['GLP '+k,x.n+' balones · '+s(x.t)]),...(V.some(v=>v.completos>0)?[['Balones vacíos (balón completo)',V.reduce((a,v)=>a+(v.completos||0),0)+' · '+s(V.reduce((a,v)=>a+(v.completos||0)*(v.penv||0),0))]]:[]),['Vales FISE',s(fi)],['Yape',s(ya)],['Efectivo',s(ef)],['Sin documento (boleta a cliente varios)',String(sin.length)],['Importe total',s(tot),1]]);
+   d.h('Resumen').kv([...Object.entries(g).map(([k,x])=>['GLP '+k,x.n+' balones · '+s(x.t)]),...(V.some(v=>v.completos>0)?[['Balones vacíos (balón completo)',V.reduce((a,v)=>a+(v.completos||0),0)+' · '+s(V.reduce((a,v)=>a+(v.completos||0)*(v.penv||0),0))]]:[]),['Vales FISE',s(fi)],['Yape',s(ya)],...(bk?[['BBVA Continental (transferencias)',s(V.reduce((a,v)=>a+(+v.bbva||0),0))],['Banco de la Nación (transferencias)',s(V.reduce((a,v)=>a+(+v.bn||0),0))]]:[]),['Efectivo',s(ef)],['Sin documento (boleta a cliente varios)',String(sin.length)],['Importe total',s(tot),1]]);
    const dias=[...new Set(V.map(v=>v.fecha))];
    dias.forEach(f=>{const L=V.filter(v=>v.fecha===f),F=[];
     const n=x=>(Math.round((+x||0)*100)/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
-    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',n(v.efectivo)]});
-     if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','']})});
-    F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
-    d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
+    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',v.banco?n(v.banco):'',n(v.efectivo)]});
+     if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','','']})});
+    F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.banco||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
+    d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Banco',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
    await CQP.bajar(d,'Ventas '+desde+(hasta!==desde?' al '+hasta:''));if(btn)btn.textContent='PDF listo ✓';setTimeout(()=>{if(btn){btn.textContent=t0;btn.disabled=false}},2500)}
   catch(e){alert(e.message||'No se pudo.');if(btn){btn.textContent=t0;btn.disabled=false}}},
  /* ---------- Dueño: control (faltantes, balones y vales FISE) ---------- */
@@ -1772,7 +1774,7 @@ const CQC={
   const vs=(V||[]).map(v=>{const fv=Math.max(0,+v.fv||0),pe=+v.penv||0,env=fv&&pe?fv*pe:0;return {...v,tipo:P.letra(v.tipo),prod:String(v.prod||v.balon||'10').replace(/\s*kg/i,'').trim(),cant:+v.cant||0,precio:P.r2(v.precio),total:+v.total||0,fv,penv:pe,env,gas:(+v.total||0)-env}});
   for(const v of vs){const k=v.tipo+'|'+v.prod;if(k in base)continue;let s=o.std?P.r2(o.std(v.tipo,v.prod)):0;
    if(!s){const c={};vs.filter(x=>x.tipo===v.tipo&&x.prod===v.prod).forEach(x=>c[x.precio]=(c[x.precio]||0)+x.cant);s=+Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0]||0}base[k]=s}
-  const t={cant:0,total:0,f20:0,f43:0,valesS:0,fiseFav:0,yape:0,fiado:0,ant:0,ef:0,fv:0,env:0},env={},cli={};
+  const t={cant:0,total:0,f20:0,f43:0,valesS:0,fiseFav:0,yape:0,banco:0,fiado:0,ant:0,ef:0,fv:0,env:0},env={},cli={};
   for(const v of vs){const nor=v.tipo!=='D'&&Math.abs(v.precio-base[v.tipo+'|'+v.prod])<0.005;
    const key=nor?'n|'+v.prod+'|'+v.precio:'d|'+(v.dni||String(v.cliente||'').trim().toUpperCase())+'|'+v.prod+'|'+v.precio;
    const f=g[v.tipo][key]=g[v.tipo][key]||{nor,cliente:nor?'':(String(v.cliente||'').trim()||'Sin nombre'),dni:nor?'':String(v.dni||''),prod:v.prod,precio:v.precio,base:base[v.tipo+'|'+v.prod],cant:0,total:0,n:0};
@@ -1780,8 +1782,8 @@ const CQC={
    if(v.fv){t.fv+=v.fv;if(v.env){const ke=v.prod+'|'+v.penv,z=env[ke]=env[ke]||{nor:true,env:true,cliente:'',dni:'',prod:v.prod,precio:v.penv,cant:0,total:0,n:0};z.cant+=v.fv;z.total+=v.env;z.n++;t.env+=v.env}}
    {const ck=v.tipo+'|'+(v.dni||(v.tipo==='F'?'#'+(v.id||Math.random()):String(v.cliente||'').trim().toUpperCase())),c=cli[ck]=cli[ck]||{tipo:v.tipo,cliente:String(v.cliente||'').trim()||P.TT[v.tipo],dni:String(v.dni||''),nor:true,ventas:0,cant:0,total:0,conFise:0,cantFise:0,vales:0,fv:0,env:0,precios:{}};
     c.ventas++;c.cant+=v.cant;c.total+=v.gas;c.fv+=v.fv;c.env+=v.env;c.precios[v.precio]=1;if(!nor)c.nor=false;const vv=(+v.f20||0)+(+v.f43||0);if(vv||(+v.fise||0)>0){c.conFise++;c.cantFise+=v.cant;c.vales+=vv}}
-   const f20=+v.f20||0,f43=+v.f43||0,vf=f20*20+f43*43,fise=+v.fise||0,yape=+v.yape||0,fiado=+v.fiado||0,ef=+(v.ef??v.efectivo)||0;
-   t.f20+=f20;t.f43+=f43;t.valesS+=vf;t.fiseFav+=Math.max(0,fise-vf);t.yape+=yape;t.fiado+=fiado;t.ef+=ef;t.ant+=Math.max(0,v.total-fise-yape-fiado-ef)}
+   const f20=+v.f20||0,f43=+v.f43||0,vf=f20*20+f43*43,fise=+v.fise||0,yape=+v.yape||0,banco=+v.banco||0,fiado=+v.fiado||0,ef=+(v.ef??v.efectivo)||0;
+   t.f20+=f20;t.f43+=f43;t.valesS+=vf;t.fiseFav+=Math.max(0,fise-vf);t.yape+=yape;t.banco+=banco;t.fiado+=fiado;t.ef+=ef;t.ant+=Math.max(0,P.r2(v.total-fise-yape-banco-fiado-ef))}
   const grupos=['F','T','D'].map(k=>{const F=Object.values(g[k]).sort((a,b)=>(b.nor-a.nor)||a.prod.localeCompare(b.prod,'es',{numeric:true})||a.cliente.localeCompare(b.cliente,'es')||a.precio-b.precio);
    return {k,tit:P.TT[k],filas:F,cant:F.reduce((a,f)=>a+f.cant,0),total:F.reduce((a,f)=>a+f.total,0)}}).filter(x=>x.filas.length);
   {const E=Object.values(env).sort((a,b)=>a.prod.localeCompare(b.prod,'es',{numeric:true})||a.precio-b.precio);if(E.length)grupos.push({k:'E',tit:'Balón completo (balón vacío vendido)',filas:E,cant:E.reduce((a,f)=>a+f.cant,0),total:E.reduce((a,f)=>a+f.total,0),env:true})}
@@ -1797,7 +1799,7 @@ const CQC={
  /* filas del cuadre de dinero: [texto, monto, negrita] */
  cadena(C){const s=this.sol.bind(this),t=C.t,L=[['Venta total (suma de la cuenta por precio)',s(t.total),1],
   t.valesS?['− Pagado con vales FISE ('+(t.f20+t.f43)+')',s(t.valesS)]:0,t.fiseFav?['− Pagado con vales FISE que dejaron antes',s(t.fiseFav)]:0,
-  t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
+  t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.banco?['− Pagado por transferencia al banco',s(t.banco)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
   ['= Efectivo de las ventas',s(t.ef),1],C.c.cobEf?['+ Fiado cobrado en efectivo',s(C.c.cobEf)]:0,C.antRec?['+ Dinero que dejaron a cuenta',s(C.antRec)]:0,
   C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
   C.garRec?['+ Garantías que dejaron clientes (se devuelven con el vacío)',s(C.garRec)]:0,C.garDev?['− Garantías devueltas a clientes',s(C.garDev)]:0,
@@ -2381,8 +2383,8 @@ const renGasto=()=>(renD.gastos||[]).reduce((a,g)=>a+num(g.monto),0);
 function preRuta(n){const P=(D&&D.precios)||{},ok=q=>q&&(q.f10||q.m10),N=String(n||'').toUpperCase().trim();if(ok(P[N]))return P[N];const ps=N.split(/, | Y /).map(x=>x.trim()).filter(Boolean);for(const x of ps)if(ok(P[x]))return P[x];const z=zLug(ps[0]||N)||(P[ps[0]]||{}).zona;if(z&&z!=='ESPINAR'&&ok(P[z]))return P[z];return {}}
 
 /* una línea anotada -> venta para el cálculo compartido */
-function renLin(l){const cant=Math.round(num(l.cant)),precio=num(l.precio),fv=Math.round(num(l.fv)),penv=fv>0?num(l.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,f20=Math.round(num(l.f20)),f43=Math.round(num(l.f43)),fise=f20*20+f43*43,yape=num(l.yape);
- return {id:l.id,tipo:l.tipo,cliente:l.cli||'',dni:l.dni||'',prod:l.prod,cant,precio,fv,penv,total,f20,f43,fise,yape,fiado:0,ef:Math.round((total-fise-yape)*100)/100}}
+function renLin(l){const cant=Math.round(num(l.cant)),precio=num(l.precio),fv=Math.round(num(l.fv)),penv=fv>0?num(l.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,f20=Math.round(num(l.f20)),f43=Math.round(num(l.f43)),fise=f20*20+f43*43,yape=num(l.yape),bbva=num(l.bbva),bn=num(l.bn),banco=Math.round((bbva+bn)*100)/100;
+ return {id:l.id,tipo:l.tipo,cliente:l.cli||'',dni:l.dni||'',prod:l.prod,cant,precio,fv,penv,total,f20,f43,fise,yape,bbva,bn,banco,fiado:0,ef:Math.round((total-fise-yape-banco)*100)/100}}
 function renCuenta(){const g=renD.g&&renD.g.R&&renD.g.R[0],std=stdRuta((g&&g.ruta)||renMeta().ruta),N=renGarNet();
  return CQC.armar(renD.lin.map(renLin),{std,vuelto:num(renD.vuelto),gasto:renGasto(),garRec:N.gar,garDev:N.dev})}
 /* ---------- Rendir cuenta por grupos: la administradora le pregunta al repartidor, en orden, lo que vendió ----------
@@ -2403,7 +2405,7 @@ function renG(){if(renD.g)return renRutas(renD.g);
  if(String(renD.v20||'')!==''&&!v20)g.v20=renD.v20;if(String(renD.v43||'')!==''&&!v43)g.v43=renD.v43;
  return renD.g=renRutas(g)}
 /* Varias rutas en una rendición: cada ruta guarda lo vendido allí (y sus precios); llevó, FISE, Yape, gastos y dinero son del total */
-let renPaso=1;const RPASOS=[['Salida','balones que llevó y rutas'],['Ventas','cuánto vendió y a quién'],['Cobros','vales FISE y Yape / Plin'],['Gastos','sencillo, gastos y garantías'],['Regreso','balones que trae']];
+let renPaso=1;const RPASOS=[['Salida','balones que llevó y rutas'],['Ventas','cuánto vendió y a quién'],['Cobros','vales FISE, Yape y transferencias'],['Gastos','sencillo, gastos y garantías'],['Regreso','balones que trae']];
 const RK=['tot','tie','tiePre','fin','finPre','comp','compPre','dis','disPre'];let renRA=0;
 function renRutas(g){if(!Array.isArray(g.R)||!g.R.length){g.R=[{id:'r0',ruta:String(renMeta().ruta||'').toUpperCase(),tie:g.tie||g3(),tiePre:g.tiePre||g3(),fin:g.fin||g3(),finPre:g.finPre||g3(),comp:g.comp||g3(),compPre:g.compPre||g3(),dif:Array.isArray(g.dif)?g.dif:[],dis:g3(),disPre:g3()}];for(const k of [...RK,'dif'])delete g[k]}
  for(const R of g.R){for(const k of RK)if(!R[k]||typeof R[k]!=='object')R[k]=g3();if(!Array.isArray(R.dif))R.dif=[]}for(const k of ['carga','ll','va','ca'])if(!g[k]||typeof g[k]!=='object')g[k]=g3();return g}
@@ -2443,7 +2445,7 @@ function renFinN(R,t,nm,err){if(!renTieneTot(R,t))return ent0(R.fin[t]);const T=
  if(f<0&&err)err.push(`En ${nm||'la ruta'}, ${t} kg: tiendas por mayor (${ti}) + precio diferenciado (${di}) suman ${ti+di}, más que el total vendido (${T}).`);return Math.max(0,f)}
 /* Arma las ventas a partir de los grupos y reparte FISE, Yape y balones completos entre ellas */
 function renDerivar(){const g=renG(),L=[],err=[],M=renMeta();
- g.R.forEach((R,i)=>{const ru=R.ruta||'',nm=ru||('la ruta '+(i+1)),A=[],ln=o=>A.push(Object.assign({fv:0,penv:0,f20:0,f43:0,yape:0,ruta:ru},o)),sf='-'+i;
+ g.R.forEach((R,i)=>{const ru=R.ruta||'',nm=ru||('la ruta '+(i+1)),A=[],ln=o=>A.push(Object.assign({fv:0,penv:0,f20:0,f43:0,yape:0,bbva:0,bn:0,ruta:ru},o)),sf='-'+i;
   if(!ru)err.push('Falta el nombre de la ruta '+(i+1));
   if(cob(R)==='suyo'){for(const t of TAMS){const n=ent0(R.dis[t]);if(n){const p=renDisPre(R,t);if(!(p>0))err.push(`Falta el precio de ${t} kg en ${nm}`);ln({id:'gd'+t+sf,tipo:'D',dni:M.dni||'',cli:M.repartidor||'Distribuidor',prod:t,cant:n,precio:p})}}}
   else{
@@ -2456,11 +2458,13 @@ function renDerivar(){const g=renG(),L=[],err=[],M=renMeta();
     else{const gas=pe===pc?g:Math.round((pc-pe)*100)/100;ln({id:'gc'+t+sf,tipo:'F',dni:'',cli:'Balón completo (gas + balón)',prod:t,cant:n,precio:gas,fv:n,penv:pe})}}}
   L.push(...A)});
  for(const t of TAMS){const c=ent0(g.carga[t]),v=L.filter(l=>l.prod===t).reduce((a,l)=>a+l.cant,0);if(String(g.carga[t]||'')!==''&&v>c)err.push(`Suman ${v} balones de ${t} kg vendidos, pero llevó ${c}. Revisa que no se haya contado dos veces.`)}
- const tot=l=>Math.round((l.cant*l.precio+l.fv*l.penv)*100)/100,cap=l=>Math.round((tot(l)-l.f20*20-l.f43*43-l.yape)*100)/100;
+ const tot=l=>Math.round((l.cant*l.precio+l.fv*l.penv)*100)/100,cap=l=>Math.round((tot(l)-l.f20*20-l.f43*43-l.yape-l.bbva-l.bn)*100)/100;
  /* vales FISE: los de 43 primero, a quien le alcance */
  for(const [k,v] of [['f43',43],['f20',20]]){let n=ent0(g['v'+v]);for(const l of L)while(n&&cap(l)>=v-0.001){l[k]++;n--}if(n)err.push(`Los vales FISE de S/ ${v} pasan lo vendido (sobran ${n})`)}
  let y=Math.round(num(g.yape)*100)/100;for(const l of L){const c=Math.min(y,Math.max(0,cap(l)));l.yape=Math.round((l.yape+c)*100)/100;y=Math.round((y-c)*100)/100}
  if(y>0.004)err.push('El Yape pasa lo vendido en '+sol(y));
+ /* transferencias: se reparten igual que el Yape, cada banco por separado */
+ for(const [k,nb] of BANCOS){let b=Math.round(num(g[k])*100)/100;for(const l of L){const c=Math.min(b,Math.max(0,cap(l)));l[k]=Math.round((l[k]+c)*100)/100;b=Math.round((b-c)*100)/100}if(b>0.004)err.push('Las transferencias a '+nb+' pasan lo vendido en '+sol(b))}
  return {lin:L,err}}
 function renSync(){if(!renD)return{lin:[],err:[]};const r=renDerivar();renD.lin=r.lin;renD.v20=renD.g.v20;renD.v43=renD.g.v43;return r}
 /* cuadre de balones: lo que llevó − lo vendido = llenos que trae; vacíos = vendidos − completos */
@@ -2508,6 +2512,7 @@ function renResHtml(){const r=renSync(),C=renCuenta(),s=sol,g=renG(),B=renBal();
   <tr><td>${esDis()?'Total por sus balones':'Venta total'} (${C.t.cant} balones${C.t.fv?', '+C.t.fv+' completos':''})</td><td class="r"><b>${s(C.t.total)}</b></td></tr>
   <tr><td>− Vales FISE procesados (${ent0(g.v20)} de 20 · ${ent0(g.v43)} de 43)</td><td class="r">${s(ent0(g.v20)*20+ent0(g.v43)*43)}</td></tr>
   <tr><td>− Yape / Plin</td><td class="r">${s(num(g.yape))}</td></tr>
+  ${BANCOS.map(([k,nb])=>num(g[k])>0?`<tr><td>− Transferencias a ${nb}</td><td class="r">${s(num(g[k]))}</td></tr>`:'').join('')}
   <tr><td>− Gastos de ruta</td><td class="r">${s(renGasto())}</td></tr>
   <tr><td>+ Sencillo de la empresa</td><td class="r">${s(num(renD.vuelto))}</td></tr>
   ${(()=>{const N=renGarNet();return (N.gar?`<tr><td>+ Garantías que dejaron clientes</td><td class="r">${s(N.gar)}</td></tr>`:'')+(N.dev?`<tr><td>− Garantías devueltas a clientes</td><td class="r">${s(N.dev)}</td></tr>`:'')})()}
@@ -2594,9 +2599,10 @@ function vRen(){
   <tr><td><b>Clientes finales</b><div class="mut" style="font-weight:400;font-size:12.5px" id="rnFinT">${TAMS.some(t=>renTieneTot(RA,t))?'lo que queda: se calcula solo':'si pusiste el total, se calcula solo'}</div></td>${TAMS.map(t=>`<td><div class="rn-calc" id="rnFinC-${t}" ${renTieneTot(RA,t)?'':'hidden'}>${renFinN(RA,t)}</div>${inp('fin',t,'0',renTieneTot(RA,t)?'display:none':'')}${inp('finPre',t,std('F',t)?'S/ '+std('F',t):'precio','margin-top:4px;font-size:13px;min-height:34px')}</td>`).join('')}</tr>
   ${fila(5,'Balón completo <span class="mut" style="font-weight:400">(<b>aparte</b> del total vendido: cuántos se llevaron el gas con su balón · precio del <u>balón completo</u>, gas + balón)</span>','comp','compPre',t=>renCompRef(RA,t))}
   </tbody></table></div><div id="rnCua" class="rn-cua">${renCuadreTxt(RA)}</div></div>`;
- const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">FISE y Yape <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">Total Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
+ const pagos=`<div class="card rn-ed"><h3 style="margin-top:0">${hayBk()?'FISE, Yape y transferencias':'FISE y Yape'} <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">(de todas sus rutas)</span></h3><div class="g3"><div><label class="lbl" for="g-v20">FISE procesados · vales de S/ 20</label><input class="inp rn-q" id="g-v20" data-gs="v20" inputmode="numeric" value="${esc(g.v20)}" placeholder="0"></div><div><label class="lbl" for="g-v43">Vales de S/ 43</label><input class="inp rn-q" id="g-v43" data-gs="v43" inputmode="numeric" value="${esc(g.v43)}" placeholder="0"></div><div><label class="lbl" for="g-ya">Total Yape / Plin (S/)</label><input class="inp rn-q" id="g-ya" data-gs="yape" inputmode="decimal" value="${esc(g.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}><label style="font-weight:600;font-size:13px"><input type="checkbox" id="rnYo" ${renD.yapeOk?'checked':''}> revisado en su celular</label></div></div>
  <div id="rnYaP">${ypHtml()}</div>
- <div id="rnYaN" style="margin-top:10px" ${num(g.yape)>0||g.yapeNota?'':'hidden'}><label class="lbl" for="g-yan">Detalle de los Yape / Plin <span class="mut" style="font-weight:400">(escribe libremente: de quién, cuánto, número de operación…)</span></label><textarea class="inp" id="g-yan" rows="3" maxlength="600" placeholder="Ej.: S/ 130 de Tienda Rosa, op. 123456 · S/ 67 de Juan Pérez, llegó a las 10:15">${esc(g.yapeNota||'')}</textarea></div></div>`;
+ <div id="rnYaN" style="margin-top:10px" ${num(g.yape)>0||g.yapeNota?'':'hidden'}><label class="lbl" for="g-yan">Detalle de los Yape / Plin <span class="mut" style="font-weight:400">(escribe libremente: de quién, cuánto, número de operación…)</span></label><textarea class="inp" id="g-yan" rows="3" maxlength="600" placeholder="Ej.: S/ 130 de Tienda Rosa, op. 123456 · S/ 67 de Juan Pérez, llegó a las 10:15">${esc(g.yapeNota||'')}</textarea></div>
+ <div id="rnBkP">${bkHtml()}</div></div>`;
  const c=dniOk(rd.dni)?dirCli(rd.dni):null;if(!rd.pMan){const p=difPre().p;rd.precio=p?String(p):''}
  const difC=DIS?'':`<div class="card rn-ed"><h3 style="margin-top:0">Tiendas con precio diferenciado en ${RN}</h3>
   <div class="g3"><div><label class="lbl" for="rdDni">DNI o RUC</label><input class="inp" id="rdDni" inputmode="numeric" maxlength="11" value="${esc(rd.dni)}" autocomplete="off"><div class="mut" id="rdNom" style="min-height:20px">${!rd.dni?'':!dniOk(rd.dni)?'8 números (RUC 11)':c?esc(c.nombre):'No está en Clientes: escribe el nombre'}</div></div>
@@ -2662,11 +2668,14 @@ const ypL=()=>Array.isArray(D.yapeCtas)?D.yapeCtas:[];
 /* Lista de montos de Yape por persona: la administradora anota cada Yape que le llegó a cada una; el total del Yape es la suma de todas las listas */
 const ypLTot=L=>Math.round(Object.values(L||{}).reduce((a,A)=>a+(A||[]).reduce((s,v)=>s+num(v),0),0)*100)/100;
 const ypSum=A=>Math.round((A||[]).reduce((s,v)=>s+num(v),0)*100)/100;
-function ypLisHtml(L,ro){const N=ypL();
+/* Bancos de la empresa: si el cliente paga por transferencia se elige a cuál. Solo aparece cuando el servidor ya sabe guardarlo. */
+const BANCOS=[['bbva','BBVA Continental'],['bn','Banco de la Nación']],BKN=BANCOS.map(b=>b[1]),hayBk=()=>!!(D&&D.bancos);
+const bkTxt=v=>BANCOS.filter(([k])=>num(v[k])>0).map(([k,n])=>n+' '+sol(num(v[k]))).join(' · ');
+function ypLisHtml(L,ro,N=ypL(),q='Yape'){
  return `<div class="yp-g">${N.map(n=>{const A=L[n]||[];return `<div class="yp-c"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${esc(n)}</b><b class="yp-st">${sol(ypSum(A))}</b></div>
   <div class="yp-ch">${A.map((v,i)=>`<span class="yp-m">${sol(num(v))}${ro?'':`<button type="button" data-ypdel="${esc(n)}|${i}" aria-label="Quitar ${sol(num(v))}">×</button>`}</span>`).join('')||'<span class="mut" style="font-size:13px">Sin montos</span>'}</div>
-  ${ro?'':`<div class="row" style="gap:4px;margin-top:6px;flex-wrap:nowrap"><input class="inp" data-ypin="${esc(n)}" inputmode="decimal" placeholder="Monto y Enter" aria-label="Monto de Yape para ${esc(n)}" style="flex:1;min-height:40px;min-width:0"><button type="button" class="btn" data-ypadd="${esc(n)}" style="min-height:40px;padding:4px 12px">+</button></div>`}</div>`}).join('')}</div>
-  <div class="row yp-tot"><span>Total Yape${N.length>1?' ('+N.map(n=>esc(n)+' '+sol(ypSum(L[n]))).join(' + ')+')':''}</span><b>${sol(ypLTot(L))}</b></div>`}
+  ${ro?'':`<div class="row" style="gap:4px;margin-top:6px;flex-wrap:nowrap"><input class="inp" data-ypin="${esc(n)}" inputmode="decimal" placeholder="Monto y Enter" aria-label="Monto de ${q} para ${esc(n)}" style="flex:1;min-height:40px;min-width:0"><button type="button" class="btn" data-ypadd="${esc(n)}" style="min-height:40px;padding:4px 12px">+</button></div>`}</div>`}).join('')}</div>
+  <div class="row yp-tot"><span>Total ${q}${N.length>1?' ('+N.map(n=>esc(n)+' '+sol(ypSum(L[n]))).join(' + ')+')':''}</span><b>${sol(ypLTot(L))}</b></div>`}
 function ypLisBind(w,L,cambio){if(!w)return;
  const add=n=>{const i=[...w.querySelectorAll('[data-ypin]')].find(x=>x.dataset.ypin===n),v=Math.round(num(i&&i.value)*100)/100;if(!(v>0)){toast('Escribe el monto');if(i)i.focus();return}(L[n]=L[n]||[]).push(String(v));cambio(n)};
  w.querySelectorAll('[data-ypadd]').forEach(b=>b.onclick=()=>add(b.dataset.ypadd));
@@ -2692,6 +2701,11 @@ function ypBind(){const w=$('#rnYaP');if(!w)return;
  const ad=$('#ypAdd');if(ad)ad.onclick=()=>{if(ypEd.length>=10)return toast('Máximo 10 nombres');ypEd.push('');ypPinta();const x=w.querySelector('[data-ypn="'+(ypEd.length-1)+'"]');if(x)x.focus()};
  const ok=$('#ypOk');if(ok)ok.onclick=ypGuardar;
  w.querySelectorAll('[data-ent] input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ypGuardar()}})}
+/* Transferencias de la rendición: cada una se anota en el banco al que llegó */
+function bkHtml(){const g=renG(),ro=!!(renD&&(renD.recibida||renSolo));if(!hayBk()&&!num(g.bbva)&&!num(g.bn))return '';
+ return `<div class="rn-yp"><span class="lbl" style="margin:0">¿Pagaron por transferencia? <span class="mut" style="font-weight:400">(anota cada una en el banco al que llegó)</span></span>${ypLisHtml(g.bancoL||{},ro,BKN,'transferencias')}</div>`}
+function bkBind(){const w=$('#rnBkP');if(!w||!w.firstElementChild)return;const g=renG();if(!g.bancoL)g.bancoL={};
+ ypLisBind(w,g.bancoL,n=>{for(const [k,nb] of BANCOS){const t=ypSum(g.bancoL[nb]);g[k]=t?String(t):''}renGuardar();renPinta();w.innerHTML=bkHtml();bkBind();ypFoco(w,n)})}
 function ypPinta(){const w=$('#rnYaP');if(w){w.innerHTML=ypHtml();ypBind()}}
 async function ypGuardar(){const L=ypEd.map(x=>String(x||'').replace(/\s+/g,' ').trim()).filter(Boolean);
  if(!L.length)return toast('Deja al menos un nombre');if(new Set(L.map(x=>x.toLowerCase())).size!==L.length)return toast('Hay nombres repetidos');
@@ -2762,7 +2776,7 @@ function bRen(){
  /* números: se guardan y la cuenta se actualiza sin perder el cursor */
  document.querySelectorAll('[data-gk]').forEach(i=>i.oninput=()=>{if(i.dataset.gk==='ca'&&!g.ca)g.ca=g3();(RK.includes(i.dataset.gk)?ra():g)[i.dataset.gk][i.dataset.gt]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
  document.querySelectorAll('[data-gs]').forEach(i=>i.oninput=()=>{g[i.dataset.gs]=i.value.replace(/[^\d.,]/g,'').replace(',','.');if(i.dataset.gs==='yape'){const b=$('#rnYaN');if(b)b.hidden=!(num(g.yape)>0||g.yapeNota)}renGuardar();renPinta()});
- ypBind();renGarBind();
+ ypBind();bkBind();renGarBind();
  {const yn=$('#g-yan');if(yn)yn.oninput=()=>{g.yapeNota=yn.value.slice(0,600);renGuardar()}}
  document.querySelectorAll('[data-gd]').forEach(i=>i.oninput=()=>{renD[i.dataset.gd]=i.value.replace(/[^\d.,]/g,'').replace(',','.');renGuardar();renPinta()});
  document.querySelectorAll('.rn-q').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const L=[...document.querySelectorAll('.rn-q:not([disabled])')],k=L.indexOf(i);if(L[k+1])L[k+1].focus()}});
@@ -2830,7 +2844,7 @@ async function pdfRen(){if(!renD)return;renSync();const x=renMeta(),C=renCuenta(
  const DF=g.R.flatMap(R=>R.dif.map(z=>Object.assign({ruta:R.ruta},z)));
  if(DF.length)d.h('Tiendas con precio diferenciado').tabla([{t:'Tienda',w:2},{t:'Ruta',w:1.1},{t:'DNI/RUC',w:1},{t:'Balón',w:.9},{t:'Precio',w:.8,al:'r'},{t:'Importe',w:.9,al:'r'}],DF.map(z=>({c:[z.cli,z.ruta||'-',z.dni||'SIN DNI',ent0(z.cant)+' de '+z.prod+' kg',s(num(z.precio)),s(ent0(z.cant)*num(z.precio))]})));
  d.h('Cuenta por precio').tabla(CQC.pdfCols,CQC.pdfFilas(C));
- d.h('Cuadre del dinero').kv([['Venta total',s(C.t.total)],['6. FISE procesados',ent0(g.v20)+' de S/ 20 · '+ent0(g.v43)+' de S/ 43 = '+s(ent0(g.v20)*20+ent0(g.v43)*43)],['7. Yape / Plin',s(num(g.yape))+(renD.yapeOk?' (revisado)':'')],...Object.keys(g.yapeL||{}).filter(n=>ypSum(g.yapeL[n])>0).map(n=>['   · Yape a '+n+' ('+g.yapeL[n].map(v=>s(num(v))).join(' + ')+')',s(ypSum(g.yapeL[n]))]),...(g.yapeNota?[['Detalle de los Yape',String(g.yapeNota)]]:[]),['8. Gastos de ruta',s(renGasto())],...(renD.gastos||[]).map(z=>['   · '+z.tipo+(z.nota?' ('+z.nota+')':'')+(z.ruta&&g.R.length>1?' · '+z.ruta:''),s(num(z.monto))]),['8. Sencillo de la empresa',s(num(renD.vuelto))],...(()=>{const N=renGarNet();return [...(N.gar?[['+ Garantías que dejaron clientes',s(N.gar)]]:[]),...(N.dev?[['− Garantías devueltas',s(N.dev)]]:[])]})(),...renGarL().map(z=>['   · '+GAR_T[z.tipo]+': '+z.cli+' ('+ent0(z.cant)+' de '+z.prod+' kg)',z.tipo==='garantia'?s(num(z.cant)*num(z.monto)):'préstamo']),['Debe entregar en efectivo',s(C.entregar),1],['9. Entregó',hayD?s(ent):'-',1],['Diferencia',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1]]);
+ d.h('Cuadre del dinero').kv([['Venta total',s(C.t.total)],['6. FISE procesados',ent0(g.v20)+' de S/ 20 · '+ent0(g.v43)+' de S/ 43 = '+s(ent0(g.v20)*20+ent0(g.v43)*43)],['7. Yape / Plin',s(num(g.yape))+(renD.yapeOk?' (revisado)':'')],...Object.keys(g.yapeL||{}).filter(n=>ypSum(g.yapeL[n])>0).map(n=>['   · Yape a '+n+' ('+g.yapeL[n].map(v=>s(num(v))).join(' + ')+')',s(ypSum(g.yapeL[n]))]),...(g.yapeNota?[['Detalle de los Yape',String(g.yapeNota)]]:[]),...BANCOS.filter(([k])=>num(g[k])>0).map(([k,nb])=>['7. Transferencias a '+nb+' ('+((g.bancoL||{})[nb]||[]).map(v=>s(num(v))).join(' + ')+')',s(num(g[k]))]),['8. Gastos de ruta',s(renGasto())],...(renD.gastos||[]).map(z=>['   · '+z.tipo+(z.nota?' ('+z.nota+')':'')+(z.ruta&&g.R.length>1?' · '+z.ruta:''),s(num(z.monto))]),['8. Sencillo de la empresa',s(num(renD.vuelto))],...(()=>{const N=renGarNet();return [...(N.gar?[['+ Garantías que dejaron clientes',s(N.gar)]]:[]),...(N.dev?[['− Garantías devueltas',s(N.dev)]]:[])]})(),...renGarL().map(z=>['   · '+GAR_T[z.tipo]+': '+z.cli+' ('+ent0(z.cant)+' de '+z.prod+' kg)',z.tipo==='garantia'?s(num(z.cant)*num(z.monto)):'préstamo']),['Debe entregar en efectivo',s(C.entregar),1],['9. Entregó',hayD?s(ent):'-',1],['Diferencia',hayD?(Math.abs(dif)<0.005?'Cuadra':(dif<0?'Falta ':'Sobra ')+s(Math.abs(dif))):'-',1]]);
  {const Q=renDsc();if(Q){d.h('Descuento de sueldo','el faltante que no se pudo explicar').kv([['Repartidor',String(x.repartidor||'-')],['Faltante en la cuenta',s(Q.falta)],['Se descuenta de su sueldo',s(Q.monto),1],...(Q.resto>0?[['Queda como faltante (sin descontar)',s(Q.resto)]]:[]),['Motivo',Q.nota||'-'],['Autoriza',(Q.por||'-')+(Q.cuando?' · '+Q.cuando:'')]]);
   d.p('El repartidor declara que no sabe de dónde falta este dinero y acepta que se descuente de su sueldo.','#B42318',9.5)}
   else if(renFalta())d.p('Faltante de '+s(renFalta())+': queda como faltante (no se descuenta del sueldo).','#B42318',9.5)}
@@ -2880,7 +2894,7 @@ function bCie(){document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>
    Tienda: precio por mayor. Distribuidor: su precio, que cambia; se puede escribir otro en cada venta.
    Se cobra todo en el momento (efectivo, Yape o vales FISE): el cliente nunca queda debiendo. */
 const hoyL=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
-const depNuevo=()=>({id:'',tipo:'F',dni:'',prod:'10',lista:0,cant:'1',precio:'',pMan:false,fv:'',penv:'',eMan:false,yape:'',yapeL:{},f20:'',f43:'',nota:'',gar:'',garN:'',garM:''});
+const depNuevo=()=>({id:'',tipo:'F',dni:'',prod:'10',lista:0,cant:'1',precio:'',pMan:false,fv:'',penv:'',eMan:false,yape:'',yapeL:{},trB:'',tr:'',f20:'',f43:'',nota:'',gar:'',garN:'',garM:''});
 /* balón completo: precio del balón vacío que fija la oficina en Precios (se puede cambiar en la venta) */
 const envDep=()=>+(baseDep()['e'+dep.prod]||0);
 let dep=depNuevo(),depF='',depEnv=false;
@@ -2894,7 +2908,7 @@ function precioDep(){const P=baseDep(),c=dniOk(dep.dni)?dirCli(dep.dni):null,k={
  if(dep.tipo==='D')return {p:0,t:'Distribuidor: escribe el precio de hoy.'};
  if(dep.prod==='10'){const Q=DPL();if(dep.tipo==='T'&&Q.m10)return {p:Q.m10,t:'Precio de tiendas en el depósito (Rutas y precios)'};if(Q.f10)return {p:Q.f10,t:'Precio de planta del depósito (Rutas y precios)'};const p=P.m10||(P.f10?P.f10-2:0);return {p,t:P.f10?`Precio de planta: S/ ${P.f10} al cliente final − S/ 2`:'Pon el precio en Rutas y precios.'}}
  const p=dep.prod==='5'?P.f5:P.f45,q=dep.prod==='5'?DPL().f5:DPL().f45;return {p:p||0,t:q?'Precio del depósito (Rutas y precios)':p?'Mismo precio que al cliente final':'Pon el precio en Rutas y precios.'}}
-function cuentaDep(){const cant=Math.round(num(dep.cant)),precio=num(dep.precio),fv=Math.round(num(dep.fv)),penv=fv>0?num(dep.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,fise=Math.round(num(dep.f20))*20+Math.round(num(dep.f43))*43,yape=num(dep.yape);return {cant,precio,fv,penv,total,fise,yape,ef:Math.round((total-fise-yape)*100)/100}}
+function cuentaDep(){const cant=Math.round(num(dep.cant)),precio=num(dep.precio),fv=Math.round(num(dep.fv)),penv=fv>0?num(dep.penv):0,total=Math.round((cant*precio+fv*penv)*100)/100,fise=Math.round(num(dep.f20))*20+Math.round(num(dep.f43))*43,yape=num(dep.yape),banco=Math.round(num(dep.tr)*100)/100;return {cant,precio,fv,penv,total,fise,yape,banco,bbva:dep.trB==='bbva'?banco:0,bn:dep.trB==='bn'?banco:0,ef:Math.round((total-fise-yape-banco)*100)/100}}
 /* Formularios simples para quien recién empieza: pasos numerados y lo poco común escondido detrás de «+ …».
    «Ver todas las opciones» (se recuerda en este equipo) muestra todo a la vez para quien ya conoce el sistema. */
 const verTodo=()=>{try{return localStorage.getItem('cq_vertodo')==='1'}catch(e){return false}};
@@ -2904,11 +2918,13 @@ const opcS=(k,t,abierto,cuerpo,q)=>`<div class="opsec" data-ops="${k}" ${abierto
 function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;dep.precio=p?String(p):''}
  const seg=(k,v,t)=>`<button data-dk="${k}" data-dv="${v}" aria-pressed="${dep[k]===v}">${t}</button>`;
  const VT=verTodo(),O=dep.op||(dep.op={}),hay=v=>num(v)>0;
- const aFv=VT||O.fv||hay(dep.fv),aGar=VT||O.gar||!!dep.gar,aY=VT||O.y||hay(dep.yape)||ypLTot(dep.yapeL||{})>0,aF=VT||O.f||hay(dep.f20)||hay(dep.f43),aMas=VT||O.mas||!!dep.nota||(depF&&depF!==hoyL());
+ const aFv=VT||O.fv||hay(dep.fv),aGar=VT||O.gar||!!dep.gar,aY=VT||O.y||hay(dep.yape)||ypLTot(dep.yapeL||{})>0,aF=VT||O.f||hay(dep.f20)||hay(dep.f43),aT=hayBk()&&!!(VT||O.t||dep.trB||hay(dep.tr)),aMas=VT||O.mas||!!dep.nota||(depF&&depF!==hoyL());
  const garCuerpo=`<div class="seg">${[['garantia','Deja garantía'],['prestamo','Préstamo']].map(([k,t])=>`<button data-xg="${k}" aria-pressed="${(dep.gar||'')===k}">${t}</button>`).join('')}${VT?`<button data-xg="" aria-pressed="${!dep.gar}">No: trae su vacío</button>`:''}</div>
  ${dep.gar?`<div class="g2"><div><label class="lbl" for="xGn">Cuántos balones se lleva</label><input class="inp" id="xGn" inputmode="numeric" value="${esc(dep.garN||dep.cant)}"></div>${dep.gar==='garantia'?`<div><label class="lbl" for="xGm">Garantía por balón (S/)</label><input class="inp" id="xGm" inputmode="decimal" value="${esc(dep.garM||String(envDep()||''))}"></div>`:'<div></div>'}</div><p class="mut" style="margin:4px 0 0;font-size:13px">${dep.gar==='garantia'?'La garantía se cobra aparte del gas y se le devuelve cuando traiga su vacío (menú «Garantías y préstamos»).':'El balón sale prestado: se anota a su nombre hasta que lo devuelva.'} Necesita DNI.</p>`:'<p class="mut" style="margin:6px 0 0;font-size:13px">Elige si deja dinero de garantía o si el balón sale prestado.</p>'}`;
  const yCuerpo=`<div ${ypL().length&&!VT?'hidden':''}><label class="lbl" for="xY" style="margin-top:0">Total pagado con Yape / Plin (S/)</label><input class="inp" id="xY" inputmode="decimal" value="${esc(dep.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}></div>
  <div id="xYP">${ypL().length?`<p class="mut" style="margin:0 0 6px;font-size:13.5px">Escribe cada Yape en la casilla de la persona que lo recibió y pulsa Enter. El total se suma solo.</p>`+ypLisHtml(dep.yapeL||(dep.yapeL={})):''}</div>`;
+ const tCuerpo=`<span class="lbl" style="margin-top:0">¿A qué banco llegó?</span><div class="seg">${BANCOS.map(([k,n])=>`<button type="button" data-xb="${k}" aria-pressed="${dep.trB===k}">${n}</button>`).join('')}</div>
+ <label class="lbl" for="xTr">Monto de la transferencia (S/)</label><input class="inp" id="xTr" inputmode="decimal" value="${esc(dep.tr)}" placeholder="0">`;
  const fCuerpo=`<div class="g2"><div><label class="lbl" for="x20" style="margin-top:0">¿Cuántos vales de S/ 20?</label><input class="inp" id="x20" inputmode="numeric" value="${esc(dep.f20)}" placeholder="0"></div>
  <div><label class="lbl" for="x43" style="margin-top:0">¿Cuántos vales de S/ 43?</label><input class="inp" id="x43" inputmode="numeric" value="${esc(dep.f43)}" placeholder="0"></div></div>`;
  return `<div class="card" id="depF"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Nueva venta en depósito</h2><button type="button" class="opv" id="xVer">${VT?'Mostrar solo lo necesario':'Ver todas las opciones'}</button></div>
@@ -2925,8 +2941,9 @@ function vDepVenta(){if(!depF)depF=hoyL();if(!dep.pMan){const p=precioDep().p;de
  <div><label class="lbl" for="xEnv" style="margin-top:0">Precio del balón vacío (S/)</label><input class="inp" id="xEnv" inputmode="decimal" value="${esc(dep.penv)}" placeholder="0"></div></div>`,1)}
  ${opcS('gar','No trae vacío: garantía o préstamo',aGar,garCuerpo,1)}
  ${pasoH(3,'¿Cómo pagó?','Todo es efectivo, salvo lo que agregues aquí.')}
- ${aY&&aF?'':`<div class="opcs">${opcB('y','Pagó con Yape / Plin',aY)}${opcB('f','Pagó con vales FISE',aF)}</div>`}
+ ${aY&&aF&&(aT||!hayBk())?'':`<div class="opcs">${opcB('y','Pagó con Yape / Plin',aY)}${hayBk()?opcB('t','Pagó con transferencia',aT):''}${opcB('f','Pagó con vales FISE',aF)}</div>`}
  ${opcS('y','Yape / Plin',aY,yCuerpo,1)}
+ ${hayBk()?opcS('t','Transferencia al banco',aT,tCuerpo,1):''}
  ${opcS('f','Vales FISE',aF,fCuerpo,1)}
  <div class="dep-tot"><div><div class="mut">Total de la venta</div><b id="xTot" style="font-size:24px"></b></div><div style="text-align:right"><div class="mut">Cobrar en efectivo</div><b id="xEf" style="font-size:30px"></b><div class="mut" id="xEfG" style="font-size:12.5px"></div></div></div>
  <div id="xErr" class="bad" style="margin-top:6px;min-height:22px"></div>
@@ -2951,8 +2968,8 @@ function avisoTarde(){const C=D.cajaTodo||D,L=[...(C.deposito||[]).filter(v=>v.e
  if(!L.length)return '';const por={};L.forEach(x=>(por[x.f]=por[x.f]||[]).push(x));
  return `<div class="card" style="border-left:5px solid #F28C28"><h3 style="margin-top:0">Agregados después a días anteriores</h3><p class="mut" style="margin:-4px 0 8px">La caja de estos días cambió después de su día (últimos 10 días).</p>${Object.keys(por).sort().reverse().map(f=>`<div class="row" style="justify-content:space-between;gap:8px;padding:4px 0"><span><b>${esc(fP(f))}</b> · ${por[f].filter(x=>x.t==='venta').length} venta(s), ${por[f].filter(x=>x.t==='gasto').length} gasto(s)</span><button class="btn" data-vt="${f}" style="min-height:34px;padding:4px 12px">Ver</button></div>`).join('')}</div>`}
 function listaVentas(){const T=(D.deposito||[]).filter(v=>v.fecha===depF).slice().reverse(),nA=T.filter(v=>v.estado==='ANULADA').length,L=depVerAn?T:T.filter(v=>v.estado!=='ANULADA');
- return `<div class="card wrap"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Ventas del día</h3>${nA?`<button class="btn" id="verAn" style="min-height:34px;padding:4px 12px;font-size:13px">${depVerAn?'Ocultar anuladas':'Ver anuladas ('+nA+')'}</button>`:''}</div>${L.length?`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r hide-s">Efectivo</th><th class="r hide-s">Yape</th><th class="r hide-s">FISE</th><th class="hide-s">Registró</th><th></th></tr></thead><tbody>
- ${L.map(v=>{const an=v.estado==='ANULADA';return `<tr style="${an?'opacity:.55;text-decoration:line-through':''}"><td>${esc(v.hora)}${tagT(v.nota)}</td><td><b>${esc(v.cliente||'—')}</b><div class="mut">${esc(v.tipo)}${v.dni?' · '+esc(v.dni):''}${v.fv?` · <b>${v.fv} completo${v.fv>1?'s':''}</b> (vacío ${sol(v.penv)})`:''}${v.nota?' · '+esc(v.nota):''}</div></td><td>${esc(v.balon)}</td><td class="r">${v.cantidad}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r hide-s">${sol(v.efectivo)}</td><td class="r hide-s">${v.yape?sol(v.yape):'—'}</td><td class="r hide-s">${v.fise?sol(v.fise):'—'}</td><td class="hide-s mut">${esc(v.por)}</td><td class="r">${an?'<span class="tag u">Anulada</span>':`<button class="btn no" data-xa="${esc(v.id)}" style="min-height:36px;padding:4px 10px">Anular</button>`}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay ventas en depósito este día.</div>'}</div>`}
+ return `<div class="card wrap"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Ventas del día</h3>${nA?`<button class="btn" id="verAn" style="min-height:34px;padding:4px 12px;font-size:13px">${depVerAn?'Ocultar anuladas':'Ver anuladas ('+nA+')'}</button>`:''}</div>${L.length?`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r hide-s">Efectivo</th><th class="r hide-s">Yape</th><th class="r hide-s">Banco</th><th class="r hide-s">FISE</th><th class="hide-s">Registró</th><th></th></tr></thead><tbody>
+ ${L.map(v=>{const an=v.estado==='ANULADA';return `<tr style="${an?'opacity:.55;text-decoration:line-through':''}"><td>${esc(v.hora)}${tagT(v.nota)}</td><td><b>${esc(v.cliente||'—')}</b><div class="mut">${esc(v.tipo)}${v.dni?' · '+esc(v.dni):''}${v.fv?` · <b>${v.fv} completo${v.fv>1?'s':''}</b> (vacío ${sol(v.penv)})`:''}${v.nota?' · '+esc(v.nota):''}</div></td><td>${esc(v.balon)}</td><td class="r">${v.cantidad}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r hide-s">${sol(v.efectivo)}</td><td class="r hide-s">${v.yape?sol(v.yape):'—'}</td><td class="r hide-s">${v.banco?`${sol(v.banco)}<div class="mut" style="font-size:12px">${BANCOS.filter(([q])=>v[q]>0).map(b=>b[1]).join(' y ')}</div>`:'—'}</td><td class="r hide-s">${v.fise?sol(v.fise):'—'}</td><td class="hide-s mut">${esc(v.por)}</td><td class="r">${an?'<span class="tag u">Anulada</span>':`<button class="btn no" data-xa="${esc(v.id)}" style="min-height:36px;padding:4px 10px">Anular</button>`}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay ventas en depósito este día.</div>'}</div>`}
 
 function updDep(){const c=dniOk(dep.dni)?dirCli(dep.dni):null,n=$('#xNom');
  n.innerHTML=!dep.dni?(dep.tipo==='F'?'':'<span class="bad">Escribe el DNI o RUC del '+(dep.tipo==='D'?'distribuidor':'dueño de la tienda')+'.</span>'):!dniOk(dep.dni)?'El DNI tiene 8 números (RUC 11).':c?`<b>${esc(c.nombre)}</b>${c.distrito?' · '+esc(c.distrito):''}${c.clase&&c.clase!=='general'?' · '+esc(c.clase):''}`:'<span class="bad">No está registrado. Regístralo en Clientes'+(dep.tipo==='F'?' o deja el DNI vacío.':'.')+'</span>';
@@ -2962,20 +2979,21 @@ function updDep(){const c=dniOk(dep.dni)?dirCli(dep.dni):null,n=$('#xNom');
  $('#xPh').textContent=dep.pMan?'Precio escrito a mano para esta venta.':precioDep().t;
  if(!dep.eMan){const e=envDep();dep.penv=e?String(e):'';const i=$('#xEnv');if(i&&document.activeElement!==i)i.value=dep.penv}
  const k=cuentaDep();$('#xTot').textContent=sol(k.total);$('#xEf').textContent=sol(Math.max(0,k.ef));
- $('#xErr').textContent=k.ef<0?'El pago (Yape + vales) es mayor que el total: revisa.':'';
+ $('#xErr').textContent=k.ef<0?'El pago (Yape, transferencia y vales) es mayor que el total: revisa.':k.banco>0&&!dep.trB?'Elige a qué banco llegó la transferencia.':'';
  {const gT=depGarTot();if(gT>0)$('#xEf').textContent=sol(Math.max(0,k.ef)+gT);const w=$('#xEfG');if(w)w.textContent=gT>0?'incluye garantía '+sol(gT):''}
 }
 function depGarTot(){if(dep.gar!=='garantia')return 0;const n=Math.round(num(dep.garN||dep.cant)),m=num(dep.garM||envDep());return n>0&&m>0?Math.round(n*m*100)/100:0}
 function bDepVenta(){
  {const w=$('#depF');if(w){w.querySelectorAll('[data-opc]').forEach(b=>b.onclick=()=>{const k=b.dataset.opc;(dep.op||(dep.op={}))[k]=1;if(k==='gar'&&!dep.gar)dep.gar='garantia';render();const sc=document.querySelector(`[data-ops="${k}"] input:not([readonly])`);if(sc)sc.focus()});
-  w.querySelectorAll('[data-opq]').forEach(b=>b.onclick=()=>{const k=b.dataset.opq;(dep.op||(dep.op={}))[k]=0;if(k==='fv')dep.fv='';if(k==='gar'){dep.gar='';dep.garN='';dep.garM=''}if(k==='y'){dep.yape='';dep.yapeL={}}if(k==='f'){dep.f20='';dep.f43=''}render()});
+  w.querySelectorAll('[data-opq]').forEach(b=>b.onclick=()=>{const k=b.dataset.opq;(dep.op||(dep.op={}))[k]=0;if(k==='fv')dep.fv='';if(k==='gar'){dep.gar='';dep.garN='';dep.garM=''}if(k==='y'){dep.yape='';dep.yapeL={}}if(k==='t'){dep.trB='';dep.tr=''}if(k==='f'){dep.f20='';dep.f43=''}render()});
   const v=$('#xVer');if(v)v.onclick=()=>{try{localStorage.setItem('cq_vertodo',verTodo()?'0':'1')}catch(e){}render()}}}
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{dep[b.dataset.dk]=b.dataset.dv;if(b.dataset.dk==='prod')dep.pMan=false;render()});
  const bind=(id,k,f)=>{const i=$(id);i.oninput=()=>{dep[k]=i.value;f&&f();updDep()}};
  bind('#xDni','dni',()=>{dep.dni=dep.dni.replace(/\D/g,'');const c=dniOk(dep.dni)?dirCli(dep.dni):null;if(c&&(c.clase==='distribuidor'||c.clase==='tienda')){const t=c.clase==='distribuidor'?'D':'T';if(dep.tipo!==t){dep.tipo=t;dep.pMan=false;render();const x=$('#xDni');x.focus();x.setSelectionRange(x.value.length,x.value.length)}}});
  document.querySelectorAll('[data-xg]').forEach(b=>b.onclick=()=>{dep.gar=b.dataset.xg;render()});{const a=$('#xGn'),m=$('#xGm');if(a)a.oninput=()=>{dep.garN=a.value;updDep()};if(m)m.oninput=()=>{dep.garM=m.value;updDep()}}
  {const w=$('#xYP'),cb=n=>{const t=ypLTot(dep.yapeL);dep.yape=t?String(t):'';$('#xY').value=dep.yape;const h=ypLisHtml(dep.yapeL);w.innerHTML=w.innerHTML.slice(0,w.innerHTML.indexOf('<div class="yp-g">'))+h;ypLisBind(w,dep.yapeL,cb);updDep();ypFoco(w,n)};if(w)ypLisBind(w,dep.yapeL||(dep.yapeL={}),cb)}
- bind('#xCant','cant');bind('#xPre','precio',()=>dep.pMan=true);bind('#xFv','fv');bind('#xEnv','penv',()=>dep.eMan=true);bind('#xY','yape');bind('#x20','f20');bind('#x43','f43');bind('#xNota','nota');
+ bind('#xCant','cant');bind('#xPre','precio',()=>dep.pMan=true);bind('#xFv','fv');bind('#xEnv','penv',()=>dep.eMan=true);bind('#xY','yape');bind('#x20','f20');bind('#x43','f43');bind('#xNota','nota');if($('#xTr'))bind('#xTr','tr');
+ document.querySelectorAll('[data-xb]').forEach(b=>b.onclick=()=>{dep.trB=dep.trB===b.dataset.xb?'':b.dataset.xb;render();const i=$('#xTr');if(i&&dep.trB&&!dep.tr)i.focus()});
  $('#xOk').onclick=guardarDep;updDep()}
 async function guardarDep(){if(depEnv)return;const k=cuentaDep();
  const e=t=>{$('#xErr').textContent=t;toast(t)};
@@ -2987,7 +3005,9 @@ async function guardarDep(){if(depEnv)return;const k=cuentaDep();
  if(k.fv<0||String(k.fv)!==String(num(dep.fv)))return e('Balón completo: cantidad no válida');
  if(k.fv>k.cant)return e('Los balones completos no pueden ser más que la cantidad');
  if(k.fv>0&&!(k.penv>0))return e('Falta el precio del balón vacío (ponlo en Precios o escríbelo aquí)');
- if(k.ef<0)return e('El pago (Yape + vales) es mayor que el total');
+ if(k.banco<0||(k.banco>0&&!dep.trB))return e('Elige a qué banco llegó la transferencia');
+ if(dep.trB&&!(k.banco>0))return e('Escribe el monto de la transferencia');
+ if(k.ef<0)return e('El pago (Yape, transferencia y vales) es mayor que el total');
 
  if(dep.gar){if(!dniOk(dep.dni)||!dirCli(dep.dni))return e('Para '+(dep.gar==='garantia'?'la garantía':'el préstamo')+' pon el DNI del cliente (registrado en Clientes)');
   const gn2=Math.round(num(dep.garN||dep.cant));if(!(gn2>0))return e('Pon cuántos balones se lleva');if(dep.gar==='garantia'&&!(depGarTot()>0))return e('Pon la garantía por balón')}
@@ -2996,13 +3016,13 @@ async function guardarDep(){if(depEnv)return;const k=cuentaDep();
  if(!dep.id)dep.id='dep-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
  depEnv=true;const b=$('#xOk');b.disabled=true;b.textContent='Guardando…';
  const c=dniOk(dep.dni)?dirCli(dep.dni):null;
- const ok=await post({accion:'ventaDep',id:dep.id,tipo:dep.tipo,dni:dep.dni,cliente:c?c.nombre:'',prod:dep.prod,...ex,cant:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,yape:k.yape,f20:Math.round(num(dep.f20)),f43:Math.round(num(dep.f43)),nota:[(()=>{const O=listasTam(c,dep.prod);return O.length>1&&!dep.pMan?'Precio '+((O.find(o=>o.i===dep.lista)||O[0]).n):''})(),...(k.yape>0?Object.keys(dep.yapeL||{}).filter(n=>ypSum(dep.yapeL[n])>0).map(n=>'Yape a '+n+' S/ '+ypSum(dep.yapeL[n])):[]),dep.nota.trim()].filter(Boolean).join(' · ')});
+ const ok=await post({accion:'ventaDep',id:dep.id,tipo:dep.tipo,dni:dep.dni,cliente:c?c.nombre:'',prod:dep.prod,...ex,cant:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,yape:k.yape,bbva:k.bbva,bn:k.bn,f20:Math.round(num(dep.f20)),f43:Math.round(num(dep.f43)),nota:[(()=>{const O=listasTam(c,dep.prod);return O.length>1&&!dep.pMan?'Precio '+((O.find(o=>o.i===dep.lista)||O[0]).n):''})(),...(k.yape>0?Object.keys(dep.yapeL||{}).filter(n=>ypSum(dep.yapeL[n])>0).map(n=>'Yape a '+n+' S/ '+ypSum(dep.yapeL[n])):[]),dep.nota.trim()].filter(Boolean).join(' · ')});
  depEnv=false;
  if(ok&&dep.gar){const gid='ga-'+dep.id.slice(4)+'-g',n=Math.round(num(dep.garN||dep.cant)),m=dep.gar==='garantia'?num(dep.garM||envDep()):0,cg=dirCli(dep.dni);
   const okG=await post({accion:'garantia',id:gid,tipo:dep.gar,dni:dep.dni,cliente:cg?cg.nombre:'',balon:dep.prod,cant:n,monto:m,ref:dep.id});
   if(okG)(D.garantias=D.garantias||[]).push({id:gid,fecha:hoyL(),hora:new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}),tipo:dep.gar,dni:dep.dni,cliente:cg?cg.nombre:'',balon:dep.prod,cant:n,monto:m,origen:'Depósito',por:ses.nombre,estado:'abierta',ref:dep.id});
   else toast('La venta se guardó, pero la garantía no. Regístrala en «Garantías y préstamos».')}
- if(ok){const ahora=new Date();D.deposito=D.deposito||[];if(!D.deposito.some(v=>v.id===dep.id))D.deposito.push({id:dep.id,fecha:ex.fecha||hoyL(),hora:ahora.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}),por:ses.nombre,tipo:{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[dep.tipo],cliente:c?c.nombre:'Cliente de planta',dni:dep.dni,balon:dep.prod+' kg',cantidad:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,total:k.total,fise:k.fise,yape:k.yape,efectivo:k.ef,nota:(ex.fecha?MARCA_T+' por '+ses.nombre+': '+ex.motivoFecha+' · ':'')+dep.nota.trim(),estado:'ok'});
+ if(ok){const ahora=new Date();D.deposito=D.deposito||[];if(!D.deposito.some(v=>v.id===dep.id))D.deposito.push({id:dep.id,fecha:ex.fecha||hoyL(),hora:ahora.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Lima'}),por:ses.nombre,tipo:{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[dep.tipo],cliente:c?c.nombre:'Cliente de planta',dni:dep.dni,balon:dep.prod+' kg',cantidad:k.cant,precio:k.precio,fv:k.fv,penv:k.penv,total:k.total,fise:k.fise,yape:k.yape,bbva:k.bbva,bn:k.bn,banco:k.banco,efectivo:k.ef,nota:(ex.fecha?MARCA_T+' por '+ses.nombre+': '+ex.motivoFecha+' · ':'')+dep.nota.trim(),estado:'ok'});
   toast('Venta guardada: '+sol(k.total)+(k.ef>0?' · efectivo '+sol(k.ef):''));const t=dep.tipo;dep=depNuevo();dep.tipo=t==='D'||t==='T'?'F':t;depF=ex.fecha||hoyL();depAtras={f:'',mo:''};render();cargar()}
  else{const t=post.ultimo||'';render();$('#xErr').textContent=t==='falta DNI'?'Falta el DNI':t==='pago mayor al total'?'El pago es mayor que el total':navigator.onLine===false||!t?'No se guardó: sin conexión. Vuelve a tocar Guardar (no se duplica).':'No se guardó: '+t}}
 
@@ -3021,9 +3041,9 @@ function htmlPorTipo(V){const o=porTipoDep(V);
  return `<div class="ptd"><span class="lbl" style="margin:0 0 6px">Vendido por tipo de cliente</span><div class="kp">${TIPOS_DEP.map(([k,nom])=>{const x=o[k];const p10=x.b['10 kg']?V.filter(v=>v.tipo===k&&v.balon==='10 kg').reduce((a,v)=>a+v.cantidad*v.precio,0)/x.b['10 kg']:0;
   return `<div class="ptd-${k==='Cliente final'?'f':k==='Tienda'?'t':'d'}"><span class="mut">${nom}</span><b>${sol(x.t)}</b><span class="mut">${x.n} balón(es)${Object.keys(x.b).length?' · '+Object.entries(x.b).map(([b,n])=>n+' de '+b).join(' · '):''}${p10?' · 10 kg a '+sol(Math.round(p10*100)/100)+' prom.':''}</span></div>`}).join('')}</div></div>`}
 function resumenDep(){const fe=depF.split('-').reverse().join('/'),V=(D.deposito||[]).filter(v=>v.fecha===depF&&v.estado!=='ANULADA'),Gs=gastosDia(depF);
- const s=V.reduce((a,v)=>{a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.f+=v.fise;a.n+=v.cantidad;a.fv+=v.fv||0;a.env+=(v.fv||0)*(v.penv||0);return a},{b:{},t:0,ef:0,y:0,f:0,n:0,fv:0,env:0}),gt=Gs.reduce((a,g)=>a+g.monto,0);
+ const s=V.reduce((a,v)=>{a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.bk+=v.banco||0;a.f+=v.fise;a.n+=v.cantidad;a.fv+=v.fv||0;a.env+=(v.fv||0)*(v.penv||0);return a},{b:{},t:0,ef:0,y:0,bk:0,f:0,n:0,fv:0,env:0}),gt=Gs.reduce((a,g)=>a+g.monto,0);
  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Caja del depósito · ${fe}</h2><input class="inp" type="date" id="xF" value="${depF}" style="max-width:190px" aria-label="Día"></div>
- <div class="kp" style="margin-top:10px"><div><span class="mut">Balones vendidos</span><b>${s.n}</b><span class="mut">${Object.entries(s.b).map(([k,v])=>v+' de '+k).join(' · ')||'—'}${s.fv?` · ${s.fv} completo${s.fv>1?'s':''}`:''}</span></div><div><span class="mut">Venta</span><b>${sol(s.t)}</b><span class="mut">Yape ${sol(s.y)} · FISE ${sol(s.f)}${s.env?' · balones vacíos '+sol(s.env):''}</span></div>
+ <div class="kp" style="margin-top:10px"><div><span class="mut">Balones vendidos</span><b>${s.n}</b><span class="mut">${Object.entries(s.b).map(([k,v])=>v+' de '+k).join(' · ')||'—'}${s.fv?` · ${s.fv} completo${s.fv>1?'s':''}`:''}</span></div><div><span class="mut">Venta</span><b>${sol(s.t)}</b><span class="mut">Yape ${sol(s.y)}${s.bk?' · Banco '+sol(s.bk):''} · FISE ${sol(s.f)}${s.env?' · balones vacíos '+sol(s.env):''}</span></div>
  <div><span class="mut">Efectivo de ventas</span><b>${sol(s.ef)}</b></div><div><span class="mut">Gastos (${Gs.length})</span><b class="${gt?'bad':''}">− ${sol(gt)}</b></div>${garDepNet(depF)?`<div><span class="mut">Garantías (neto)</span><b>${garDepNet(depF)>0?'+ ':'− '}${sol(Math.abs(garDepNet(depF)))}</b><span class="mut">dejadas − devueltas</span></div>`:''}<div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(s.ef-gt+garDepNet(depF))}</b></div></div>
  ${V.length?htmlPorTipo(V):''}</div>`}
 let gq='',gn={tipo:'garantia',dni:'',cli:'',prod:'10',cant:'1',monto:'',nota:''},gEnv=false;
@@ -3081,7 +3101,7 @@ function vDep(){if(!depF)depF=hoyL();
 function conCaja(f,fn){const D0=D,CT=D.cajaTodo&&f>=(D.cajaTodo.desde||D.cajaTodo.fecha)&&f<=D.cajaTodo.fecha?D.cajaTodo:null;try{if(CT)D=Object.assign({},D0,{deposito:CT.deposito,gastos:CT.gastos,rendRec:CT.rendRec,rutas:CT.rutas});return fn()}finally{D=D0}}
 /* movimientos válidos del día (sin anulados ni quitados), en orden de hora */
 function movDia(f){return conCaja(f,()=>{const M=[];
- for(const v of (D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA'))M.push({h:v.hora,t:'Venta',q:(v.cliente||'Cliente')+(v.dni?' · '+v.dni:''),d:v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' completo(s)':'')+[v.yape?' · Yape '+sol(v.yape):'',v.fise?' · FISE '+sol(v.fise):''].join(''),m:v.total,ef:v.efectivo,por:v.por,ta:esTarde(v.nota)});
+ for(const v of (D.deposito||[]).filter(v=>v.fecha===f&&v.estado!=='ANULADA'))M.push({h:v.hora,t:'Venta',q:(v.cliente||'Cliente')+(v.dni?' · '+v.dni:''),d:v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' completo(s)':'')+[v.yape?' · Yape '+sol(v.yape):'',v.banco?' · '+bkTxt(v):'',v.fise?' · FISE '+sol(v.fise):''].join(''),m:v.total,ef:v.efectivo,por:v.por,ta:esTarde(v.nota)});
  for(const g of gastosDia(f))M.push({h:g.hora,t:'Gasto',q:g.tipo,d:(g.nota||'')+(g.factura?' · '+g.factura:''),m:-g.monto,ef:-g.monto,por:g.por,ta:esTarde(g.nota)});
  for(const x of garDep(f))M.push(x);
  for(const x of rutasDia(f))M.push({h:x.hora||'',t:'Ruta',q:x.ruta+' · '+x.repartidor,d:(x.vendidos||0)+' balones · venta '+sol(x.total||0)+(x.gasto?' · gastos '+sol(x.gasto):''),m:x.total||0,ef:x.paraCaja||0,por:x.cuentaPor||''});
@@ -3133,7 +3153,7 @@ function vAdm(){if(!admF)admF=hoyL();const f=admF,X=cuentaAdmDia(f),sumaAdm=Math
   return `<details class="dt ad" data-adm="${esc(id)}" ${ab?'open':''}><summary><span class="dt-q"><b>${esc(x.a.nombre)}</b><span class="mut">${x.a.fuera?'No está en la lista de administradoras':(ZNOM[x.a.zona]||x.a.zona||'')+(x.a.roles&&x.a.roles.includes('superadmin')?' · superadmin':'')} · ${mov?mov+' registro(s)':'sin registros este día'}</span></span>
   <span class="dt-m"><span class="mut" style="font-size:12px">debe entregar</span><b>${sol(x.debe)}</b>${x.c?`<span class="tag ${Math.abs(dif)<.005?'f':'w'}" style="font-size:11px">${Math.abs(dif)<.005?'Cuadra ✓':(dif>0?'Sobra ':'Falta ')+sol(Math.abs(dif))}</span>`:mov?'<span class="tag u" style="font-size:11px">Por cuadrar</span>':''}</span></summary>
   <div class="ad-b">
-  ${x.v.length?`<h4>Ventas en el depósito (${x.v.length}) · ${x.bal} balón(es) · venta ${sol(x.venta)}</h4><div class="wrap"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Total</th><th class="r">Yape</th><th class="r">FISE</th><th class="r">Efectivo</th></tr></thead><tbody>${x.v.map(v=>`<tr><td>${esc(v.hora)}${tagT(v.nota)}</td><td>${esc(v.cliente||'—')}<div class="mut" style="font-size:12px">${esc(v.tipo)}</div></td><td>${esc(v.balon)}</td><td class="r">${v.cantidad}</td><td class="r">${sol(v.total)}</td><td class="r">${v.yape?sol(v.yape):'—'}</td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r"><b>${sol(v.efectivo)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${x.v.length?`<h4>Ventas en el depósito (${x.v.length}) · ${x.bal} balón(es) · venta ${sol(x.venta)}</h4><div class="wrap"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Total</th><th class="r">Yape</th><th class="r">Banco</th><th class="r">FISE</th><th class="r">Efectivo</th></tr></thead><tbody>${x.v.map(v=>`<tr><td>${esc(v.hora)}${tagT(v.nota)}</td><td>${esc(v.cliente||'—')}<div class="mut" style="font-size:12px">${esc(v.tipo)}</div></td><td>${esc(v.balon)}</td><td class="r">${v.cantidad}</td><td class="r">${sol(v.total)}</td><td class="r">${v.yape?sol(v.yape):'—'}</td><td class="r">${v.banco?sol(v.banco):'—'}</td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r"><b>${sol(v.efectivo)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
   ${x.g.length?`<h4>Gastos del depósito (${x.g.length})</h4>${x.g.map(g=>`<div class="row" style="justify-content:space-between"><span>${esc(g.hora)} · ${esc(g.tipo)}${g.nota?' · <span class="mut">'+esc(g.nota)+'</span>':''}</span><b class="bad">− ${sol(g.monto)}</b></div>`).join('')}`:''}
   ${x.r.length?`<h4>Rendiciones que recibió (${x.r.length})</h4>${x.r.map(r=>`<div class="row" style="justify-content:space-between;gap:8px"><span>${esc(r.hora)} · <b>${esc(r.ruta)}</b> · ${esc(r.repartidor)}<span class="mut"> · ${r.vendidos} bal. · venta ${sol(r.total)}${r.gasto?' · gastos '+sol(r.gasto):''}</span></span><b>${sol(r.paraCaja)}</b></div>`).join('')}`:''}
   ${mov?'':'<p class="mut">No registró nada este día.</p>'}
@@ -3288,8 +3308,8 @@ function pdfDia_(f){const Va=(D.deposito||[]).filter(v=>v.fecha===f&&v.estado!==
  const d=CQP.nuevo({titulo:'Reporte del día '+fP(f),sub:['Depósito y rutas · '+quien()],
   hero:[['Efectivo en caja',sol(efD-gd+garDepNet(f)+pc),'depósito '+sol(efD-gd+garDepNet(f))+' + rutas '+sol(pc),'caja'],['Venta en depósito',sol(Va.reduce((a,v)=>a+v.total,0)),Va.reduce((a,v)=>a+v.cantidad,0)+' balones','dinero'],['Gastos pagados del depósito',sol(gd),(Gs.length===1?'1 gasto':Gs.length+' gastos')+' · ya descontado del efectivo','gasto'],['Rutas recibidas',String(R.length),'para caja '+sol(pc),'ruta']]});
  {const o=porTipoDep(Va);d.h('Depósito: vendido por tipo de cliente').tabla([{t:'Tipo de cliente',w:1.6},{t:'Balones',w:2},{t:'Venta',w:1,al:'r'},{t:'Efectivo',w:1,al:'r'}],TIPOS_DEP.map(([k,nom])=>({c:[nom,o[k].n?o[k].n+' ('+Object.entries(o[k].b).map(([b,n])=>n+' de '+b).join(', ')+')':'0',sol(o[k].t),sol(o[k].ef)]})))}
- d.h('Ventas en el depósito',V.length+' venta(s)').tabla([{t:'Hora',w:.55},{t:'Cliente',w:2},{t:'Balones',w:1.3},{t:'Total',w:.9,al:'r'},{t:'Efectivo',w:.9,al:'r'},{t:'Yape',w:.75,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Registró',w:1.1}],
-  V.map(v=>({c:[v.hora,v.cliente+(v.dni?' · '+v.dni:''),v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' vacío(s) a '+sol(v.penv):''),sol(v.total),sol(v.efectivo),v.yape?sol(v.yape):'-',v.fise?(v.f20+v.f43)+' ('+sol(v.fise)+')':'-',v.por],nota:[v.tipo,v.fv?v.fv+' balón(es) completo(s)':'',v.nota].filter(Boolean).join(' · ')})),{vacio:'No hubo ventas en el depósito este día.'});
+ d.h('Ventas en el depósito',V.length+' venta(s)').tabla([{t:'Hora',w:.55},{t:'Cliente',w:2},{t:'Balones',w:1.3},{t:'Total',w:.9,al:'r'},{t:'Efectivo',w:.9,al:'r'},{t:'Yape',w:.75,al:'r'},{t:'Banco',w:.75,al:'r'},{t:'Vales FISE',w:.9,al:'r'},{t:'Registró',w:1.1}],
+  V.map(v=>({c:[v.hora,v.cliente+(v.dni?' · '+v.dni:''),v.cantidad+' de '+v.balon+' a '+sol(v.precio)+(v.fv?' + '+v.fv+' vacío(s) a '+sol(v.penv):''),sol(v.total),sol(v.efectivo),v.yape?sol(v.yape):'-',v.banco?sol(v.banco):'-',v.fise?(v.f20+v.f43)+' ('+sol(v.fise)+')':'-',v.por],nota:[v.tipo,v.fv?v.fv+' balón(es) completo(s)':'',v.banco?'Transferencia: '+bkTxt(v):'',v.nota].filter(Boolean).join(' · ')})),{vacio:'No hubo ventas en el depósito este día.'});
  {const GL=garDep(f);if(GL.length)d.h('Garantías y préstamos en el depósito','neto '+sol(garDepNet(f))).tabla([{t:'Hora',w:.55},{t:'Movimiento',w:1},{t:'Cliente',w:2},{t:'Detalle',w:2.4},{t:'Caja',w:.9,al:'r'}],GL.map(x=>({c:[x.h,x.t,x.q,x.d,x.ef?(x.ef>0?'+ ':'− ')+sol(Math.abs(x.ef)):'-']})))}
  d.h('Gastos del depósito','Total '+sol(gd)).tabla([{t:'Hora',w:.55},{t:'Gasto',w:1.6},{t:'Detalle',w:2.2},{t:'Factura o boleta',w:1.4},{t:'Monto',w:.9,al:'r'},{t:'Registró',w:1.1}],
   Gs.map(g=>({c:[g.hora,g.tipo,g.nota||'-',g.factura||'Sin comprobante',sol(g.monto),g.por]})),{vacio:'No hubo gastos en el depósito este día.'});

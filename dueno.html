@@ -97,6 +97,7 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:92vw}dialo
 .gdl{flex:1;min-width:180px;display:grid;gap:8px}.gdl>div{display:grid;grid-template-columns:12px 1fr auto 42px;gap:8px;align-items:center;font-size:14px}.gdl i,.gleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.gdl small{color:var(--mut);text-align:right}
 .gleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mut)}.gleg span{display:inline-flex;align-items:center;gap:6px}
 .grk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0}.grk span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grk b{font-size:13px;font-weight:600;color:var(--mut)}.grk .cq-bar{grid-column:1/-1}
+.tg td.r,.tg td:first-child{white-space:nowrap}
 </style>
 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -837,7 +838,8 @@ const CQM={abierto:false,
   cie:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   con:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
   fise:'<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
-  yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
+  banco:'<path d="M3 9.5 12 4l9 5.5H3ZM5.5 9.5V17M10 9.5V17M14 9.5V17M18.5 9.5V17M3 20h18"/>',
+ yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
   fia:'<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   ped:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
   deu:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -994,6 +996,7 @@ const CQI={
   admin:[['El cliente se lleva el balón y deja garantía','En la venta elige «Deja garantía» y pon el monto: se cobra aparte del gas. Cuando traiga su vacío, en el menú «Garantías y préstamos» toca «Devolvió su vacío» y devuélvele el dinero.','adm1'],
    ['Le presté un balón a un cliente','En la venta elige «Préstamo», o en «Garantías y préstamos» regístralo solo. Queda a su nombre hasta que lo devuelva.','adm1'],
    ['En ruta dejaron garantía o devolvieron un vacío','En «Rendir cuenta», sección «Garantías y préstamos en ruta». Cambia lo que debe entregar y los vacíos que debe traer.','adm2'],
+   ['El cliente pagó por transferencia','En la venta del depósito toca «+ Pagó con transferencia», elige BBVA Continental o Banco de la Nación y escribe el monto. En la rendición, paso «Cobros», anota cada transferencia en su banco. Se descuenta sola del efectivo.','adm2'],
    ['¿A qué Yape llegó el pago?','En la rendición y en la venta del depósito, cada persona tiene su lista: anota cada Yape uno por uno (monto y Enter) y el total se suma solo. Los nombres se cambian en «Editar nombres».','adm2'],
    ['¿Cómo registro una venta del depósito?','Depósito, Venta de gas: eliges el cliente, la cantidad y cómo pagó, y tocas Guardar venta.','adm1'],
    ['¿Cómo rindo la cuenta de un repartidor?','Rendir cuenta, Nueva rendición: eliges al repartidor y su ruta. Primero pones el TOTAL que vendió en esa ruta; luego, de ese total, cuántos fueron a tiendas. Los clientes finales salen solos.','adm2'],
@@ -1368,7 +1371,7 @@ const CQC={
   const vs=(V||[]).map(v=>{const fv=Math.max(0,+v.fv||0),pe=+v.penv||0,env=fv&&pe?fv*pe:0;return {...v,tipo:P.letra(v.tipo),prod:String(v.prod||v.balon||'10').replace(/\s*kg/i,'').trim(),cant:+v.cant||0,precio:P.r2(v.precio),total:+v.total||0,fv,penv:pe,env,gas:(+v.total||0)-env}});
   for(const v of vs){const k=v.tipo+'|'+v.prod;if(k in base)continue;let s=o.std?P.r2(o.std(v.tipo,v.prod)):0;
    if(!s){const c={};vs.filter(x=>x.tipo===v.tipo&&x.prod===v.prod).forEach(x=>c[x.precio]=(c[x.precio]||0)+x.cant);s=+Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0]||0}base[k]=s}
-  const t={cant:0,total:0,f20:0,f43:0,valesS:0,fiseFav:0,yape:0,fiado:0,ant:0,ef:0,fv:0,env:0},env={},cli={};
+  const t={cant:0,total:0,f20:0,f43:0,valesS:0,fiseFav:0,yape:0,banco:0,fiado:0,ant:0,ef:0,fv:0,env:0},env={},cli={};
   for(const v of vs){const nor=v.tipo!=='D'&&Math.abs(v.precio-base[v.tipo+'|'+v.prod])<0.005;
    const key=nor?'n|'+v.prod+'|'+v.precio:'d|'+(v.dni||String(v.cliente||'').trim().toUpperCase())+'|'+v.prod+'|'+v.precio;
    const f=g[v.tipo][key]=g[v.tipo][key]||{nor,cliente:nor?'':(String(v.cliente||'').trim()||'Sin nombre'),dni:nor?'':String(v.dni||''),prod:v.prod,precio:v.precio,base:base[v.tipo+'|'+v.prod],cant:0,total:0,n:0};
@@ -1376,8 +1379,8 @@ const CQC={
    if(v.fv){t.fv+=v.fv;if(v.env){const ke=v.prod+'|'+v.penv,z=env[ke]=env[ke]||{nor:true,env:true,cliente:'',dni:'',prod:v.prod,precio:v.penv,cant:0,total:0,n:0};z.cant+=v.fv;z.total+=v.env;z.n++;t.env+=v.env}}
    {const ck=v.tipo+'|'+(v.dni||(v.tipo==='F'?'#'+(v.id||Math.random()):String(v.cliente||'').trim().toUpperCase())),c=cli[ck]=cli[ck]||{tipo:v.tipo,cliente:String(v.cliente||'').trim()||P.TT[v.tipo],dni:String(v.dni||''),nor:true,ventas:0,cant:0,total:0,conFise:0,cantFise:0,vales:0,fv:0,env:0,precios:{}};
     c.ventas++;c.cant+=v.cant;c.total+=v.gas;c.fv+=v.fv;c.env+=v.env;c.precios[v.precio]=1;if(!nor)c.nor=false;const vv=(+v.f20||0)+(+v.f43||0);if(vv||(+v.fise||0)>0){c.conFise++;c.cantFise+=v.cant;c.vales+=vv}}
-   const f20=+v.f20||0,f43=+v.f43||0,vf=f20*20+f43*43,fise=+v.fise||0,yape=+v.yape||0,fiado=+v.fiado||0,ef=+(v.ef??v.efectivo)||0;
-   t.f20+=f20;t.f43+=f43;t.valesS+=vf;t.fiseFav+=Math.max(0,fise-vf);t.yape+=yape;t.fiado+=fiado;t.ef+=ef;t.ant+=Math.max(0,v.total-fise-yape-fiado-ef)}
+   const f20=+v.f20||0,f43=+v.f43||0,vf=f20*20+f43*43,fise=+v.fise||0,yape=+v.yape||0,banco=+v.banco||0,fiado=+v.fiado||0,ef=+(v.ef??v.efectivo)||0;
+   t.f20+=f20;t.f43+=f43;t.valesS+=vf;t.fiseFav+=Math.max(0,fise-vf);t.yape+=yape;t.banco+=banco;t.fiado+=fiado;t.ef+=ef;t.ant+=Math.max(0,P.r2(v.total-fise-yape-banco-fiado-ef))}
   const grupos=['F','T','D'].map(k=>{const F=Object.values(g[k]).sort((a,b)=>(b.nor-a.nor)||a.prod.localeCompare(b.prod,'es',{numeric:true})||a.cliente.localeCompare(b.cliente,'es')||a.precio-b.precio);
    return {k,tit:P.TT[k],filas:F,cant:F.reduce((a,f)=>a+f.cant,0),total:F.reduce((a,f)=>a+f.total,0)}}).filter(x=>x.filas.length);
   {const E=Object.values(env).sort((a,b)=>a.prod.localeCompare(b.prod,'es',{numeric:true})||a.precio-b.precio);if(E.length)grupos.push({k:'E',tit:'Balón completo (balón vacío vendido)',filas:E,cant:E.reduce((a,f)=>a+f.cant,0),total:E.reduce((a,f)=>a+f.total,0),env:true})}
@@ -1393,7 +1396,7 @@ const CQC={
  /* filas del cuadre de dinero: [texto, monto, negrita] */
  cadena(C){const s=this.sol.bind(this),t=C.t,L=[['Venta total (suma de la cuenta por precio)',s(t.total),1],
   t.valesS?['− Pagado con vales FISE ('+(t.f20+t.f43)+')',s(t.valesS)]:0,t.fiseFav?['− Pagado con vales FISE que dejaron antes',s(t.fiseFav)]:0,
-  t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
+  t.yape?['− Pagado con Yape / Plin',s(t.yape)]:0,t.banco?['− Pagado por transferencia al banco',s(t.banco)]:0,t.ant?['− Pagado con dinero que dejaron antes',s(t.ant)]:0,t.fiado?['− Fiado',s(t.fiado)]:0,
   ['= Efectivo de las ventas',s(t.ef),1],C.c.cobEf?['+ Fiado cobrado en efectivo',s(C.c.cobEf)]:0,C.antRec?['+ Dinero que dejaron a cuenta',s(C.antRec)]:0,
   C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
   C.garRec?['+ Garantías que dejaron clientes (se devuelven con el vacío)',s(C.garRec)]:0,C.garDev?['− Garantías devueltas a clientes',s(C.garDev)]:0,
@@ -1645,27 +1648,27 @@ async function cargarRutas(){const j=await CQ.get({accion:'rutasDueno',zona:ZV,t
 function render(){const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'dueno',celular:true,titulo:'Panel del dueño',sub:'Solo funciona en tus equipos aprobados.',roles:[['dueno','Dueño'],['subdueno','Sub dueño']],onOk:x=>{ses=x;CQ.guardar('dueno',x);D=null;render();cargar()}});return}
  const sol_=D?D.usuarios.filter(u=>u.estado==='pendiente'):[];const eqP=D?D.equipos.filter(e=>e.estado==='pendiente'&&e.dni===ses.dni):[];
- if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1,eva:1,dsc:1,cmp:1,fise:1,yape:1,seg:1,ctl:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
+ if(!{res:1,gra:1,viv:1,rut:1,sol:1,usu:1,equ:1,acc:1,mem:1,anu:1,msj:1,ind:1,eva:1,dsc:1,cmp:1,fise:1,yape:1,banco:1,seg:1,ctl:1}[tab]||(soloRes()&&!{res:1,viv:1,rut:1,gra:1}[tab]))tab='res';
  r.innerHTML=CQM.html({titulo:soloRes()?'Resumen general':'Panel del dueño',sub:ses.nombre+' · '+(estado||(D?'Al día':'Cargando…')),tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   grupos:soloRes()?[{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]}]:
    /* orden: cómo va el negocio → dinero e inventario (privado) → personas → seguridad → sistema */
    [{t:'Negocio',items:[{k:'res',t:'Resumen general'},{k:'gra',t:'Estadísticas',ic:'res'},{k:'viv',t:'Rutas en vivo',n:CQV.enRuta(),v:1},{k:'rut',t:'Historial de rutas'}]},
-   {t:'Dinero e inventario · privado',items:[{k:'cmp',t:'Compras y costos',ic:'pre'},{k:'fise',t:'FISE',ic:'fise'},{k:'yape',t:'Yape y Plin',ic:'yape'}]},
+   {t:'Dinero e inventario · privado',items:[{k:'cmp',t:'Compras y costos',ic:'pre'},{k:'fise',t:'FISE',ic:'fise'},{k:'yape',t:'Yape y Plin',ic:'yape'},{k:'banco',t:'Bancos',ic:'banco'}]},
    {t:'Personas',items:[{k:'sol',t:'Solicitudes',n:sol_.length},{k:'usu',t:'Usuarios y roles'},{k:'eva',t:'Evaluaciones',ic:'cie'},{k:'ctl',t:'Faltantes de repartidores',ic:'cie'},{k:'dsc',t:'Descuentos de sueldo',ic:'deu'},{k:'msj',t:'Mensajes'}]},
    {t:'Seguridad',items:[{k:'seg',t:'Mi celular llave',ic:'equ'},{k:'equ',t:'Equipos aprobados',n:eqP.length},{k:'acc',t:'Accesos'},{k:'anu',t:'Anulaciones y motivos',ic:'deu'}]},
    {t:'Sistema',items:[{k:'mem',t:'Memoria y limpieza'}]},
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['dueno'])}]}],
   accion:!D?'':{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]?CQP.boton('pdfX',{res:'Resumen PDF',rut:'Rutas PDF',usu:'Usuarios PDF',acc:'Accesos PDF'}[tab]):tab==='viv'?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:soloRes()?[{href:'admin.html',t:'Panel de oficina',ic:'dep'},{id:'sl',t:'Salir',ic:'sal'}]:[...(!soloVer()||tieneR('admin','superadmin')?[{href:'admin.html',t:'Oficina y depósito',ic:'dep'}]:[]),...(!soloVer()||tieneR('repartidor','agente')?[{href:'index.html',t:'App del repartidor',ic:'rut'}]:[]),{id:'sl',t:'Salir',ic:'sal'}],
-  contenido:!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado):`<div class="card empty">${esc(estado)}</div>`):(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,cmp:()=>CQK.vista(),fise:()=>CQK.vista('fise'),yape:()=>CQK.vista('yape'),ctl:()=>CQX.ctlHtml(),seg:()=>CQS.vista(ses),ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
+  contenido:!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado):`<div class="card empty">${esc(estado)}</div>`):(soloVer()&&!soloRes()?`<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño.</b> <span class="mut">En este panel puedes revisar todo y bajar los PDF, pero no aprobar usuarios ni cambiar permisos.${puedeTrab()?' Para <b>vender, rendir cuenta y registrar</b> usa los botones de abajo (o los cuadros del menú).':''}</span>${puedeTrab()?`<div class="row" style="gap:8px;margin-top:10px">${tieneR('admin','superadmin')?'<a class="btn p" href="admin.html">Abrir Oficina y depósito</a>':''}${tieneR('repartidor','agente')?'<a class="btn" href="index.html">Abrir App del repartidor</a>':''}</div>`:''}</div>`:'')+(tab==='viv'?zChips()+CQV.html():({res:1,gra:1,rut:1,viv:1,usu:1}[tab]?zChips():'')+{sol:vSol,usu:vUsu,equ:vEqu,res:vRes,rut:vRut,acc:vAcc,mem:vMem,anu:vAnu,msj:vMsj,gra:vGra,eva:vEva,dsc:vDsc,cmp:()=>CQK.vista(),fise:()=>CQK.vista('fise'),yape:()=>CQK.vista('yape'),banco:()=>CQK.vista('banco'),ctl:()=>CQX.ctlHtml(),seg:()=>CQS.vista(ses),ind:()=>CQI.modulo(soloRes()?['dueno']:['dueno'],true)}[tab]())});
  CQM.bind(t=>{tab=t;render();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas();if(tab==='mem')cargarMem();if(tab==='eva')cargarEva();if(tab==='dsc')cargarDsc();if(tab==='ctl'){CQX.ctl.d=null;CQX.ctl.err=''}});
  document.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{if(ZV===b.dataset.zv)return;ZV=b.dataset.zv;window.CQZ=ZV;for(const k in GRA)delete GRA[k];R=null;RU=null;render();if(tab==='viv')CQV.cargar();if(tab==='gra')cargarGra();if(tab==='res')cargarRes();if(tab==='rut')cargarRutas()});
  r.classList.toggle('ro',soloVer()&&!soloRes());if(!document.getElementById('roCss')){const st=document.createElement('style');st.id='roCss';st.textContent=RO_CSS;document.head.appendChild(st)}
  $('#rf').onclick=()=>{estado='Actualizando…';render();cargar();if(tab==='viv')CQV.cargar()};$('#sl').onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,eva:bEva,dsc:bDsc,cmp:()=>CQK.bind(),fise:()=>CQK.bind(),yape:()=>CQK.bind(),ctl:()=>CQX.ctlBind(ses.token,render),seg:()=>CQS.bind(ses),ind:()=>CQI.bind()})[tab]()}
+ if(D)({sol:bSol,usu:bUsu,equ:bEqu,res:bRes,rut:bRut,acc:bAcc,mem:bMem,anu:bAnu,msj:bMsj,gra:bGra,eva:bEva,dsc:bDsc,cmp:()=>CQK.bind(),fise:()=>CQK.bind(),yape:()=>CQK.bind(),banco:()=>CQK.bind(),ctl:()=>CQX.ctlBind(ses.token,render),seg:()=>CQS.bind(ses),ind:()=>CQI.bind()})[tab]()}
 
 
 /* ---------- Gráficos: ventas, balones, pagos, rutas, repartidores y clientes por día, semana, mes o año ---------- */
@@ -1707,7 +1710,7 @@ function vGra(){const g=graG,J=GRA[g],seg=`<div class="card"><div class="row" st
   <div class="card gra-w"><h3>Ventas (S/)</h3>${gLinea(lb,[{n:'Ventas',v:S.total}],solc,1)}</div>
   <div class="card"><h3>Balones por tamaño</h3>${gBarras(lb,[{n:'10 kg',v:S.b10},{n:'5 kg',v:S.b5,c:'#8B7CF6'},{n:'45 kg',v:S.b45,c:'#F08A6B'}])}<div class="gleg"><span><i style="background:var(--az)"></i>10 kg ${nfmt(sum(S.b10))}</span><span><i style="background:#8B7CF6"></i>5 kg ${nfmt(sum(S.b5))}</span><span><i style="background:#F08A6B"></i>45 kg ${nfmt(sum(S.b45))}</span></div></div>
   <div class="card"><h3>Caja: efectivo vs gastos</h3>${gLinea(lb,[{n:'Efectivo',v:S.efectivo},{n:'Gastos',v:S.gastos,c:'#F08A6B'}],solc)}<div class="gleg"><span><i style="background:var(--az)"></i>Efectivo ${solc(sum(S.efectivo))}</span><span><i style="background:#F08A6B"></i>Gastos ${solc(tg)}</span></div></div>
-  <div class="card"><h3>Cómo pagan</h3>${gDona([{n:'Efectivo',v:sum(S.efectivo)},{n:'Yape / Plin',v:sum(S.yape),c:'#8B7CF6'},{n:'Vales FISE',v:sum(S.fise),c:'#3FB984'},{n:'Fiado',v:sum(S.fiado),c:'#F08A6B'}],solc)}</div>
+  <div class="card"><h3>Cómo pagan</h3>${gDona([{n:'Efectivo',v:sum(S.efectivo)},{n:'Yape / Plin',v:sum(S.yape),c:'#8B7CF6'},{n:'Transferencia',v:sum(S.banco||[]),c:'#E0A21B'},{n:'Vales FISE',v:sum(S.fise),c:'#3FB984'},{n:'Fiado',v:sum(S.fiado),c:'#F08A6B'}],solc)}</div>
   <div class="card"><h3>A quién se vende (balones)</h3>${gDona([{n:'Clientes finales',v:J.porTipo.F.b},{n:'Tiendas',v:J.porTipo.T.b,c:'#4FA8E0'},{n:'Distribuidores',v:J.porTipo.D.b,c:'#8B7CF6'}],nfmt)}</div>
   <div class="card"><h3>Por ruta o distrito</h3><p class="mut" style="margin:-4px 0 8px;font-size:13px">Entre paréntesis: cuánto cambió contra el periodo anterior.</p>${gRank(J.porRuta,x=>solc(x.t)+(x.tAnt?` <span style="font-weight:600;color:${x.t>=x.tAnt?'#16A34A':'#DC2626'}">(${x.t>=x.tAnt?'+':''}${Math.round((x.t/x.tAnt-1)*100)}%)</span>`:'')+' · '+nfmt(x.b)+' bal.')}</div>${(J.caidas||[]).length?`<div class="card" style="border-left:5px solid #DC2626"><h3>Distritos que bajaron</h3><p class="mut" style="margin:-4px 0 8px;font-size:13px">Vendieron 20 % o menos que en el periodo anterior: puede ser la competencia o clientes que se fueron.</p>${J.caidas.map(x=>`<div class="grk"><span>${esc(x.n)}</span><b>${solc(x.t)} <span style="color:#DC2626;font-weight:600">(${Math.round((x.t/x.tAnt-1)*100)}% · antes ${solc(x.tAnt)})</span></b></div>`).join('')}</div>`:''}
   <div class="card"><h3>Por repartidor</h3>${gRank(J.porRepartidor,x=>solc(x.t)+' · '+nfmt(x.b)+' bal.')}</div>
@@ -1800,9 +1803,9 @@ function bMem(){if(!$("#mmC"))return;if($('#mmA'))$('#mmA').onclick=async()=>{co
 /* ---------- Reportes PDF del dueño ---------- */
 const fP=f=>String(f||'').split('-').reverse().join('/');
 function tablaPdf(d,o,tit,orden,fmt){const ks=Object.keys(o).sort(orden||((a,b)=>o[b].total-o[a].total));if(!ks.length)return;
- d.h(tit).tabla([{t:'',w:1.6},{t:'Rutas',w:.6,al:'r'},{t:'Balones',w:.7,al:'r'},{t:'Venta',w:1,al:'r'},{t:'Efectivo ventas',w:1,al:'r'},{t:'FISE',w:.8,al:'r'},{t:'Yape',w:.8,al:'r'},{t:'Gastos',w:.8,al:'r'},{t:'Para caja',w:1,al:'r'},{t:'Faltante',w:.8,al:'r'},{t:'Fiado',w:.7,al:'r'}],
-  ks.map(k=>{const g=o[k];return {c:[fmt?fmt(k):k,k==='Depósito'||k==='Consignación'?'-':g.n,nf(g.vendidos),sol(g.total),sol(g.efectivo),sol(g.fise),sol(g.yape),g.gasto?'- '+sol(g.gasto):'-',sol(g.paraCaja),g.falta?sol(g.falta):'-',g.fiado?sol(g.fiado):'-'],rojo:g.falta>0}}))}
-function pdfRes(){if(!R)return null;const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,falta:0,sobra:0};
+ d.h(tit).tabla([{t:'',w:1.6},{t:'Rutas',w:.6,al:'r'},{t:'Balones',w:.7,al:'r'},{t:'Venta',w:1,al:'r'},{t:'Efectivo ventas',w:1,al:'r'},{t:'FISE',w:.8,al:'r'},{t:'Yape',w:.8,al:'r'},{t:'Banco',w:.8,al:'r'},{t:'Gastos',w:.8,al:'r'},{t:'Para caja',w:1,al:'r'},{t:'Faltante',w:.8,al:'r'},{t:'Fiado',w:.7,al:'r'}],
+  ks.map(k=>{const g=o[k];return {c:[fmt?fmt(k):k,k==='Depósito'||k==='Consignación'?'-':g.n,nf(g.vendidos),sol(g.total),sol(g.efectivo),sol(g.fise),sol(g.yape),sol(g.banco),g.gasto?'- '+sol(g.gasto):'-',sol(g.paraCaja),g.falta?sol(g.falta):'-',g.fiado?sol(g.fiado):'-'],rojo:g.falta>0}}))}
+function pdfRes(){if(!R)return null;const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,falta:0,sobra:0};
  const per_=R.desde===R.hasta?fP(R.desde):fP(R.desde)+' al '+fP(R.hasta);
  const caja=L.reduce((a,x)=>a+(x.paraCaja||0),0),dep=L.filter(x=>x.ruta==='Depósito'),vDep=dep.reduce((a,x)=>a+x.total,0),bDep=dep.reduce((a,x)=>a+(x.vendidos||0),0),pc=(a,b)=>b>0?a/b:0;
  const d=CQP.nuevo({titulo:'Resumen del negocio',sub:['Del '+per_.replace(' al ',' al ')+' · Rutas y depósito · Preparado por '+ses.nombre],
@@ -1811,7 +1814,7 @@ function pdfRes(){if(!R)return null;const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'
   ['Venta en depósito',sol(vDep),nf(bDep)+' balones en el local',0,{pct:pc(vDep,t.total),pctLbl:'Parte de la venta'}],
   ['Venta en rutas',sol(t.total-vDep),nf(t.vendidos-bDep)+' balones en ruta',0,{pct:pc(t.total-vDep,t.total),pctLbl:'Parte de la venta',ic:'ruta'}],
   ['Cobrado en efectivo',sol(t.efectivo),'billetes y monedas',0,{pct:pc(t.efectivo,t.total),pctLbl:'Parte de la venta'}],
-  ['Yape / Plin',sol(t.yape),'pagos por celular',0,{pct:pc(t.yape,t.total),pctLbl:'Parte de la venta'}]],4);
+  ['Yape / Plin',sol(t.yape),'pagos por celular',0,{pct:pc(t.yape,t.total),pctLbl:'Parte de la venta'}],...(t.banco?[['Transferencias al banco',sol(t.banco),'BBVA Continental y Banco de la Nación',0,{pct:pc(t.banco,t.total),pctLbl:'Parte de la venta'}]]:[])],t.banco?5:4);
  d.kpis([['Gastos (rutas y depósito)',sol(t.gasto),'los asume la empresa',0,{pct:pc(t.gasto,t.total),pctLbl:'Frente a la venta'}],['Faltantes en caja',sol(t.falta),t.falta>0?'revisa Control':'sin faltantes',0,{pct:pc(t.falta,t.total),pctLbl:'Frente a la venta',ic:'alerta'}],['Fiado sin cobrar',sol(t.fiado),'lo cubre el repartidor',0,{pct:pc(t.fiado,t.total),pctLbl:'Frente a la venta'}]],3);
  const RT=agrupa(L,'ruta'),rk=Object.entries(RT).sort((a,b)=>b[1].total-a[1].total).slice(0,8),mx=rk.length?rk[0][1].total:0;
  if(rk.length)d.h('Venta por ruta','Las 8 que más vendieron').barras(rk.map(([k,v])=>({t:k,nota:nf(v.vendidos)+' balones',v:sol(v.total),pct:pc(v.total,t.total)})));
@@ -1890,10 +1893,10 @@ function vEqu(){const yo=CQ.equipo(),nom=dni=>(D.usuarios.find(u=>u.dni===dni)||
 function bEqu(){document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const ap=b.dataset.es==='aprobado';preguntar(ap?'¿Aprobar este equipo?':'¿Quitar este equipo?',ap?'Aprueba solo si eres tú quien intentó entrar desde ese equipo.':'Ya no podrá entrar a tu panel desde ese equipo.',ap?'Aprobar':'Quitar',async()=>{const r=await post({accion:'equipo',id:b.dataset.eq,estado:b.dataset.es});toast(r.ok?'Listo':(r.msg||'No se pudo'));cargar()},ap?'ok':'no')})}
 
 /* ---------- Resumen del negocio ---------- */
-function agrupa(L,k){const o={};for(const x of L){const g=o[x[k]]=o[x[k]]||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,paraCaja:0,falta:0,sobra:0};if(!x.dep)g.n++;for(const c of['vendidos','total','efectivo','fise','yape','fiado','gasto','paraCaja'])g[c]+=x[c]||0;if(x.diferencia<0)g.falta-=x.diferencia;else g.sobra+=x.diferencia}return o}
+function agrupa(L,k){const o={};for(const x of L){const g=o[x[k]]=o[x[k]]||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,paraCaja:0,falta:0,sobra:0};if(!x.dep)g.n++;for(const c of['vendidos','total','efectivo','fise','yape','banco','fiado','gasto','paraCaja'])g[c]+=x[c]||0;if(x.diferencia<0)g.falta-=x.diferencia;else g.sobra+=x.diferencia}return o}
 function tablaG(o,tit,orden){const ks=Object.keys(o).sort(orden||((a,b)=>o[b].total-o[a].total));if(!ks.length)return'';
- return `<div class="card wrap"><h3>${tit}</h3><table><thead><tr><th></th><th class="r">Rutas</th><th class="r">Balones</th><th class="r">Venta</th><th class="r hide-s">Efectivo de ventas</th><th class="r hide-s">FISE</th><th class="r hide-s">Yape</th><th class="r hide-s">Gastos</th><th class="r">Efectivo para caja</th><th class="r">Faltante</th><th class="r hide-s">Fiado sin cobrar</th></tr></thead><tbody>
- ${ks.map(k=>{const g=o[k];return `<tr><td><b>${esc(k)}</b></td><td class="r">${k==='Depósito'||k==='Consignación'?'—':g.n}</td><td class="r">${nf(g.vendidos)}</td><td class="r">${sol(g.total)}</td><td class="r hide-s">${sol(g.efectivo)}</td><td class="r hide-s">${sol(g.fise)}</td><td class="r hide-s">${sol(g.yape)}</td><td class="r hide-s">${g.gasto?'− '+sol(g.gasto):'—'}</td><td class="r"><b>${sol(g.paraCaja)}</b></td><td class="r ${g.falta?'bad':''}">${g.falta?sol(g.falta):'—'}</td><td class="r hide-s ${g.fiado?'bad':''}">${g.fiado?sol(g.fiado):'—'}</td></tr>`}).join('')}</tbody></table></div>`}
+ return `<div class="card wrap"><h3>${tit}</h3><table class="tg"><thead><tr><th></th><th class="r">Rutas</th><th class="r">Balones</th><th class="r">Venta</th><th class="r hide-s">Efectivo de ventas</th><th class="r hide-s">FISE</th><th class="r hide-s">Yape</th><th class="r hide-s">Banco</th><th class="r hide-s">Gastos</th><th class="r">Efectivo para caja</th><th class="r">Faltante</th><th class="r hide-s">Fiado sin cobrar</th></tr></thead><tbody>
+ ${ks.map(k=>{const g=o[k];return `<tr><td><b>${esc(k)}</b></td><td class="r">${k==='Depósito'||k==='Consignación'?'—':g.n}</td><td class="r">${nf(g.vendidos)}</td><td class="r">${sol(g.total)}</td><td class="r hide-s">${sol(g.efectivo)}</td><td class="r hide-s">${sol(g.fise)}</td><td class="r hide-s">${sol(g.yape)}</td><td class="r hide-s">${sol(g.banco)}</td><td class="r hide-s">${g.gasto?'− '+sol(g.gasto):'—'}</td><td class="r"><b>${sol(g.paraCaja)}</b></td><td class="r ${g.falta?'bad':''}">${g.falta?sol(g.falta):'—'}</td><td class="r hide-s ${g.fiado?'bad':''}">${g.fiado?sol(g.fiado):'—'}</td></tr>`}).join('')}</tbody></table></div>`}
 function repMesCard(){const h=hoyISO();if(+h.slice(8,10)>10||soloRes())return '';const d=new Date(h.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);const k=d.toISOString().slice(0,7);
  let vis='';try{vis=localStorage.getItem('cq_repmes')||''}catch(e){}if(vis===k)return '';const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
  return `<div class="card" style="border-left:5px solid var(--az);display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>El reporte de ${M[d.getMonth()]} ${d.getFullYear()} ya está listo</b><p class="mut" style="margin:2px 0 0">Ventas, caja, balones completos y gastos de todo el mes, en PDF.</p></div><button class="btn p" id="rmB" style="width:auto">Ver y bajar PDF</button><button class="btn" id="rmX" style="width:auto">Ya lo vi</button></div>`}
@@ -1901,12 +1904,12 @@ function vRes(){return repMesCard()+vRes0()+(R&&desde?`<div class="card"><h3 sty
 function vRes0(){const ch=(v,t)=>`<button class="chip" data-pe="${v}" aria-pressed="${per===v}">${t}</button>`;
  const top=`<div data-cq-cuadros></div><div class="card"><div class="row">${ch('hoy','Hoy')}${ch('7','7 días')}${ch('mes','Este mes')}${ch('ant','Mes pasado')}<span class="mut">o</span><input type="date" class="inp" id="rD" value="${desde}"><span class="mut">a</span><input type="date" class="inp" id="rH" value="${hasta}"><button class="btn p" id="rVer">Ver</button></div></div>`;
  if(!R)return top+CQ.esq('Cargando resumen…');
- const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,fiado:0,gasto:0,falta:0,sobra:0};
+ const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,falta:0,sobra:0};
  const sinCuenta=L.filter(x=>!x.cuenta).length;
  const per2=esc((x=>R.desde===R.hasta?x(R.desde):x(R.desde)+' al '+x(R.hasta))(f=>String(f).split('-').reverse().join('/')));
  return top+`<div class="cq-hero"><div class="h1"><span>Efectivo que debe haber en caja</span><b data-cuenta="caja">${sol(L.reduce((a,x)=>a+(x.paraCaja||0),0))}</b><small>Efectivo de ventas ${sol(t.efectivo)} − gastos ${sol(t.gasto)}</small></div>
  <div class="h2"><span>Venta ${per2}</span><b data-cuenta="venta">${sol(t.total)}</b><div class="fila"><span>Balones vendidos</span><b>${nf(t.vendidos)}</b></div><div class="fila"><span>Rutas cerradas</span><b>${t.n}</b></div><div class="fila"><span>Venta en depósito</span><b>${sol(L.filter(x=>x.ruta==='Depósito').reduce((a,x)=>a+x.total,0))}</b></div></div></div>
- <h3 class="sec">Dinero</h3><div class="kpis"><div class="kpi"><span>Efectivo de ventas</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div>
+ <h3 class="sec">Dinero</h3><div class="kpis"><div class="kpi"><span>Efectivo de ventas</span><b>${sol(t.efectivo)}</b></div><div class="kpi"><span>Vales FISE</span><b>${sol(t.fise)}</b></div><div class="kpi"><span>Yape</span><b>${sol(t.yape)}</b></div><div class="kpi"><span>Transferencias al banco</span><b>${sol(t.banco)}</b></div>
  <div class="kpi"><span>Faltantes en caja</span><b class="${t.falta?'bad':''}">${sol(t.falta)}</b></div><div class="kpi"><span>Gastos (rutas y depósito)</span><b>${sol(t.gasto)}</b></div><div class="kpi"><span>Fiado sin cobrar (a descontar)</span><b class="${t.fiado?'bad':''}">${sol(t.fiado)}</b></div></div>
  <h3 class="sec">Pendientes</h3><div class="kpis"><div class="kpi"><span>Fiados por descontar (todo)</span><b>${sol(R.fiadosPendientes)}</b></div><div class="kpi"><span>Deudas de la empresa con clientes</span><b>${R.deudasPendientes}</b></div><div class="kpi"><span>Pedidos por atender</span><b>${R.pedidosPendientes}</b></div><div class="kpi"><span>Cierres sin cuenta recibida</span><b>${sinCuenta}</b></div></div>
  <div class="row" style="align-items:stretch;gap:14px"><div class="card" style="flex:1;min-width:240px"><h3>Balones por tamaño</h3>${Object.keys(R.balones).length?Object.entries(R.balones).map(([k,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(k)}</span><b>${nf(v)}</b></div>`).join(''):'<span class="mut">—</span>'}${(C=>C&&C.n?`<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="row" style="justify-content:space-between"><span><b>Balón completo</b> <span class="mut">(se vendió también el balón vacío)</span></span><b>${nf(C.n)}</b></div><div class="row" style="justify-content:space-between"><span class="mut">De la venta, por balones vacíos <span style="font-size:12px">(ya incluido, no se suma)</span></span><span>${sol(C.soles)}</span></div>${Object.entries(C.porLugar||{}).map(([k,z])=>`<div class="row" style="justify-content:space-between"><span class="mut">· ${esc(k)}</span><span>${nf(z.n)} · ${sol(z.soles)}</span></div>`).join('')}</div>`:'')(R.completos)}</div>
@@ -1922,11 +1925,11 @@ const TIPN={F:'Cliente final',T:'Tienda',D:'Distribuidor',C:'Completo'};
 const esTarde=n=>String(n||'').startsWith('AGREGADO DESPUÉS'),tagT=n=>esTarde(n)?' <span class="tag w" title="'+esc(n)+'">Agregado después</span>':'';
 function vDet(X){if(!X)return '';const Rn=X.rendiciones||[],Dp=X.deposito||[];if(!Rn.length&&!Dp.length)return '';
  const rend=Rn.map(r=>`<details class="dt"><summary><span class="dt-f">${esc(fD(r.fecha))}</span><span class="dt-q"><b>${esc(r.ruta)}</b><span class="mut">${esc(r.repartidor)}</span></span><span class="dt-m"><span class="mut" style="font-size:12px">para caja</span><b>${sol(r.paraCaja)}</b></span></summary>
-  <div class="wrap"><table><thead><tr><th>Ruta</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r">FISE</th><th class="r">Yape</th></tr></thead><tbody>${r.ventas.map(v=>`<tr><td class="mut">${esc(v.ruta)}</td><td>${esc(v.cliente)}${v.completos?` <span class="tag">${v.completos} completo(s)</span>`:''}</td><td>${esc(v.balon)}</td><td class="r">${nf(v.cant)}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r">${v.yape?sol(v.yape):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">Sin ventas anotadas</td></tr>'}</tbody></table></div>
+  <div class="wrap"><table><thead><tr><th>Ruta</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r">FISE</th><th class="r">Yape</th><th class="r">Banco</th></tr></thead><tbody>${r.ventas.map(v=>`<tr><td class="mut">${esc(v.ruta)}</td><td>${esc(v.cliente)}${v.completos?` <span class="tag">${v.completos} completo(s)</span>`:''}</td><td>${esc(v.balon)}</td><td class="r">${nf(v.cant)}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r">${v.yape?sol(v.yape):'—'}</td><td class="r">${v.banco?sol(v.banco):'—'}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Sin ventas anotadas</td></tr>'}</tbody></table></div>
   ${r.gastos.length?`<div class="dt-g"><b>Gastos</b>${r.gastos.map(g=>`<div class="row" style="justify-content:space-between"><span>${esc(g.tipo)}${g.nota?' · <span class="mut">'+esc(g.nota)+'</span>':''}${g.ruta?' <span class="mut">('+esc(g.ruta)+')</span>':''}</span><b class="bad">− ${sol(g.monto)}</b></div>`).join('')}</div>`:''}
-  <div class="dt-t"><span>Venta <b>${sol(r.total)}</b></span><span>Efectivo <b>${sol(r.efectivo)}</b></span><span>FISE <b>${sol(r.fise)}</b></span><span>Yape <b>${sol(r.yape)}</b></span><span>Gastos <b>− ${sol(r.gasto)}</b></span>${r.vuelto?`<span>Sencillo <b>${sol(r.vuelto)}</b></span>`:''}${r.diferencia?`<span>Diferencia <b class="${r.diferencia<0?'bad':''}">${sol(r.diferencia)}</b></span>`:''}<span class="dt-c">Para caja <b>${sol(r.paraCaja)}</b></span></div>
+  <div class="dt-t"><span>Venta <b>${sol(r.total)}</b></span><span>Efectivo <b>${sol(r.efectivo)}</b></span><span>FISE <b>${sol(r.fise)}</b></span><span>Yape <b>${sol(r.yape)}</b></span>${r.banco?`<span>Banco <b>${sol(r.banco)}</b></span>`:''}<span>Gastos <b>− ${sol(r.gasto)}</b></span>${r.vuelto?`<span>Sencillo <b>${sol(r.vuelto)}</b></span>`:''}${r.diferencia?`<span>Diferencia <b class="${r.diferencia<0?'bad':''}">${sol(r.diferencia)}</b></span>`:''}<span class="dt-c">Para caja <b>${sol(r.paraCaja)}</b></span></div>
   <div class="mut" style="font-size:12px;margin-top:6px">Recibió ${esc(r.recibio||'—')}${r.cuando?' · '+esc(r.cuando):''}</div></details>`).join('');
- const dep=Dp.length?`<div class="wrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r">FISE</th><th class="r">Yape</th><th class="r">Efectivo</th><th>Registró</th></tr></thead><tbody>${Dp.map(v=>`<tr><td class="mut" style="white-space:nowrap">${esc(fD(v.fecha))} ${esc(v.hora)}${tagT(v.nota)}</td><td>${esc(v.cliente||'—')}<div class="mut" style="font-size:12px">${esc(v.tipo)}${v.completos?' · '+v.completos+' completo(s)':''}</div></td><td>${esc(v.balon)}</td><td class="r">${nf(v.cant)}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r">${v.yape?sol(v.yape):'—'}</td><td class="r">${sol(v.efectivo)}</td><td class="mut">${esc(v.por)}</td></tr>`).join('')}</tbody></table></div>`:'';
+ const dep=Dp.length?`<div class="wrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Balón</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th><th class="r">FISE</th><th class="r">Yape</th><th class="r">Banco</th><th class="r">Efectivo</th><th>Registró</th></tr></thead><tbody>${Dp.map(v=>`<tr><td class="mut" style="white-space:nowrap">${esc(fD(v.fecha))} ${esc(v.hora)}${tagT(v.nota)}</td><td>${esc(v.cliente||'—')}<div class="mut" style="font-size:12px">${esc(v.tipo)}${v.completos?' · '+v.completos+' completo(s)':''}</div></td><td>${esc(v.balon)}</td><td class="r">${nf(v.cant)}</td><td class="r">${sol(v.precio)}</td><td class="r"><b>${sol(v.total)}</b></td><td class="r">${v.fise?sol(v.fise):'—'}</td><td class="r">${v.yape?sol(v.yape):'—'}</td><td class="r">${v.banco?sol(v.banco):'—'}</td><td class="r">${sol(v.efectivo)}</td><td class="mut">${esc(v.por)}</td></tr>`).join('')}</tbody></table></div>`:'';
  const nT=Dp.filter(v=>esTarde(v.nota)).length+((R&&R.gastosDep)||[]).filter(g=>esTarde(g.nota)).length;
  return `<h3 class="sec">Detalle de todo lo registrado</h3>${nT?`<div class="card" style="border-left:5px solid #F28C28"><b>${nT} movimiento(s) del depósito se agregaron después de su día</b> <span class="mut">(lo hizo un superadministrador, con motivo). Están marcados como «Agregado después».</span></div>`:''}
  ${Rn.length?`<div class="card"><h3>Rendiciones recibidas (${Rn.length})</h3><p class="mut" style="margin:-4px 0 8px">Toca una para ver sus ventas y gastos.</p>${rend}</div>`:''}
@@ -2223,18 +2226,18 @@ const CQX={
   try{const j=await CQ.get({accion:'ventasExport',desde,hasta,zona:window.CQZ||'',token:tok});if(!j||j.error)throw new Error(j&&j.error==='fechas'?'Elige como máximo 3 meses.':'No se pudo bajar las ventas.');
    const V=(j.ventas||[]).slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));if(!V.length)throw new Error('No hay ventas en esas fechas.');
    const s=n=>CQP.sol(n),r2=n=>Math.round(n*100)/100,doc=d=>!d?'—':(d.length===11?'RUC ':'DNI ')+d,per=desde===hasta?this.fF(desde):this.fF(desde)+' al '+this.fF(hasta);
-   const tot=V.reduce((a,v)=>a+v.total,0),bal=V.reduce((a,v)=>a+v.cant,0),fi=V.reduce((a,v)=>a+(+v.fise||0),0),ya=V.reduce((a,v)=>a+(+v.yape||0),0),ef=V.reduce((a,v)=>a+(+v.efectivo||0),0),sin=V.filter(v=>!v.dni);
+   const tot=V.reduce((a,v)=>a+v.total,0),bal=V.reduce((a,v)=>a+v.cant,0),fi=V.reduce((a,v)=>a+(+v.fise||0),0),ya=V.reduce((a,v)=>a+(+v.yape||0),0),bk=V.reduce((a,v)=>a+(+v.banco||0),0),ef=V.reduce((a,v)=>a+(+v.efectivo||0),0),sin=V.filter(v=>!v.dni);
    const d=CQP.nuevo({titulo:'Ventas oficiales · '+per,sub:['Depósito, rutas rendidas y distribuidores · con DNI o RUC para Keyfacil']});
-   d.kpis([['Ventas',String(V.length),(V.length-sin.length)+' con DNI o RUC'],['Balones',String(bal),'vendidos'],['Importe total',s(tot),'con balones completos'],['Efectivo',s(ef),'FISE '+s(fi)+' · Yape '+s(ya)]]);
+   d.kpis([['Ventas',String(V.length),(V.length-sin.length)+' con DNI o RUC'],['Balones',String(bal),'vendidos'],['Importe total',s(tot),'con balones completos'],['Efectivo',s(ef),'FISE '+s(fi)+' · Yape '+s(ya)+(bk?' · Banco '+s(bk):'')]]);
    const g={};V.forEach(v=>{const k=v.balon+' kg';g[k]=g[k]||{n:0,t:0};g[k].n+=v.cant;g[k].t+=v.cant*v.precio});
-   d.h('Resumen').kv([...Object.entries(g).map(([k,x])=>['GLP '+k,x.n+' balones · '+s(x.t)]),...(V.some(v=>v.completos>0)?[['Balones vacíos (balón completo)',V.reduce((a,v)=>a+(v.completos||0),0)+' · '+s(V.reduce((a,v)=>a+(v.completos||0)*(v.penv||0),0))]]:[]),['Vales FISE',s(fi)],['Yape',s(ya)],['Efectivo',s(ef)],['Sin documento (boleta a cliente varios)',String(sin.length)],['Importe total',s(tot),1]]);
+   d.h('Resumen').kv([...Object.entries(g).map(([k,x])=>['GLP '+k,x.n+' balones · '+s(x.t)]),...(V.some(v=>v.completos>0)?[['Balones vacíos (balón completo)',V.reduce((a,v)=>a+(v.completos||0),0)+' · '+s(V.reduce((a,v)=>a+(v.completos||0)*(v.penv||0),0))]]:[]),['Vales FISE',s(fi)],['Yape',s(ya)],...(bk?[['BBVA Continental (transferencias)',s(V.reduce((a,v)=>a+(+v.bbva||0),0))],['Banco de la Nación (transferencias)',s(V.reduce((a,v)=>a+(+v.bn||0),0))]]:[]),['Efectivo',s(ef)],['Sin documento (boleta a cliente varios)',String(sin.length)],['Importe total',s(tot),1]]);
    const dias=[...new Set(V.map(v=>v.fecha))];
    dias.forEach(f=>{const L=V.filter(v=>v.fecha===f),F=[];
     const n=x=>(Math.round((+x||0)*100)/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
-    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',n(v.efectivo)]});
-     if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','']})});
-    F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
-    d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
+    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',v.banco?n(v.banco):'',n(v.efectivo)]});
+     if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','','']})});
+    F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.banco||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
+    d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Banco',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
    await CQP.bajar(d,'Ventas '+desde+(hasta!==desde?' al '+hasta:''));if(btn)btn.textContent='PDF listo ✓';setTimeout(()=>{if(btn){btn.textContent=t0;btn.disabled=false}},2500)}
   catch(e){alert(e.message||'No se pudo.');if(btn){btn.textContent=t0;btn.disabled=false}}},
  /* ---------- Dueño: control (faltantes, balones y vales FISE) ---------- */
@@ -2305,8 +2308,8 @@ const CQK = {
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   TAM: [['10', '10 kg', 1], ['45', '45 kg', 4.5], ['5', '5 kg', 0.5]],  // tamaño, nombre, equivalencia en balones de 10 kg
   // en el orden del ciclo: lo que compras → lo que pagas → lo que tienes → el dinero que entra → a cuánto vender → ajustes
-  FSUB: { fise: [['res', 'Resumen', 'res'], ['mov', 'Movimientos', 'mov'], ['ret', 'Retiros del FISE', 'fise']], yape: [['res', 'Resumen', 'res'], ['mov', 'Movimientos', 'mov'], ['per', 'Por persona', 'per']] },
-  fs: { fise: 'res', yape: 'res' },
+  FSUB: { fise: [['res', 'Resumen', 'res'], ['mov', 'Movimientos', 'mov'], ['ret', 'Retiros del FISE', 'fise']], yape: [['res', 'Resumen', 'res'], ['mov', 'Movimientos', 'mov'], ['per', 'Por persona', 'per']], banco: [['bbva', 'BBVA Continental', 'banco'], ['bn', 'Banco de la Nación', 'banco']] },
+  fs: { fise: 'res', yape: 'res', banco: 'bbva' },  // en «Bancos» cada pestaña es una cuenta
   SUBS: [['res', 'Resumen', 'res'], ['car', 'Cargas', 'car'], ['pag', 'Pagos y deuda', 'pag'], ['kdx', 'Kardex e inventario', 'kdx'], ['pre', 'Precios y margen', 'pre'], ['aju', 'Ajustes', 'aju']],
   // «FISE» y «Yape» son módulos aparte del menú (mismo candado y mismos datos): CQK.vista('fise') / CQK.vista('yape')
 
@@ -2346,7 +2349,7 @@ const CQK = {
   tf(f) {  // lo que hay que pagar por una factura (gas con IGV y percepción, o servicio)
     return this.r2(this.fx(f).total + (+f.s || 0));
   },
-  enMod() { return typeof tab !== 'undefined' && (tab === 'cmp' || tab === 'fise' || tab === 'yape') },  // pantallas que usan este módulo
+  enMod() { return typeof tab !== 'undefined' && (tab === 'cmp' || tab === 'fise' || tab === 'yape' || tab === 'banco') },  // pantallas que usan este módulo
   cfg() { return (this.D && this.D.cfg) || {} },
   $(id) { return document.getElementById(id) },
 
@@ -2530,7 +2533,8 @@ const CQK = {
       pre: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
       fy: '<path d="M3 7h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4 2 4M17 13h.01"/>',
       fise: '<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
-      yape: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
+      banco: '<path d="M3 9.5 12 4l9 5.5H3ZM5.5 9.5V17M10 9.5V17M14 9.5V17M18.5 9.5V17M3 20h18"/>',
+  yape: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
       mov: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
       per: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.6c1.8.6 3 2.4 3 5.4"/>',
       kdx: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
@@ -2563,18 +2567,19 @@ const CQK = {
 
   /* ---------- 6. Pestañas ---------- */
   vista(modo) {
-    this.modo = modo === 'fise' || modo === 'yape' ? modo : '';
-    if (this.modo) { this.sub = 'fy'; this.cj = this.modo; this.cjF = this.cjF && this.cjF.cta === this.modo ? this.cjF : null } else if (this.sub === 'fy') this.sub = 'res';
+    this.modo = modo === 'fise' || modo === 'yape' || modo === 'banco' ? modo : '';
+    if (this.modo) { this.sub = 'fy'; this.cj = this.modo === 'banco' ? this.fs.banco : this.modo; this.cjF = this.cjF && this.cjF.cta === this.cj ? this.cjF : null } else if (this.sub === 'fy') this.sub = 'res';
     this.iniGlobal();
     if (!this.ct) { if (!this.est) setTimeout(() => this.estado(), 0); return this.css() + '<div class="ck-w">' + this.vLlave() + '</div>' }
     if (!this.D) { if (!this.carg) setTimeout(() => this.cargar(), 0); return this.css() + CQ.esq('Abriendo Compras y costos…') }
     const M = this.meses(); if (!M.includes(this.mes)) this.mes = M[0];
+    if (this.modo === 'banco' && !this.D.bancos) return this.css() + '<div class="ck-w">' + this.tarjeta('Bancos', this.vacio('Falta actualizar el servidor para guardar las transferencias.')) + '</div>';
     const cuerpo = { fy: () => this.vFy(), kdx: () => this.vKdx(), res: () => this.vRes(), car: () => this.vCar(), pag: () => this.vPag(), pre: () => this.vPre(), aju: () => this.vAju() }[this.sub] || (() => '');
     return this.css() + '<div class="ck-w">' + this.vCab(M) + this.vBanner() + cuerpo() + '</div>';
   },
   vCab(M) {
     return `<section class="card ck-cab">
-      <div class="ck-top"><div><b class="ck-tt">${this.modo === 'fise' ? 'Dinero del FISE' : this.modo === 'yape' ? 'Dinero de Yape y Plin' : 'Compras a Llamagas'}</b><span class="ck-ts">${this.mesTxt(this.mes)}${this.prueba ? ' · modo prueba' : ''}</span></div>
+      <div class="ck-top"><div><b class="ck-tt">${this.modo === 'fise' ? 'Dinero del FISE' : this.modo === 'yape' ? 'Dinero de Yape y Plin' : this.modo === 'banco' ? 'Dinero en los bancos' : 'Compras a Llamagas'}</b><span class="ck-ts">${this.mesTxt(this.mes)}${this.prueba ? ' · modo prueba' : ''}</span></div>
         <div class="ck-ib">
           <button class="ck-bt ck-pb" data-k="modoP" aria-pressed="${this.prueba}" title="Modo prueba">${this.ico('test')}<span>Prueba</span></button>
           <button class="ck-bt" data-k="${this.modo ? 'fyPdf' : 'pdf'}" title="PDF del mes">${this.ico('pdf')}<span>PDF</span></button>
@@ -2698,7 +2703,7 @@ const CQK = {
        <p class="ck-nota">Lo que pagas cubre primero las cargas más antiguas. Si sobra, queda como saldo a tu favor para la siguiente.</p>`);
     const pagos = this.pg ? this.vFormPago() : this.tarjeta(`Pagos de ${this.mesTxt(this.mes)}`,
       o.P.length ? `<div class="ck-rows">${o.P.slice().reverse().map(p => `<div class="ck-f">
-          <div class="ck-fl"><span>${this.fF(p.fecha)}</span><small>${p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito' + (p.datos.banco ? ' · ' + this.e(p.datos.banco) : '')}${p.datos.ref ? ' · ' + this.e(p.datos.ref) : ''}${p.datos.cp ? ' · comprobante ' + this.e(p.datos.cp) : ''}${p.datos.de ? ' · salió de ' + ({ fise: 'FISE', yape: 'Yape', efectivo: 'efectivo' }[p.datos.de] || '') : ''}</small>${p.datos.forma === 'nota' ? '' : `<small>${this.pSplitTxt(p.datos.monto)}</small>`}</div>
+          <div class="ck-fl"><span>${this.fF(p.fecha)}</span><small>${p.datos.forma === 'nota' ? 'Nota de crédito' : 'Depósito' + (p.datos.banco ? ' · ' + this.e(p.datos.banco) : '')}${p.datos.ref ? ' · ' + this.e(p.datos.ref) : ''}${p.datos.cp ? ' · comprobante ' + this.e(p.datos.cp) : ''}${p.datos.de ? ' · salió de ' + ({ fise: 'FISE', yape: 'Yape', efectivo: 'efectivo', bbva: 'la cuenta BBVA', bn: 'la cuenta Banco de la Nación' }[p.datos.de] || '') : ''}</small>${p.datos.forma === 'nota' ? '' : `<small>${this.pSplitTxt(p.datos.monto)}</small>`}</div>
           <b class="ck-fv">${s(p.datos.monto)}</b><button class="ck-x" data-k="anuP" data-id="${p.id}" aria-label="Anular pago">×</button></div>`).join('')}
           ${this.fila('Total del mes', s(o.P.reduce((a, p) => a + (+p.datos.monto || 0), 0)), { c: 'tot' })}</div>`
         : this.vacio('No hay pagos este mes.'),
@@ -2774,15 +2779,16 @@ const CQK = {
       return { ...x, st, fis, dif: Object.fromEntries(this.KT.map(([t]) => [t, fis[t] - st[t]])) } }).reverse();
     return this._k = { D: this.D, M, ent, out, stock: sal, desde, cts };
   },
-  CTA: { fise: 'FISE', yape: 'Yape' },
-  caja() {  // movimientos de FISE y Yape en orden, con saldo por cuenta
+  CTA: { fise: 'FISE', yape: 'Yape', bbva: 'BBVA Continental', bn: 'Banco de la Nación' },
+  esBk: c => c === 'bbva' || c === 'bn',
+  caja() {  // movimientos de FISE, Yape y bancos en orden, con saldo por cuenta
     if (this._cj && this._cj.D === this.D) return this._cj;
-    const D = this.D, M = [], TX = { fise: 'Vales FISE', yape: 'Yape' };
-    (D.caja || []).forEach(x => ['fise', 'yape'].forEach(c => { if (+x[c]) M.push({ f: x.f, o: 2, cta: c, tipo: 'ent', det: x.o, mot: TX[c] + ' de ventas', m: +x[c], auto: 1, yp: c === 'yape' ? (x.yp || {}) : null }) }));
+    const D = this.D, M = [], TX = { fise: 'Vales FISE', yape: 'Yape', bbva: 'Transferencias', bn: 'Transferencias' };
+    (D.caja || []).forEach(x => Object.keys(this.CTA).forEach(c => { if (+x[c]) M.push({ f: x.f, o: 2, cta: c, tipo: 'ent', det: x.o, mot: TX[c] + ' de ventas', m: +x[c], auto: 1, yp: c === 'yape' ? (x.yp || {}) : null }) }));
     D.movs.filter(m => m.tipo === 'caja').forEach(m => { const x = m.datos; M.push({ f: String(m.fecha), o: x.motivo === 'Saldo inicial' ? 0 : 3, cta: x.cta, tipo: x.mov === 'salida' ? 'sal' : 'ent', det: x.motivo + (x.per ? ' · ' + x.per : '') + (x.nota ? ' · ' + x.nota : ''), mot: x.motivo, m: +x.monto || 0, id: m.id, man: 1, por: m.por, per: x.per || '' }) });
-    D.movs.filter(m => m.tipo === 'pago' && (m.datos.de === 'fise' || m.datos.de === 'yape')).forEach(m => { const x = m.datos; M.push({ f: String(m.fecha), o: 4, cta: x.de, tipo: 'sal', det: 'Pago a Llamagas' + (x.banco ? ' · ' + x.banco : '') + (x.ref ? ' · op. ' + x.ref : ''), mot: 'Pago a Llamagas', m: +x.monto || 0, pago: 1 }) });
+    D.movs.filter(m => m.tipo === 'pago' && this.CTA[m.datos.de]).forEach(m => { const x = m.datos; M.push({ f: String(m.fecha), o: 4, cta: x.de, tipo: 'sal', det: 'Pago a Llamagas' + (x.banco ? ' · ' + x.banco : '') + (x.ref ? ' · op. ' + x.ref : ''), mot: 'Pago a Llamagas', m: +x.monto || 0, pago: 1 }) });
     M.sort((a, b) => a.f.localeCompare(b.f) || a.o - b.o);
-    const sal = { fise: 0, yape: 0 }; M.forEach(m => { sal[m.cta] = this.r2(sal[m.cta] + (m.tipo === 'ent' ? m.m : -m.m)); m.s = sal[m.cta] });
+    const sal = { fise: 0, yape: 0, bbva: 0, bn: 0 }; M.forEach(m => { sal[m.cta] = this.r2(sal[m.cta] + (m.tipo === 'ent' ? m.m : -m.m)); m.s = sal[m.cta] });
     return this._cj = { D: this.D, M, saldo: sal };
   },
   vFy() {
@@ -2829,13 +2835,13 @@ const CQK = {
       return kp + aviso.replace('class="ck-nota"', 'class="ck-nota" style="margin:0 2px 12px"') + `<div class="ck-g2">${izq}${uso}</div><div class="ck-g2">${hist}${ultH}</div>` + (du ? `<div class="ck-acts ck-fyacc">${acts.replace(/^<div class="ck-acts"[^>]*>/, '').replace(/<\/div>$/, '')}</div>` : '');
     }
     const fiseC = c === 'fise' && typeof CQX !== 'undefined' ? CQX.fiseHtml() : '';
-    return sw + this.tarjeta(N + ' · ' + this.mesTxt(mes), kp + aviso, { d: c === 'fise' ? 'Entra lo que se reportó con vales FISE en las ventas oficiales (depósito, rutas rendidas y distribuidores). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : 'Entra lo que se cobró por Yape en las ventas oficiales. Sale lo que registras: pagos a Llamagas, retiros y otros usos.' })
+    return sw + this.tarjeta(N + ' · ' + this.mesTxt(mes), kp + aviso, { d: c === 'fise' ? 'Entra lo que se reportó con vales FISE en las ventas oficiales (depósito, rutas rendidas y distribuidores). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : this.esBk(c) ? 'Entran las transferencias de clientes a esta cuenta en las ventas oficiales (depósito y rutas rendidas). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : 'Entra lo que se cobró por Yape en las ventas oficiales. Sale lo que registras: pagos a Llamagas, retiros y otros usos.' })
       + fiseC + perH + this.tarjeta('Movimientos', tabla + acts, { d: 'Cada línea con su motivo. Los pagos a Llamagas hechos con ' + N + ' también quedan en «Pagos y deuda».' })
       + uso;
   },
   MOT: { entrada: ['Saldo inicial', 'Transferencia recibida', 'Otro ingreso'], salida: ['Retiro a caja (efectivo)', 'Depósito al banco', 'Gasto de la empresa', 'Pago a proveedor', 'Otro uso'] },
   vFyForm() {
-    const E = this.cjF, N = this.CTA[E.cta], mot = this.MOT[E.mov].filter(m => E.cta === 'fise' || m !== 'Cobro de vales FISE');
+    const E = this.cjF, N = this.CTA[E.cta], mot = this.MOT[E.mov].filter(m => (E.cta === 'fise' || m !== 'Cobro de vales FISE') && !(this.esBk(E.cta) && m === 'Depósito al banco'));
     return this.tarjeta((E.mov === 'salida' ? 'Salida de ' : 'Entrada a ') + N, `<div class="ck-kt">${['entrada', 'salida'].map(m => `<button data-k="cjM" data-v="${m}" aria-pressed="${E.mov === m}">${m === 'entrada' ? 'Entra dinero' : 'Sale dinero'}</button>`).join('')}</div>
       <span class="lbl">Motivo</span><div class="ck-kt">${mot.map(o => `<button data-k="cjO" data-v="${this.e(o)}" aria-pressed="${E.motivo === o}">${this.e(o)}</button>`).join('')}</div>
       ${E.cta === 'yape' && (this.D.yapeCtas || []).length ? `<span class="lbl">¿De qué Yape? <small>(opcional)</small></span><div class="ck-kt">${this.D.yapeCtas.map(n => `<button data-k="cjP" data-v="${this.e(n)}" aria-pressed="${E.per === n}">${this.e(n)}</button>`).join('')}</div>` : ''}
@@ -3029,7 +3035,7 @@ const CQK = {
         <div class="ck-in"><label class="lbl" for="pgF">Fecha</label><input class="inp" type="date" id="pgF" data-pf="fecha" value="${this.e(P.fecha)}"></div>
         <div class="ck-in"><label class="lbl" for="pgM">Monto</label><div class="ck-uni"><span>S/</span><input class="inp" id="pgM" data-pf="monto" inputmode="decimal" value="${this.e(P.monto)}" placeholder="0.00"></div></div></div>
        <span class="lbl">Forma</span><div class="ck-seg"><button data-k="pfDep" aria-pressed="${!nota}">Depósito</button><button data-k="pfNota" aria-pressed="${nota}">Nota de crédito</button></div>
-       ${nota ? '' : `<span class="lbl">¿De dónde sale el dinero?</span><div class="ck-seg">${[['', 'Banco'], ['efectivo', 'Efectivo'], ['fise', 'FISE'], ['yape', 'Yape']].map(([k, t]) => `<button data-k="pDe" data-v="${k}" aria-pressed="${(P.de || '') === k}">${t}</button>`).join('')}</div>`}
+       ${nota ? '' : `<span class="lbl">¿De dónde sale el dinero?</span><div class="ck-seg">${[['', 'Banco'], ['efectivo', 'Efectivo'], ['fise', 'FISE'], ['yape', 'Yape'], ...(this.D.bancos ? [['bbva', 'Cuenta BBVA'], ['bn', 'Cuenta B. Nación']] : [])].map(([k, t]) => `<button data-k="pDe" data-v="${k}" aria-pressed="${(P.de || '') === k}">${t}</button>`).join('')}</div>`}
        ${nota ? '' : `<span class="lbl">Banco</span><div class="ck-chipsel">${['BBVA', 'BCP', 'BN', 'Interbank', 'Scotiabank'].map(b => `<button data-k="pBan" data-b="${b}" aria-pressed="${P.banco === b}">${b}</button>`).join('')}</div>`}
        <div class="ck-g2f">
         <div class="ck-in"><label class="lbl" for="pgR">${nota ? 'N° de la nota de crédito' : 'N° de operación'}</label><input class="inp" id="pgR" data-pf="ref" maxlength="40" value="${this.e(P.ref)}" placeholder="${nota ? 'F278-0000' : 'opcional'}"></div>
@@ -3287,7 +3293,7 @@ const CQK = {
     pfDep() { this.pg.forma = 'deposito'; render() },
     pfNota() { this.pg.forma = 'nota'; render() },
     pBan(b) { this.pg.banco = b.dataset.b; render() },
-    pDe(b) { this.pg.de = b.dataset.v; render() },
+    pDe(b) { this.pg.de = b.dataset.v; if (this.esBk(this.pg.de)) this.pg.banco = this.pg.de === 'bn' ? 'BN' : 'BBVA'; render() },
     async pgOk(b) {
       const P = this.pg, m = this.n(P.monto);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(P.fecha)) return toast('Pon la fecha del pago');
@@ -3360,7 +3366,7 @@ const CQK = {
         const r = await this.post({ accion: 'compraBorrar', id: m.id }); toast(r.ok ? 'Movimiento anulado' : (r.msg || 'No se pudo')); if (r.ok) this.recargar();
       }, 'no');
     },
-    cjPag() { const c = this.cj || 'fise'; this.pg = { fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', forma: 'deposito', banco: 'BBVA', ref: '', nota: '', de: c }; this.sub = 'pag'; if (this.modo && typeof tab !== 'undefined') { tab = 'cmp'; this.modo = '' } render() },
+    cjPag() { const c = this.cj || 'fise'; this.pg = { fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', forma: 'deposito', banco: c === 'bn' ? 'BN' : 'BBVA', ref: '', nota: '', de: c }; this.sub = 'pag'; if (this.modo && typeof tab !== 'undefined') { tab = 'cmp'; this.modo = '' } render() },
     async ppOk(b) {  // guarda el precio de venta de un balón
       const t = b.dataset.t, i = document.querySelector(`[data-pp="${t}"]`), v = this.n(i ? i.value : this.pruebaP[t]);
       if (!(v > 0)) return toast('Escribe el precio de venta.');
@@ -3454,8 +3460,8 @@ const CQK = {
          { c: ['Total', '', s(DP.reduce((a, p) => a + (+p.datos.monto || 0), 0)), s(DP.reduce((a, p) => a + this.pSplit(p.datos.monto).fac, 0)), s(DP.reduce((a, p) => a + this.pSplit(p.datos.monto).per, 0))], b: 1, bg: 1 }]) }
     d.h('Cuenta con Llamagas').kv([['Total facturado', s(T.fac)], ['Total pagado', s(T.pag)], [T.favor ? 'Saldo a favor' : 'Deuda actual', s(T.favor || T.deuda), 1], ['Línea de crédito', s(cf.linea)]]);
     { const J = this.caja(), R = c => { const L = J.M.filter(m => m.cta === c && m.f.startsWith(this.mes)); return [L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), L.filter(m => m.pago).reduce((a, m) => a + m.m, 0)] };
-      const F = R('fise'), Y = R('yape'); if (F[0] || F[1] || Y[0] || Y[1]) d.h('FISE y Yape del mes').tabla([{ t: 'Cuenta', w: 1 }, { t: 'Entró', w: 1, al: 'r' }, { t: 'Salió', w: 1, al: 'r' }, { t: 'Pagado a Llamagas', w: 1.2, al: 'r' }, { t: 'Saldo hoy', w: 1, al: 'r' }],
-        [{ c: ['FISE', s(F[0]), s(F[1]), s(F[2]), s(J.saldo.fise)] }, { c: ['Yape', s(Y[0]), s(Y[1]), s(Y[2]), s(J.saldo.yape)] }]) }
+      const F = R('fise'), Y = R('yape'), BK = ['bbva', 'bn'].map(c => [c, R(c)]).filter(([, x]) => x[0] || x[1]); if (F[0] || F[1] || Y[0] || Y[1] || BK.length) d.h('FISE, Yape y bancos del mes').tabla([{ t: 'Cuenta', w: 1 }, { t: 'Entró', w: 1, al: 'r' }, { t: 'Salió', w: 1, al: 'r' }, { t: 'Pagado a Llamagas', w: 1.2, al: 'r' }, { t: 'Saldo hoy', w: 1, al: 'r' }],
+        [{ c: ['FISE', s(F[0]), s(F[1]), s(F[2]), s(J.saldo.fise)] }, { c: ['Yape', s(Y[0]), s(Y[1]), s(Y[2]), s(J.saldo.yape)] }, ...BK.map(([c, x]) => ({ c: [this.CTA[c], s(x[0]), s(x[1]), s(x[2]), s(J.saldo[c])] }))]) }
     await CQP.bajar(d, (this.prueba ? 'PRUEBA_' : '') + 'Compras_' + this.mes);
   },
   css() {
@@ -3508,7 +3514,7 @@ const CQK = {
 .ck-fvt{margin-top:8px}.ck-desc{margin-right:auto}
 .ck-fdes{margin-top:10px;padding:4px 12px;border-radius:12px;background:var(--ck-s)}.ck-fdr{margin:0}.ck-pvs button{font-size:12.5px}.ck-sal{color:light-dark(#B42318,#F87171)}
 /* indicadores */
-.ck-t3 button{flex:1 1 0;justify-content:center}.ck-fyacc{justify-content:flex-end;flex-wrap:wrap;margin:0 0 14px}
+.ck-t3 button{flex:1 1 0;justify-content:center}.ck-t3 button svg{flex-shrink:0}.ck-fyacc{justify-content:flex-end;flex-wrap:wrap;margin:0 0 14px}
 .ck-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .ck-k{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;background:var(--card,light-dark(#fff,#15233A));border:1px solid var(--ck-l);min-width:0}
 .ck-k.main{background:var(--az,#1F4E8C);border-color:transparent;color:var(--on,#fff)}.ck-k.main .ck-kt,.ck-k.main .ck-kd{color:var(--on,#fff);opacity:.82}
