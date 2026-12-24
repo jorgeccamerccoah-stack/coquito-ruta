@@ -2971,14 +2971,14 @@ const CQK = {
     if (this.cjF) return this.vFyForm();
     const c = this.cj || 'fise', N = this.CTA[c], s = x => this.s(x), du = this.D.dueno, mes = this.mes, J = this.caja();
     const A = J.M.filter(m => m.cta === c), L = A.filter(m => m.f.startsWith(mes)), ant = A.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1].s : 0;
-    const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), lla = L.filter(m => m.pago).reduce((a, m) => a + m.m, 0);
+    const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0);
     const sw = this.modo ? '' : `<div class="ck-kt">${Object.entries(this.CTA).map(([k, t]) => `<button data-k="cjC" data-c="${k}" aria-pressed="${c === k}">${t}</button>`).join('')}</div>`;
-    const kp = `<div class="ck-kpis">${this.kpi('Saldo de ' + N, s(J.saldo[c]), 'hoy, con todo lo registrado', { main: 1, vc: J.saldo[c] < 0 ? 'bad' : '' })}${this.kpi('Entró en ' + this.mesTxt(mes), s(ent), ((n) => n === 1 ? '1 reporte de ventas' : n + ' reportes de ventas')(L.filter(m => m.auto).length))}${this.kpi('Salió en ' + this.mesTxt(mes), s(sal), ((n) => n === 1 ? '1 salida' : n + ' salidas')(L.filter(m => m.tipo === 'sal').length))}${this.kpi('Pagado a Llamagas', s(lla), 'con ' + N + ' en ' + this.mesTxt(mes))}</div>`;
+    const kp = `<div class="ck-kpis">${this.kpi('Saldo de ' + N, s(J.saldo[c]), 'hoy, con todo lo registrado', { main: 1, vc: J.saldo[c] < 0 ? 'bad' : '' })}${this.kpi('Entró en ' + this.mesTxt(mes), s(ent), ((n) => n === 1 ? '1 reporte de ventas' : n + ' reportes de ventas')(L.filter(m => m.auto).length))}${this.kpi('Salió en ' + this.mesTxt(mes), s(sal), ((n) => n === 1 ? '1 salida' : n + ' salidas')(L.filter(m => m.tipo === 'sal').length))}</div>`;
     const tabla = `<div class="ck-tw"><table class="ck-tab"><thead><tr><th>Fecha</th><th>Detalle</th><th class="r">Entra</th><th class="r">Sale</th><th class="r">Saldo</th><th></th></tr></thead><tbody>
       <tr class="ck-tsub"><td>${this.fF(mes + '-01')}</td><td>Saldo anterior</td><td></td><td></td><td class="r"><b>${s(sAnt)}</b></td><td></td></tr>
       ${L.map(m => `<tr><td>${this.fF(m.f)}</td><td>${this.e(m.det)}<small>${this.e(m.auto ? (m.yp && Object.keys(m.yp).length ? Object.entries(m.yp).map(([n, v]) => n + ' ' + this.s(v)).join(' · ') + (Math.abs(Object.values(m.yp).reduce((a, v) => a + v, 0) - m.m) > 0.005 ? ' · sin repartir ' + this.s(m.m - Object.values(m.yp).reduce((a, v) => a + v, 0)) : '') : m.yp ? 'Yape sin repartir entre personas' : m.mot) : m.pago ? 'registrado en Pagos y deuda' : (m.por || ''))}</small></td><td class="r">${m.tipo === 'ent' ? '<b class="ck-ent">+' + s(m.m) + '</b>' : ''}</td><td class="r">${m.tipo === 'sal' ? '<b class="ck-sal">−' + s(m.m) + '</b>' : ''}</td><td class="r ${m.s < 0 ? 'bad' : ''}"><b>${s(m.s)}</b></td><td>${m.man && du ? `<button class="ck-x" data-k="cjX" data-id="${m.id}" aria-label="Anular movimiento">×</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>${L.length ? '' : this.vacio('No hay movimientos de ' + N + ' en ' + this.mesTxt(mes) + '.')}`;
-    const acts = `<div class="ck-acts" style="flex-wrap:wrap"><button class="btn" data-k="fyPdf">${this.ico('pdf', 16)} PDF de ${N}</button>` + (du ? `<button class="btn" data-k="cjN" data-m="entrada">+ Entrada</button><button class="btn" data-k="cjN" data-m="salida">− Salida</button><button class="btn p" data-k="cjPag">Pagar a Llamagas con ${N}</button>` : '') + '</div>';
+    const acts = `<div class="ck-acts" style="flex-wrap:wrap"><button class="btn" data-k="fyPdf">${this.ico('pdf', 16)} PDF de ${N}</button>` + (du ? `<button class="btn" data-k="cjN" data-m="entrada">+ Entrada</button><button class="btn" data-k="cjN" data-m="salida">− Salida</button>` : '') + '</div>';
     const mot = {}; L.filter(m => m.tipo === 'sal').forEach(m => mot[m.mot] = (mot[m.mot] || 0) + m.m);
     const motH = Object.keys(mot).length ? `<div class="ck-rows">${Object.entries(mot).sort((a, b) => b[1] - a[1]).map(([k, v]) => this.fila(this.e(k), s(v))).join('')}${this.fila('Total que salió', s(sal), { c: 'tot' })}</div>` : this.vacio('No salió dinero de ' + N + ' este mes.');
     const aviso = A.some(m => m.mot === 'Saldo inicial') ? '' : `<p class="ck-nota">Para que el saldo sea real, anota el <b>saldo inicial</b> de ${N} con «+ Entrada» → Saldo inicial (lo que había el día que empiezas a contar).</p>`;
@@ -3003,7 +3003,7 @@ const CQK = {
     const hist = this.tarjeta('Últimos meses', `<div class="ck-hist">${h.map(x => `<div class="ck-hc" title="${this.mesTxt(x.m)}"><b class="${x.e - x.s < 0 ? 'bad' : ''}">${x.e || x.s ? this.corto(x.e - x.s) : '–'}</b><div class="ck-hb"><i class="c" style="height:${x.e / mx * 100}%"></i><i class="v" style="height:${x.s / mx * 100}%"></i></div><span class="${x.m === mes ? 'act' : ''}">${this.MESES[+x.m.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div><p class="ck-ley"><i class="c"></i>entró <i class="v"></i>salió · arriba, lo que quedó</p>`, { d: 'Lo que entró y salió de ' + tit + ' por mes.' });
     const uso = this.tarjeta('¿En qué se usó?', motH, { d: 'Salidas de ' + this.mesTxt(mes) + ' por motivo.' });
     const ult = L.slice(-6).reverse(), ultH = this.tarjeta('Últimos movimientos', (ult.length ? `<div class="ck-rows">${ult.map(m => this.fila(`${this.e(m.det)}`, `<span class="${m.tipo === 'ent' ? 'good' : 'bad'}">${m.tipo === 'ent' ? '+' : '−'}${s(m.m)}</span>`, { d: this.fF(m.f) + ' · ' + this.e(m.auto ? m.mot : m.pago ? 'pago a Llamagas' : m.mot) })).join('')}</div>` : this.vacio('No hay movimientos de ' + tit + ' en ' + this.mesTxt(mes) + '.')) + `<div class="ck-acts"><button class="btn" data-k="fsub" data-v="mov">Ver todos</button></div>`);
-    if (f === 'mov') return this.tarjeta('Movimientos de ' + this.mesTxt(mes), tabla + acts, { d: 'Cada línea con su motivo. Los pagos a Llamagas hechos con ' + N + ' también quedan en «Pagos y deuda».' });
+    if (f === 'mov') return this.tarjeta('Movimientos de ' + this.mesTxt(mes), tabla + acts, { d: 'Cada línea con su motivo.' });
     if (f === 'ret' && c === 'fise') return typeof CQX !== 'undefined' ? CQX.fiseHtml() : '';
     if (f === 'per' && c === 'yape') return perH;
     if (f === 'res') {
@@ -3011,11 +3011,11 @@ const CQK = {
       return kp + aviso.replace('class="ck-nota"', 'class="ck-nota" style="margin:0 2px 12px"') + `<div class="ck-g2">${izq}${uso}</div><div class="ck-g2">${hist}${ultH}</div>` + (du ? `<div class="ck-acts ck-fyacc">${acts.replace(/^<div class="ck-acts"[^>]*>/, '').replace(/<\/div>$/, '')}</div>` : '');
     }
     const fiseC = c === 'fise' && typeof CQX !== 'undefined' ? CQX.fiseHtml() : '';
-    return sw + this.tarjeta(N + ' · ' + this.mesTxt(mes), kp + aviso, { d: c === 'fise' ? 'Entra lo que se reportó con vales FISE en las ventas oficiales (depósito, rutas rendidas y distribuidores). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : this.esBk(c) ? 'Entran las transferencias de clientes a esta cuenta en las ventas oficiales (depósito y rutas rendidas). Sale lo que registras: pagos a Llamagas, retiros y otros usos.' : 'Entra lo que se cobró por Yape en las ventas oficiales. Sale lo que registras: pagos a Llamagas, retiros y otros usos.' })
-      + fiseC + perH + this.tarjeta('Movimientos', tabla + acts, { d: 'Cada línea con su motivo. Los pagos a Llamagas hechos con ' + N + ' también quedan en «Pagos y deuda».' })
+    return sw + this.tarjeta(N + ' · ' + this.mesTxt(mes), kp + aviso, { d: c === 'fise' ? 'Entra lo que se reportó con vales FISE en las ventas oficiales (depósito, rutas rendidas y distribuidores). Sale lo que registras, con su motivo.' : this.esBk(c) ? 'Entran las transferencias de clientes a esta cuenta en las ventas oficiales (depósito y rutas rendidas). Sale lo que registras, con su motivo.' : 'Entra lo que se cobró por Yape en las ventas oficiales. Sale lo que registras, con su motivo.' })
+      + fiseC + perH + this.tarjeta('Movimientos', tabla + acts, { d: 'Cada línea con su motivo.' })
       + uso;
   },
-  MOT: { entrada: ['Saldo inicial', 'Transferencia recibida', 'Otro ingreso'], salida: ['Retiro a caja (efectivo)', 'Depósito al banco', 'Gasto de la empresa', 'Pago a proveedor', 'Otro uso'] },
+  MOT: { entrada: ['Saldo inicial', 'Transferencia recibida', 'Otro ingreso'], salida: ['Juntar para pagar a Llamagas', 'Retiro a caja (efectivo)', 'Depósito al banco', 'Gasto de la empresa', 'Pago a proveedor', 'Otro uso'] },
   vFyForm() {
     const E = this.cjF, N = this.CTA[E.cta], mot = this.MOT[E.mov].filter(m => (E.cta === 'fise' || m !== 'Cobro de vales FISE') && !(this.esBk(E.cta) && m === 'Depósito al banco'));
     return this.tarjeta((E.mov === 'salida' ? 'Salida de ' : 'Entrada a ') + N, `<div class="ck-kt">${['entrada', 'salida'].map(m => `<button data-k="cjM" data-v="${m}" aria-pressed="${E.mov === m}">${m === 'entrada' ? 'Entra dinero' : 'Sale dinero'}</button>`).join('')}</div>
@@ -3023,7 +3023,7 @@ const CQK = {
       ${E.cta === 'yape' && (this.D.yapeCtas || []).length ? `<span class="lbl">¿De qué Yape? <small>(opcional)</small></span><div class="ck-kt">${this.D.yapeCtas.map(n => `<button data-k="cjP" data-v="${this.e(n)}" aria-pressed="${E.per === n}">${this.e(n)}</button>`).join('')}</div>` : ''}
       <div class="ck-g2f">${this.campo('cjFe', 'Fecha', E.fecha, { tipo: 'date', attr: 'data-cf="fecha"' })}${this.campo('cjMo', 'Monto', E.monto, { im: 'decimal', uni: 'S/', attr: 'data-cf="monto"' })}
       ${this.campo('cjNt', 'Detalle', E.nota, { attr: 'data-cf="nota"', h: 'Ej.: retiro para vueltos, N° de operación' })}</div>
-      <p class="ck-nota">¿Es un pago a Llamagas? Usa «Pagar a Llamagas con ${N}»: así también baja la deuda en «Pagos y deuda».</p>
+      <p class="ck-nota">${E.mov === 'salida' ? 'Si juntas dinero de varias cuentas para Llamagas, anota aquí solo lo que sale de ' + N + '. El pago completo se registra una sola vez en Compras y costos → «Pagos y deuda»: eso baja la deuda.' : 'Las ventas entran solas: aquí va solo el dinero que no viene de una venta.'}</p>
       <div class="ck-acts"><button class="btn no ck-desc" data-k="cjDesc">Descartar</button><button class="btn p" data-k="cjOk">Guardar</button></div>`).replace('<section', '<section data-enter="cjOk"');
   },
   envK() {  // fierros: salen con garantía, préstamo o balón completo; vuelven cuando el cliente trae su vacío
@@ -3123,9 +3123,9 @@ const CQK = {
   },
   async fyPdf() {  // FISE o Yape del mes: movimientos con motivo, salidas por motivo y reparto por persona
     const c = this.cj || 'fise', N = this.CTA[c], s = x => this.s(x), mes = this.mes, J = this.caja(), A = J.M.filter(m => m.cta === c), L = A.filter(m => m.f.startsWith(mes)), ant = A.filter(m => m.f < mes + '-01'), sAnt = ant.length ? ant[ant.length - 1].s : 0;
-    const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0), lla = L.filter(m => m.pago).reduce((a, m) => a + m.m, 0);
+    const ent = L.filter(m => m.tipo === 'ent').reduce((a, m) => a + m.m, 0), sal = L.filter(m => m.tipo === 'sal').reduce((a, m) => a + m.m, 0);
     const d = CQP.nuevo({ titulo: N + ' · ' + this.mesTxt(mes), sub: ['Entradas de ventas oficiales y salidas con su motivo · uso privado'] });
-    d.kpis([['Saldo de ' + N, s(J.saldo[c]), 'hoy'], ['Entró', s(ent), this.mesTxt(mes)], ['Salió', s(sal), this.mesTxt(mes)], ['Pagado a Llamagas', s(lla), 'con ' + N]]);
+    d.kpis([['Saldo de ' + N, s(J.saldo[c]), 'hoy'], ['Entró', s(ent), this.mesTxt(mes)], ['Salió', s(sal), this.mesTxt(mes)]]);
     const det = m => m.det + (m.auto && m.yp && Object.keys(m.yp).length ? ' (' + Object.entries(m.yp).map(([n, v]) => n + ' ' + s(v)).join(', ') + ')' : '') + (m.man && m.por ? ' · anotó ' + m.por : '');
     d.h('Movimientos', this.mesTxt(mes)).tabla([{ t: 'Fecha', w: .8 }, { t: 'Detalle', w: 3 }, { t: 'Entra', w: .8, al: 'r' }, { t: 'Sale', w: .8, al: 'r' }, { t: 'Saldo', w: .8, al: 'r' }],
       [{ c: [this.fF(mes + '-01'), 'Saldo anterior', '', '', s(sAnt)], bg: 1 }, ...L.map(m => ({ c: [this.fF(m.f), det(m), m.tipo === 'ent' ? s(m.m) : '', m.tipo === 'sal' ? s(m.m) : '', s(m.s)] })), { c: ['', 'Total del mes', s(ent), s(sal), s(L.length ? L[L.length - 1].s : sAnt)], b: 1, bg: 1 }]);
@@ -3211,7 +3211,6 @@ const CQK = {
         <div class="ck-in"><label class="lbl" for="pgF">Fecha</label><input class="inp" type="date" id="pgF" data-pf="fecha" value="${this.e(P.fecha)}"></div>
         <div class="ck-in"><label class="lbl" for="pgM">Monto</label><div class="ck-uni"><span>S/</span><input class="inp" id="pgM" data-pf="monto" inputmode="decimal" value="${this.e(P.monto)}" placeholder="0.00"></div></div></div>
        <span class="lbl">Forma</span><div class="ck-seg"><button data-k="pfDep" aria-pressed="${!nota}">Depósito</button><button data-k="pfNota" aria-pressed="${nota}">Nota de crédito</button></div>
-       ${nota ? '' : `<span class="lbl">¿De dónde sale el dinero?</span><div class="ck-seg">${[['', 'Banco'], ['efectivo', 'Efectivo'], ['fise', 'FISE'], ['yape', 'Yape'], ...(this.D.bancos ? [['bbva', 'Cuenta BBVA'], ['bn', 'Cuenta B. Nación']] : [])].map(([k, t]) => `<button data-k="pDe" data-v="${k}" aria-pressed="${(P.de || '') === k}">${t}</button>`).join('')}</div>`}
        ${nota ? '' : `<span class="lbl">Banco</span><div class="ck-chipsel">${['BBVA', 'BCP', 'BN', 'Interbank', 'Scotiabank'].map(b => `<button data-k="pBan" data-b="${b}" aria-pressed="${P.banco === b}">${b}</button>`).join('')}</div>`}
        <div class="ck-g2f">
         <div class="ck-in"><label class="lbl" for="pgR">${nota ? 'N° de la nota de crédito' : 'N° de operación'}</label><input class="inp" id="pgR" data-pf="ref" maxlength="40" value="${this.e(P.ref)}" placeholder="${nota ? 'F278-0000' : 'opcional'}"></div>
@@ -3469,14 +3468,13 @@ const CQK = {
     pfDep() { this.pg.forma = 'deposito'; render() },
     pfNota() { this.pg.forma = 'nota'; render() },
     pBan(b) { this.pg.banco = b.dataset.b; render() },
-    pDe(b) { this.pg.de = b.dataset.v; if (this.esBk(this.pg.de)) this.pg.banco = this.pg.de === 'bn' ? 'BN' : 'BBVA'; render() },
     async pgOk(b) {
       const P = this.pg, m = this.n(P.monto);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(P.fecha)) return toast('Pon la fecha del pago');
       if (!(m > 0)) return toast('Pon el monto del pago');
       if (!this.confirmar(this.revisarPago(P, m), P, 'pgOk', b)) return;
       b.disabled = true;
-      const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'pago', fecha: P.fecha, datos: { monto: m, forma: P.forma, banco: P.forma === 'nota' ? '' : P.banco, ref: P.ref, nota: P.nota, cp: P.forma === 'nota' ? '' : String(P.cp || '').trim().toUpperCase(), de: P.forma === 'nota' ? '' : (P.de || '') } });
+      const r = await this.post({ accion: 'compraGuardar', id: this.id(), tipo: 'pago', fecha: P.fecha, datos: { monto: m, forma: P.forma, banco: P.forma === 'nota' ? '' : P.banco, ref: P.ref, nota: P.nota, cp: P.forma === 'nota' ? '' : String(P.cp || '').trim().toUpperCase(), de: '' } });
       b.disabled = false;
       if (!r.ok) return toast(r.msg || 'No se pudo guardar');
       toast('Pago guardado ✓'); this.pg = null; this.mes = P.fecha.slice(0, 7); await this.recargar();
@@ -3542,7 +3540,6 @@ const CQK = {
         const r = await this.post({ accion: 'compraBorrar', id: m.id }); toast(r.ok ? 'Movimiento anulado' : (r.msg || 'No se pudo')); if (r.ok) this.recargar();
       }, 'no');
     },
-    cjPag() { const c = this.cj || 'fise'; this.pg = { fecha: this.D.hoy.startsWith(this.mes) ? this.D.hoy : this.mes + '-01', monto: '', forma: 'deposito', banco: c === 'bn' ? 'BN' : 'BBVA', ref: '', nota: '', de: c }; this.sub = 'pag'; if (this.modo && typeof tab !== 'undefined') { tab = 'cmp'; this.modo = '' } render() },
     async ppOk(b) {  // guarda el precio de venta de un balón
       const t = b.dataset.t, i = document.querySelector(`[data-pp="${t}"]`), v = this.n(i ? i.value : this.pruebaP[t]);
       if (!(v > 0)) return toast('Escribe el precio de venta.');
