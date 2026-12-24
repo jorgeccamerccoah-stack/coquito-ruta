@@ -159,6 +159,7 @@ tr.zt td{font-weight:800;color:var(--az);background:color-mix(in srgb,var(--az) 
 .con-v{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px;border-radius:18px;background:light-dark(#EEF1F7,#22283B)}.con-v b{font-size:20px}.con-v p{margin:2px 0 0;font-size:14.5px}.con-v.ok{background:light-dark(#D6F5E1,#12402D)}.con-v.no{background:light-dark(#FFEBC8,#46310F)}.con-p{padding-top:6px}
 .con-c{display:block;overflow:hidden;position:relative;flex:none;width:60px;height:60px;border-radius:50%;background:light-dark(#CDEFDF,#1D5A43);align-self:flex-start}.con-c i{position:absolute;background-image:url(mundo/caras.webp?v=2);background-repeat:no-repeat;image-rendering:pixelated}.con-v.ok .con-c{animation:conS .5s ease 2}@keyframes conS{50%{transform:translateY(-8px)}}
 .con-e{margin:10px 0 0;font-weight:700;font-size:16px;text-align:center}.con-e:empty{display:none}
+.pq{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pq .btn-qr{min-height:96px;margin:0;padding:16px 18px;font-size:19px}.pq .btn-qr svg{width:38px;height:38px}
 .btn-qr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:10px 0 4px;padding:10px 16px;border:0;border-radius:18px;background:#742284;color:#fff;font-family:inherit;font-size:16.5px;font-weight:700;line-height:1.25;text-align:left;cursor:pointer}.btn-qr svg{flex:none;width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn-qr small{display:block;font-size:13.5px;font-weight:500;color:#F1DDF6}
 .con-ll{position:absolute;inset:0;pointer-events:none;overflow:hidden}.con-ll i{position:absolute;top:-22px;width:16px;height:16px;border-radius:50%;background:#FFD33D;box-shadow:inset 0 0 0 3px #E0A100;animation:conM 1.4s cubic-bezier(.4,0,.9,.6) both}@keyframes conM{to{transform:translateY(560px) rotateY(720deg)}}@media(prefers-reduced-motion:reduce){.con-v.ok .con-c{animation:none}}
 .dm-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.sv-s button{min-height:46px!important;font-size:15px!important}.dm-s button{min-height:52px;font-size:17px}.cj-d{display:block;min-height:22px;margin-top:4px}@media (max-width:420px){.cj-t{padding:0 6px}.cj-q{margin-inline:-6px;padding:12px 6px}.cj-q b{font-size:16px}.cj-f{gap:6px;font-size:14.5px}}
@@ -1087,7 +1088,7 @@ const CQM={abierto:false,
   deu:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
   cli:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
   pre:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/>',
-  res:'<path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>',
+  res:'<path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>',yqr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20.5 14v3M14 20.5h3M20.5 20.5h.01"/>',
   rut:'<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z"/><path d="M8 2v16"/><path d="M16 6v16"/>',
   sol:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/>',
   usu:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -2228,11 +2229,11 @@ function render(){
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
  const rolesInd=()=>{const R=(ses&&ses.roles)||[ses&&ses.rol];return esDueno()?['admin','superadmin']:R.includes('superadmin')?['admin','superadmin']:['admin']};
-const vistas={cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,uni:vUni,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml()};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
+const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,uni:vUni,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml()};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   /* orden por el trabajo: lo de cada día primero; después rutas y balones, clientes, y al final reportes y ajustes */
-  grupos:[{t:'',items:[{k:'ini',t:'Inicio'}]},
+  grupos:[{t:'',items:[{k:'ini',t:'Inicio'},{k:'pqr',t:'Pago Yape QR',ic:'yqr'}]},
    {t:'Cuentas oficiales',items:[{k:'dep',t:'Depósito'},...(D&&D.cajaMov?[{k:'cua',t:'Cuadro del día',ic:'res'},{k:'caj',t:'Caja del día',ic:'cj'}]:[]),{k:'ped',t:'Pedidos',n:np}]},
    /* reportes de los conductores propios: no suman ni restan en las cuentas oficiales */
    {t:'Nuestras unidades (solo reporte)',items:[{k:'ren',t:'Rendir cuenta',n:nr},{k:'uni',t:'Reporte general',ic:'res'}]},
@@ -2247,7 +2248,7 @@ const vistas={cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),ga
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='cua'&&D.cajaMov?bCua:tab==='caj'&&D.cajaMov?bCaj:tab==='ini'?bIni:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='uni'?bUni:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
+ if(D)(tab==='cua'&&D.cajaMov?bCua:tab==='caj'&&D.cajaMov?bCaj:tab==='ini'?bIni:tab==='pqr'?bPqr:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='uni'?bUni:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 /* Lo escrito y no guardado sobrevive cuando la pantalla se vuelve a dibujar (al guardar otra fila o al actualizarse) */
@@ -3132,6 +3133,13 @@ function depRepartir(k){const C=k.L.map(l=>Math.round(l.total*100)),n=C.length,A
  const yl=Object.keys(dep.yapeL||{}).map(q=>[q,ypSum(dep.yapeL[q])]).filter(x=>x[1]>0),ys=c2(yl.reduce((a,x)=>a+x[1],0));
  if(k.yape>0){for(const [q,m] of yl)echa(m,(o,x)=>{o.yape=c2(o.yape+x);o.yq[q]=x});if(k.yape>ys)echa(k.yape-ys,(o,x)=>{o.yape=c2(o.yape+x)})}
  echa(k.bbva,(o,x)=>o.bbva=x);echa(k.bn,(o,x)=>o.bn=x);return out}
+/* Pago Yape QR: solo muestra el código al cliente. No registra nada: el Yape se anota después, en la venta */
+let pqM='';
+function vPqr(){const Q=D.yapeQr||[];if(!CQYape.hay(Q))return '<div class="card"><h2 style="margin-top:0">Pago Yape QR</h2><p class="mut" style="margin:0">Todavía no hay ningún QR guardado. El dueño lo sube en su panel → Dinero e inventario → QR de cobro.</p></div>';
+ return `<div class="card"><h2 style="margin:0">¿A qué cuenta va a pagar?</h2><p class="mut" style="margin:6px 0 14px">Toca una cuenta y muéstrale la pantalla al cliente. Aquí no se registra nada: el Yape se anota después, en la venta.</p>
+ <div class="pq">${Q.map((x,i)=>`<button type="button" class="btn-qr" data-pq="${i}">${CQM.svg('yqr')}<span>${esc(x.n)}<small>Mostrar su QR</small></span></button>`).join('')}</div>
+ <label class="lbl" for="pqM">Monto que debe pagar (S/) <span class="mut" style="font-weight:400">(opcional: sale en grande junto al QR)</span></label><input class="inp" id="pqM" type="search" inputmode="decimal" autocomplete="off" value="${esc(pqM)}" placeholder="0" style="max-width:220px"></div>`}
+function bPqr(){const i=$('#pqM');if(i)i.oninput=()=>pqM=i.value;document.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const x=D.yapeQr[+b.dataset.pq];if(!x)return;CQYape.abrir([x],num(pqM));const d=document.querySelector('dialog.cqy');if(d)d.addEventListener('close',()=>{pqM='';const m=$('#pqM');if(m)m.value=''})})}
 /* Formularios simples para quien recién empieza: pasos numerados y lo poco común escondido detrás de «+ …».
    «Ver todas las opciones» (se recuerda en este equipo) muestra todo a la vez para quien ya conoce el sistema. */
 const verTodo=()=>{try{return localStorage.getItem('cq_vertodo')==='1'}catch(e){return false}};
@@ -3144,8 +3152,7 @@ function vDepVenta(){if(!depF)depF=hoyL();{const q=depColaLeer();if(q)return vDe
  const VA=depVar(),aGas=dep.tipo==='D'&&!!(VT||O.gas||depGas().length);if(aGas&&!(dep.gs||[]).length)dep.gs=[{}];
  const aFv=O.fv||(VA?TAMS.some(t=>hay(depT(t).fv)):hay(dep.fv)),aGar=!!dep.gar,aY=VT||O.y||hay(dep.yape)||ypLTot(dep.yapeL||{})>0,aF=VT||O.f||hay(dep.f20)||hay(dep.f43),aT=hayBk()&&!!(VT||O.t||dep.trB||hay(dep.tr)),aMas=VT||O.mas||!!dep.nota||(depF&&depF!==hoyL());
  const garCuerpo=`${dep.gar&&VA?`<p class="mut" style="margin:8px 0 0;font-size:13.5px">¿Cuántos se lleva sin dejar vacío?</p>${TAMS.map(t=>{const x=depT(t);return `<div class="vt vt3"><b>${t} kg</b><input class="inp" data-vk="garN" data-vt1="${t}" inputmode="numeric" aria-label="Balones de ${t} kg sin vacío" value="${esc(x.garN)}" placeholder="0">${dep.gar==='garantia'?`<label class="vt-s"><span>S/ c/u</span><input class="inp" data-vk="garM" data-vt1="${t}" inputmode="decimal" aria-label="Garantía por balón de ${t} kg" value="${esc(x.garM||String(envDep(t)||''))}"></label>`:'<span></span>'}</div>`}).join('')}`:dep.gar?`<div class="g2"><div><label class="lbl" for="xGn">Cuántos balones se lleva</label><input class="inp" id="xGn" inputmode="numeric" value="${esc(dep.garN||dep.cant)}"></div>${dep.gar==='garantia'?`<div><label class="lbl" for="xGm">Garantía por balón (S/)</label><input class="inp" id="xGm" inputmode="decimal" value="${esc(dep.garM||String(envDep()||''))}"></div>`:'<div></div>'}</div><p class="mut" style="margin:4px 0 0;font-size:13px">${dep.gar==='garantia'?'La garantía se cobra aparte del gas y se le devuelve cuando traiga su vacío (menú «Garantías y préstamos»).':'El balón sale prestado: se anota a su nombre hasta que lo devuelva.'} Necesita DNI.</p>`:'<p class="mut" style="margin:6px 0 0;font-size:13px">Elige si deja dinero de garantía o si el balón sale prestado.</p>'}`;
- const qrB=CQYape.hay(D.yapeQr)&&ypL().length?'<button type="button" class="btn-qr" id="xQr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg><span>Cobrar con QR<small>Se lo muestras al cliente con el monto y se anota solo</small></span></button>':'';
- const yCuerpo=`<div ${ypL().length&&!VT?'hidden':''}><label class="lbl" for="xY" style="margin-top:0">Total pagado con Yape / Plin (S/)</label><input class="inp" id="xY" inputmode="decimal" value="${esc(dep.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}></div>
+ const yCuerpo=`${CQYape.hay(D.yapeQr)&&ypL().length?`<button type="button" class="btn" id="xQr" style="width:100%;margin-bottom:12px">Mostrar QR de Yape al cliente</button>`:''}<div ${ypL().length&&!VT?'hidden':''}><label class="lbl" for="xY" style="margin-top:0">Total pagado con Yape / Plin (S/)</label><input class="inp" id="xY" inputmode="decimal" value="${esc(dep.yape)}" placeholder="0" ${ypL().length?'readonly title="Es la suma de las listas de Yape de abajo"':''}></div>
  <div id="xYP">${ypL().length?`<p class="mut" style="margin:0 0 6px;font-size:13.5px">Escribe cada Yape en la casilla de la persona que lo recibió. Si le llegaron varios, pulsa Enter para escribir el siguiente. El total se suma solo.</p>`+ypLisHtml(dep.yapeL||(dep.yapeL={})):''}</div>`;
  const tCuerpo=`<span class="lbl" style="margin-top:0">¿A qué banco llegó?</span><div class="seg">${BANCOS.map(([k,n])=>`<button type="button" data-xb="${k}" aria-pressed="${dep.trB===k}">${n}</button>`).join('')}</div>
  <label class="lbl" for="xTr">Monto de la transferencia (S/)</label><input class="inp" id="xTr" inputmode="decimal" value="${esc(dep.tr)}" placeholder="0">`;
@@ -3159,7 +3166,6 @@ function vDepVenta(){if(!depF)depF=hoyL();{const q=depColaLeer();if(q)return vDe
  ${pasoH(2,'¿Cuántos fierros se lleva?')}
  ${TAMS.map(t=>{const x=depVc(t);return `<div class="vt vt3"><b>${t} kg</b><input class="inp" data-vv="n" data-vt1="${t}" inputmode="numeric" autocomplete="off" aria-label="Fierros vacíos de ${t} kg" value="${esc(x.n)}" placeholder="0"><label class="vt-s"><span>S/ c/u</span><input class="inp" data-vv="p" data-vt1="${t}" inputmode="decimal" autocomplete="off" aria-label="Precio del fierro vacío de ${t} kg" value="${esc(x.p)}"></label></div>`}).join('')}
  ${pasoH(3,'¿Cómo pagó?','Todo es efectivo, salvo lo que agregues aquí.')}
- ${qrB}
  ${aY&&(aT||!hayBk())?'':`<div class="opcs">${opcB('y','Pagó con Yape / Plin',aY)}${hayBk()?opcB('t','Pagó con transferencia',aT):''}</div>`}
  ${opcS('y','Yape / Plin',aY,yCuerpo,1)}
  ${hayBk()?opcS('t','Transferencia a las cuentas bancarias de Coquito',aT,tCuerpo,1):''}
@@ -3185,7 +3191,6 @@ function vDepVenta(){if(!depF)depF=hoyL();{const q=depColaLeer();if(q)return vDe
  <div><label class="lbl" for="xEnv" style="margin-top:0">Precio del fierro (S/)</label><input class="inp" id="xEnv" inputmode="decimal" value="${esc(dep.penv)}" placeholder="0"></div></div><div id="xLl" class="mut" style="margin-top:6px;font-size:13px"></div>`,1)}
  ${opcS('gar',dep.gar==='prestamo'?'Préstamo':'Garantía',aGar,garCuerpo,0)}
  ${pasoH(3,'¿Cómo pagó?','Todo es efectivo, salvo lo que agregues aquí.')}
- ${qrB}
  ${aY&&aF&&(aT||!hayBk())?'':`<div class="opcs">${opcB('y','Pagó con Yape / Plin',aY)}${hayBk()?opcB('t','Pagó con transferencia',aT):''}${opcB('f','Pagó con vales FISE',aF)}</div>`}
  ${opcS('y','Yape / Plin',aY,yCuerpo,1)}
  ${hayBk()?opcS('t','Transferencia a las cuentas bancarias de Coquito',aT,tCuerpo,1):''}
