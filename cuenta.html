@@ -879,7 +879,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
    T.forEach(e=>{if(e._a){const k=e._a.effect.getKeyframes();mira(e,!/translateX\(-70px\)/.test(k[1].transform))}})
   }catch(e){}finally{E&&E.classList.remove('cqx-noche');document.documentElement.classList.remove('cqx-sinluz');nuevos.forEach(x=>x.remove());anims.forEach(a=>a.cancel());C.querySelectorAll('u').forEach(u=>u.remove());C.querySelectorAll(':scope>i').forEach(e=>{e.classList.remove('cqx-alto','cqx-corre');if(e._a){try{e._a.play()}catch(x){}e._a=null}});acto=false}}
  function vigilaZorro(){if(quieto)return;let u=Date.now();['pointerdown','keydown','wheel','touchstart','input'].forEach(t=>addEventListener(t,()=>u=Date.now(),{passive:true,capture:true}));
-  const pr=/[?&]zorro=(\d)/.exec(location.search);if(pr){let n=0;const t=setInterval(()=>{if(capa&&capa.isConnected){clearInterval(t);setTimeout(()=>zorro(+pr[1]),1500)}else if(++n>60)clearInterval(t)},1000)}
+  const pr=location.hostname==='localhost'&&/[?&]zorro=(\d)/.exec(location.search);if(pr){let n=0;const t=setInterval(()=>{if(capa&&capa.isConnected){clearInterval(t);setTimeout(()=>zorro(+pr[1]),1500)}else if(++n>60)clearInterval(t)},1000)}
   setInterval(()=>{if(document.hidden||acto||!capa||!capa.isConnected||Date.now()-u<10000||document.querySelector('dialog[open],.cqm-open'))return;
    const [h,mi]=new Date().toLocaleTimeString('en-GB',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit'}).split(':');if(h[0]!==mi[1]||h[1]!==mi[0])return;
    const dia=new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'}),k=dia+h;if(LS('cqx_z')===k)return;LSs('cqx_z',k);zorro(+dia.slice(8)+ +h)},4000)}
