@@ -1168,38 +1168,35 @@ const CQM={abierto:false,
 }
 @media (max-width:420px){.cqm-st{display:none}.cqm-hb .cqm-lb{display:none}}
 .cq-solo-cel{display:none;margin:0 0 16px}
-.cq-tiles{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cq-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px;min-height:112px;padding:16px 16px 14px;border:0;border-radius:20px;cursor:pointer;text-align:left;font:inherit;
- background:linear-gradient(150deg,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);color:#fff;box-shadow:0 10px 22px -14px color-mix(in srgb,var(--c) 70%,#000)}
-.cq-tile svg{width:32px;height:32px;stroke:#fff;opacity:.92;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.cq-tile b{font-size:16.5px;line-height:1.2;font-weight:700;letter-spacing:.1px;text-shadow:0 1px 1px #0002}
-.cq-tile .cqm-n{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#fff;color:var(--c);font-size:12.5px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#fff;color:#15803D}
+.cq-cats{display:none;gap:16px;margin:8px 0 16px}
+.cq-cat h3{display:flex;align-items:center;gap:8px;margin:0 2px 8px!important;font-size:14px!important;font-weight:800;line-height:1.25;text-transform:none!important;letter-spacing:0!important;color:light-dark(color-mix(in srgb,var(--c) 88%,#000),color-mix(in srgb,var(--c) 45%,#fff))!important}
+.cq-cat h3::before{content:'';flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
+.cq-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cq-tile{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:11px 12px 8px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;min-width:0;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 82%,#000) 100%);color:#fff;box-shadow:0 8px 18px -14px color-mix(in srgb,var(--c) 70%,#000)}
+.cq-tile svg{flex:none;width:20px;height:20px;padding:6px;box-sizing:content-box;border-radius:10px;background:#ffffff26;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cq-tile b{flex:1;min-width:0;font-size:14.5px;line-height:1.2;font-weight:700;hyphens:auto;overflow-wrap:break-word;text-shadow:0 1px 1px #0002}
+.cq-tile .cqm-n{position:static;flex:none;min-width:22px;padding:2px 6px;border-radius:999px;background:#fff;color:var(--c);font-size:12px;font-weight:800;text-align:center}.cq-tile .cqm-n.v{background:#fff;color:#15803D}
 .cq-tile[aria-current=page]{outline:3px solid color-mix(in srgb,var(--c) 45%,#fff);outline-offset:2px}
 .cqm-anim .cqm-side .cq-tile{animation:cqTileIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
 @keyframes cqTileIn{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
 .cq-tile:active{transform:scale(.97)}
 @media (max-width:899px){
  .cqm-side{width:100vw!important;max-width:100vw!important;padding:calc(10px + env(safe-area-inset-top)) 14px 28px!important}
- .cqm-side .cqm-lista{display:none}.cqm-side .cq-tiles,.cqm-main .cq-tiles{display:grid}
- .cqm-side .cq-tiles{margin:8px 0 14px}.cq-solo-cel{display:block}
+ .cqm-side .cqm-lista{display:none}.cqm-side .cq-cats{display:grid}.cq-solo-cel{display:block}
 }
-/* celular: cuadros más chicos y livianos a la vista (3 por fila; 2 en pantallas muy angostas) */
-@media (max-width:560px){.cq-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
- .cq-tile{min-height:94px;padding:12px 10px 11px;gap:10px;border-radius:16px}
- .cq-tile svg{width:21px;height:21px;padding:7px;box-sizing:content-box;border-radius:11px;background:#ffffff26;stroke-width:2;opacity:1}
- .cq-tile b{font-size:13.2px;line-height:1.22;font-weight:700;hyphens:auto;overflow-wrap:anywhere}
- .cq-tile .cqm-n{top:8px;right:8px;min-width:20px;padding:1px 6px;font-size:11.5px}}
-@media (max-width:340px){.cq-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* celular: dos por fila; si la categoría termina en uno solo, ese ocupa todo el ancho */
+@media (max-width:560px){.cq-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cq-tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.cqm-side{transition:none}.cqm-anim .cqm-side .cq-tile{animation:none}}`,
  init(){if(document.getElementById('cqm-css'))return;const s=document.createElement('style');s.id='cqm-css';s.textContent=this.css;document.head.appendChild(s)},
  /* o: {titulo, sub, estado, estadoE, tab, grupos:[{t, items:[{k,t,n,v}]}], extras:[{href|id,t,ic}], botones:html, contenido:html} */
  html(o){this._grupos=o.grupos;this.init();if(!this._ini){this._ini=1;try{if(matchMedia('(max-width:899px)').matches)this.abierto=true}catch(x){}}this.tab=o.tab;const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let actual=null,grupo='';for(const g of o.grupos)for(const i of g.items)if(i.k===o.tab){actual=i;grupo=g.t}
   const it=i=>`<button class="cqm-i" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''}>${this.svg(i.ic||i.k)}<span>${e(i.t)}</span>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
-  // cuadros de colores suaves para el celular: uno por módulo
-  const PAL=['#1F4E8C','#0F766E','#B4532A','#475569','#4D6B1F','#7A2E3A','#0E7490','#4338CA','#8C6420','#334155','#1D6A5A','#8B3A1E','#5B4B8A','#2F5D7C'];
-  const tl=(i,k)=>`<button class="cq-tile" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''} style="--c:${PAL[k%PAL.length]};--i:${k}">${this.svg(i.ic||i.k)}<b>${e(i.t)}</b>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
-  const IT=o.grupos.flatMap(g=>g.items);this.cuadros=`<div class="cq-tiles">${IT.map(tl).join('')}</div>`;
+  // menú del celular: las mismas categorías de la PC, cada una con su título y un solo color
+  const PAL=['#1F4E8C','#0F766E','#B4532A','#5B4B8A','#8C6420','#475569','#7A2E3A','#0E7490'];let n=0;
+  const tl=i=>`<button class="cq-tile" data-t="${i.k}" ${i.k===o.tab?'aria-current="page"':''} style="--i:${n++}">${this.svg(i.ic||i.k)}<b>${e(i.t)}</b>${i.n?`<span class="cqm-n${i.v?' v':''}">${i.n}</span>`:''}</button>`;
+  this.cuadros=`<div class="cq-cats">${o.grupos.map((g,x)=>`<section class="cq-cat" style="--c:${PAL[x%PAL.length]}">${g.t?`<h3>${e(g.t)}</h3>`:''}<div class="cq-tiles">${g.items.map(tl).join('')}</div></section>`).join('')}</div>`;
   const hayLk=(o.extras||[]).some(x=>x.href),ex=(hayLk?'<div class="cqm-g cqm-gp">Ir a otro panel</div>':'')+(o.extras||[]).map(x=>x.href?`<a class="cqm-i" href="${e(x.href)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></a>`:`<button class="cqm-i" id="${e(x.id)}">${this.svg(x.ic||'ir')}<span>${e(x.t)}</span></button>`).join('');
   return `<div class="cqm-wrap${this.abierto?' cqm-open':''}" id="cqmW"><header class="cqm-hd" id="cqmH"><div class="cqm-top">
  <button class="cqm-hb cqm-mb" id="cqmM" aria-label="Abrir el menú" aria-expanded="${this.abierto}">${this.svg('menu')}</button>
@@ -1875,7 +1872,7 @@ function render(){const r=$('#root');
    ${V.length?`<h2 style="margin-top:16px">Por tamaño</h2>${['10 kg','5 kg','45 kg'].map(b=>`<div class="eb"><span>${b}</span><i style="--w:${Math.round(bt(b)/mx*100)}%"></i><b>${bt(b)}</b></div>`).join('')}`:''}</div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Mis compras</h2>${CQP.boton('pdfC','Estado de cuenta PDF')}</div>${(C.compras||[]).length?C.compras.slice(0,40).map(v=>`<div class="it"><div><b>${v.cantidad} × ${esc(v.balon)}</b><div class="mut">${esc(v.fecha)} · ${esc(v.ruta)}</div></div><b>${sol(v.total)}</b></div>`).join(''):'<p class="mut" style="margin:0">Todavía no hay compras con tu DNI.</p>'}</div>`};
  r.innerHTML=CQM.html({titulo:'Mi cuenta',sub:C.nombre+' · '+(C.rol==='tienda'?'Tienda':'Distribuidor'),tab:ctab,conTitulo:NEG.es(ctab),
-  grupos:[...(NEG.mio()?[{t:'Mi negocio',items:[...NEG.MENU,...(C.miQr!==undefined?[{k:'qr',t:'Mi QR de cobro',ic:'yqr'}]:[])]}]:C.miQr!==undefined?[{t:'Mi tienda',items:[{k:'qr',t:'Mi QR de cobro',ic:'yqr'}]}]:[]),{t:NEG.mio()||C.miQr!==undefined?'Con Coquito':'',items:[{k:'ped',t:'Pedir gas',ic:'dep'},{k:'mis',t:'Mis pedidos',ic:'ped',n:npe},{k:'cre',t:'A tu favor',ic:'fia',n:nd+(C.garantias||[]).length},{k:'msj',t:'Mensajes'},{k:'est',t:'Estadísticas',ic:'res'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['tienda'])}]}],
+  grupos:[...(NEG.mio()?(M=>[['Mi negocio',M.filter(x=>!/^(fis|res|inv|cli|pro|pre)$/.test(x.k))],['Mi dinero e inventario',M.filter(x=>/^(fis|res|inv)$/.test(x.k))],['Mis clientes y precios',[...M.filter(x=>/^(cli|pro|pre)$/.test(x.k)),...(C.miQr!==undefined?[{k:'qr',t:'Mi QR de cobro',ic:'yqr'}]:[])]]].filter(g=>g[1].length).map(g=>({t:g[0],items:g[1]})))([...NEG.MENU]):C.miQr!==undefined?[{t:'Mi tienda',items:[{k:'qr',t:'Mi QR de cobro',ic:'yqr'}]}]:[]),{t:NEG.mio()||C.miQr!==undefined?'Con Coquito':'',items:[{k:'ped',t:'Pedir gas',ic:'dep'},{k:'mis',t:'Mis pedidos',ic:'ped',n:npe},{k:'cre',t:'A tu favor',ic:'fia',n:nd+(C.garantias||[]).length},{k:'msj',t:'Mensajes'},{k:'est',t:'Estadísticas',ic:'res'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['tienda'])}]}],
   extras:MUESTRA?[{href:'dueno.html',t:'Volver a mi panel',ic:'res'},MUESTRA==='tienda'?{href:'cuenta.html?muestra=distribuidor',t:'Ver como distribuidor',ic:'usu'}:{href:'cuenta.html?muestra=tienda',t:'Ver como tienda',ic:'cli'}]:[{id:'sl',t:'Salir',ic:'sal'}],contenido:barraMuestra()+(NEG.es(ctab)&&NEG.mio()?NEG.html(ctab):SEC[ctab]||SEC.ped)});
  CQM.bind(t=>{ctab=t;NEG.otra();render()});if(ctab==='ind')CQI.bind();if(ctab==='qr')bMiQr();
  const on=(q,f)=>{const e=$(q);if(e)f(e)};

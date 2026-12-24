@@ -477,12 +477,15 @@ datalist{display:none}
 .mnu-h{display:flex;align-items:center;gap:12px;margin:2px 2px 14px}.mnu-h div{flex:1;min-width:0;line-height:1.25}.mnu-h b{display:block;font-size:19px}.mnu-h span{color:var(--mut);font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mnu-x{border:0;background:var(--card);color:var(--ink);border-radius:12px;width:46px;height:46px;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 var(--line)}
 .mnu-x svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px;min-height:112px;padding:16px 16px 14px;border:0;border-radius:20px;cursor:pointer;text-align:left;font:inherit;color:#fff;
- background:linear-gradient(150deg,color-mix(in srgb,var(--c) 90%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);box-shadow:0 10px 22px -14px color-mix(in srgb,var(--c) 70%,#000)}
-.tile svg{width:32px;height:32px;stroke:#fff;opacity:.92;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tile b{font-size:16.5px;line-height:1.2;font-weight:700;text-shadow:0 1px 1px #0002}
-.tile .tn{position:absolute;top:12px;right:12px;min-width:24px;padding:2px 8px;border-radius:999px;background:#fff;color:var(--c);font-size:12.5px;font-weight:800;text-align:center}
+.tcat{margin:0 0 18px}.tcat h3{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:15px;font-weight:800;line-height:1.25;text-transform:none;letter-spacing:0;color:light-dark(color-mix(in srgb,var(--c) 88%,#000),color-mix(in srgb,var(--c) 45%,#fff))}
+.tcat h3::before{content:'';flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile:last-child:nth-child(odd){grid-column:1/-1}
+/* botones altos: se tocan con guantes y en la calle */
+.tile{position:relative;display:flex;align-items:center;gap:11px;min-height:68px;padding:12px;border:0;border-radius:18px;cursor:pointer;text-align:left;font:inherit;color:#fff;min-width:0;
+ background:linear-gradient(150deg,color-mix(in srgb,var(--c) 90%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);box-shadow:0 8px 18px -14px color-mix(in srgb,var(--c) 70%,#000)}
+.tile svg{flex:none;width:24px;height:24px;stroke:#fff;opacity:.95;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{flex:1;min-width:0;font-size:16px;line-height:1.2;font-weight:700;hyphens:auto;overflow-wrap:break-word;text-shadow:0 1px 1px #0002}
+.tile .tn{flex:none;min-width:24px;padding:2px 7px;border-radius:999px;background:#fff;color:var(--c);font-size:12.5px;font-weight:800;text-align:center}
 .tile[aria-current=page]{outline:3px solid color-mix(in srgb,var(--c) 45%,#fff);outline-offset:2px}
 .tile:active{transform:scale(.97)}
 .mnu.on .tile{animation:tileIn .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
@@ -526,7 +529,7 @@ datalist{display:none}
   <button class="gear" id="gear" aria-label="Ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
-<div class="mnu" id="mnu" aria-hidden="true"><div class="mnu-o" id="mnuO"></div><div class="mnu-p" role="navigation" aria-label="Menú"><div class="mnu-h"><div><b>Menú</b><span id="mnuS"></span></div><button class="mnu-x" id="mnuX" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="tiles" id="mnuT"></div></div></div>
+<div class="mnu" id="mnu" aria-hidden="true"><div class="mnu-o" id="mnuO"></div><div class="mnu-p" role="navigation" aria-label="Menú"><div class="mnu-h"><div><b>Menú</b><span id="mnuS"></span></div><button class="mnu-x" id="mnuX" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div id="mnuT"></div></div></div>
 
 <main id="app"><div class="empty">Cargando…</div></main>
 
@@ -1535,7 +1538,9 @@ function nCreditos(){try{const s=saldos();return (S.pends||[]).filter(p=>!p.anul
 function mnuItems(){if(modoAgente())return AGV.map(([k,t])=>({k,t,ic:'a_'+k,cur:agTab===k,n:k==='ind'?CQI.pendientes(['agente']):0}));
  return VISTAS.map(([k,t])=>({k,t,ic:k,cur:view===k,n:k==='cobrar'?nCreditos():k==='msj'?noLeidos():k==='ind'?CQI.pendientes(['repartidor']):0}))}
 function pintaMnu(){const I=mnuItems();$('#mnuS').textContent=modoAgente()?'Agente FISE'+(agJ()?' · '+agJ().punto:''):S.ruta?S.ruta.nombre+' · '+(S.cfg.conductor||'Repartidor'):'';
- $('#mnuT').innerHTML=I.map((i,x)=>`<button class="tile" data-mk="${i.k}" ${i.cur?'aria-current="page"':''} style="--c:${TPAL[x%TPAL.length]};--i:${x}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICT[i.ic]||''}</svg><b>${esc(i.t)}</b>${i.n?`<span class="tn">${i.n}</span>`:''}</button>`).join('');
+ /* mismas categorías siempre en el mismo orden: vender, mi ruta y lo demás */
+ const de=k=>I.filter(i=>k.includes(i.k)),GR=modoAgente()?[['',I]]:[['Vender y cobrar',de(['vender','cobrar','cli','ventas'])],['Mi ruta',de(['car','gas','cierre'])],['Más',de(['msj','est','ind'])]];let x=0;
+ $('#mnuT').innerHTML=GR.map(([t,L],g)=>`<section class="tcat" style="--c:${TPAL[g]}">${t?`<h3>${t}</h3>`:''}<div class="tiles">${L.map(i=>`<button class="tile" data-mk="${i.k}" ${i.cur?'aria-current="page"':''} style="--i:${x++}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICT[i.ic]||''}</svg><b>${esc(i.t)}</b>${i.n?`<span class="tn">${i.n}</span>`:''}</button>`).join('')}</div></section>`).join('');
  $('#mnuT').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk;mnu(false);if(modoAgente())agTab=k;else view=k;render()})}
 function mnu(v){mnuOn=!!v;if(mnuOn)pintaMnu();const m=$('#mnu');m.classList.toggle('on',mnuOn);m.setAttribute('aria-hidden',String(!mnuOn));$('#hbg').setAttribute('aria-expanded',String(mnuOn));if(mnuOn)setTimeout(()=>{const c=$('#mnuT [aria-current=page]')||$('#mnuT .tile');if(c)c.focus({preventScroll:true})},60)}
 function mnuEstado(){const usa=!!S.cfg.token&&(!!S.ruta||modoAgente());$('#hbg').hidden=!usa;if(!usa){if(mnuOn)mnu(false);return}
