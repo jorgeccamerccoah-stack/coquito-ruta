@@ -1473,7 +1473,11 @@ const CQP={
  AZ:{a0:'#F3F7FC',a1:'#E3EDF8',a2:'#C4D7EF',a3:'#7FA3D4',a4:'#2F63A8',a5:'#1A3F73',a6:'#0B2545'},
  mez(c1,c2,t){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16),f=s=>Math.round(((a>>s)&255)*(1-t)+((b>>s)&255)*t);return '#'+[16,8,0].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')},
  /* o: {titulo, sub:[líneas], hero:[[título, valor, nota, ícono]] (cifras grandes dentro de la portada)} · hojas verticales A4 */
- nuevo(o){const P=this,A=P.AZ,PW=595,PH=842,M=36,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D',K=0.5523;
+ /* todas las fechas del encabezado llevan delante el nombre del día: «miércoles 23/12/2026». Si el PDF no dice ninguna fecha, se pone la de hoy */
+ RF:/((?:lunes|martes|miércoles|jueves|viernes|sábado|domingo),? )?\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/gi,
+ dia(t){return String(t??'').replace(this.RF,(m,d,a,b,c)=>{if(d)return m;const f=new Date(+c,b-1,+a,12);return isNaN(f)||f.getDate()!==+a?m:f.toLocaleDateString('es-PE',{weekday:'long'})+' '+m})},
+ conDia(o){const s=(o.sub||[]).slice(),t=[o.titulo,...s].join(' ');if(t.search(this.RF)<0){const h=this.dia(new Date().toLocaleDateString('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}));s[0]=s[0]?h+' · '+s[0]:h}return {...o,titulo:this.dia(o.titulo),sub:s.map(x=>this.dia(x))}},
+ nuevo(o){o=this.conDia(o);const P=this,A=P.AZ,PW=595,PH=842,M=36,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D',K=0.5523;
   const pages=[];let cs='',y=0,cab=null,zebra=0;
   const d={titulo:o.titulo};const f2=v=>v.toFixed(2);
   const T=(s,x,yy,z,b,c,al)=>{s=String(s);if(al==='r')x-=P.tw(s,b,z);if(al==='c')x-=P.tw(s,b,z)/2;cs+=`BT /${b?'F2':'F1'} ${z} Tf ${P.rgb(c||TX)} rg ${f2(x)} ${f2(yy)} Td (${P.pe(s)}) Tj ET\n`};
@@ -1521,7 +1525,7 @@ const CQP={
    cs+='q '+rrP(X1,bot,AW,hh,16)+'W n\n';ci(X2-30,top-10,70,P.mez(A.a5,A.a4,0.28));ci(X2-110,bot+6,44,P.mez(A.a6,A.a5,0.55));ci(X1+AW*0.52,top+30,40,P.mez(A.a4,A.a5,0.25));cs+='Q\n';
    rr(X1+16,top-34,22,22,6,'#FFFFFF');T('C',X1+27,top-27.5,13,1,A.a5,'c');
    T('COQUITO',X1+46,top-21,10.5,1,'#FFFFFF');T('Distribuidora autorizada Llamagas · Espinar y Chumbivilcas',X1+46,top-31,7.2,0,A.a2);
-   const fe='Generado el '+P.ahora(),fw=P.tw(fe,1,7.4)+16;rr(X2-16-fw,top-31,fw,16,8,P.mez(A.a5,A.a4,0.35),A.a3,0.5);T(fe,X2-24,top-26.2,7.4,1,'#FFFFFF','r');
+   const fe='Generado el '+P.dia(P.ahora()),fw=P.tw(fe,1,7.4)+16;rr(X2-16-fw,top-31,fw,16,8,P.mez(A.a5,A.a4,0.35),A.a3,0.5);T(fe,X2-24,top-26.2,7.4,1,'#FFFFFF','r');
    let yy=top-44;tl.forEach(l=>{yy-=24;T(l,X1+18,yy,21,1,'#FFFFFF')});sl.forEach(l=>{yy-=12;T(l,X1+18,yy,9,0,A.a1)});
    if(H){const n=Math.min(4,o.hero.length),g=8,w=(AW-36-g*(n-1))/n,ch=70,cy=bot+14;
     o.hero.slice(0,n).forEach(([t,v,nt,ic],i)=>{const x=X1+18+i*(w+g);rr(x,cy,w,ch,10,P.mez(A.a5,A.a4,0.42),P.mez(A.a4,A.a3,0.5),0.6);
@@ -2240,7 +2244,7 @@ const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():
    {t:'Rutas y balones',items:[{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'gar',t:'Garantías y préstamos',ic:'deu',n:D?garAb().length:0,v:1},{k:'cnt',t:'Conteo del depósito',ic:'dep'}]},
    {t:'Clientes y cobros',items:[{k:'cli',t:'Clientes',n:nn},{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf}]},
    {t:'Reportes, ajustes y ayuda',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[]),{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
-  accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
+  accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+diaF(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Paneles del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado||'Cargando datos de la hoja…'):`<div class="card empty">${esc(estado)}</div>`):(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
  CQM.bind(t=>{tab=t;render()});
@@ -3360,7 +3364,7 @@ function htmlPorTipo(V){const o=porTipoDep(V);
   return `<div class="ptd-${k==='Cliente final'?'f':k==='Tienda'?'t':'d'}"><span class="mut">${nom}</span><b>${sol(x.t)}</b><span class="mut">${x.n} balón(es)${Object.keys(x.b).length?' · '+Object.entries(x.b).map(([b,n])=>n+' de '+b).join(' · '):''}${p10?' · 10 kg a '+sol(Math.round(p10*100)/100)+' prom.':''}</span></div>`}).join('')}</div></div>`}
 function resumenDep(){const fe=depF.split('-').reverse().join('/'),V=(D.deposito||[]).filter(v=>v.fecha===depF&&v.estado!=='ANULADA'),Gs=gastosDia(depF);
  const s=V.reduce((a,v)=>{if(v.cantidad>0)a.b[v.balon]=(a.b[v.balon]||0)+v.cantidad;else a.vc+=v.fv||0;a.t+=v.total;a.ef+=v.efectivo;a.y+=v.yape;a.bk+=v.banco||0;a.f+=v.fise;a.n+=v.cantidad;a.fv+=v.cantidad>0?v.fv||0:0;a.env+=(v.fv||0)*(v.penv||0);return a},{b:{},t:0,ef:0,y:0,bk:0,f:0,n:0,fv:0,vc:0,env:0}),gt=Gs.reduce((a,g)=>a+g.monto,0),gy=gsYp(Gs);
- return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Caja del depósito · ${fe}</h2><input class="inp" type="date" id="xF" value="${depF}" style="max-width:190px" aria-label="Día"></div>
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Caja del depósito · ${diaF(depF)}</h2><input class="inp" type="date" id="xF" value="${depF}" style="max-width:190px" aria-label="Día"></div>
  <div class="kp" style="margin-top:10px"><div><span class="mut">Balones vendidos</span><b>${s.n}</b><span class="mut">${Object.entries(s.b).map(([k,v])=>v+' de '+k).join(' · ')||'—'}${s.fv?` · ${s.fv} completo${s.fv>1?'s':''}`:''}${s.vc?` · aparte, ${s.vc} fierro${s.vc>1?'s':''} vacío${s.vc>1?'s':''}`:''}</span></div><div><span class="mut">Venta</span><b>${sol(s.t)}</b><span class="mut">Yape ${sol(s.y)}${s.bk?' · Banco '+sol(s.bk):''} · FISE ${sol(s.f)}${s.env?' · fierros vacíos '+sol(s.env):''}</span></div>
  <div><span class="mut">Efectivo de ventas</span><b>${sol(s.ef)}</b></div><div><span class="mut">Gastos (${Gs.length})</span><b class="${gt?'bad':''}">− ${sol(gt)}</b>${gy?`<span class="mut">efectivo ${sol(gt-gy)} · Yape ${sol(gy)}</span>`:''}</div>${garDepNet(depF)?`<div><span class="mut">Garantías (neto)</span><b>${garDepNet(depF)>0?'+ ':'− '}${sol(Math.abs(garDepNet(depF)))}</b><span class="mut">dejadas − devueltas</span></div>`:''}<div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Efectivo para caja</span><b>${sol(s.ef-gt+gy+garDepNet(depF))}</b></div></div>
  ${V.length?htmlPorTipo(V):''}</div>`}
@@ -3506,7 +3510,7 @@ function vCaj(){if(!cj.f)cj.f=hoyL();const f=cj.f,X=cajaDia(f),A=X.DEP,B=X.REN,h
  const chip=(g,k)=>`<button type="button" class="chipf" data-cj${g}="${k}" aria-pressed="${cj[g]===k}">${CJN[k]}</button>`,ds=['DEP',...(hR?['REN']:[]),'DUENO','SENCILLO',...(D.gastoPer?['GLP']:[]),'OTRO'],as=['DEP','REN'].includes(cj.de)?['DEP',...(hR?['REN']:[]),'LLAMAGAS','BANCO','DUENO','SENCILLO',...(D.gastoPer?['GLP']:[]),'OTRO'].filter(k=>k!==cj.de):['DEP',...(hR?['REN']:[])];if(!as.includes(cj.a))cj.a=as[0];
  const disp=['DEP','REN'].includes(cj.de)?X[cj.de].queda:null;
  const cie=(k,o)=>{const v=cjC[f+k]!==undefined?cjC[f+k]:o.c?String(o.c.monto):'';return `<div><label class="lbl" for="cjC${k}" style="margin-top:0">${CJN[k]}: ¿cuánto contaste?</label><input class="inp" id="cjC${k}" data-cjc="${k}" inputmode="decimal" autocomplete="off" value="${esc(v)}" placeholder="${o.queda}"><b id="cjD${k}" class="cj-d ${v===''?'':Math.abs(num(v)-o.queda)<.005?'good':'bad'}">${v===''?'':cjDif(num(v)-o.queda)}</b>${o.c?`<small class="mut">Cuadrada por ${esc(o.c.por)}, ${esc(o.c.hora)}${Math.abs(o.c.debe-o.queda)>.005?`. <b class="bad">Después se registró algo más: vuelve a contar.</b>`:''}</small>`:''}</div>`};
- return `<div id="depF">${diaBarra()}<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Caja del día · ${fP(f)}</h2><input class="inp" type="date" id="cjF" value="${f}" max="${hoyL()}" style="max-width:190px" aria-label="Día"></div>
+ return `<div id="depF">${diaBarra()}<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Caja del día · ${diaF(f)}</h2><input class="inp" type="date" id="cjF" value="${f}" max="${hoyL()}" style="max-width:190px" aria-label="Día"></div>
  <p class="mut" style="margin:6px 0 10px">Lo registrado en Depósito: de dónde vino el efectivo y en qué se fue.</p>
  <div class="cj-t${hR?'':' una'}">${fila('','Depósito','Rutas','cj-h')}
  ${fila('Entró en efectivo',sol(A.entro),sol(B.entro),'',X.V.length+' venta(s)'+(X.R.length?' · '+X.R.length+' ruta(s)':''))}
@@ -3658,7 +3662,7 @@ function vAdm(){if(!admF)admF=hoyL();const f=admF,X=cuentaAdmDia(f),sumaAdm=Math
    <div><span class="lbl">Diferencia</span><b class="ad-d" id="ad-${esc(id)}">${x.c?(Math.abs(dif)<.005?'Cuadra':(dif>0?'Sobra ':'Falta ')+sol(Math.abs(dif))):'—'}</b></div><button class="btn p" data-ag="${esc(id)}" style="align-self:flex-end">${x.c?'Actualizar cuenta':'Guardar cuenta'}</button></div>
    ${x.c?`<p class="mut" style="font-size:12px;margin:6px 0 0">Cuadrada por ${esc(x.c.por)} el ${esc(x.c.cuando)}${Math.abs(x.c.debe-x.debe)>.005?` · <b class="bad">Ojo: cuando se cuadró debía ${sol(x.c.debe)}; después se registró algo más. Revisa y actualiza.</b>`:''}</p>`:''}`:''}
   </div></details>`};
- return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Cuenta de administradoras · ${fP(f)}</h2><input class="inp" type="date" id="adF" value="${f}" max="${hoyL()}" style="max-width:190px" aria-label="Día"></div>
+ return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Cuenta de administradoras · ${diaF(f)}</h2><input class="inp" type="date" id="adF" value="${f}" max="${hoyL()}" style="max-width:190px" aria-label="Día"></div>
  <p class="mut" style="margin:6px 0 10px">Lo que cada administradora registró a su nombre: ventas y gastos del depósito (de todas las zonas). Ábrela para ver el detalle y anota cuánto te entregó. <b>Esto no cambia la caja ni el resumen general.</b></p>
  <div class="kp"><div><span class="mut">Administradoras con movimientos</span><b>${conMov}</b><span class="mut">${hechas} cuadrada(s)</span></div><div style="background:var(--az);color:var(--on,#fff)"><span style="opacity:.85;font-size:13px">Total que deben entregar</span><b>${sol(sumaAdm)}</b><span style="font-size:12px;opacity:.85">${Math.abs(sumaAdm-X.tot)<.005?'= efectivo para caja del día ✓':'Caja del día '+sol(X.tot)}</span></div></div></div>
  <div class="card">${X.filas.length?X.filas.map(tarj).join(''):'<div class="empty">No hay administradoras registradas.</div>'}</div>`}

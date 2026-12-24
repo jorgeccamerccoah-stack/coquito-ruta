@@ -109,7 +109,7 @@ ${charla.filter(c => c.k === quien).map(c => `<div class="ag-m y">${E(c.p)}</div
     iniciar(op) { o = op; if (nodo) return; if (o.propio) quien = o.propio.k; const pon = () => { listo = true; late() };
       nodo = document.createElement('div'); nodo.className = 'ag'; nodo.hidden = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); document.body.appendChild(nodo); nodo.addEventListener('click', toca); addEventListener('keydown', e => { if (e.key === 'Escape' && abierto && !document.querySelector('dialog[open]')) { abierto = false; pinta(); const b = nodo.querySelector('.ag-b'); b && b.focus() } });
       ultG = Date.now() - 15e4; reloj = setInterval(late, 3000);
-      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=119'; s.onload = pon; document.head.appendChild(s) } },
+      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=120'; s.onload = pon; document.head.appendChild(s) } },
     _ver: () => A
   };
 })();

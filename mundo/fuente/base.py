@@ -2,7 +2,7 @@ import bpy, bmesh, math, random, sys
 from mathutils import Vector, Matrix
 from PIL import Image, ImageDraw, ImageFont
 random.seed(4)
-TW,TH=32,16; GX,GY=23,19; OX,OY=644,300; WW,WH=1416,1052; PPU=TW*math.sqrt(2); D=2
+TW,TH=32,16; GX,GY=23,19; OX,OY=774,300; WW,WH=1892,1116; PPU=TW*math.sqrt(2); D=2
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.device='CPU'; S.render.threads_mode='AUTO'
 S.cycles.use_denoising=True; S.cycles.denoiser='OPENIMAGEDENOISE'; S.cycles.max_bounces=5; S.cycles.caustics_reflective=False; S.cycles.caustics_refractive=False

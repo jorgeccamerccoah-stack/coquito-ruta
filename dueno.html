@@ -1401,7 +1401,11 @@ const CQP={
  AZ:{a0:'#F3F7FC',a1:'#E3EDF8',a2:'#C4D7EF',a3:'#7FA3D4',a4:'#2F63A8',a5:'#1A3F73',a6:'#0B2545'},
  mez(c1,c2,t){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16),f=s=>Math.round(((a>>s)&255)*(1-t)+((b>>s)&255)*t);return '#'+[16,8,0].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')},
  /* o: {titulo, sub:[líneas], hero:[[título, valor, nota, ícono]] (cifras grandes dentro de la portada)} · hojas verticales A4 */
- nuevo(o){const P=this,A=P.AZ,PW=595,PH=842,M=36,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D',K=0.5523;
+ /* todas las fechas del encabezado llevan delante el nombre del día: «miércoles 23/12/2026». Si el PDF no dice ninguna fecha, se pone la de hoy */
+ RF:/((?:lunes|martes|miércoles|jueves|viernes|sábado|domingo),? )?\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/gi,
+ dia(t){return String(t??'').replace(this.RF,(m,d,a,b,c)=>{if(d)return m;const f=new Date(+c,b-1,+a,12);return isNaN(f)||f.getDate()!==+a?m:f.toLocaleDateString('es-PE',{weekday:'long'})+' '+m})},
+ conDia(o){const s=(o.sub||[]).slice(),t=[o.titulo,...s].join(' ');if(t.search(this.RF)<0){const h=this.dia(new Date().toLocaleDateString('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}));s[0]=s[0]?h+' · '+s[0]:h}return {...o,titulo:this.dia(o.titulo),sub:s.map(x=>this.dia(x))}},
+ nuevo(o){o=this.conDia(o);const P=this,A=P.AZ,PW=595,PH=842,M=36,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D',K=0.5523;
   const pages=[];let cs='',y=0,cab=null,zebra=0;
   const d={titulo:o.titulo};const f2=v=>v.toFixed(2);
   const T=(s,x,yy,z,b,c,al)=>{s=String(s);if(al==='r')x-=P.tw(s,b,z);if(al==='c')x-=P.tw(s,b,z)/2;cs+=`BT /${b?'F2':'F1'} ${z} Tf ${P.rgb(c||TX)} rg ${f2(x)} ${f2(yy)} Td (${P.pe(s)}) Tj ET\n`};
@@ -1449,7 +1453,7 @@ const CQP={
    cs+='q '+rrP(X1,bot,AW,hh,16)+'W n\n';ci(X2-30,top-10,70,P.mez(A.a5,A.a4,0.28));ci(X2-110,bot+6,44,P.mez(A.a6,A.a5,0.55));ci(X1+AW*0.52,top+30,40,P.mez(A.a4,A.a5,0.25));cs+='Q\n';
    rr(X1+16,top-34,22,22,6,'#FFFFFF');T('C',X1+27,top-27.5,13,1,A.a5,'c');
    T('COQUITO',X1+46,top-21,10.5,1,'#FFFFFF');T('Distribuidora autorizada Llamagas · Espinar y Chumbivilcas',X1+46,top-31,7.2,0,A.a2);
-   const fe='Generado el '+P.ahora(),fw=P.tw(fe,1,7.4)+16;rr(X2-16-fw,top-31,fw,16,8,P.mez(A.a5,A.a4,0.35),A.a3,0.5);T(fe,X2-24,top-26.2,7.4,1,'#FFFFFF','r');
+   const fe='Generado el '+P.dia(P.ahora()),fw=P.tw(fe,1,7.4)+16;rr(X2-16-fw,top-31,fw,16,8,P.mez(A.a5,A.a4,0.35),A.a3,0.5);T(fe,X2-24,top-26.2,7.4,1,'#FFFFFF','r');
    let yy=top-44;tl.forEach(l=>{yy-=24;T(l,X1+18,yy,21,1,'#FFFFFF')});sl.forEach(l=>{yy-=12;T(l,X1+18,yy,9,0,A.a1)});
    if(H){const n=Math.min(4,o.hero.length),g=8,w=(AW-36-g*(n-1))/n,ch=70,cy=bot+14;
     o.hero.slice(0,n).forEach(([t,v,nt,ic],i)=>{const x=X1+18+i*(w+g);rr(x,cy,w,ch,10,P.mez(A.a5,A.a4,0.42),P.mez(A.a4,A.a3,0.5),0.6);
@@ -1954,7 +1958,7 @@ async function munCompras(){if(!CQK.ct||CQK.prueba)return null;const j=await CQ.
  const T=CQK.todo(),m=CQK.delMes(j.hoy.slice(0,7)),cf=CQK.cfg();return {hay:T.C.length>0,deuda:T.deuda,linea:+cf.linea||0,meta:m.meta,eq:m.eq,falta:m.falta,bonSi:m.bonSi,cambios:T.cambios,pend:T.C.filter(c=>c.pend>=.01).map(c=>({num:c.datos.num,vence:c.datos.vence||'',falta:c.pend}))}}
 const vMun=()=>'<div id="munH">'+(window.CQMundo?'':CQ.esq('Abriendo el mundo…'))+'</div>';
 function bMun(){const pon=()=>{const h=$('#munH');if(!h||!ses)return;h.innerHTML='';CQMundo.montar(h,{leer:async()=>{if(!ses)return null;const j=await CQ.get({accion:'panel',token:ses.token});if(j&&(j.error==='sesion'||j.error==='cambiar')){salir('Tu sesión terminó. Vuelve a entrar.');return null}if(j&&!j.error){j._d=D;j._c=await munCompras()}return j}})};
- if(window.CQMundo)return pon();if(!munT)munT=new Promise((ok,no)=>{const s=document.createElement('script');s.src='mundo.js?v=119';s.onload=ok;s.onerror=()=>{munT=null;s.remove();no()};document.head.appendChild(s)});
+ if(window.CQMundo)return pon();if(!munT)munT=new Promise((ok,no)=>{const s=document.createElement('script');s.src='mundo.js?v=120';s.onload=ok;s.onerror=()=>{munT=null;s.remove();no()};document.head.appendChild(s)});
  munT.then(pon,()=>{const h=$('#munH');if(h)h.innerHTML='<div class="card empty">No se pudo abrir. Revisa la señal y toca Actualizar.</div>'})}
 function vZor(){return `<div class="card"><h2>Zorro Atoq</h2><p class="mut">Toca una escena y mira la parte de abajo de la pantalla. Se ve solo en este equipo y no gasta su visita sorpresa.</p><div style="display:grid;gap:8px;margin-top:10px">${ATOQ.map((t,i)=>`<button class="btn" data-atoq="${i+1}">${i+1}. ${t}</button>`).join('')}</div></div>`}
 function bZor(){document.querySelectorAll('[data-atoq]').forEach(b=>b.onclick=()=>{const d={n:+b.dataset.atoq};dispatchEvent(new CustomEvent('cq-atoq',{detail:d}));toast({ok:'Ahí viene el zorro…',acto:'Espera a que termine la escena',quieto:'Este equipo tiene las animaciones reducidas: actívalas en sus ajustes',capa:'La decoración todavía está cargando. Prueba otra vez'}[d.r]||'No se pudo')})}

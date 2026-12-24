@@ -21,7 +21,7 @@ class Fig:
     def aro(s,z,rx,ry,g,h,col,x=0):
         o=s._(obj(torno([(1-g,-h/2),(1,-h/2),(1,h/2),(1-g,h/2),(1-g,-h/2)],M(col,.8),28),M(col,.8),None,True));o.location=(x,0,z);o.scale=(rx,ry,1);return o
 def persona(k,atras,pose,q,cosa):
-    F=Fig(math.pi/2 if atras else 0); an=pose=='anda'; f=[0,1,0,-1][q] if an else 0; b=-.03 if an and f else 0; br=[0,.05][q%2] if pose=='hace' else 0
+    F=Fig(math.pi/2 if atras else 0); an=pose=='anda'; f=[0,1,0,-1][q] if an else 0; b=-.03 if an and f else 0; sen=pose=='sienta'; b=-.2 if sen else b
     C=dict(uku=dict(piel='#D9A07A',pan='#6B2FB3',cam='#6B2FB3',man='#4A4F66',bot='#5A3A26',gua='#F2B93D',pel='#2A1F28',an=.36,h=1.0),
            cen=dict(piel='#F6C8A4',pan='#2F3350',cam='#F4F1F7',man='#F4F1F7',bot='#4A2A5E',gua='#F0B88E',pel='#D9682C',an=.29,h=.93),
            hue=dict(piel='#E3AC82',pan='#3C4468',cam='#FF9A2E',man='#7A33C4',bot='#8A5230',gua='#D99A6C',pel='#F3E6CC',an=.29,h=1.0),
@@ -29,11 +29,18 @@ def persona(k,atras,pose,q,cosa):
            kun=dict(piel='#D39A72',pan='#23243A',cam='#2A2B45',man='#2A2B45',bot='#15162A',gua='#F4F1F7',pel='#B9BDCB',an=.33,h=1.0),
            cha=dict(piel='#C98A5E',pan='#E8D5B0',cam='#D9365A',man='#F4E6C8',bot='#A8683A',gua='#C98A5E',pel='#241A24',an=.28,h=.95),
            qor=dict(piel='#E3AC82',pan='#3C4468',cam='#1F6FB8',man='#1F6FB8',bot='#6B4423',gua='#F2B93D',pel='#3A2028',an=.29,h=.96),
-           pum=dict(piel='#D9A07A',pan='#2B2D45',cam='#5A6175',man='#5A6175',bot='#1A1B2A',gua='#2B2D45',pel='#4A3020',an=.35,h=1.0))[k]
+           pum=dict(piel='#D9A07A',pan='#2B2D45',cam='#5A6175',man='#5A6175',bot='#1A1B2A',gua='#2B2D45',pel='#4A3020',an=.35,h=1.0),
+           # vecinos que vienen a comprar (personas inventadas)
+           v1=dict(piel='#C98A5E',pan='#C98A5E',cam='#2FA36B',man='#2FA36B',bot='#3A2A22',gua='#C98A5E',pel='#1E1620',an=.31,h=.95),
+           v2=dict(piel='#D9A07A',pan='#3B5B8C',cam='#F2F2F2',man='#E5483B',bot='#EDEBE4',gua='#D9A07A',pel='#241A24',an=.3,h=1.0),
+           v3=dict(piel='#B9784E',pan='#4A3A35',cam='#8A5A3A',man='#EFE3C8',bot='#5A3A26',gua='#B9784E',pel='#8E8A92',an=.33,h=1.0),
+           v4=dict(piel='#E3AC82',pan='#31485A',cam='#37A3AB',man='#37A3AB',bot='#6B4423',gua='#E3AC82',pel='#4A2A20',an=.28,h=.95))[k]
     A=C['an'];E=1.0
     # piernas y botas
     for sd,g in((1,f),(-1,-f)):
         y=.17*sd;hx,fx=0,.21*g;lz=.13 if g<0 else 0
+        if sen:
+            F.cap((.02,y,.5),(.33,y,.5),.14 if k=='uku' else .125,C['pan']);F.cap((.33,y,.47),(.35,y,.17),.115,C['pan']);F.cap((.35,y,.24),(.35,y,.13),.13,C['bot']);F.S(.44,y,.09,.19,.12,.095,C['bot']);F.S(.41,y,.03,.19,.13,.035,'#2A2230');continue
         F.cap((hx,y,.66+b),(fx*.9,y,.3+lz),.145 if k=='uku' else .125,C['pan'])
         F.cap((fx,y,.26+lz),(fx,y,.13+lz),.14,C['bot']);F.S(fx+.09,y,.09+lz,.2,.12,.095,C['bot']);F.S(fx+.06,y,.03+lz,.2,.13,.035,'#2A2230')
         if k=='uku':F.aro(.44+lz*.6,.165,.165,.25,.06,'#FFE14A',fx*.6).location[1]=y
@@ -70,11 +77,25 @@ def persona(k,atras,pose,q,cosa):
     if k=='pum':  # el vigilante: uniforme, chaleco, placa y radio
         F.S(0,0,1.03+b,.27,A*1.03,.3,'#2B2D45');F.S(.26,.15,1.14+b,.04,.06,.07,'#FFD84A');F.S(.26,-.14,1.1+b,.05,.05,.11,'#11121F');F.cap((.28,-.14,1.18+b),(.28,-.14,1.34+b),.015,'#11121F');F.aro(.8+b,.27,A*1.0,.15,.09,'#11121F');F.S(.27,0,.8+b,.03,.06,.05,'#D9B45A')
         for y in(.2,-.2):F.S(0,y*1.7,1.3+b,.1,.1,.05,'#FFD84A')
+    if k=='v1':  # señora con pollera, manta y trenzas
+        F.S(0,0,.62+b,.33,.37,.28,'#D9365A');F.S(.02,0,.5+b,.37,.41,.14,'#D9365A');F.aro(.46+b,.38,.42,.12,.07,'#FFC83D');F.aro(.56+b,.37,.405,.1,.05,'#7A33C4')
+        F.S(-.05,0,1.16+b,.29,A*1.12,.2,'#F2B93D');F.aro(1.08+b,.3,A*1.16,.1,.05,'#D9365A',-.04);F.S(.24,0,1.2+b,.05,.05,.05,'#FFFFFF')
+    if k=='v2':  # joven con casaca y mochila
+        F.S(-.02,0,1.05+b,.265,A*1.06,.3,'#E5483B');F.S(.13,0,1.06+b,.155,.1,.27,'#F2F2F2');F.S(-.3,0,1.06+b,.14,.24,.27,'#2F6FD6');F.S(-.4,0,.98+b,.07,.16,.13,'#4C8AF0')
+    if k=='v3':  # señor con poncho
+        F.S(0,0,1.0+b,.31,A*1.22,.32,'#8A5A3A')
+        for z,c in((1.1,'#EFE3C8'),(.98,'#D9483B'),(.88,'#EFE3C8'),(.79,'#33261F')):F.aro(z+b,.32,A*1.24*(1 if z>.9 else .96),.12,.05,c)
+    if k=='v4':  # joven con falda, chompa y bolso
+        F.S(0,0,.66+b,.29,.32,.22,'#31485A');F.S(0,0,1.05+b,.258,A*1.03,.3,'#37A3AB')
+        for z in(1.12,1.0):F.aro(z+b,.262,A*1.05,.1,.05,'#FFF3D0')
+        F.cap((.16,A*.9,1.28+b),(.1,-A-.02,.8+b),.025,'#8A5A30');F.S(.06,-A-.08,.72+b,.13,.08,.13,'#D9489B')
     # brazos
     ll=cosa in('balon','bolsa','rollo','hoja','tableta','linterna')
     for sd in(1,-1):
         s0=(0,A*.98*sd,1.24+b)
         if ll and not(cosa=='hoja' and sd==1): el=(.16,(A+.1)*sd,1.0+b);ma=(.36,.2*sd,.98+b)
+        elif sen and q==1 and sd==1: el=(.18,(A+.12)*sd,1.0+b);ma=(.4,.12*sd,1.3+b)
+        elif sen: el=(.14,(A+.08)*sd,.98+b);ma=(.32,.2*sd,.78+b)
         elif pose=='hace': m=(q%2==0)==(sd>0);el=(.2,(A+.08)*sd,1.02);ma=(.42,.2*sd,1.18 if m else 1.0)
         elif pose=='nada' and k=='cen' and sd==-1: el=(.1,-(A+.13),1.02);ma=(.3,-.16,1.1)
         else: w=-f*sd*.2;el=(w*.5,(A+.1)*sd,.98+b);ma=(w+.05,(A+.1)*sd,.76+b)
@@ -131,12 +152,29 @@ def persona(k,atras,pose,q,cosa):
         F.S(-.04,0,Z+.22,.4,.42,.25,'#2B2D45');F.aro(Z+.17,.4,.42,.12,.08,'#11121F',-.02);F.S(.34,0,Z+.15,.17,.26,.03,'#11121F');F.S(.35,0,Z+.29,.04,.08,.08,'#FFD84A')
         for y in(.27,-.27):F.S(-.02,y,Z+.45,.07,.12,.12,'#C9874A');F.S(.04,y,Z+.45,.03,.07,.07,'#F2D3A6')
         F.S(.385,0,Z-.17,.03,.09,.018,P)
+    if k=='v1':
+        F.S(-.05,0,Z+.02,.38,.4,.36,P)
+        for y in(.3,-.3):F.cap((-.1,y,Z-.15),(-.2,y*1.05,Z-.62),.085,P,.05);F.S(-.21,y*1.05,Z-.68,.05,.05,.07,'#D9365A')
+        for y in(.15,-.15):F.cono((.29,y,Z+.24),(.33,y*2,Z+.02),.09,P)
+        F.S(-.02,0,Z+.24,.36,.38,.2,'#F4EFE2');F.aro(Z+.24,.52,.54,.3,.05,'#F4EFE2');F.aro(Z+.3,.37,.39,.14,.08,'#1E1620',-.02);F.S(-.02,0,Z+.44,.29,.31,.14,'#F4EFE2')
+    if k=='v2':
+        F.S(-.05,0,Z+.02,.37,.4,.36,P)
+        for y in(.2,.05,-.1):F.cono((.3,y,Z+.2),(.38,y*1.2,Z+.05),.08,P)
+        F.S(-.04,0,Z+.2,.39,.41,.27,'#2F6FD6');F.S(.33,0,Z+.2,.2,.27,.03,'#1F4E9C');F.S(.33,0,Z+.32,.04,.08,.07,'#FFFFFF')
+    if k=='v3':
+        F.S(-.06,0,Z+.02,.37,.39,.35,P);F.S(-.02,0,Z+.2,.37,.39,.22,'#6B4A2E');F.aro(Z+.2,.55,.57,.34,.05,'#6B4A2E');F.aro(Z+.27,.385,.405,.14,.07,'#E9C46A',-.02);F.S(-.02,0,Z+.4,.29,.3,.13,'#6B4A2E');F.S(.36,0,Z-.18,.05,.17,.04,P)
+    if k=='v4':
+        F.S(-.06,0,Z+.04,.4,.42,.39,P);F.S(-.22,0,Z-.28,.17,.3,.28,P)
+        for y in(.3,-.3):F.cono((.12,y,Z+.12),(.16,y*1.08,Z-.34),.1,P)
+        for y in(.22,.08,-.07):F.cono((.3,y,Z+.22),(.38,y*1.2,Z+.04),.09,P)
+        F.aro(Z+.22,.4,.42,.12,.08,'#D9489B',-.03)
     if k=='zor':
         F.S(.27,0,Z-.12,.2,.17,.12,'#F6E7CF');F.S(.46,0,Z-.08,.05,.05,.04,'#1A1420');F.aro(Z+.05,.4,.41,.1,.17,'#33283F',x0)
         for y in(.24,-.24):F.cono((0,y,Z+.24),(-.02,y*1.25,Z+.66),.16,'#C8693A');F.cono((.05,y,Z+.26),(.04,y*1.2,Z+.54),.09,'#F6E7CF')
     if not atras:
         F.ojos=[(.36,.17,Z+.06),(.36,-.17,Z+.06)] if k=='zor' else [(.36,.17,Z-.07),(.36,-.18,Z-.07)]
     F.p=F.e
+    if sen and q==1:F.p=F.e;F.cap((.46,.12,1.27+b),(.46,.12,1.37+b),.065,'#FFFFFF');F.S(.46,.12,1.385+b,.05,.05,.02,'#6B3F22')
     # lo que lleva
     if cosa=='balon':
         o=balon(0,0,0,10);o.parent=F.e;o.location=(.5,0,.72+b);o.rotation_euler[2]=-math.pi/4 if not atras else 0;o.scale=(.92,)*3
@@ -188,18 +226,18 @@ def luces():
 LISTA=[('nada',0,'')]+[('anda',i,'') for i in range(4)]+[('hace',i,'') for i in range(2)]+[('anda',i,'E') for i in range(4)]+[('anda',i,'hoja') for i in range(4)]
 NUEVOS=('kun','cha','qor','pum')
 ESP=dict(kun='tableta',cha='bolsa',qor='balon',pum='linterna',uku='balon',cen='bolsa',hue='rollo',zor='balon')
+VEC=('v1','v2','v3','v4')
 if __name__=='__main__':
-    luces();cam_celda(CW,CH,PX0,PY0);prueba=len(sys.argv)>1
-    L=[LISTA[0],LISTA[1],LISTA[2],LISTA[5],LISTA[8]] if prueba else LISTA
-    hoja=Image.new('RGBA',(CW*len(L),CH*8))
-    for i,k in enumerate(NUEVOS):
+    luces();cam_celda(CW,CH,PX0,PY0);S.cycles.samples=16
+    ORD=['uku','cen','hue','zor','kun','cha','qor','pum']+list(VEC);prueba=len(sys.argv)>1
+    vieja=Image.open('/home/claude/coquito-ruta/mundo/gente.webp').convert('RGBA').crop((0,0,CW*15,CH*16));hoja=Image.new('RGBA',(CW*17,CH*24));hoja.paste(vieja,(0,0))
+    VL=[(0,LISTA[0]),(1,LISTA[1]),(2,LISTA[2]),(3,LISTA[3]),(4,LISTA[4]),(5,LISTA[5]),(6,LISTA[6]),(7,LISTA[7]),(8,LISTA[8]),(9,LISTA[9]),(10,LISTA[10])]
+    for i,k in enumerate(ORD):
+        if k=='zor' or (prueba and k not in(VEC+('uku','cen','kun'))):continue
+        L=[(15,('sienta',0,'')),(16,('sienta',1,''))]+(VL if k in VEC else [])
+        if prueba:L=[x for x in L if x[0] in(0,2,8,15,16)]
         for at in(0,1):
-            fila=[]
-            for j,(po,q,c) in enumerate(L):
-                F=persona(k,at,po,q,ESP[k] if c=='E' else c);F.len=k=='cen';bpy.context.view_layer.update()
-                im=foto('/tmp/f.png');fila.append(pasar(im,F,40,'#FFE27A' if k=='zor' else '#2A1B33'));limpiar(F)
-            for j,im in enumerate(fila):hoja.paste(im,(j*CW,(i*2+at)*CH))
+            for j,(po,q,c) in L:
+                F=persona(k,at,po,q,'balon' if c=='E' else c);bpy.context.view_layer.update();im=pasar(foto('/tmp/f.png'),F,40);limpiar(F);hoja.paste(im,(j*CW,(i*2+at)*CH))
         print(k,flush=True)
-    hoja.save('gente2.png')
-    if prueba:
-        bg=Image.new('RGBA',hoja.size,'#DEDDCF');bg.alpha_composite(hoja);a=bg.crop((0,0,CW*5,CH*4));b=bg.crop((0,CH*4,CW*5,CH*8));z=Image.new('RGBA',(CW*10,CH*4));z.paste(a,(0,0));z.paste(b,(CW*5,0));z.resize((z.width*2,z.height*2),Image.NEAREST).save('gz.png')
+    hoja.save('gente.png')

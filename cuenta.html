@@ -977,7 +977,11 @@ const CQP={
  AZ:{a0:'#F3F7FC',a1:'#E3EDF8',a2:'#C4D7EF',a3:'#7FA3D4',a4:'#2F63A8',a5:'#1A3F73',a6:'#0B2545'},
  mez(c1,c2,t){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16),f=s=>Math.round(((a>>s)&255)*(1-t)+((b>>s)&255)*t);return '#'+[16,8,0].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')},
  /* o: {titulo, sub:[líneas], hero:[[título, valor, nota, ícono]] (cifras grandes dentro de la portada)} · hojas verticales A4 */
- nuevo(o){const P=this,A=P.AZ,PW=595,PH=842,M=36,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D',K=0.5523;
+ /* todas las fechas del encabezado llevan delante el nombre del día: «miércoles 23/12/2026». Si el PDF no dice ninguna fecha, se pone la de hoy */
+ RF:/((?:lunes|martes|miércoles|jueves|viernes|sábado|domingo),? )?\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/gi,
+ dia(t){return String(t??'').replace(this.RF,(m,d,a,b,c)=>{if(d)return m;const f=new Date(+c,b-1,+a,12);return isNaN(f)||f.getDate()!==+a?m:f.toLocaleDateString('es-PE',{weekday:'long'})+' '+m})},
+ conDia(o){const s=(o.sub||[]).slice(),t=[o.titulo,...s].join(' ');if(t.search(this.RF)<0){const h=this.dia(new Date().toLocaleDateString('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}));s[0]=s[0]?h+' · '+s[0]:h}return {...o,titulo:this.dia(o.titulo),sub:s.map(x=>this.dia(x))}},
+ nuevo(o){o=this.conDia(o);const P=this,A=P.AZ,PW=595,PH=842,M=36,X1=M,X2=PW-M,AW=X2-X1,GR='#4A5668',TX='#0F1B2D',K=0.5523;
   const pages=[];let cs='',y=0,cab=null,zebra=0;
   const d={titulo:o.titulo};const f2=v=>v.toFixed(2);
   const T=(s,x,yy,z,b,c,al)=>{s=String(s);if(al==='r')x-=P.tw(s,b,z);if(al==='c')x-=P.tw(s,b,z)/2;cs+=`BT /${b?'F2':'F1'} ${z} Tf ${P.rgb(c||TX)} rg ${f2(x)} ${f2(yy)} Td (${P.pe(s)}) Tj ET\n`};
@@ -1025,7 +1029,7 @@ const CQP={
    cs+='q '+rrP(X1,bot,AW,hh,16)+'W n\n';ci(X2-30,top-10,70,P.mez(A.a5,A.a4,0.28));ci(X2-110,bot+6,44,P.mez(A.a6,A.a5,0.55));ci(X1+AW*0.52,top+30,40,P.mez(A.a4,A.a5,0.25));cs+='Q\n';
    rr(X1+16,top-34,22,22,6,'#FFFFFF');T(String(o.marca||'C')[0].toUpperCase(),X1+27,top-27.5,13,1,A.a5,'c');
    T(String(o.marca||'COQUITO').toUpperCase().slice(0,42),X1+46,top-21,10.5,1,'#FFFFFF');T(o.marca?'Mi negocio':'Distribuidora autorizada Llamagas · Espinar y Chumbivilcas',X1+46,top-31,7.2,0,A.a2);
-   const fe='Generado el '+P.ahora(),fw=P.tw(fe,1,7.4)+16;rr(X2-16-fw,top-31,fw,16,8,P.mez(A.a5,A.a4,0.35),A.a3,0.5);T(fe,X2-24,top-26.2,7.4,1,'#FFFFFF','r');
+   const fe='Generado el '+P.dia(P.ahora()),fw=P.tw(fe,1,7.4)+16;rr(X2-16-fw,top-31,fw,16,8,P.mez(A.a5,A.a4,0.35),A.a3,0.5);T(fe,X2-24,top-26.2,7.4,1,'#FFFFFF','r');
    let yy=top-44;tl.forEach(l=>{yy-=24;T(l,X1+18,yy,21,1,'#FFFFFF')});sl.forEach(l=>{yy-=12;T(l,X1+18,yy,9,0,A.a1)});
    if(H){const n=Math.min(4,o.hero.length),g=8,w=(AW-36-g*(n-1))/n,ch=70,cy=bot+14;
     o.hero.slice(0,n).forEach(([t,v,nt,ic],i)=>{const x=X1+18+i*(w+g);rr(x,cy,w,ch,10,P.mez(A.a5,A.a4,0.42),P.mez(A.a4,A.a3,0.5),0.6);
