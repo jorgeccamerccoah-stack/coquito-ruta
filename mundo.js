@@ -62,9 +62,6 @@ window.CQMundo = (() => {
     { k: 'cen', ini: 'mesaC', alto: 67, n: 'Centavo', rol: 'Caja', bio: 'La contadora. No se le escapa ni una moneda.', col: '#12805C',
       pasos: [
         { t: 'Contar el efectivo', ir: 'caj', en: 'cajaF', f: (P, f) => { const e = suma(ventas(P, f), v => v.efectivo), r = suma((P.rendRec || []).filter(x => x.fecha === f), x => x.paraCaja), g = suma(gastos(P, f), x => x.monto); return bien(`Ventas ${sol(e)}${r ? ', rutas ' + sol(r) : ''}, gastos ${sol(g)}`) } },
-        { t: 'Revisar el origen de los gastos', ir: 'caj', en: 'mesaC', f: (P, f) => {
-          const L = gastos(P, f).filter(g => !/^DEP:(P:|REN:|YAPE:)/.test(g.rutaId || '')), s = suma(L, g => g.monto);
-          return aviso(L.length ? [{ t: pl(L.length, 'gasto sin decir de quién salió', 'gastos sin decir de quién salió'), d: `Suman ${sol(s)}: ${L.slice(0, 4).map(g => (g.nota || g.tipo || 'gasto') + ' ' + sol(g.monto)).join(', ')}${L.length > 4 ? ' y más' : ''}. Se corrige en Caja del día.` }] : [], 'Todos los gastos dicen de dónde salieron') } },
         { t: 'Buscar pagos a Llamagas mal puestos', ir: 'gas', en: 'archivo', f: (P, f) => aviso(gastos(P, f).filter(g => /llama ?gas/.test(limpio(g.nota + ' ' + g.tipo))).map(g => ({ t: 'Pago a Llamagas puesto como gasto', d: `${sol(g.monto)}, ${g.hora}. Es pago al proveedor: va en Caja del día.` })), 'Ningún pago a Llamagas entre los gastos') },
         { t: 'Buscar gastos repetidos', ir: 'gas', en: 'mesaC', f: (P, f) => { const m = {}; gastos(P, f).forEach(g => { const k = limpio(g.tipo + '|' + g.nota) + '|' + g.monto + '|' + g.rutaId; (m[k] = m[k] || []).push(g) }); return aviso(Object.values(m).filter(L => L.length > 1).map(L => ({ t: 'Gasto anotado ' + L.length + ' veces', d: `${L[0].nota || L[0].tipo}, ${sol(L[0].monto)}: ${L.map(g => g.hora).join(' y ')}.` })), 'Ningún gasto repetido') } },
         { t: 'Mirar el cuadre de caja', ir: 'caj', en: 'cajaF', f: (P, f, hoy) => {
