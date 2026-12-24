@@ -1901,8 +1901,18 @@ async function alDia(){if(!ses||!C||document.visibilityState!=='visible')return;
 document.addEventListener('visibilitychange',alDia);setInterval(alDia,180000);
 
 /* Ukuku ayuda con los pedidos y la cuenta con Coquito. Solo usa C (su cuenta): no lee «Mi negocio» y no aparece en esas pantallas */
+/* Guía: pasos de cada pantalla con Coquito. En «Mi negocio» no aparece: esa parte es privada y solo del distribuidor */
+function guiaCta(){if(!ses||!C||NEG.es(ctab)||document.querySelector('dialog[open]'))return null;const I=(t,d,e)=>({inf:1,t,d,e}),n=ped.k10+ped.k5+ped.k45,M={
+  ped:()=>['Pedir gas',[{ob:1,t:'Elige tu distrito',d:'Así ves tu precio y te llega en la ruta correcta.',e:'#pD',ok:()=>!!dist},{ob:1,t:'¿Cuántos balones quieres?',d:'Toca + en el tamaño que necesitas.',e:'[data-p]',ok:()=>n>0},{t:'¿Pagarás con vales FISE?',d:'Es opcional. Si no, toca «Ya está».',e:'#pV2',ok:t=>+ped.v20>0||+ped.v43>0||t('#pV2,#pV4,#pC,#pN')},{t:'Envía tu pedido',d:n===1?'1 balón. El repartidor lo verá en su ruta.':n+' balones. El repartidor los verá en su ruta.',e:'#pOk'}]],
+  mis:()=>['Mis pedidos',[I('Aquí ves cómo va tu pedido','Mientras diga «Pendiente», todavía puedes cancelarlo.')]],
+  cre:()=>['A tu favor',[I('Lo que la empresa te debe','Balones pagados, vales o garantías. Si falta algo, escríbenos.')]],
+  qr:()=>['Mi QR de cobro',[I('Sube una captura de tu QR de Yape','Después lo muestras aquí para que tus clientes te paguen.')]],
+  msj:()=>['Mensajes',[I('Avisos de Coquito','Aquí te contamos si cambia un precio o un horario.')]],
+  est:()=>['Tus compras',[I('Cuánto compraste','También puedes bajar tu estado de cuenta en PDF.','#pdfC')]],
+  ind:()=>['Inducción',[I('Aprende con videos cortos','Elige un tema o escribe tu duda.','#cqiQ')]]}[ctab];
+ if(!M)return null;const [t,p]=M();return {id:'c-'+ctab,k:'uku',t,n:ped,p}}
 addEventListener('load',()=>{if(!window.CQAgentes)return;const uno=(n,a,b)=>n+' '+(n===1?a:b),pend=()=>(C.pedidos||[]).filter(x=>x.estado==='pendiente'),mes=()=>new Date(Date.now()-5*36e5).toISOString().slice(0,7);
- CQAgentes.iniciar({dueno:()=>false,datos:()=>ses&&C&&!NEG.es(ctab)?C:null,ir:k=>{ctab=k;render();scrollTo(0,0)},
+ CQAgentes.iniciar({guia:guiaCta,dueno:()=>false,datos:()=>ses&&C&&!NEG.es(ctab)?C:null,ir:k=>{ctab=k;render();scrollTo(0,0)},
  propio:{k:'uku',n:'Ukuku',hola:'Te ayudo con tus pedidos y tu cuenta con Coquito.',
   avisos:()=>{const L=[],p=pend(),g=C.garantias||[],d=C.deudas||[];
    if(p.length)L.push({t:uno(p.length,'pedido en espera','pedidos en espera'),d:p.slice(0,3).map(x=>kg(x)).join(', ')+'. Ya lo tenemos anotado.',ir:'mis',bt:'Ver mis pedidos'});

@@ -3945,7 +3945,61 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>cargar());
 render();if(ses)cargar();CQ.version();
 /* agentes: conversan con los datos que ya tiene este panel (agentes.js). «Ver» solo cambia de pantalla, no registra nada */
-addEventListener('load',()=>{if(!window.CQAgentes)return;CQAgentes.iniciar({datos:()=>ses?D:null,dueno:()=>!!esDueno(),caja:f=>{if(!D.cajaMov)return null;const X=cajaDia(f);return {dep:X.DEP.queda,ren:X.REN.queda}},
+/* Guía de los agentes: los pasos de cada pantalla. Solo lee lo que hay en el formulario; no llena ni guarda nada. «Ya está» salta un paso. */
+function guiaAdm(){if(!ses||!D||soloVer()||document.querySelector('dialog[open]'))return null;const T='#'+tab,I=(t,d,e)=>({inf:1,t,d,e}),q=s=>document.querySelector(s),hay=s=>[...document.querySelectorAll(s)].some(x=>num(x.value)>0),pul=s=>!!q(s+'[aria-pressed=true]');
+ const quien=[{t:'¿Quién compra?',d:'Elige Cliente, Tienda o Distribuidor.',e:'[data-dk=tipo]',ok:t=>dep.tipo!=='F'||t('[data-dk=tipo],#xDni')},dep.tipo!=='F'&&{ob:1,t:'Escribe su DNI o RUC',d:dniOk(dep.dni)?'':'Con eso sale solo su nombre y su precio.',e:'#xDni',ok:()=>dniOk(dep.dni)}];
+ const pago=(f)=>({t:'¿Cómo pagó?',d:'Si todo fue efectivo, toca «Ya está». Si hubo Yape, banco'+(f?' o vales FISE':'')+', anótalo aquí.',e:'.opcs [data-opc]',ok:t=>t('[data-opc=y],[data-opc=t],[data-opc=f],#x20,#x43,#xTr')});
+ const cobra=()=>{const l=(q('#xEfL')||{}).textContent||'',m=(q('#xEf')||{}).textContent||'';return m?l+': '+m+'.':''};
+ const conteo=f=>{let c=null;try{c=cajaDia(f).DEP.c}catch(e){}return c?[I('Este día ya está cuadrado','Si cambió algo, puedes contar y guardar otra vez.','#con')]:[{t:'Cuenta el efectivo',d:'Escribe cuánto tiene cada persona. Suma solo y te dice si cuadra.',e:'[data-cnm]',ok:()=>hay('[data-cnm]')},{t:'Guarda el cuadre',d:String((q('#conR')||{}).innerText||'').split('\n').filter(Boolean).slice(0,2).join(': '),e:'#conOk'}]};
+ if(tab==='dep'){
+  if(depModo==='venta')return {id:'dep-v',k:'uku',t:'Venta de gas',n:dep,p:[...quien,
+   depVar()?{ob:1,t:'¿Cuántos balones lleva?',d:'Pon la cantidad en cada tamaño que lleve.',e:'[data-vk=cant]',ok:()=>TAMS.some(t=>num(depT(t).cant)>0)}:{t:'¿Qué balón y cuántos lleva?',d:'Elige el tamaño y escribe la cantidad.',e:'#xCant',ok:t=>num(dep.cant)>0&&t('#xCant,[data-dk=prod]')},
+   {av:1,ob:1,t:'Falta el precio',d:'Escríbelo como se lo cobras hoy.',e:depVar()?'[data-vk=precio]':'#xPre',ok:()=>depVar()?TAMS.every(t=>!(num(depT(t).cant)>0)||num(depT(t).precio)>0||num((q('[data-vk=precio][data-vt1="'+t+'"]')||{}).value)>0):num((q('#xPre')||{}).value)>0},
+   dep.op&&dep.op.fv&&{ob:1,t:'¿Cuántos fierros compra?',d:'Pon cuántos y el precio del fierro.',e:'#xFv,[data-vk=fv]',ok:()=>num(dep.fv)>0||hay('[data-vk=fv]')},
+   {...pago(1)},{av:1,ob:1,t:'Revisa esto',d:((q('#xErr')||{}).textContent||''),e:'#xErr',ok:()=>!((q('#xErr')||{}).textContent||'').trim()},{t:'Revisa el total y guarda',d:cobra(),e:'#xOk'}]};
+  if(depModo==='fv')return {id:'dep-f',k:'uku',t:'Fierro vacío',n:dep,p:[...quien,{ob:1,t:'¿Cuántos fierros se lleva?',d:'Solo el balón, sin gas.',e:'[data-vv=n]',ok:()=>hay('[data-vv=n]')},{...pago(0)},{av:1,ob:1,t:'Revisa esto',d:((q('#xErr')||{}).textContent||''),e:'#xErr',ok:()=>!((q('#xErr')||{}).textContent||'').trim()},{t:'Revisa el total y guarda',d:cobra(),e:'#xOk'}]};
+  if(depModo==='gasto')return {id:'dep-g',k:'cen',t:'Gasto',n:gas,p:[I('¿Fue un gasto de ruta?','Si ya lo anotaste en «Rendir cuenta», pasa solo: no lo repitas aquí.'),{ob:1,t:'¿En qué se gastó?',d:'Elige una opción.',e:'[data-gt]',ok:()=>!!gas.tipo},{ob:1,t:'¿Cuánto fue?',d:'Escribe el monto.',e:'#gaM',ok:()=>num(gas.monto)>0},{ob:1,t:'¿Tiene factura o boleta?',d:'Si tiene, escribe su código.',e:'[data-gf]',ok:()=>gas.fac==='no'||(gas.fac==='si'&&!!String(gas.factura||'').trim())},{ob:1,t:'¿De dónde salió el dinero?',d:'Del efectivo del depósito o del Yape de una persona.',e:'[data-gde]',ok:()=>pul('[data-gde]')},{t:'Guarda el gasto',d:num(gas.monto)>0?gas.tipo+': '+sol(num(gas.monto)):'',e:'#gaOk'}]};
+  return {id:'dep-r',k:'uku',t:'Reporte del día',p:[I('Aquí ves todo lo registrado','Elige el día y revisa que no falte nada.','#xF'),I('Baja el PDF','El botón está arriba. Más abajo tienes el de ventas para Keyfacil.','#pdfX')]}}
+ if(tab==='ren'){
+  if(!renId){if(renNueva)return {id:'ren-n',k:'hue',t:'Nueva rendición',p:[{ob:1,t:'¿Quién rinde?',d:'Escribe su DNI o su nombre.',e:'#rnRep',ok:()=>!!String((q('#rnRep')||{}).value||'').trim()},{ob:1,t:'Elige su primera ruta',d:'Si hizo más rutas, las agregas después.',e:'#rnRu',ok:()=>!!renNueva.ruta},{t:'Crea la cuenta',d:'Revisa que la fecha sea la de su salida.',e:'#rnSi'}]};
+   const n=+D.rendAbiertas||0;return {id:'ren-l',k:'hue',t:'Rendir cuenta',p:[I('¿Llegó un repartidor?','Toca «+ Nueva rendición» y te acompaño paso a paso.','#rnN'),n>0&&I(n===1?'Hay una cuenta en borrador':'Hay '+n+' cuentas en borrador','Ábrela y termínala: mientras tanto no suma en Depósito.','[data-rn]')]}}
+  if(!renD||renCarg||renSolo)return null;
+  if(renD.recibida)return {id:'ren-t',k:'hue',t:'Cuenta terminada',p:[q('#rnDep')?{t:'Esta cuenta no suma en Depósito',d:'Si su venta no está registrada ahí, súmala.',e:'#rnDep',ok:()=>false}:I('Todo listo','Si algo está mal, toca «Reabrir para corregir».','#rnR0')]};
+  const g=renG(),R=g.R||[],X=renSync().err,dis=esDis(),v=(o)=>TAMS.some(t=>ent0((o||{})[t])>0),a=n=>()=>{if(renPaso!==n){renPaso=n;render()}},fr=X.find(x=>x.includes('falta decir a quién')),pr=X.find(x=>x.startsWith('Falta el precio')),otro=X.find(x=>x!==fr&&x!==pr),fa=renFalta(),hayV=renD.lin.length>0||!!fr||!!pr;
+  return {id:'ren-c',k:'hue',t:'Cuenta de '+(R.length>1?R.length+' rutas':(R[0]||{}).ruta||'la ruta'),n:g,p:[
+   {t:'¿Cuántos balones llevó?',d:'Los llenos con los que salió, de cada tamaño.',e:'#g-carga-10',ir:a(1),ok:()=>v(g.carga)},
+   {ob:1,t:'¿Cuántos vendió?',d:dis?'Pon los balones que sacó y su precio.':'Primero el total de la ruta; luego, a quién se los vendió.',e:dis?'#g-dis-10':'#g-tot-10',ir:a(2),ok:()=>hayV},
+   {av:1,ob:1,t:'¿A quién se los vendió?',d:fr?fr.replace(/^En .*? falta/,'Falta'):'',e:'[data-rep]',ir:a(2),ok:()=>!fr},
+   {av:1,ob:1,t:'Falta un precio',d:pr||'',e:'.rn-t input',ir:a(2),ok:()=>!pr},
+   {t:'¿Trajo vales FISE, Yape o banco?',d:'Anota lo que procesó. Si no trajo nada, toca «Ya está».',e:'#g-v20',ir:a(3),ok:t=>num(g.v20)>0||num(g.v43)>0||num(g.yape)>0||renPaso>3||t('#g-v20,#g-v43')},
+   {t:'¿Gastó algo o llevó sencillo?',d:'Los gastos pasan solos a Depósito al terminar.',e:'[data-rgt]',ir:a(4),ok:t=>renD.gastos.length>0||num(renD.vuelto)>0||renPaso>4||t('#rgOk')},
+   {t:'¿Cuántos balones trae?',d:'Cuenta los llenos y los vacíos.',e:'#g-ll-10',ir:a(5),ok:()=>TAMS.some(t=>String((g.ll||{})[t]||'')!==''||String((g.va||{})[t]||'')!=='')},
+   {t:'¿Cuánto dinero entrega?',d:'Cuéntalo delante de él. Debe entregar '+sol(renCuenta().entregar)+'.',e:'#rnD',ok:()=>String(renD.dinero||'')!==''},
+   {av:1,t:'Revisa esto',d:otro||'',e:'#rnRes',ok:()=>!otro},
+   {av:1,t:'Falta '+sol(fa),d:'Mira si alguna tienda pagó menos, o si falta un Yape, vale o gasto.',e:'#rnRes',ok:()=>!fa},
+   {t:'Termina la cuenta',d:'Se registra sola en Depósito. No la escribas otra vez.',e:'#rnR'}]}}
+ const cf=cj.f||hoyL(),np=D.pedidos.filter(x=>x.estado==='pendiente').length,M={
+  ini:()=>['uku','Inicio',[I('¿Qué vas a registrar?','Toca una de estas opciones y te acompaño hasta guardar.','[data-qa]'),I('Al cerrar el día','Entra a «Cuadro del día» y cuenta el efectivo.')]],
+  pqr:()=>['cen','Pago Yape QR',[I('Toca la cuenta y muestra el QR','Aquí no se registra nada: después anota la venta en Depósito con su Yape.')]],
+  cua:()=>['cen','Cuadro del día',[I('Revisa fila por fila','Cada persona con sus balones, vales, Yape y efectivo.'),...conteo(cf)]],
+  caj:()=>['cen','Caja del día',[I('¿Entró o salió dinero sin ser venta ni gasto?','Anótalo en «Mover dinero»: de dónde sale, a dónde va y cuánto.','[data-cjde]'),...conteo(cf)]],
+  ped:()=>['uku','Pedidos',np?[{t:np===1?'Hay un pedido esperando':'Hay '+np+' pedidos esperando',d:'Cuando lo entregues, toca «Atendido».',e:'[data-pa]',ok:()=>false}]:[I('No hay pedidos esperando','Cuando una tienda pida, te aviso aquí.')]],
+  uni:()=>['hue','Reporte general',[I('Elige las fechas','Verás cuánto vendió cada unidad y si faltó dinero.','[data-ur]'),I('¿Sale «No coincide con Depósito»?','Abre esa cuenta y termínala, o revisa lo que se escribió a mano.')]],
+  viv:()=>['hue','Rutas en vivo',[I('Mira quién está en la calle','Se actualiza solo con lo que registra cada repartidor.','#cqvRf')]],
+  cie:()=>['hue','Reportes del repartidor',[I('Es lo que él anotó en su celular','Compáralo con lo que trae. Lo que vale es lo que rindes en «Rendir cuenta».')]],
+  gar:()=>['uku','Garantías y préstamos',[I('¿Alguien trae su vacío?','Búscalo y toca «Devolvió su vacío». Si dejó garantía, se le devuelve su dinero.','#gaQ'),I('¿Se lleva un balón sin comprar gas?','Llena el formulario de abajo. Si compra gas, hazlo desde la venta.','[data-gnt]')]],
+  cnt:()=>['uku','Conteo del depósito',[{t:'Cuenta los balones llenos',d:'De 10, 5 y 45 kg. Si no hay, pon 0.',e:'#cx-l10',ok:()=>['10','5','45'].some(t=>(q('#cx-l'+t)||{}).value)},{t:'Ahora los vacíos',d:'Y los que tengan falla, aparte.',e:'#cx-v10',ok:()=>['10','5','45'].some(t=>(q('#cx-v'+t)||{}).value)},{t:'Guarda el conteo',d:'',e:'#cxOk'}]],
+  cli:()=>['cha','Clientes',[I('Busca antes de registrar','Escribe el DNI o el nombre: así no se repite.','#cq'),I('¿No aparece?','Toca «+ Nuevo cliente».','#cN'),I('Revisa los nuevos','Los que registraron en ruta esperan tu visto bueno.','[data-fc=nuevo]')]],
+  dis:()=>['cha','Tiendas y distribuidores',[I('Cada uno con su precio','Ábrelo para cambiarlo. Desde ese momento se cobra así.','[data-de]'),I('¿Sube o baja para todos?','Usa «Ajustar precios».','#dAj')]],
+  deu:()=>['hue','Deudas y pendientes',[I('Lo que la empresa le debe a un cliente','Regístralo con su DNI: balón pagado, vale o fierro.','#dN'),I('¿Ya se le entregó?','Búscalo y márcalo como cumplido.','#dq')]],
+  fia:()=>['hue','Fiados sin cobrar',[I('Nadie debe quedar debiendo','Si falta cobrar, llama al repartidor el mismo día.','#xq')]],
+  est:()=>['cha','Estadísticas',[I('Elige el periodo','Hoy, 7 días o 30 días.','[data-ep]')]],
+  adm:()=>['cen','Cuenta de administradoras',[I('Mira qué registró cada una','Elige el día para comparar lo que deben entregar.','#adF')]],
+  pre:()=>['cen','Rutas y precios',[I('Cambia el precio y guarda','Cada ruta tiene el suyo. El del depósito va en su recuadro.','[data-pk]'),I('¿El mismo precio en todas?','Escríbelo una vez y toca «Poner en todas las rutas». Luego guarda.','#tdAp')]],
+  msj:()=>['cha','Mensajes',[{t:'¿Para quién es?',d:'Elige a quién le llega.',e:'#mPa',ok:t=>t('#mPa')},{ob:1,t:'Escribe el mensaje',d:'Corto y claro.',e:'#mTx',ok:()=>!!String((q('#mTx')||{}).value||'').trim()},{t:'Envíalo',d:'Les llega al celular.',e:'#mEn'}]],
+  ind:()=>['uku','Inducción',[I('Aprende con videos cortos','Elige un tema. También puedes escribir tu duda.','#cqiQ')]]}[tab];
+ if(!M)return null;const [k,t,p]=M();return {id:'a-'+tab,k,t,p}}
+addEventListener('load',()=>{if(!window.CQAgentes)return;CQAgentes.iniciar({guia:guiaAdm,datos:()=>ses?D:null,dueno:()=>!!esDueno(),caja:f=>{if(!D.cajaMov)return null;const X=cajaDia(f);return {dep:X.DEP.queda,ren:X.REN.queda}},
  ir:(k,f)=>{let t='';if(k==='dep'||k==='gas'){depF=f;depModo=k==='gas'?'gasto':'venta';tab='dep';t=k==='gas'?'Gastos del día':'Ventas del día'}else if(k==='caj'||k==='cua'){cj.f=f;tab=k}else tab=k;render();scrollTo(0,0);
   if(t)setTimeout(()=>{const h=[...document.querySelectorAll('.cqm-main h3')].find(x=>x.textContent.trim()===t);if(h)h.closest('.card').scrollIntoView({block:'center'})},60)}})});
 </script>

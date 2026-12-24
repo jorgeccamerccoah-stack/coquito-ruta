@@ -450,6 +450,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="qr.js"></script>
+<script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
@@ -3803,6 +3804,40 @@ function bAcc(){$('#aq').oninput=e=>{qA=e.target.value;const p=e.target.selectio
 
 setInterval(()=>{if(ses&&document.visibilityState==='visible'&&!$('#dlg').open&&!CQSucio()&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))cargar(true)},90000);
 render();if(ses)cargar();CQ.version();
+/* Guía del dueño: Kuntur (dirección), Qori (dinero e inventario) y Puma (seguridad). Solo muestra pasos; no aprueba ni guarda nada */
+function guiaDue(){if(!ses||!D||document.querySelector('dialog[open]')||tab==='mun'||tab==='zor')return null;const I=(t,d,e)=>({inf:1,t,d,e}),q=s=>document.querySelector(s),mira=soloVer()||soloRes(),so=D.usuarios?D.usuarios.filter(u=>u.estado==='pendiente').length:0,eq=(D.equipos||[]).filter(e=>e.estado==='pendiente'&&e.dni===ses.dni).length;
+ const cod=(t,L)=>q('[data-kp]')?[{ob:1,t:'Escribe tu código',d:'Esta parte es privada.',e:'[data-kp]',ok:()=>false}]:L,M={
+  res:()=>['kun','Resumen general',[!mira&&so>0&&{t:so===1?'Una persona pide entrar':so+' personas piden entrar',d:'Revísalas en Solicitudes.',ir:()=>{tab='sol';render()},ok:()=>false},I('Elige el periodo','Hoy, 7 días o el mes. Sale lo oficial: lo registrado en Depósito.','[data-pe]'),I('¿Lo quieres guardar?','Bájalo en PDF.','#pdfX')]],
+  gra:()=>['kun','Estadísticas',[I('Compara por día, semana o mes','Así ves si la venta sube o baja.','[data-gg]')]],
+  viv:()=>['kun','Rutas en vivo',[I('Mira quién está en la calle','Se actualiza solo con lo que registra cada repartidor.','#cqvRf')]],
+  rut:()=>['kun','Historial de rutas',[I('Todas las rutas cerradas','Ábrelas para ver su detalle y su PDF.')]],
+  cmp:()=>['qor','Compras y costos',cod('c',[I('¿Llegó una carga?','En «Cargas» anota la factura tal como sale: el costo por balón se calcula solo.','[data-sub=car]'),I('¿Pagaste a Llamagas?','Anótalo una sola vez en «Pagos y deuda», aunque lo juntes de varias cuentas.','[data-sub=pag]'),I('Mira cuánto ganas','En «Precios y margen» ves la ganancia por balón.','[data-sub=pre]')])],
+  fise:()=>['qor','FISE',cod('f',[I('Lo vendido con vales entra solo','Cuando retires dinero, anótalo como salida con su motivo.','[data-k=cjN]')])],
+  yape:()=>['qor','Yape y Plin',cod('y',[I('Cada Yape llega a su persona','Compara el saldo con su celular. Si sale dinero, anótalo.','[data-k=cjN]')])],
+  banco:()=>['qor','Bancos',cod('b',[I('Las transferencias entran solas','Anota lo que retires o deposites en cada banco.','[data-k=cjN]')])],
+  yqr:()=>['qor','QR de cobro',[I('Sube una captura del QR de cada cuenta','La oficina y los repartidores lo muestran al cliente.','[data-yqf]')]],
+  sol:()=>['pum','Solicitudes',so?[{t:so===1?'Una persona pide entrar':so+' personas piden entrar',d:'Confirma que la conoces, elige su rol y su zona, y recién apruébala.',e:'main select',ok:t=>t('main select')},{t:'Aprueba o rechaza',d:'Si no la conoces, recházala.',e:'main .btn'}]:[I('Nadie espera aprobación','Cuando alguien se registre, lo verás aquí.')]],
+  usu:()=>['pum','Usuarios y roles',[I('Busca a la persona','Por su DNI o su nombre.','#uq'),I('¿Dejó de trabajar contigo?','Bloquéalo: ya no podrá entrar y su historial se conserva.','[data-bl]'),I('¿Olvidó su contraseña?','Dale una nueva; él la cambia al entrar.','[data-rc]')]],
+  sup:()=>['pum','Superadministrador',[I('Tú eliges qué puede mirar','Panel por panel: «Privado» o «Lo ve». Nunca puede cambiar nada ahí.')]],
+  eva:()=>['kun','Evaluaciones',[I('Mira quién necesita repasar','Son los resultados de la Inducción de cada persona.')]],
+  ctl:()=>['kun','Faltantes de repartidores',[I('Quién entregó de menos','Mira si se repite con la misma persona antes de hablar con ella.')]],
+  dsc:()=>['kun','Descuentos de sueldo',[I('Lo que se descontó por faltantes','Elige el mes y baja el PDF para la planilla.','[data-dsm]')]],
+  msj:()=>['kun','Mensajes',[{t:'¿A quién le escribes?',d:'A todos, a un grupo o a una persona.',e:'[data-mp]',ok:t=>t('[data-mp]')},{ob:1,t:'Escribe el mensaje',d:'O toca uno de los ya hechos.',e:'#mT',ok:()=>!!String((q('#mT')||{}).value||'').trim()},{t:'Envíalo',d:(q('#mEnv')||{}).textContent||'',e:'#mEnv'}]],
+  seg:()=>['pum','Mi celular llave',[I('Tu celular es la llave del panel','Con él apruebas la entrada desde la computadora. Guarda tus códigos de rescate.','#sgAct')]],
+  equ:()=>['pum','Equipos aprobados',eq?[{t:eq===1?'Un equipo pide entrar':eq+' equipos piden entrar',d:'Apruébalo solo si eres tú quien está entrando.',e:'main .btn',ok:()=>false}]:[I('Solo entran estos equipos','Quita los que ya no uses.')]],
+  acc:()=>['pum','Accesos',[I('Quién entró y cuándo','Fíjate en los intentos fallidos que no reconozcas.','#aq')]],
+  anu:()=>['pum','Anulaciones y motivos',[I('Todo lo que se anuló','Cada una dice quién y por qué.','#anuQ')]],
+  mem:()=>['pum','Memoria y limpieza',[I('Antes de borrar, guarda un respaldo','Lo borrado no vuelve. «Compactar» no borra nada.','#mmC')]],
+  ind:()=>['kun','Inducción',[I('Aprende con videos cortos','También puedes escribir tu duda.','#cqiQ')]]}[tab];
+ if(!M)return null;let [k,t,p]=M();if(mira&&['sol','usu','sup','equ','msj','yqr','seg','mem'].includes(tab))p=[I('Aquí solo miras','Los cambios los hace el dueño.')];return {id:'d-'+tab,k,t,p}}
+addEventListener('load',()=>{if(!window.CQAgentes)return;const pe=()=>(D.usuarios||[]).filter(u=>u.estado==='pendiente'),eq=()=>(D.equipos||[]).filter(e=>e.estado==='pendiente'&&e.dni===ses.dni),donde=(p,d)=>[p,()=>d];
+ CQAgentes.iniciar({guia:guiaDue,dueno:()=>!soloVer()&&!soloRes(),datos:()=>ses&&D&&tab!=='mun'&&tab!=='zor'?D:null,ir:k=>{tab=k;render();scrollTo(0,0)},
+ propio:[{k:'kun',n:'Kuntur',hola:'Te acompaño en tu panel.',avisos:()=>[],
+   preg:[donde('¿Dónde veo cuánto vendimos?','En Resumen general: elige hoy, 7 días o el mes.'),donde('¿Quién está en la calle?','Entra a Rutas en vivo: ahí ves cada ruta abierta.'),donde('¿Dónde veo los faltantes?','En Personas, «Faltantes de repartidores». Lo que ya se descontó está en «Descuentos de sueldo».')]},
+  {k:'qor',n:'Qori',hola:'Te ayudo con las compras y el dinero.',avisos:()=>[],
+   preg:[donde('¿Cómo anoto una carga?','Compras y costos, «Cargas»: escribe la factura tal como sale y el costo por balón se calcula solo.'),donde('¿Cómo anoto un pago a Llamagas?','Compras y costos, «Pagos y deuda». Se anota completo una sola vez, aunque lo juntes de varias cuentas.'),donde('¿Dónde veo mi ganancia?','Compras y costos, «Precios y margen».')]},
+  {k:'pum',n:'Puma',hola:'Cuido quién entra al sistema.',avisos:()=>{if(soloVer()||soloRes())return [];const L=[],s=pe().length,e=eq().length;if(s)L.push({t:s===1?'Una persona pide entrar':s+' personas piden entrar',d:'Aprueba solo a quien conozcas.',ir:'sol',bt:'Ver solicitudes'});if(e)L.push({t:e===1?'Un equipo pide entrar a tu cuenta':e+' equipos piden entrar a tu cuenta',d:'Si no eres tú, recházalo.',ir:'equ',bt:'Ver equipos'});return L},
+   preg:[donde('¿Cómo quito a alguien?','Usuarios y roles, búscalo y toca «Bloquear». Ya no podrá entrar.'),donde('¿Cómo sé quién entró?','En Seguridad, «Accesos».'),donde('¿Qué hago si pierdo mi celular llave?','Entra con uno de tus códigos de rescate y activa la llave en el celular nuevo.')]}]})});
 </script>
 </body>
 </html>
