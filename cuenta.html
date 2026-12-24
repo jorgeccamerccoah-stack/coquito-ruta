@@ -412,6 +412,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <div id="root"></div>
 <div id="toast" class="toast" hidden></div>
 <script src="qr.js"></script>
+<script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
@@ -1899,6 +1900,19 @@ render();if(ses)cargar();CQ.version();
 async function alDia(){if(!ses||!C||document.visibilityState!=='visible')return;const tk=ses.token,j=await CQ.get({accion:'cuenta',token:tk});if(!ses||ses.token!==tk||!j||j.error)return;
  const igual=JSON.stringify([C.precios,C.precio])===JSON.stringify([j.precios,j.precio]);C=j;guardaC();if(igual)return;const a=document.activeElement;if(NEG.es(ctab))NEG._t.renderF();else if(!(a&&a.matches('input,textarea,select')))render()}
 document.addEventListener('visibilitychange',alDia);setInterval(alDia,180000);
+
+/* Ukuku ayuda con los pedidos y la cuenta con Coquito. Solo usa C (su cuenta): no lee «Mi negocio» y no aparece en esas pantallas */
+addEventListener('load',()=>{if(!window.CQAgentes)return;const uno=(n,a,b)=>n+' '+(n===1?a:b),pend=()=>(C.pedidos||[]).filter(x=>x.estado==='pendiente'),mes=()=>new Date(Date.now()-5*36e5).toISOString().slice(0,7);
+ CQAgentes.iniciar({dueno:()=>false,datos:()=>ses&&C&&!NEG.es(ctab)?C:null,ir:k=>{ctab=k;render();scrollTo(0,0)},
+ propio:{k:'uku',n:'Ukuku',hola:'Te ayudo con tus pedidos y tu cuenta con Coquito.',
+  avisos:()=>{const L=[],p=pend(),g=C.garantias||[],d=C.deudas||[];
+   if(p.length)L.push({t:uno(p.length,'pedido en espera','pedidos en espera'),d:p.slice(0,3).map(x=>kg(x)).join(', ')+'. Ya lo tenemos anotado.',ir:'mis',bt:'Ver mis pedidos'});
+   if(d.length)L.push({t:'Tienes algo a tu favor',d:d.slice(0,3).map(x=>String(x.detalle).split('\n')[0]).join('. '),ir:'cre',bt:'Ver'});
+   if(g.length)L.push({t:uno(g.reduce((a,x)=>a+x.cant,0),'balón a tu nombre','balones a tu nombre'),d:'Cuando traigas tu vacío, se te devuelve la garantía.',ir:'cre',bt:'Ver'});return L},
+  preg:[['¿Cuál es mi precio?',()=>{const v=precioVer(),L=[[v.p10,'10'],[v.p5,'5'],[v.p45,'45']].filter(x=>x[0]).map(x=>x[1]+' kg: '+dosP(x[0],x[1]));return L.length?L.join('\n'):'Elige tu distrito en Pedir gas y te lo digo.'}],
+   ['¿Cómo va mi pedido?',()=>{const p=pend(),u=(C.pedidos||[])[0];return p.length?p.slice(0,4).map(x=>kg(x)+': en espera desde el '+x.fecha.split('-').reverse().slice(0,2).join('/')).join('\n'):u?'No tienes pedidos en espera. El último está '+(u.estado==='atendido'?'atendido':'cancelado')+'.':'Todavía no hiciste ningún pedido por aquí.'}],
+   ['¿Cuánto compré este mes?',()=>{const V=(C.compras||[]).filter(v=>String(v.fecha).startsWith(mes()));return V.length?uno(V.reduce((a,v)=>a+v.cantidad,0),'balón','balones')+' por '+sol(V.reduce((a,v)=>a+v.total,0))+'.':'Este mes todavía no hay compras registradas.'}],
+   ['¿Qué tengo a mi favor?',()=>{const d=C.deudas||[];return d.length?d.slice(0,6).map(x=>x.detalle).join('\n'):'No hay nada anotado a tu favor.'}]]}})});
 
 {const _r=render;render=function(){_r();const m=document.querySelector('#root main');if(m&&window.CQA)CQA.vista(m,'c'+(typeof C!=='undefined'&&C?1:0))}}
 </script>

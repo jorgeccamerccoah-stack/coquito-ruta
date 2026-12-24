@@ -25,7 +25,11 @@ def persona(k,atras,pose,q,cosa):
     C=dict(uku=dict(piel='#D9A07A',pan='#6B2FB3',cam='#6B2FB3',man='#4A4F66',bot='#5A3A26',gua='#F2B93D',pel='#2A1F28',an=.36,h=1.0),
            cen=dict(piel='#F6C8A4',pan='#2F3350',cam='#F4F1F7',man='#F4F1F7',bot='#4A2A5E',gua='#F0B88E',pel='#D9682C',an=.29,h=.93),
            hue=dict(piel='#E3AC82',pan='#3C4468',cam='#FF9A2E',man='#7A33C4',bot='#8A5230',gua='#D99A6C',pel='#F3E6CC',an=.29,h=1.0),
-           zor=dict(piel='#C8693A',pan='#33283F',cam='#7B3FA0',man='#C8693A',bot='#5B3323',gua='#9C4A26',pel='#C8693A',an=.27,h=.93))[k]
+           zor=dict(piel='#C8693A',pan='#33283F',cam='#7B3FA0',man='#C8693A',bot='#5B3323',gua='#9C4A26',pel='#C8693A',an=.27,h=.93),
+           kun=dict(piel='#D39A72',pan='#23243A',cam='#2A2B45',man='#2A2B45',bot='#15162A',gua='#F4F1F7',pel='#B9BDCB',an=.33,h=1.0),
+           cha=dict(piel='#C98A5E',pan='#E8D5B0',cam='#D9365A',man='#F4E6C8',bot='#A8683A',gua='#C98A5E',pel='#241A24',an=.28,h=.95),
+           qor=dict(piel='#E3AC82',pan='#3C4468',cam='#1F6FB8',man='#1F6FB8',bot='#6B4423',gua='#F2B93D',pel='#3A2028',an=.29,h=.96),
+           pum=dict(piel='#D9A07A',pan='#2B2D45',cam='#5A6175',man='#5A6175',bot='#1A1B2A',gua='#2B2D45',pel='#4A3020',an=.35,h=1.0))[k]
     A=C['an'];E=1.0
     # piernas y botas
     for sd,g in((1,f),(-1,-f)):
@@ -50,8 +54,24 @@ def persona(k,atras,pose,q,cosa):
     if k=='zor':
         F.S(.16,0,1.0+b,.13,.16,.24,'#F6E7CF');F.aro(1.3+b,.24,.26,.5,.13,'#7B3FA0');F.cap((-.2,.1,1.3+b),(-.42,.16+.06*f,.95+b),.07,'#9B5DC4')
         F.cap((-.2,0,.7+b),(-.5,.05*f,.75+b),.1,'#C8693A',.17);F.S(-.62,.06*f,.92+b,.17,.15,.22,'#C8693A');F.S(-.66,.06*f,1.12+b,.1,.1,.12,'#F6E7CF')
+    if k=='kun':  # el jefe: abrigo oscuro, cuello de plumón blanco como el cóndor y corbata morada
+        F.S(0,0,.72+b,.27,A*1.0,.3,'#23243A');F.S(.17,0,1.12+b,.12,.1,.2,'#F4F1F7');F.cap((.29,0,1.22+b),(.3,0,.92+b),.035,'#8E3FD0');F.aro(.86+b,.29,A*1.06,.12,.06,'#E9C46A')
+        for i in range(12):
+            t=i*math.pi/6;F.S(.25*math.cos(t),.31*math.sin(t),1.35+b,.11,.12,.09,'#FFFFFF' if i%2 else '#E2E5F0')
+        F.S(.24,.17,1.1+b,.04,.05,.05,'#FFD84A')
+    if k=='cha':  # el mensajero: poncho corto andino, chuspa y caracola
+        F.S(0,0,1.02+b,.29,A*1.2,.3,'#D9365A')
+        for z,c in((1.12,'#2FB5A8'),(1.03,'#FFC83D'),(.93,'#7A33C4'),(.83,'#FFF3D0')):F.aro(z+b,.3,A*1.22*(1 if z>.9 else .97),.12,.06,c)
+        F.cap((.2,A,1.3+b),(.1,-A-.05,.8+b),.03,'#7A33C4');F.S(.08,-A-.12,.72+b,.13,.08,.14,'#7A33C4');F.S(.1,-A-.17,.72+b,.08,.05,.05,'#FFC83D');F.S(-.2,.3,.95+b,.11,.1,.13,'#F6E3C4')
+        for sd in(1,-1):F.aro(.36,.13,.13,.3,.06,'#D9365A').location[1]=.17*sd
+    if k=='qor':  # logística de la planta: chaleco amarillo reflectivo sobre camisa azul
+        F.S(0,0,1.0+b,.265,A*1.05,.3,'#F2C21E');F.aro(.93+b,.275,A*1.08,.12,.06,'#F4F6FB');F.aro(1.13+b,.262,A*1.04,.12,.06,'#F4F6FB');F.S(.2,0,1.08+b,.075,.05,.26,'#1F6FB8');F.S(.24,.15,1.02+b,.04,.07,.08,'#7A33C4')
+        F.aro(.76+b,.25,A*.97,.15,.08,'#3A2A22')
+    if k=='pum':  # el vigilante: uniforme, chaleco, placa y radio
+        F.S(0,0,1.03+b,.27,A*1.03,.3,'#2B2D45');F.S(.26,.15,1.14+b,.04,.06,.07,'#FFD84A');F.S(.26,-.14,1.1+b,.05,.05,.11,'#11121F');F.cap((.28,-.14,1.18+b),(.28,-.14,1.34+b),.015,'#11121F');F.aro(.8+b,.27,A*1.0,.15,.09,'#11121F');F.S(.27,0,.8+b,.03,.06,.05,'#D9B45A')
+        for y in(.2,-.2):F.S(0,y*1.7,1.3+b,.1,.1,.05,'#FFD84A')
     # brazos
-    ll=cosa in('balon','bolsa','rollo','hoja')
+    ll=cosa in('balon','bolsa','rollo','hoja','tableta','linterna')
     for sd in(1,-1):
         s0=(0,A*.98*sd,1.24+b)
         if ll and not(cosa=='hoja' and sd==1): el=(.16,(A+.1)*sd,1.0+b);ma=(.36,.2*sd,.98+b)
@@ -87,6 +107,30 @@ def persona(k,atras,pose,q,cosa):
         F.S(-.35,-.29+.04*f,Z-.95,.06,.06,.08,'#D9365A')
         F.S(-.04,0,Z+.2,.39,.41,.28,'#7A33C4');F.S(.33,0,Z+.22,.2,.27,.03,'#5B2399');F.S(.31,0,Z+.33,.05,.07,.08,'#FFFFFF')
         for y,c in((.24,'#D9365A'),(-.24,'#2FB5A8')):F.cap((-.03,y,Z+.4),(-.04,y*1.15,Z+.66),.07,'#F3E6CC',.045);F.S(-.0,y*1.35,Z+.42,.06,.06,.06,c)
+    if k=='kun':
+        F.S(-.06,0,Z+.03,.37,.39,.36,P)
+        for y in(.35,-.35):F.cono((.08,y,Z+.12),(.12,y*.99,Z-.2),.07,P)
+        F.S(-.02,0,Z+.18,.38,.4,.24,'#1E1F33');F.aro(Z+.2,.56,.58,.35,.05,'#1E1F33',.0);F.aro(Z+.26,.4,.42,.14,.09,'#FFFFFF',-.02);F.S(-.02,0,Z+.42,.3,.3,.12,'#1E1F33');F.cono((-.02,-.36,Z+.26),(-.14,-.46,Z+.62),.05,'#FFFFFF')
+        F.S(.36,-.0,Z-.19,.05,.15,.035,P)
+    if k=='cha':
+        F.S(-.05,0,Z+.02,.37,.4,.36,P)
+        for y in(.12,-.02,-.16):F.cono((.33,y,Z+.16),(.38,y*1.2,Z+.03),.07,P)
+        F.S(-.04,0,Z+.19,.39,.41,.3,'#D9365A')
+        for z,c in((.16,'#FFC83D'),(.25,'#2FB5A8'),(.33,'#FFF3D0')):F.aro(Z+z,.4-(z-.16)*.35,.42-(z-.16)*.35,.12,.055,c,-.03)
+        F.S(-.05,0,Z+.53,.09,.09,.09,'#FFC83D')
+        for y in(.39,-.39):F.S(.02,y,Z-.08,.12,.05,.2,'#D9365A');F.cap((.02,y*1.02,Z-.25),(.03,y*1.04,Z-.42),.022,'#FFC83D');F.S(.03,y*1.04,Z-.46,.055,.055,.055,'#2FB5A8')
+    if k=='qor':
+        F.S(-.05,0,Z+.03,.39,.41,.38,P)
+        for y in(.33,-.33):F.cono((.1,y,Z+.12),(.18,y*1.02,Z-.26),.1,P)
+        for y in(.18,.02,-.16):F.cono((.3,y,Z+.18),(.385,y*1.25,Z+.02),.08,P)
+        F.S(-.4,0,Z-.06,.15,.16,.15,P);F.aro(Z-.02,.1,.1,.4,.05,'#FFC83D',-.32)
+        F.S(-.03,0,Z+.2,.41,.43,.3,'#FFC01E');F.aro(Z+.2,.47,.48,.2,.05,'#E0A000',.02);F.S(.32,0,Z+.21,.2,.27,.03,'#E0A000');F.cap((-.3,0,Z+.42),(.25,0,Z+.44),.055,'#FFD84A');F.S(.36,0,Z+.33,.04,.07,.08,'#7A33C4')
+    if k=='pum':
+        F.S(-.05,0,Z+.02,.37,.4,.37,P)
+        for y in(.36,-.36):F.cono((.1,y,Z+.1),(.13,y*.98,Z-.16),.06,P)
+        F.S(-.04,0,Z+.22,.4,.42,.25,'#2B2D45');F.aro(Z+.17,.4,.42,.12,.08,'#11121F',-.02);F.S(.34,0,Z+.15,.17,.26,.03,'#11121F');F.S(.35,0,Z+.29,.04,.08,.08,'#FFD84A')
+        for y in(.27,-.27):F.S(-.02,y,Z+.45,.07,.12,.12,'#C9874A');F.S(.04,y,Z+.45,.03,.07,.07,'#F2D3A6')
+        F.S(.385,0,Z-.17,.03,.09,.018,P)
     if k=='zor':
         F.S(.27,0,Z-.12,.2,.17,.12,'#F6E7CF');F.S(.46,0,Z-.08,.05,.05,.04,'#1A1420');F.aro(Z+.05,.4,.41,.1,.17,'#33283F',x0)
         for y in(.24,-.24):F.cono((0,y,Z+.24),(-.02,y*1.25,Z+.66),.16,'#C8693A');F.cono((.05,y,Z+.26),(.04,y*1.2,Z+.54),.09,'#F6E7CF')
@@ -98,6 +142,8 @@ def persona(k,atras,pose,q,cosa):
         o=balon(0,0,0,10);o.parent=F.e;o.location=(.5,0,.72+b);o.rotation_euler[2]=-math.pi/4 if not atras else 0;o.scale=(.92,)*3
     if cosa=='bolsa':F.S(.47,0,.95+b,.17,.2,.18,'#C99A4B');F.S(.47,0,1.13+b,.09,.1,.05,'#8E6A2E');F.S(.63,0,.95+b,.02,.07,.08,'#FFE08A')
     if cosa=='rollo':F.cap((.47,.4,1.0+b),(.47,-.4,1.0+b),.08,'#F2E2BC')
+    if cosa=='tableta':o=F._(caja(0,0,0,.03,.42,.3,M('#1E2340',.5),0));o.location=(.46,.2,.86+b);o=F._(caja(0,0,0,.01,.36,.24,M('#5FF2E4',.4,e=(1,1)),0));o.location=(.5,.17,.89+b)
+    if cosa=='linterna':F.cap((.44,0,1.0+b),(.62,0,1.0+b),.05,'#11121F');F.S(.66,0,1.0+b,.03,.09,.09,'#FFF3A0')
     if cosa=='hoja':
         o=F._(caja(0,0,0,.02,.3,.38,M('#FFFFFF',.8),0));o.location=(.48,.03,.88+b)
     return F
@@ -140,12 +186,13 @@ def luces():
     mundo('#C9C2EC',.9);luz('SUN',(0,0,20),2.9,'#FFF1DC',4,(56,0,62))
     S.cycles.samples=20;S.cycles.use_denoising=True;S.cycles.max_bounces=2
 LISTA=[('nada',0,'')]+[('anda',i,'') for i in range(4)]+[('hace',i,'') for i in range(2)]+[('anda',i,'E') for i in range(4)]+[('anda',i,'hoja') for i in range(4)]
-ESP=dict(uku='balon',cen='bolsa',hue='rollo',zor='balon')
+NUEVOS=('kun','cha','qor','pum')
+ESP=dict(kun='tableta',cha='bolsa',qor='balon',pum='linterna',uku='balon',cen='bolsa',hue='rollo',zor='balon')
 if __name__=='__main__':
     luces();cam_celda(CW,CH,PX0,PY0);prueba=len(sys.argv)>1
     L=[LISTA[0],LISTA[1],LISTA[2],LISTA[5],LISTA[8]] if prueba else LISTA
     hoja=Image.new('RGBA',(CW*len(L),CH*8))
-    for i,k in enumerate(('uku','cen','hue','zor')):
+    for i,k in enumerate(NUEVOS):
         for at in(0,1):
             fila=[]
             for j,(po,q,c) in enumerate(L):
@@ -153,6 +200,6 @@ if __name__=='__main__':
                 im=foto('/tmp/f.png');fila.append(pasar(im,F,40,'#FFE27A' if k=='zor' else '#2A1B33'));limpiar(F)
             for j,im in enumerate(fila):hoja.paste(im,(j*CW,(i*2+at)*CH))
         print(k,flush=True)
-    hoja.save('gente.png')
+    hoja.save('gente2.png')
     if prueba:
         bg=Image.new('RGBA',hoja.size,'#DEDDCF');bg.alpha_composite(hoja);a=bg.crop((0,0,CW*5,CH*4));b=bg.crop((0,CH*4,CW*5,CH*8));z=Image.new('RGBA',(CW*10,CH*4));z.paste(a,(0,0));z.paste(b,(CW*5,0));z.resize((z.width*2,z.height*2),Image.NEAREST).save('gz.png')

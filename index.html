@@ -384,6 +384,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 /* paneles que se ponen encima de la página: sólidos (sin desenfoque no deben dejar ver lo de atrás) */
 .cqm-side,.sheet{background:light-dark(#F4F7FB,#0F1729)!important}
 /*TEMA-FIN*/</style>
+<style>html:has(#nav:not([hidden])) .ag{bottom:calc(84px + env(safe-area-inset-bottom))}html:has(#pay:not([hidden])) .ag,html:has(#modal.on) .ag{display:none!important}@media(min-width:900px){html:has(#nav:not([hidden])) .ag{bottom:20px}}</style>
 </head>
 <body>
 <style>
@@ -538,6 +539,7 @@ datalist{display:none}
 <datalist id="dlC"></datalist>
 
 <script src="qr.js"></script>
+<script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 {
@@ -2293,6 +2295,20 @@ render();enviar();bajar(true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){enviar();bajar(true)}});
 /* versión nueva: se recarga sola si no hay ruta abierta; con ruta abierta solo avisa (lo vendido nunca se pierde: está guardado en el celular) */
 CQ.version(()=>!S.ruta&&!$('#modal').classList.contains('on'));
+/* Huella acompaña al repartidor con lo que ya está en su celular (funciona sin señal). No consulta ni envía nada */
+addEventListener('load',()=>{if(!window.CQAgentes)return;const uno=(n,a,b)=>n+' '+(n===1?a:b),sinR='Todavía no abriste tu ruta de hoy. Cuando la abras, te ayudo.',debe=()=>{const s=saldos();return Object.keys(s).filter(k=>s[k]>0).sort((a,b)=>s[b]-s[a]).map(k=>[nomK(k),s[k]])};
+ CQAgentes.iniciar({dueno:()=>false,datos:()=>S.cfg.token&&S.ruta&&!modoAgente()&&$('#pay').hidden&&!$('#modal').classList.contains('on')?S:null,ir:k=>{view=k;render();scrollTo(0,0)},
+ propio:{k:'hue',n:'Huella',hola:'Te acompaño en la ruta.',
+  avisos:()=>{const L=[],f=debe(),P=(S.pends||[]).filter(p=>!p.anulado&&!penHecho(p)),e=Object.entries(pendHoy()),pd=pedRuta(),fe=S.ruta.fecha;
+   if(fe&&fe<hoy())L.push({t:'Tu ruta del '+fe.split('-').reverse().slice(0,2).join('/')+' sigue abierta',d:'Si ya terminaste, ciérrala para poder rendir tu cuenta.',ir:'cierre',bt:'Ir a cerrar'});
+   if(f.length)L.push({t:uno(f.length,'cliente te debe','clientes te deben'),d:f.slice(0,4).map(x=>x[0]+' '+sol(x[1])).join(', ')+'. Cóbralo hoy, antes de cerrar.',ir:'cobrar',bt:'Ir a cobrar'});
+   if(P.length)L.push({t:uno(P.length,'pendiente con un cliente','pendientes con clientes'),d:P.slice(0,4).map(p=>(p.cliente||nomDni(p.dni))+': '+penFalta(p).join(', ')).join('. ')+'.',ir:'cobrar',bt:'Ver'});
+   if(e.length)L.push({t:'Falta entregar balones ya pagados',d:e.slice(0,4).map(x=>x[0]+': '+x[1]).join(', ')+'.',ir:'cobrar',bt:'Ver'});
+   if(pd.length)L.push({t:uno(pd.length,'pedido en tu ruta','pedidos en tu ruta'),d:pd.slice(0,4).map(x=>x.cliente).join(', ')+'.',ir:'cobrar',bt:'Ver los pedidos'});return L},
+  preg:[['¿Cuánto llevo vendido?',()=>{if(!S.ruta)return sinR;const t=tot();return uno(t.vendidos,'balón','balones')+' por '+sol(t.total)+'.'}],
+   ['¿Cuánto debo entregar?',()=>{if(!S.ruta)return sinR;const K=cuentaFinal();return 'Hasta ahora, '+sol(K.caja)+' en efectivo.'+(K.sen?'\nIncluye '+sol(K.sen)+' de sencillo.':'')+(K.t.gasto?'\nYa descontamos '+sol(K.t.gasto)+' de gastos.':'')+(K.fp?'\nIncluye '+sol(K.fp)+' que todavía te deben.':'')}],
+   ['¿Cuántos llenos me quedan?',()=>{if(!S.ruta)return sinR;const K=cuentaFinal();return 'Debes tener '+uno(K.lE,'balón lleno','balones llenos')+' y '+uno(K.vE,'vacío','vacíos')+'.'}],
+   ['¿Quién me debe?',()=>{if(!S.ruta)return sinR;const f=debe();return f.length?f.slice(0,8).map(x=>x[0]+': '+sol(x[1])).join('\n'):'Nadie te debe.'}]]}})});
 }
 </script>
 </body>

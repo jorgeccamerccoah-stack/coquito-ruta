@@ -1,6 +1,6 @@
 from PIL import Image, ImageFilter
 import numpy as np,sys
-def pix(src,cl,out,W=730,H=594,n=110,forma=None):
+def pix(src,cl,out,W=943,H=701,n=110,forma=None):
     im=Image.open(src).convert('RGBA')
     if forma:im.putalpha(Image.open(forma).convert('RGBA').getchannel('A'));a=np.asarray(im).astype(float)
     al=a[...,3:]/255;pm=np.dstack([a[...,:3]*al,a[...,3:]]).astype('uint8');s=np.asarray(Image.fromarray(pm,'RGBA').resize((W,H),Image.BOX)).astype(float)

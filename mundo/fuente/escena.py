@@ -59,15 +59,18 @@ dep=lambda x,y:x<6 and 6<=y<13
 pat=lambda x,y:x>=12 and y<8
 losas(rut,['#DDE6EA','#D3DEE3','#E4ECEF']);losas(dep,['#C9CEDA','#C2C8D5','#D0D5DF'])
 for i in range(24):caja(random.choice([0]),i*.25,-.05,6,.235,.06,M(['#D9A06A','#CF945C','#E0AC78','#C88B54'][i%4],.5),.008,1)
-prisma(redondo([(12,0),(17.2,0),(17.2,8),(12,8)],[0,1.05,0,0]),-.05,.005,M('#4A5068',.7),.02)
+prisma(redondo([(12,0),(23.2,0),(23.2,8),(12,8)],[0,1.05,0,0]),-.05,.005,M('#4A5068',.7),.02)
 for y in(1.0,3.98,7.0):
-    for x in range(12,17):caja(x+.2,y-.04,0,.6,.08,.02,TEAL,0)
-jard=lambda x,y:(x>=12 and y>=8 and not(12<=x<=16 and 8<=y<=8)) or (x<6 and y>=13)
-losas(lambda x,y:(x,y)!=(0,0) and not(caj(x,y)or rut(x,y)or dep(x,y)or pat(x,y)or jard(x,y)),['#D8C6A6','#CDB994','#E0D0B2','#C4B08C','#D3C2A4'],.07,.05,.03)
+    for x in range(12,23):caja(x+.2,y-.04,0,.6,.08,.02,TEAL,0)
+jard=lambda x,y:(12<=x<17 and 9<=y<15) or (x<6 and 13<=y<15)
+plan=lambda x,y:x>=17 and y>=10
+plaz=lambda x,y:x<8 and y>=15
+direc=lambda x,y:8<=x<17 and y>=15
+losas(lambda x,y:(x,y)!=(0,0) and not(caj(x,y)or rut(x,y)or dep(x,y)or pat(x,y)or jard(x,y)or plan(x,y)or plaz(x,y)or direc(x,y)),['#D8C6A6','#CDB994','#E0D0B2','#C4B08C','#D3C2A4'],.07,.05,.03)
 prisma(redondo([(0,0),(GX,0),(GX,GY),(0,GY)],[0,.9,.9,.9]),-.12,-.04,M('#7E9A55',.9),0)
 bm=0
 for (x0,y0,x1,y1) in[(12,9,17,15),(0,13,6,15)]:
-    prisma(redondo([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],[.2,.2,.9 if x1==17 else .2,.9 if x0==0 else .2]),-.06,.02,M('#86AE58',.9),.03)
+    prisma(redondo([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],[.2,.2,.2,.2]),-.06,.02,M('#86AE58',.9),.03)
 for i in range(120):
     x,y=random.choice([(random.uniform(12.1,16.8),random.uniform(9.1,14.8)),(random.uniform(.1,5.8),random.uniform(13.1,14.8))]);mata(x,y,.03,.12,.12,.06,4,t=.05)
 for i in range(34):  # musgo entre losas
@@ -152,7 +155,8 @@ rcaja(2.55,11.55,0,3.0,1.15,.24,.2,BL,.05);caja(2.75,12.71,.02,2.6,.02,.03,TEAL,
 for i,kg in enumerate((5,10,45)):
     x=3.05+i;cil(x,12.05,.24,.38,.07,BL2,.02,40);cil(x,12.05,.225,.41,.03,TEAL,0,40);balon(x,12.05,.31,kg);cuadro(x-.32,12.712,.05,.64,.18,tex(f'p_{kg}.png',(.5,.7)))
 # paleta para los vacíos del día
-rcaja(1.0,13.05,.02,2.0,1.75,.1,.06,MAD,.02);[caja(1.05+i*.4,13.1,.12,.3,1.65,.03,MAD,.01) for i in range(5)]
+rcaja(5.5,16.9,.02,1.5,1.75,.1,.06,MAD,.02);[caja(5.54+i*.29,16.95,.12,.22,1.65,.03,MAD,.01) for i in range(5)]
+mata(2,13.9,.2,.5,.4,.3,60,t=.1)
 # ---- TABLERO
 for x in(7.1,9.75):caja(x,6.06,0,.12,.14,1.7,OS,.02)
 rcaja(6.95,6.03,.55,3.1,.18,1.25,.05,BL,.06);caja(7.07,6.2,.65,2.86,.03,1.05,M('#123A4C',.25,e=(.3,.5)),.02)
@@ -182,9 +186,65 @@ for x,y in((6.5,12.2),(12.45,8.5),(16.5,8.5)):cil(x,y,0,.13,.08,OS,.02,20);cil(x
 # plantas del borde
 for x,y,s in((16.4,14.3,1.0),(12.5,14.5,.8),(16.5,9.6,.7),(.5,14.4,.9),(4.6,14.3,.8),(5.4,13.6,.6)):mata(x,y,.2*s,.42*s,.42*s,.38*s,60,t=.11*s)
 for x,y,h in((3.7,14.4,1.3),(16.55,13.2,1.5)):cil(x,y,0,.045,h,MAD2,0,8);mata(x,y,h+.15,.42,.42,.4,90,('#8CC157','#A9D16A','#6FA544'),.11)
-# baranda de vidrio al frente
+# ---- barandas de vidrio en los bordes nuevos
 def vid(x,y,w,d):SINCLAVE.append(caja(x,y,.0,w,d,.5,VID,.01));SINCLAVE.append(caja(x-.01,y-.01,.5,w+.02,d+.02,.03,BL,.01))
-vid(12.2,14.92,3.7,.03);vid(.8,14.92,4.6,.03);vid(16.92,9.3,.03,4.6)
+vid(.9,18.92,4.9,.03);vid(8.4,18.92,13.4,.03);vid(22.92,10.2,.03,7.7);vid(.1,14.95,4.4,.03)
+# ---- BODEGA de Chaski
+losas(plaz,['#D88F6A','#CF845F','#E09B77','#C97C58'],.05,.03,.025)
+TOL=[M('#8E3FD0',.6),M('#FFFFFF',.6)]
+rcaja(1,16.0,0,3.9,.95,1.42,.1,M('#F3E3C8',.6),.05);caja(1.0,16.0,1.42,3.9,.95,.1,M('#C8553D',.6),.03)
+caja(1.25,16.93,.55,3.4,.04,.75,M('#4A2F22',.7),.02)
+for z in(.6,.95):
+    caja(1.3,16.95,z-.05,3.3,.12,.04,MAD2,.005);x=1.36
+    while x<4.45:
+        w=random.uniform(.1,.17);caja(x,16.96,z,w,.09,random.uniform(.15,.27),M(random.choice(['#E5483B','#F2B93D','#37B7C4','#7FC46A','#F1EDE2','#D77BE8']),.5),.012);x+=w+.03
+for i in range(13):
+    o=caja(.95+i*.308,0,0,.308,.62,.035,TOL[i%2],.004);o.location=(0,-16.93,1.5);o.rotation_euler[0]=math.radians(24)
+rcaja(1.0,18.05,0,3.7,.62,.7,.1,MAD,.03);rcaja(.95,18.0,.7,3.8,.72,.07,.12,BL,.02);caja(1.1,18.69,.1,3.5,.02,.05,TEAL,0)
+balon(1.45,18.35,.77,5);balon(4.25,18.35,.77,10)
+for i,c in enumerate(('#E5483B','#F2B93D','#7FC46A')):
+    rcaja(2.35+i*.45,18.15,.77,.4,.36,.1,.03,MAD2,.01)
+    for a in range(3):
+        for b in range(2):esf(2.45+i*.45+a*.1,18.25+b*.13,.9,.06,.06,.06,M(c,.5),10)
+cuadro(1.7,18.705,.2,2.3,.36,(lambda:(lambda im,d:(d.rounded_rectangle([0,0,689,107],30,fill='#6A1FA8'),d.text((345,52),'BODEGA',font=fon(78),fill='#FFD33D',anchor='mm'),im.save('p_bod.png'),tex('p_bod.png',(.6,1.4)))[-1])(*(lambda im:(im,ImageDraw.Draw(im)))(Image.new('RGB',(690,108),'#6A1FA8'))))())
+# ---- DIRECCIÓN de Kuntur
+losas(direc,['#EEF0F6','#E6E9F2','#F4F5FA'],.025,.012,.012)
+rcaja(9.9,15.35,.02,4.6,3.2,.03,.5,M('#2B2350',.9),.01);rcaja(10.1,15.55,.045,4.2,2.8,.012,.42,M('#E9C46A',.6,.2),.004);rcaja(10.2,15.65,.055,4.0,2.6,.012,.38,M('#3A2E6B',.9),.004)
+rcaja(10.95,17.0,.56,2.3,.98,.12,.18,M('#4A2C5E',.35),.04);rcaja(11.1,17.2,.05,.35,.6,.52,.06,OS,.03);rcaja(12.75,17.2,.05,.35,.6,.52,.06,OS,.03);caja(11.1,17.965,.3,2.0,.02,.05,TEAL,0)
+rcaja(11.25,17.2,.68,.34,.26,.03,.05,OS,.01);rcaja(11.05,17.28,.82,.74,.06,.46,.02,OS,.03);cuadro(11.1,17.345,.86,.64,.38,tex('p_pc.png',(1,2.4)))
+rcaja(12.3,17.4,.68,.55,.4,.012,.03,M('#FFFFFF',.7),0);cil(13.0,17.3,.68,.07,.14,M('#E9C46A',.3,.5),.01,16);balon(12.95,17.7,.68,5).scale=(.5,)*3
+cil(9.3,16.5,0,.42,.28,OS,.05,32);cil(9.3,16.5,.28,.34,.03,TEAL,0,32)
+g_=esf(9.3,16.5,.98,.42,.42,.42,M('#2AA9B8',.2,e=(.55,1.8)));[esf(9.3+.4*math.sin(a)*math.cos(b),16.5+.4*math.sin(a)*math.sin(b),.98+.4*math.cos(a),.09,.09,.06,M('#BFFFF7',.4,e=(1,4)),10) for a,b in((1.1,.6),(1.4,1.1),(.8,1.6),(1.7,.3),(1.2,2.0),(.5,.4))]
+rcaja(14.9,15.5,0,.75,2.3,1.35,.06,M('#4A2C5E',.4),.04);[caja(15.62,15.62+i*.72,z,.05,.62,.34,M('#E9C46A' if (i+k)%2 else '#8E6BC4',.4),.01) for i in range(3) for k,z in enumerate((.12,.52,.92))]
+cil(8.6,18.2,0,.05,2.3,GR,0,10);[caja(8.65,18.18,1.55+i*.0,.32*1,.03,.7,M(c,.6),.0) if 0 else caja(8.65+i*.32,18.18,1.55,.32,.03,.7,M(c,.6),0) for i,c in enumerate(('#D91E36','#FFFFFF','#D91E36'))]
+# ---- PLANTA de Qori: tanque de GLP, válvulas y paletas
+losas(plan,['#BFC5D2','#B7BDCB','#C8CDD9'],.02,.01,.012)
+for x in range(17,23):caja(x+.1,10.05,.0,.5,.12,.02,M('#FFD33D' if x%2 else '#232840',.6),0)
+bl=M('#F4F6FB',.3);
+o=cil(0,0,0,.92,4.0,bl,.04,48);o.rotation_euler[1]=math.pi/2;o.location=(20.5,-12.3,1.35)
+for x in(18.5,22.5):o=esf(x,12.3,1.35,.5,.92,.92,bl,40)
+for x,c in((19.3,'#7A28C4'),(21.7,'#7A28C4'),(20.5,'#FFD33D')):o=cil(0,0,0,.935,.22,M(c,.35),0,48);o.rotation_euler[1]=math.pi/2;o.location=(x,-12.3,1.35)
+l=obj(llama_me(.85),M('#7A28C4',.4));l.location=(20.0,-13.24,1.4);l.rotation_euler[2]=-math.pi/2
+for x in(19.0,22.0):rcaja(x-.18,11.55,0,.36,1.5,.62,.06,GR,.04)
+cil(20.5,12.3,2.2,.2,.16,GR,.03,20);cil(20.5,12.3,2.34,.09,.16,M('#E5483B',.4),.02,14)
+def tubo(p,q,r=.06,c='#F2B93D'):
+    p,q=Vector((p[0],-p[1],p[2])),Vector((q[0],-q[1],q[2]));d=q-p;o=cil(0,0,0,r,d.length,M(c,.35,.4),0,12);o.location=(p+q)/2;o.rotation_mode='QUATERNION';o.rotation_quaternion=d.to_track_quat('Z','Y')
+tubo((18.1,12.3,1.35),(17.6,12.3,1.35));tubo((17.6,12.3,1.35),(17.6,12.3,.2));tubo((17.6,12.3,.2),(17.6,13.6,.2));cil(17.6,12.3,.62,.13,.08,M('#E5483B',.4),.02,16);cil(17.6,12.3,1.35,.1,.02,GR,0,16)
+def mesaQ():
+    mesa(19,16,MAD);rcaja(19.15,16.25,.66,.34,.26,.03,.05,OS,.01);rcaja(19.0,16.33,.8,.66,.07,.46,.02,OS,.03);cuadro(19.05,16.405,.85,.56,.36,tex('p_pc.png',(1,2.4)));rcaja(19.95,16.3,.66,.42,.4,.05,.03,M('#F0E2C2',.7),.01);rcaja(20.45,16.35,.66,.36,.34,.12,.04,M('#D9489B',.5),.02)
+mesaQ()
+rcaja(21.2,14.9,.0,1.5,2.0,.1,.06,MAD,.02);[balon(21.55+a*.52,15.25+b*.6,.1,45) for a in range(2) for b in range(3)]
+rcaja(17.6,17.3,.0,1.5,1.2,.1,.06,MAD,.02);[balon(17.9+a*.45,17.6+b*.5,.1,10) for a in range(3) for b in range(2)]
+# ---- GARITA de Puma y tranquera
+rcaja(20.05,8.55,0,1.3,1.3,1.0,.18,BL,.05);rcaja(20.12,8.62,1.0,1.16,1.16,.62,.16,M('#8FE3F0',.1,e=(.35,2.2)),.02);rcaja(19.95,8.45,1.62,1.5,1.5,.14,.22,M('#5A3FA0',.4),.05);caja(20.2,9.86,.3,1.0,.02,.06,TEAL,0);caja(20.65,9.0,1.76,.12,.12,.3,OS,0);esf(20.71,9.06,2.12,.1,.1,.1,M('#FF5A5A',.3,e=(1.2,12)),12)
+for y in(.55,7.35):cil(21.9,y,0,.12,.9,M('#FFD33D',.5),.03,16)
+for y,s in((.55,1),(7.35,-1)):
+    for i in range(6):
+        a=math.radians(62);o=caja(-.05,0,0,.1,.42,.09,M('#E5483B' if i%2 else '#FFFFFF',.5),.01);L_=.42*i;o.location=(21.9,-(y+s*L_*math.cos(a)) if s>0 else -(y+s*(L_)*math.cos(a)),.85+L_*math.sin(a));o.rotation_euler[0]=math.radians(-62 if s<0 else 180+62) if 0 else (math.pi-a if s<0 else a)*-1
+# más verde y faroles
+for x,y in((7.5,18.3),(16.6,18.3),(22.3,9.6),(17.4,14.6)):cil(x,y,0,.13,.08,OS,.02,20);cil(x,y,0,.035,1.75,OS,0,10);esf(x,y,1.88,.17,.17,.17,M('#FFE3AE',.3,e=(1.1,11)));cil(x,y,2.02,.12,.05,OS,.01,18)
+for x,y,s in((.45,18.4,1.0),(.4,15.6,.8),(22.4,18.4,1.1),(16.5,16.2,.8)):cil(x,y,0,.26*s,.32*s,M('#8E5AA8',.45),.04,24,.33*s);mata(x,y,.62*s,.44*s,.44*s,.42*s,70,t=.11*s)
+for x,y,h in((14.9,18.4,1.4),(22.4,13.9,1.5)):cil(x,y,0,.3,.22,M('#B98363',.5),.04,28);cil(x,y,0,.045,h,MAD2,0,8);mata(x,y,h+.15,.46,.46,.42,95,('#8CC157','#A9D16A','#6FA544'),.11)
 if __name__=='__main__':
     q=sys.argv[1]; d=float(sys.argv[2]); s=int(sys.argv[3]); camara(WW/2,WH/2,WW,WH,d); S.cycles.samples=s; S.cycles.use_adaptive_sampling=True; S.cycles.adaptive_threshold=.03
     if q in('dia','noche'):
@@ -193,8 +253,8 @@ if __name__=='__main__':
             pl=caja(-30,-30,-.8,80,80,.01,M('#ffffff',.9),0);pl.is_shadow_catcher=True
         modo(q=='noche')
         if q=='noche':
-            luz('POINT',(11.5,10.5,.9),70,'#FF9A4A',.25);luz('POINT',(3,3.3,2.0),55,'#FFC38A',.5);luz('POINT',(9,3.6,2.0),45,'#FFD2A6',.5);luz('POINT',(2.6,9.6,2.0),55,'#D9C8FF',.5);luz('POINT',(14.8,4,2.5),40,'#8FD8FF',.5);luz('AREA',(19,16,6),260,'#B45CFF',5,(60,0,45))
-            for x,y in((6.5,12.2),(12.45,8.5),(16.5,8.5)):luz('POINT',(x,y,1.75),28,'#FFD08A',.2)
+            luz('POINT',(11.5,10.5,.9),70,'#FF9A4A',.25);luz('POINT',(3,3.3,2.0),55,'#FFC38A',.5);luz('POINT',(9,3.6,2.0),45,'#FFD2A6',.5);luz('POINT',(2.6,9.6,2.0),55,'#D9C8FF',.5);luz('POINT',(14.8,4,2.5),40,'#8FD8FF',.5);luz('AREA',(26,21,6),330,'#B45CFF',6,(60,0,45));luz('POINT',(12,16.8,2.6),50,'#FFD2A6',.5);luz('POINT',(3,17.3,2.3),40,'#FFC38A',.4);luz('POINT',(19.8,14.4,2.6),55,'#CFE0FF',.6)
+            for x,y in((6.5,12.2),(12.45,8.5),(16.5,8.5),(7.5,18.3),(16.6,18.3),(22.3,9.6),(17.4,14.6)):luz('POINT',(x,y,1.75),28,'#FFD08A',.2)
         S.render.filepath=f'/home/claude/work/m3/{q}.png'; bpy.ops.render.render(write_still=True)
     if q=='clave':
         for o in SINCLAVE:o.hide_render=True
@@ -207,7 +267,7 @@ if __name__=='__main__':
                 if isinstance(v,(int,float)):n.inputs[i].default_value=v
                 else:nt.links.new(v,n.inputs[i])
             return n.outputs[0]
-        k=ma('MULTIPLY',ma('DIVIDE',ma('ADD',ma('SUBTRACT',sp.outputs[0],sp.outputs[1]),1),34),ma('GREATER_THAN',sp.outputs[2],.075))
+        k=ma('MULTIPLY',ma('DIVIDE',ma('ADD',ma('SUBTRACT',sp.outputs[0],sp.outputs[1]),1),48),ma('GREATER_THAN',sp.outputs[2],.075))
         e=nt.nodes.new('ShaderNodeEmission');nt.links.new(k,e.inputs['Color']);out=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(e.outputs[0],out.inputs[0])
         bpy.context.view_layer.material_override=m; S.view_settings.view_transform='Raw'; S.cycles.samples=1; S.cycles.use_denoising=False; S.cycles.use_adaptive_sampling=False; S.cycles.pixel_filter_type='BOX'; S.cycles.filter_width=.01; mundo('#000000',0); S.render.film_transparent=False
         S.render.image_settings.color_mode='BW'; S.render.dither_intensity=0; S.render.filepath='/home/claude/work/m3/clave.png'; bpy.ops.render.render(write_still=True)

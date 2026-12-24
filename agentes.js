@@ -11,20 +11,23 @@ window.CQAgentes = (() => {
   const pl = (n, a, b) => nf(n) + ' ' + (n === 1 ? a : b), suma = (L, f) => c2(L.reduce((a, x) => a + num(f(x)), 0)), fd = f => String(f).split('-').reverse().slice(0, 2).join('/');
   const hoyF = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), antes = f => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) };
   const RUTA = (() => { try { return new URL('.', document.currentScript.src).href } catch (e) { return '' } })();
-  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver los fiados', deu: 'Ver Deudas y pendientes' };
-  const HOLA = { uku: 'Reviso las ventas del depósito.', cen: 'Reviso la caja y los gastos.', hue: 'Reviso las rutas y lo que falta entregar.' };
+  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver los fiados', deu: 'Ver Deudas y pendientes' };
+  const HOLA = { uku: 'Reviso las ventas del depósito.', cen: 'Reviso la caja y los gastos.', hue: 'Reviso las rutas y lo que falta entregar.', cha: 'Reviso cómo van comprando los clientes.' };
 
   /* ---- lo ya revisado, en este equipo ---- */
+  /* o.propio: un solo agente con los datos de esa persona (app del repartidor, Mi cuenta). Sin mundo.js y sin «Ayer» */
+  const AGS = () => o.propio ? [o.propio] : CQMundo.AGENTES.filter(a => !a.solo), KS = () => AGS().map(a => a.k);
   const clave = (f, k, v) => { let h = 5381; for (const c of f + k + v.t + v.d) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36) };
   const leeOk = () => { try { return JSON.parse(localStorage.getItem('cq_ag_ok') || '{}') } catch (e) { return {} } };
   const guardaOk = m => { const lim = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10); for (const k in m) if (m[k] < lim) delete m[k]; try { localStorage.setItem('cq_ag_ok', JSON.stringify(m)) } catch (e) { } };
 
   /* ---- revisar: {uku:{hoy:[avisos],ayer:[…]},…} ---- */
-  function revisa() { const D = o.datos(); if (!D || !window.CQMundo) return; const hoy = hoyF(), ok = leeOk(), F = { hoy, ayer: antes(hoy) }; A = { D, F };
-    for (const a of CQMundo.AGENTES) { A[a.k] = {}; for (const q in F) A[a.k][q] = a.pasos.flatMap(p => { if (p.priv && !o.dueno()) return []; let r; try { r = p.f(D, F[q], hoy) } catch (e) { return [] } return r.av.map(v => { const id = clave(F[q], a.k, v); return { ...v, ir: p.ir, id, ok: !!ok[id] } }) });
+  function revisa() { const D = o.datos(); if (!D || (!o.propio && !window.CQMundo)) return; const hoy = hoyF(), ok = leeOk(), F = { hoy, ayer: antes(hoy) }; A = { D, F };
+    if (o.propio) { let L = []; try { L = o.propio.avisos(D) } catch (e) { } A[o.propio.k] = { hoy: L.map(v => { const id = clave(hoy, o.propio.k, v); return { ...v, id, ok: !!ok[id] } }), ayer: [] }; return }
+    for (const a of AGS()) { A[a.k] = {}; for (const q in F) A[a.k][q] = a.pasos.flatMap(p => { if (p.priv && !o.dueno()) return []; let r; try { r = p.f(D, F[q], hoy) } catch (e) { return [] } return r.av.map(v => { const id = clave(F[q], a.k, v); return { ...v, ir: p.ir, id, ok: !!ok[id] } }) });
       /* lo que no depende del día (pedidos, fiados…) sale una sola vez, en «Hoy» */
       const h = new Set(A[a.k].hoy.map(v => v.t + v.d)); A[a.k].ayer = A[a.k].ayer.filter(v => !h.has(v.t + v.d)) } }
-  const pend = (k, q) => A[k] ? A[k][q].filter(v => !v.ok) : [], total = k => A[k] ? pend(k, 'hoy').length + pend(k, 'ayer').length : 0, todo = () => ['uku', 'cen', 'hue'].reduce((s, k) => s + total(k), 0);
+  const pend = (k, q) => A[k] ? A[k][q].filter(v => !v.ok) : [], total = k => A[k] ? pend(k, 'hoy').length + pend(k, 'ayer').length : 0, todo = () => KS().reduce((s, k) => s + total(k), 0);
 
   /* ---- preguntas con respuesta calculada al momento ---- */
   const dep = f => (A.D.deposito || []).filter(v => v.fecha === f && v.estado !== 'ANULADA'), gas = f => (A.D.gastos || []).filter(g => g.fecha === f && g.ruta === 'Depósito'), rr = f => (A.D.rendRec || []).filter(x => x.fecha === f);
@@ -42,12 +45,16 @@ window.CQAgentes = (() => {
     hue: [['¿Quién está en la calle?', () => { const L = (A.D.rutas || []).filter(r => r.fecha === A.F.hoy && !r.cierre); return L.length ? lista(L.map(r => `${r.ruta}: ${r.repartidor}${r.salida ? ', salió ' + r.salida : ''}`)) : 'Nadie tiene una ruta abierta hoy.' }],
       ['¿Qué rutas ya cerraron?', f => { const L = (A.D.rutas || []).filter(r => r.fecha === f && r.cierre); return L.length ? lista(L.map(r => `${r.ruta}: ${pl(num(r.vendidos), 'balón', 'balones')}, cerró ${r.cierre}`)) : 'Ninguna ruta cerrada ese día.' }],
       ['¿Quién nos debe?', () => { const L = (A.D.fiados || []).filter(x => x.estado === 'pendiente'); return L.length ? lista(L.map(x => `${x.cliente}: ${sol(x.monto)} (${fd(x.fecha)})`)) : 'Nadie. No hay fiados por cobrar.' }],
-      ['¿Qué balones debemos?', () => { const L = (A.D.pendientes || []).filter(x => x.estado === 'abierto' && x.entregar > num(x.entregado)); return L.length ? lista(L.map(x => `${x.cliente}: ${nf(x.entregar - num(x.entregado))}`)) : 'Ninguno. Todo está entregado.' }]] };
+      ['¿Qué balones debemos?', () => { const L = (A.D.pendientes || []).filter(x => x.estado === 'abierto' && x.entregar > num(x.entregado)); return L.length ? lista(L.map(x => `${x.cliente}: ${nf(x.entregar - num(x.entregado))}`)) : 'Ninguno. Todo está entregado.' }]],
+    cha: [['¿Quién compró más?', f => { const c = CQMundo.compras(A.D, f), m = f.slice(0, 7), L = c.L.map(x => [x.n, suma(x.V.filter(v => v.fecha.startsWith(m)), v => v.cantidad)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]); return L.length ? 'Este mes:\n' + lista(L.map(x => `${x[0]}: ${pl(x[1], 'balón', 'balones')}`), 5) : 'Todavía no hay compras de tiendas ni distribuidores este mes.' }],
+      ['¿Quién no vino esta semana?', f => { const c = CQMundo.compras(A.D, f), L = c.L.filter(x => x.hace >= 7 && x.D.length > 1).sort((a, b) => b.bal - a.bal); return c.dias < 8 ? `Solo tengo ${pl(c.dias, 'día', 'días')} de ventas guardadas. Pregúntame la próxima semana.` : L.length ? lista(L.map(x => `${x.n}: última compra el ${fd(x.D[x.D.length - 1])}`), 8) : 'Todos los que compran seguido vinieron en estos 7 días.' }],
+      ['¿Cuántos compraron?', f => { const L = CQMundo.compras(A.D, f).L.filter(x => x.V.some(v => v.fecha === f)); return L.length ? `${pl(L.length, 'cliente', 'clientes')} entre tiendas y distribuidores:\n` + lista(L.map(x => `${x.n}: ${nf(suma(x.V.filter(v => v.fecha === f), v => v.cantidad))}`), 8) : 'Ninguna tienda ni distribuidor ese día.' }]] };
+  const preg = k => o.propio ? o.propio.preg : P[k];
 
   /* ---- pantalla ---- */
   const CSS = `.ag{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;--c:light-dark(#fff,#1B1D3C);--s:light-dark(#F1EFF9,#2A2D55);--i:light-dark(#1F1833,#F1EEFB);--m:light-dark(#554F6B,#B9B5D2);--l:light-dark(#E2DFEF,#383B6B);--p:light-dark(#6D28B8,#B98AF0);color:var(--i)}.ag *{box-sizing:border-box}.ag[hidden]{display:none!important}
 .ag button{font:600 14px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px}.ag button:focus-visible{outline:3px solid #FFB800;outline-offset:2px}
-.ag-c{display:block;overflow:hidden;position:relative;flex:none}.ag-c i{position:absolute;background-image:url(${RUTA}mundo/caras.webp?v=1);background-repeat:no-repeat;image-rendering:pixelated}
+.ag-c{display:block;overflow:hidden;position:relative;flex:none}.ag-c i{position:absolute;background-image:url(${RUTA}mundo/caras.webp?v=2);background-repeat:no-repeat;image-rendering:pixelated}
 .ag-c.h i{animation:agH .55s steps(1,end) infinite}@keyframes agH{0%{background-position-x:calc(var(--w)*-1)}50%{background-position-x:calc(var(--w)*-2)}}
 .ag .ag-b{position:relative;display:block;width:64px;height:64px;padding:0;border-radius:50%;background:light-dark(#E6DAF8,#3B2A63);box-shadow:0 6px 18px -6px #2a1b5099,0 0 0 3px var(--c)}.ag-b .ag-c{width:64px;height:64px;border-radius:50%}.ag-n{position:absolute;right:-4px;top:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#FFD33D;color:#2A1200;font:800 13px/24px system-ui,sans-serif;text-align:center}.ag-n.k{background:#CFF2DF;color:#0F5B3C}
 .ag-g{position:absolute;right:0;bottom:78px;width:min(300px,calc(100vw - 28px));background:var(--c);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px -10px #1a103899,0 0 0 1px var(--l)}.ag-g::after{content:'';position:absolute;right:26px;bottom:-8px;border:8px solid transparent;border-top-color:var(--c);border-bottom:0}.ag-g p{margin:0}.ag-g small{display:block;color:var(--m);font-size:13.5px;margin-top:3px}
@@ -58,32 +65,33 @@ window.CQAgentes = (() => {
 .ag-t{flex:1;overflow-y:auto;padding:12px 14px;display:grid;gap:10px;align-content:start}.ag-m{background:var(--s);border-radius:4px 16px 16px 16px;padding:10px 12px;white-space:pre-line;overflow-wrap:anywhere;max-width:94%}.ag-m b{display:block}.ag-m.av{box-shadow:inset 0 0 0 1.5px #F2A93B}.ag-m.y{justify-self:end;background:#6D28B8;color:#fff;border-radius:16px 4px 16px 16px}.ag-m .ag-a button{background:var(--c)}.ag-m .ag-a button.p{background:#6D28B8}.ag-v{background:none!important;color:var(--p)!important;text-decoration:underline;padding:0 4px;justify-self:start}
 .ag-q{padding:10px 14px 14px;border-top:1px solid var(--l)}.ag-q p{margin:0 0 6px;color:var(--m);font-size:13px}.ag-q div{display:flex;flex-wrap:wrap;gap:6px}.ag-q button{padding:0 12px;border-radius:99px;background:none;box-shadow:inset 0 0 0 1.5px var(--p);color:var(--p)}
 @media(max-width:640px){.ag .ag-b,.ag-b .ag-c{width:54px;height:54px}.ag-g{bottom:66px}.ag-g::after{right:20px}html:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):focus,textarea:focus) .ag:not(.on){display:none}}
+@media(max-width:899px){html:has(.cqm-open) .ag{display:none!important}}
 @media(prefers-reduced-motion:reduce){.ag-c.h i{animation:none}}@media print{.ag{display:none!important}}`;
   /* cara: recorta la cabeza y el pecho del personaje; z = ancho del recorte */
-  const cara = (k, w, h, habla) => { const s = w / 40, y = { uku: 0, cen: 1, hue: 2 }[k]; return `<span class="ag-c${habla ? ' h' : ''}" style="--w:${76 * s}px" aria-hidden="true"><i style="left:${-18 * s}px;top:${-({ uku: 9, cen: 11, hue: 4 }[k] + (h < w ? 9 : 2)) * s}px;width:${76 * s}px;height:${92 * s}px;background-size:${228 * s}px ${276 * s}px;background-position:0 ${-92 * s * y}px"></i></span>` };
-  const AG = k => CQMundo.AGENTES.find(a => a.k === k);
+  const cara = (k, w, h, habla) => { const s = w / 40, y = { uku: 0, cen: 1, hue: 2, cha: 3 }[k]; return `<span class="ag-c${habla ? ' h' : ''}" style="--w:${76 * s}px" aria-hidden="true"><i style="left:${-18 * s}px;top:${-({ uku: 9, cen: 11, hue: 4, cha: 8 }[k] + (h < w ? 9 : 2)) * s}px;width:${76 * s}px;height:${92 * s}px;background-size:${228 * s}px ${368 * s}px;background-position:0 ${-92 * s * y}px"></i></span>` };
+  const AG = k => AGS().find(a => a.k === k);
 
   function pinta() { if (!nodo) return; const D = o.datos(); nodo.hidden = !D || !listo; if (nodo.hidden) return; nodo.classList.toggle('on', abierto); const n = todo(), z = document.activeElement && nodo.contains(document.activeElement) ? document.activeElement.dataset.a : '';
-    if (!abierto) { const k = globo ? globo.k : ['uku', 'cen', 'hue'].sort((a, b) => total(b) - total(a))[0];
+    if (!abierto) { const k = globo ? globo.k : KS().sort((a, b) => total(b) - total(a))[0];
       nodo.innerHTML = (globo ? `<div class="ag-g" role="status"><p><b>${AG(globo.k).n}:</b> ${E(globo.v.t)}</p><small>${E(globo.v.d)}</small><div class="ag-a"><button class="p" data-a="abre" data-k="${globo.k}" data-q="${globo.q}">Ver</button><button data-a="calla">Ahora no</button></div></div>` : '')
-        + `<button class="ag-b" data-a="abre" data-k="${k}" aria-label="Agentes: ${n ? pl(n, 'cosa por mirar', 'cosas por mirar') : 'todo en orden'}" title="Pregúntale a los agentes">${cara(k, 60, 60, !!globo)}<span class="ag-n${n ? '' : ' k'}">${n || '✓'}</span></button>` }
-    else { const a = AG(quien), L = A[quien] ? A[quien][dia] : [], V = L.filter(v => !v.ok), R = L.length - V.length, ay = ['uku', 'cen', 'hue'].reduce((s, k) => s + pend(k, 'ayer').length, 0), t = nodo.querySelector('.ag-t'), sc = t ? t.scrollTop : 0;
-      nodo.innerHTML = `<div class="ag-p" role="dialog" aria-label="Agentes de Coquito"><div class="ag-h" role="tablist">${['uku', 'cen', 'hue'].map(k => `<button role="tab" data-a="quien" data-k="${k}" aria-selected="${k === quien}">${cara(k, 46, 42, k === quien)}${AG(k).n}${total(k) ? `<span class="ag-n">${total(k)}</span>` : ''}</button>`).join('')}<button class="x" data-a="cierra" aria-label="Cerrar">×</button></div>
-<div class="ag-d"><button data-a="dia" data-q="hoy" aria-pressed="${dia === 'hoy'}">Hoy</button><button data-a="dia" data-q="ayer" aria-pressed="${dia === 'ayer'}">Ayer${ay ? ` (${ay})` : ''}</button></div>
-<div class="ag-t"><div class="ag-m">${HOLA[quien]} ${V.length ? `Encontré ${pl(V.length, 'cosa', 'cosas')} por mirar${dia === 'ayer' ? ' de ayer' : ''}:` : dia === 'ayer' ? 'De ayer no veo nada pendiente.' : 'Por ahora está todo en orden.'}</div>
-${V.slice(0, 12).map(v => `<div class="ag-m av"><b>${E(v.t)}</b>${E(v.d)}<div class="ag-a">${IR[v.ir] ? `<button class="p" data-a="ir" data-ir="${v.ir}">${IR[v.ir]}</button>` : ''}<button data-a="ok" data-id="${v.id}">Ya lo revisé, está bien</button></div></div>`).join('')}${V.length > 12 ? `<div class="ag-m">Y ${V.length - 12} más. Cuando revises estas, te muestro el resto.</div>` : ''}
+        + `<button class="ag-b" data-a="abre" data-k="${k}" aria-label="Agentes: ${n ? pl(n, 'aviso', 'avisos') : 'todo en orden'}" title="${o.propio ? 'Pregúntale a ' + o.propio.n : 'Pregúntales a los agentes'}">${cara(k, 60, 60, !!globo)}<span class="ag-n${n ? '' : ' k'}">${n || '✓'}</span></button>` }
+    else { const a = AG(quien), L = A[quien] ? A[quien][dia] : [], V = L.filter(v => !v.ok), R = L.length - V.length, ay = KS().reduce((s, k) => s + pend(k, 'ayer').length, 0), t = nodo.querySelector('.ag-t'), sc = t ? t.scrollTop : 0;
+      nodo.innerHTML = `<div class="ag-p" role="dialog" aria-label="Agentes de Coquito"><div class="ag-h" role="tablist" style="grid-template-columns:repeat(${KS().length},minmax(0,1fr)) 44px">${KS().map(k => `<button role="tab" data-a="quien" data-k="${k}" aria-selected="${k === quien}">${cara(k, 46, 42, k === quien)}${AG(k).n}${total(k) ? `<span class="ag-n">${total(k)}</span>` : ''}</button>`).join('')}<button class="x" data-a="cierra" aria-label="Cerrar">×</button></div>
+${o.propio ? '' : `<div class="ag-d"><button data-a="dia" data-q="hoy" aria-pressed="${dia === 'hoy'}">Hoy</button><button data-a="dia" data-q="ayer" aria-pressed="${dia === 'ayer'}">Ayer${ay ? ` (${ay})` : ''}</button></div>`}
+<div class="ag-t"><div class="ag-m">${o.propio ? E(o.propio.hola) : HOLA[quien]} ${V.length && o.propio ? `Tengo ${pl(V.length, 'cosa', 'cosas')} para contarte:` : V.length ? `Encontré ${pl(V.length, 'cosa', 'cosas')} por mirar${dia === 'ayer' ? ' de ayer' : ''}:` : dia === 'ayer' ? 'De ayer no veo nada pendiente.' : 'Por ahora está todo en orden.'}</div>
+${V.slice(0, 12).map(v => `<div class="ag-m av"><b>${E(v.t)}</b>${E(v.d)}<div class="ag-a">${v.bt || IR[v.ir] ? `<button class="p" data-a="ir" data-ir="${v.ir}">${v.bt || IR[v.ir]}</button>` : ''}<button data-a="ok" data-id="${v.id}">${o.propio ? 'Ya lo vi' : 'Ya lo revisé, está bien'}</button></div></div>`).join('')}${V.length > 12 ? `<div class="ag-m">Y ${V.length - 12} más. Cuando revises estas, te muestro el resto.</div>` : ''}
 ${R ? `<button class="ag-v" data-a="vuelve">${pl(R, 'aviso ya revisado', 'avisos ya revisados')}. Volver a mostrar</button>` : ''}
 ${charla.filter(c => c.k === quien).map(c => `<div class="ag-m y">${E(c.p)}</div><div class="ag-m">${E(c.r)}</div>`).join('')}</div>
-<div class="ag-q"><p>Pregúntame sobre ${dia === 'ayer' ? 'ayer, ' + fd(A.F.ayer) : 'hoy'}</p><div>${P[quien].map((p, i) => `<button data-a="preg" data-i="${i}">${p[0]}</button>`).join('')}</div></div></div>`;
+<div class="ag-q"><p>${o.propio ? 'Pregúntame' : 'Pregúntame sobre ' + (dia === 'ayer' ? 'ayer, ' + fd(A.F.ayer) : 'hoy')}</p><div>${preg(quien).map((p, i) => `<button data-a="preg" data-i="${i}">${p[0]}</button>`).join('')}</div></div></div>`;
       nodo.querySelector('.ag-t').scrollTop = sc }
     if (z) { const b = nodo.querySelector(`[data-a="${z}"]`); b && b.focus({ preventScroll: true }) } }
   const baja = () => { const t = nodo.querySelector('.ag-t'); if (t) t.scrollTop = t.scrollHeight };
 
   /* habla solo: una cosa nueva a la vez, nunca mientras escriben ni con una ventana abierta */
   const ocupado = () => { const a = document.activeElement; return document.hidden || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('dialog[open],.cqok,.cqm-open,#cqUpdM') };
-  function habla() { if (abierto || globo || ocupado() || Date.now() - ultG < 18e4) return; for (const k of ['uku', 'cen', 'hue']) for (const v of pend(k, 'hoy')) if (!vistos.has(v.id)) { vistos.add(v.id); globo = { k, q: 'hoy', v }; ultG = Date.now(); clearTimeout(tg); tg = setTimeout(() => { globo = null; pinta() }, 15e3); return pinta() } }
+  function habla() { if (abierto || globo || ocupado() || Date.now() - ultG < 18e4) return; for (const k of KS()) for (const v of pend(k, 'hoy')) if (!vistos.has(v.id)) { vistos.add(v.id); globo = { k, q: 'hoy', v }; ultG = Date.now(); clearTimeout(tg); tg = setTimeout(() => { globo = null; pinta() }, 15e3); return pinta() } }
   function late() { const D = o.datos(); if (!D) { if (abierto || globo) { abierto = false; globo = null } charla = []; A = {}; ulD = null; if (nodo) nodo.hidden = true; return } if (!listo) return;
-    if (D !== ulD || Date.now() - ulT > 25e3) { const an = JSON.stringify([A.uku, A.cen, A.hue]); ulD = D; ulT = Date.now(); revisa(); if (an !== JSON.stringify([A.uku, A.cen, A.hue]) || nodo.hidden) pinta() } habla() }
+    if (D !== ulD || Date.now() - ulT > 25e3) { const firma = () => JSON.stringify(KS().map(k => A[k])), an = firma(); ulD = D; ulT = Date.now(); revisa(); if (an !== firma() || nodo.hidden) pinta() } habla() }
 
   function toca(e) { const b = e.target.closest('button[data-a]'); if (!b) return; const d = b.dataset, f = () => A.F[dia];
     if (d.a === 'abre') { abierto = true; quien = d.k; dia = d.q || 'hoy'; globo = null; clearTimeout(tg); revisa(); pinta(); const x = nodo.querySelector('.x'); x && x.focus({ preventScroll: true }) }
@@ -94,14 +102,14 @@ ${charla.filter(c => c.k === quien).map(c => `<div class="ag-m y">${E(c.p)}</div
     if (d.a === 'ir') { abierto = false; pinta(); o.ir(d.ir, f()) }
     if (d.a === 'ok') { const m = leeOk(); m[d.id] = hoyF(); guardaOk(m); revisa(); pinta() }
     if (d.a === 'vuelve') { const m = leeOk(); A[quien][dia].forEach(v => delete m[v.id]); guardaOk(m); revisa(); pinta() }
-    if (d.a === 'preg') { revisa(); const p = P[quien][d.i]; let r; try { r = p[1](f(), dia) } catch (x) { r = 'No pude revisarlo. Toca Actualizar e intenta otra vez.' } charla.push({ k: quien, p: p[0], r }); charla = charla.slice(-12); pinta(); baja() } }
+    if (d.a === 'preg') { revisa(); const p = preg(quien)[d.i]; let r; try { r = p[1](f(), dia) } catch (x) { r = 'No pude revisarlo. Toca Actualizar e intenta otra vez.' } charla.push({ k: quien, p: p[0], r }); charla = charla.slice(-12); pinta(); baja() } }
 
   return {
     /* o.datos() datos del panel · o.dueno() ¿es el dueño? · o.ir(sitio, fecha) · o.caja(fecha) → {dep, ren} */
-    iniciar(op) { o = op; if (nodo) return; const pon = () => { listo = true; late() };
+    iniciar(op) { o = op; if (nodo) return; if (o.propio) quien = o.propio.k; const pon = () => { listo = true; late() };
       nodo = document.createElement('div'); nodo.className = 'ag'; nodo.hidden = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); document.body.appendChild(nodo); nodo.addEventListener('click', toca); addEventListener('keydown', e => { if (e.key === 'Escape' && abierto && !document.querySelector('dialog[open]')) { abierto = false; pinta(); const b = nodo.querySelector('.ag-b'); b && b.focus() } });
       ultG = Date.now() - 15e4; reloj = setInterval(late, 3000);
-      if (window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=113'; s.onload = pon; document.head.appendChild(s) } },
+      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=114'; s.onload = pon; document.head.appendChild(s) } },
     _ver: () => A
   };
 })();
