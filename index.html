@@ -771,7 +771,7 @@ const CQMsg={vistos:{},
 window.CQSnd=CQSnd;window.CQMsg=CQMsg;
 /* Aviso al centro de la pantalla: ✓ verde (se va solo), ! ámbar (se va solo), ✗ rojo (se queda hasta tocarlo). */
 const CQAv=(()=>{let el,t0=0,tm;
- const ERR=/no se pudo|no se guard|sin conexi|error|falló|no tienes permiso|ya no existe/i,OK=/^(✓|¡|listo|buen|guardad|enviad|agregad|anulad|borrad|actualizad|registrad|quitad|aplicad|restaurad|aprobad|copiad|cobrad|mensaje enviado|venta |cuenta recibida|precio)/i;
+ const ERR=/no se pudo|no se guard|sin conexi|error|falló|no tienes permiso|ya no existe/i,OK=/^(✓|¡|listo|buen|guardad|enviad|agregad|anulad|borrad|actualizad|registrad|quitad|aplicad|restaurad|aprobad|copiad|cobrad|mensaje enviado|venta |cuenta recibida|precio|pdf listo)/i;
  const tipo=x=>ERR.test(x)?'error':OK.test(x)?'ok':'info';
  const ICO={ok:'<path class="cqav-d" d="M6 12.5l4 4 8-9"/>',info:'<path d="M12 7v6M12 17h.01"/>',error:'<path class="cqav-d" d="M7 7l10 10M17 7 7 17"/>'};
  function cerrar(){if(!el)return;el.classList.remove('on');clearTimeout(tm)}
