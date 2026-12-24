@@ -2239,7 +2239,7 @@ const vistas={cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),ga
    {t:'Reportes y ajustes',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[]),{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'}]},
    {t:'Ayuda',items:[{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+fP(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
-  extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Resumen general',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
+  extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Paneles del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado||'Cargando datos de la hoja…'):`<div class="card empty">${esc(estado)}</div>`):(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
  CQM.bind(t=>{tab=t;render()});
  $('#rf').onclick=()=>{cargar();if(tab==='uni'){uni.L=null;render()}if(tab==='viv')CQV.cargar()};
