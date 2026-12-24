@@ -514,6 +514,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="qr.js"></script>
+<script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
@@ -3804,6 +3805,10 @@ setInterval(()=>{if(document.visibilityState==='visible'&&!CQSucio()&&!$('#dlg')
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
 window.addEventListener('online',()=>cargar());
 render();if(ses)cargar();CQ.version();
+/* agentes: conversan con los datos que ya tiene este panel (agentes.js). «Ver» solo cambia de pantalla, no registra nada */
+addEventListener('load',()=>{if(!window.CQAgentes)return;CQAgentes.iniciar({datos:()=>ses?D:null,dueno:()=>!!esDueno(),caja:f=>{if(!D.cajaMov)return null;const X=cajaDia(f);return {dep:X.DEP.queda,ren:X.REN.queda}},
+ ir:(k,f)=>{let t='';if(k==='dep'||k==='gas'){depF=f;depModo=k==='gas'?'gasto':'venta';tab='dep';t=k==='gas'?'Gastos del día':'Ventas del día'}else if(k==='caj'||k==='cua'){cj.f=f;tab=k}else tab=k;render();scrollTo(0,0);
+  if(t)setTimeout(()=>{const h=[...document.querySelectorAll('.cqm-main h3')].find(x=>x.textContent.trim()===t);if(h)h.closest('.card').scrollIntoView({block:'center'})},60)}})});
 </script>
 </body>
 </html>

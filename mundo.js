@@ -26,13 +26,13 @@ window.CQMundo = (() => {
   const AGENTES = [
     { k: 'uku', n: 'Ukuku', rol: 'Depósito', bio: 'Gasista del depósito. Carga balones y revisa cada venta.', col: '#7A33C4',
       pasos: [
-        { t: 'Contar lo vendido', en: 'estante', f: (P, f) => { const V = ventas(P, f); return bien(V.length ? `${pl(cuentas(V), 'venta', 'ventas')}, ${pl(suma(V, v => v.cantidad), 'balón', 'balones')}, ${sol(suma(V, v => v.total))}` : 'Todavía no hay ventas en el depósito') } },
-        { t: 'Buscar ventas repetidas', en: 'mesaD', f: (P, f) => {
+        { t: 'Contar lo vendido', ir: 'cua', en: 'estante', f: (P, f) => { const V = ventas(P, f); return bien(V.length ? `${pl(cuentas(V), 'venta', 'ventas')}, ${pl(suma(V, v => v.cantidad), 'balón', 'balones')}, ${sol(suma(V, v => v.total))}` : 'Todavía no hay ventas en el depósito') } },
+        { t: 'Buscar ventas repetidas', ir: 'dep', en: 'mesaD', f: (P, f) => {
           const V = ventas(P, f).filter(v => v.cantidad > 0 && (v.dni || v.cliente)).sort((a, b) => min(a.hora) - min(b.hora)), av = [], ya = new Set();
           V.forEach((a, i) => { for (let j = i + 1; j < V.length; j++) { const b = V[j]; if (min(b.hora) - min(a.hora) > 10) break; if (ya.has(b.id)) continue;
             if ((a.dni || limpio(a.cliente)) === (b.dni || limpio(b.cliente)) && (a.unidad || '') === (b.unidad || '') && a.balon === b.balon && a.cantidad === b.cantidad && a.total === b.total) { ya.add(b.id); av.push({ t: 'Dos ventas iguales', d: `${quien(a)}: ${nf(a.cantidad)} de ${a.balon} por ${sol(a.total)}, a las ${a.hora} y a las ${b.hora}. Si es una sola, anula la otra.` }) } } });
           return aviso(av, 'Ninguna venta repetida') } },
-        { t: 'Comparar los precios', en: 'balanza', f: (P, f) => {
+        { t: 'Comparar los precios', ir: 'dep', en: 'balanza', f: (P, f) => {
           const av = [], T = (P.deposito || []).filter(v => v.estado !== 'ANULADA' && v.cantidad > 0 && v.precio > 0);
           const comun = L => { const m = {}; let k = 0; L.forEach(v => { m[v.precio] = (m[v.precio] || 0) + 1; if (m[v.precio] > (m[k] || 0)) k = v.precio }); return +k };
           for (const v of T.filter(v => v.fecha === f)) {
@@ -41,22 +41,22 @@ window.CQMundo = (() => {
             const p = comun(L), dif = Math.abs(v.precio - p);
             if (dif >= Math.max(3, p * .06)) av.push({ t: 'Precio fuera de lo normal', d: `${quien(v)}, ${v.hora}: ${v.balon} a ${sol(v.precio)}. Lo común es ${sol(p)}.` }) }
           return aviso(av, 'Los precios son los de siempre') } },
-        { t: 'Mirar los Yape', en: 'mesaD', f: (P, f) => {
+        { t: 'Mirar los Yape', ir: 'dep', en: 'mesaD', f: (P, f) => {
           const M = new Map(); for (const v of ventas(P, f).filter(v => v.tipo === 'Distribuidor')) { const k = quien(v), m = M.get(k) || { y: 0, ef: 0 }; m.y += (+v.yape || 0) + (+v.banco || 0); m.ef += +v.efectivo || 0; M.set(k, m) }
           const av = [...M].filter(([, m]) => m.y <= 0 && m.ef > 0).map(([k, m]) => ({ t: 'Pagó todo en efectivo', d: `${k}: ${sol(m.ef)} sin Yape ni banco. Confirma que fue así.` }));
           return aviso(av, M.size ? 'Todos los distribuidores tienen su Yape o banco' : 'Hoy no hay ventas a distribuidores') } },
-        { t: 'Ver los pedidos', en: 'puerta', f: P => { const L = (P.pedidos || []).filter(p => p.estado === 'pendiente'); return aviso(L.length ? [{ t: pl(L.length, 'pedido por atender', 'pedidos por atender'), d: L.slice(0, 5).map(p => `${p.cliente} (${fd(p.fecha)})`).join(', ') + (L.length > 5 ? ' y más.' : '.') }] : [], 'Ningún pedido esperando') } }
+        { t: 'Ver los pedidos', ir: 'ped', en: 'puerta', f: P => { const L = (P.pedidos || []).filter(p => p.estado === 'pendiente'); return aviso(L.length ? [{ t: pl(L.length, 'pedido por atender', 'pedidos por atender'), d: L.slice(0, 5).map(p => `${p.cliente} (${fd(p.fecha)})`).join(', ') + (L.length > 5 ? ' y más.' : '.') }] : [], 'Ningún pedido esperando') } }
       ], ocio: [['fogata', 'Un matecito y sigo'], ['pila', 'Estos vacíos, bien ordenados'], ['vitrina', 'Los de 5, 10 y 45, en orden'], ['arbol', 'Falta una estrella más'], ['estante', 'Todo en su sitio']] },
 
     { k: 'cen', n: 'Centavo', rol: 'Caja', bio: 'La contadora. No se le escapa ni una moneda.', col: '#12805C',
       pasos: [
-        { t: 'Contar el efectivo', en: 'cajaF', f: (P, f) => { const e = suma(ventas(P, f), v => v.efectivo), r = suma((P.rendRec || []).filter(x => x.fecha === f), x => x.paraCaja), g = suma(gastos(P, f), x => x.monto); return bien(`Depósito ${sol(e)}, rendiciones ${sol(r)}, gastos ${sol(g)}`) } },
-        { t: 'Revisar el origen de los gastos', en: 'mesaC', f: (P, f) => {
+        { t: 'Contar el efectivo', ir: 'caj', en: 'cajaF', f: (P, f) => { const e = suma(ventas(P, f), v => v.efectivo), r = suma((P.rendRec || []).filter(x => x.fecha === f), x => x.paraCaja), g = suma(gastos(P, f), x => x.monto); return bien(`Depósito ${sol(e)}, rendiciones ${sol(r)}, gastos ${sol(g)}`) } },
+        { t: 'Revisar el origen de los gastos', ir: 'caj', en: 'mesaC', f: (P, f) => {
           const L = gastos(P, f).filter(g => !/^DEP:(P:|REN:|YAPE:)/.test(g.rutaId || '')), s = suma(L, g => g.monto);
-          return aviso(L.length ? [{ t: pl(L.length, 'gasto sin decir de quién salió', 'gastos sin decir de quién salió'), d: `Suman ${sol(s)}: ${L.slice(0, 4).map(g => (g.nota || g.tipo || 'gasto') + ' ' + sol(g.monto)).join(', ')}${L.length > 4 ? ' y más' : ''}. Se corrige en Oficina → Gastos.` }] : [], 'Todos los gastos dicen de dónde salieron') } },
-        { t: 'Buscar pagos a Llamagas mal puestos', en: 'archivo', f: (P, f) => aviso(gastos(P, f).filter(g => /llama ?gas/.test(limpio(g.nota + ' ' + g.tipo))).map(g => ({ t: 'Pago a Llamagas puesto como gasto', d: `${sol(g.monto)}, ${g.hora}. Es pago al proveedor: va en Caja del día.` })), 'Ningún pago a Llamagas entre los gastos') },
-        { t: 'Buscar gastos repetidos', en: 'mesaC', f: (P, f) => { const m = {}; gastos(P, f).forEach(g => { const k = limpio(g.tipo + '|' + g.nota) + '|' + g.monto + '|' + g.rutaId; (m[k] = m[k] || []).push(g) }); return aviso(Object.values(m).filter(L => L.length > 1).map(L => ({ t: 'Gasto anotado ' + L.length + ' veces', d: `${L[0].nota || L[0].tipo}, ${sol(L[0].monto)}: ${L.map(g => g.hora).join(' y ')}.` })), 'Ningún gasto repetido') } },
-        { t: 'Mirar el cuadre de caja', en: 'cajaF', f: (P, f, hoy) => {
+          return aviso(L.length ? [{ t: pl(L.length, 'gasto sin decir de quién salió', 'gastos sin decir de quién salió'), d: `Suman ${sol(s)}: ${L.slice(0, 4).map(g => (g.nota || g.tipo || 'gasto') + ' ' + sol(g.monto)).join(', ')}${L.length > 4 ? ' y más' : ''}. Se corrige en Caja del día.` }] : [], 'Todos los gastos dicen de dónde salieron') } },
+        { t: 'Buscar pagos a Llamagas mal puestos', ir: 'gas', en: 'archivo', f: (P, f) => aviso(gastos(P, f).filter(g => /llama ?gas/.test(limpio(g.nota + ' ' + g.tipo))).map(g => ({ t: 'Pago a Llamagas puesto como gasto', d: `${sol(g.monto)}, ${g.hora}. Es pago al proveedor: va en Caja del día.` })), 'Ningún pago a Llamagas entre los gastos') },
+        { t: 'Buscar gastos repetidos', ir: 'gas', en: 'mesaC', f: (P, f) => { const m = {}; gastos(P, f).forEach(g => { const k = limpio(g.tipo + '|' + g.nota) + '|' + g.monto + '|' + g.rutaId; (m[k] = m[k] || []).push(g) }); return aviso(Object.values(m).filter(L => L.length > 1).map(L => ({ t: 'Gasto anotado ' + L.length + ' veces', d: `${L[0].nota || L[0].tipo}, ${sol(L[0].monto)}: ${L.map(g => g.hora).join(' y ')}.` })), 'Ningún gasto repetido') } },
+        { t: 'Mirar el cuadre de caja', ir: 'caj', en: 'cajaF', f: (P, f, hoy) => {
           const N = { DEP: 'Depósito', REN: 'Rendiciones' }, av = [], C = (P.cajaMovs || []).filter(m => m.tipo === 'cierre' && m.fecha <= f && m.fecha >= otroDia(f, -2));
           C.forEach(m => { const d = c2(m.monto - m.debe); if (Math.abs(d) >= .5) av.push({ t: `${d > 0 ? 'Sobró' : 'Faltó'} dinero el ${fd(m.fecha)}`, d: `${N[m.de] || m.de}: contaron ${sol(m.monto)} y debía haber ${sol(m.debe)}. Diferencia ${sol(d)}.` }) });
           const a = f === hoy ? otroDia(f, -1) : f; if (ventas(P, a).length && !(P.cajaMovs || []).some(m => m.tipo === 'cierre' && m.fecha === a)) av.push({ t: `La caja del ${fd(a)} no se cuadró`, d: 'Hubo ventas y nadie guardó lo contado. Se hace en Oficina → Caja del día.' });
@@ -65,12 +65,12 @@ window.CQMundo = (() => {
 
     { k: 'hue', n: 'Huella', rol: 'Rutas', bio: 'Repartidora viajera. Conoce todos los caminos de Espinar.', col: '#C25A00',
       pasos: [
-        { t: 'Ver quién está en la calle', en: 'mapa', f: (P, f) => { const L = (P.rutas || []).filter(r => r.fecha === f), a = L.filter(r => !r.cierre); return bien(!L.length ? 'No salió ninguna ruta' : a.length ? `En la calle: ${a.map(r => r.ruta).join(', ')}` : `${pl(L.length, 'ruta, ya cerrada', 'rutas, ya cerradas')}`) } },
-        { t: 'Buscar rutas sin cerrar', en: 'radio', f: (P, f) => aviso((P.rutas || []).filter(r => !r.cierre && r.fecha < f && r.fecha >= otroDia(f, -10)).map(r => ({ t: `Ruta sin cerrar del ${fd(r.fecha)}`, d: `${r.ruta}, ${r.repartidor}.` })), 'Ninguna ruta vieja quedó abierta') },
-        { t: 'Buscar rendiciones por recibir', en: 'radio', f: P => { const n = +P.rendAbiertas || 0; return aviso(n ? [{ t: pl(n, 'rendición por recibir', 'rendiciones por recibir'), d: 'Falta que la oficina las revise y las reciba en Rendir cuenta.' }] : [], 'Todas las rendiciones están recibidas') } },
-        { t: 'Comparar lo rendido', en: 'mapa', f: (P, f) => aviso((P.rendRec || []).filter(r => r.fecha <= f && r.fecha >= otroDia(f, -6) && +r.diferencia <= -.5).map(r => ({ t: `Faltó dinero en ${r.ruta}`, d: `${fd(r.fecha)}, ${r.repartidor}: ${sol(-r.diferencia)}.` })), 'Nadie quedó con faltante en 7 días') },
-        { t: 'Revisar los fiados', en: 'patio', f: P => { const L = (P.fiados || []).filter(x => x.estado === 'pendiente'); return aviso(L.length ? [{ t: pl(L.length, 'fiado por cobrar', 'fiados por cobrar'), d: `Suman ${sol(suma(L, x => x.monto))}: ${L.slice(0, 4).map(x => x.cliente).join(', ')}${L.length > 4 ? ' y más' : ''}.` }] : [], 'Nadie debe nada') } },
-        { t: 'Ver los balones por entregar', en: 'patio', f: P => { const L = (P.pendientes || []).filter(x => x.estado === 'abierto' && x.entregar > (x.entregado || 0)), n = suma(L, x => x.entregar - (x.entregado || 0)); return aviso(L.length ? [{ t: pl(n, 'balón por entregar', 'balones por entregar'), d: L.slice(0, 5).map(x => `${x.cliente} (${nf(x.entregar - (x.entregado || 0))})`).join(', ') + (L.length > 5 ? ' y más.' : '.') }] : [], 'No se debe ningún balón') } }
+        { t: 'Ver quién está en la calle', ir: 'viv', en: 'mapa', f: (P, f) => { const L = (P.rutas || []).filter(r => r.fecha === f), a = L.filter(r => !r.cierre); return bien(!L.length ? 'No salió ninguna ruta' : a.length ? `En la calle: ${a.map(r => r.ruta).join(', ')}` : `${pl(L.length, 'ruta, ya cerrada', 'rutas, ya cerradas')}`) } },
+        { t: 'Buscar rutas sin cerrar', ir: 'viv', en: 'radio', f: (P, f) => aviso((P.rutas || []).filter(r => !r.cierre && r.fecha < f && r.fecha >= otroDia(f, -10)).map(r => ({ t: `Ruta sin cerrar del ${fd(r.fecha)}`, d: `${r.ruta}, ${r.repartidor}.` })), 'Ninguna ruta vieja quedó abierta') },
+        { t: 'Buscar rendiciones por recibir', ir: 'ren', en: 'radio', f: P => { const n = +P.rendAbiertas || 0; return aviso(n ? [{ t: pl(n, 'rendición por recibir', 'rendiciones por recibir'), d: 'Falta que la oficina las revise y las reciba en Rendir cuenta.' }] : [], 'Todas las rendiciones están recibidas') } },
+        { t: 'Comparar lo rendido', ir: 'ren', priv: 1, en: 'mapa', f: (P, f) => aviso((P.rendRec || []).filter(r => r.fecha <= f && r.fecha >= otroDia(f, -6) && +r.diferencia <= -.5).map(r => ({ t: `Faltó dinero en ${r.ruta}`, d: `${fd(r.fecha)}, ${r.repartidor}: ${sol(-r.diferencia)}.` })), 'Nadie quedó con faltante en 7 días') },
+        { t: 'Revisar los fiados', ir: 'fia', en: 'patio', f: P => { const L = (P.fiados || []).filter(x => x.estado === 'pendiente'); return aviso(L.length ? [{ t: pl(L.length, 'fiado por cobrar', 'fiados por cobrar'), d: `Suman ${sol(suma(L, x => x.monto))}: ${L.slice(0, 4).map(x => x.cliente).join(', ')}${L.length > 4 ? ' y más' : ''}.` }] : [], 'Nadie debe nada') } },
+        { t: 'Ver los balones por entregar', ir: 'deu', en: 'patio', f: P => { const L = (P.pendientes || []).filter(x => x.estado === 'abierto' && x.entregar > (x.entregado || 0)), n = suma(L, x => x.entregar - (x.entregado || 0)); return aviso(L.length ? [{ t: pl(n, 'balón por entregar', 'balones por entregar'), d: L.slice(0, 5).map(x => `${x.cliente} (${nf(x.entregar - (x.entregado || 0))})`).join(', ') + (L.length > 5 ? ' y más.' : '.') }] : [], 'No se debe ningún balón') } }
       ], ocio: [['fogata', 'Qué rico calorcito'], ['mesita', 'Un juguito antes de salir'], ['patio', '¿Ya se oye el camión?'], ['arbol', 'Esas luces se ven desde la ruta']] }
   ];
   /* todo de una vez, sin animación (para pruebas y para «Terminar ya») */
