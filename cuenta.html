@@ -411,6 +411,8 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <body>
 <div id="root"></div>
 <div id="toast" class="toast" hidden></div>
+<script src="qr.js"></script>
+<script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
 /*LOGIN-INICIO*/
@@ -1113,6 +1115,7 @@ const CQM={abierto:false,
   ren:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M14 11h2"/><path d="M8 15h2"/><path d="M14 15h2"/><path d="M8 19h8"/>',
   cie:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   con:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+  yqr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20.5 14v3M14 20.5h3M20.5 20.5h.01"/>',
   fise:'<path d="M10.8 21C7.4 17.8 4.6 15.2 4.6 11.6C4.6 6.4 11.8 5.2 14.2 2c1 4 .7 6.8-1.8 9.8c-2 2.4-2.8 4.6-1.6 9.2z"/><path d="M16.4 12.2c-1.3 2.6-2.2 4.4-2.2 6.1c0 1.5.9 2.6 2.2 3.7c1.3-1.1 2.2-2.2 2.2-3.7c0-1.7-.9-3.5-2.2-6.1z"/>',
   yape:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 17.6h12"/><circle cx="12" cy="19.8" r=".4"/><path d="M14.1 7.6c-.5-.7-1.2-1-2.1-1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.2 4.3 3.4 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.3-1.1M12 5.2v1.2M12 13.1v1.6"/>',
   fia:'<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
@@ -1612,7 +1615,7 @@ function vVen(S){const v=vista&&vista.t==='ven'?vista:(vista={t:'ven',cli:'',tp:
   <div class="w-st"><button data-m="${p.pid}" aria-label="Menos">−</button><input id="vq${p.pid}" data-q="${p.pid}" inputmode="numeric" value="${esc(v.it[p.pid]||'')}" placeholder="0" aria-label="Cantidad ${esc(p.nombre)}"><button data-p="${p.pid}" aria-label="Más">+</button></div>
   <label class="w-pr">S/ <input data-pr="${p.pid}" inputmode="decimal" value="${esc(pr(p.pid))}" aria-label="Precio ${esc(p.nombre)}"></label></div>`).join('')}
  ${paso(4,'¿Cómo te pagó?')}
- <div class="seg w-seg">${PAGOS.map(([k,t])=>`<button data-pg="${k}" aria-pressed="${v.pago===k}">${t}</button>`).join('')}</div>
+ <div class="seg w-seg">${PAGOS.map(([k,t])=>`<button data-pg="${k}" aria-pressed="${v.pago===k}">${t}</button>`).join('')}</div>${v.pago==='yape'&&C&&C.miQr!==undefined?(CQYape.hay(miQrL())?`<button class="btn sec" id="vQr" style="margin-top:10px">Mostrar mi QR</button>`:`<button class="w-lnk" id="vQrS">Subir mi QR de Yape para mostrarlo aquí</button>`):''}
  <details class="w-mas" ${ent(v.f20)||ent(v.f43)||v.abF?'open':''} id="wFi"><summary>+ Dio vales FISE</summary><div class="w-g2"><div><label for="fi20">Vales de S/ 20</label><input id="fi20" data-fi="f20" inputmode="numeric" maxlength="3" value="${esc(v.f20||'')}" placeholder="0"></div><div><label for="fi43">Vales de S/ 43</label><input id="fi43" data-fi="f43" inputmode="numeric" maxlength="3" value="${esc(v.f43||'')}" placeholder="0"></div></div><p class="mut" id="wFiR" style="margin:6px 0 0;font-size:14px">${restoTxt(v,tot)}</p></details>
  <details class="w-mas" ${v.nota||v.f!==hoyL()?'open':''}><summary>+ Nota u otra fecha</summary><label for="vNota">Nota</label><input id="vNota" maxlength="200" value="${esc(v.nota)}"><label for="vF">Fecha</label><input id="vF" type="date" value="${esc(v.f)}" max="${hoyL()}"></details>
  <div class="w-tot"><div><span class="mut">${n} balón(es)</span><b id="vTot">${sol(tot)}</b></div><button class="btn" id="vOk" ${n?'':'disabled'}>Guardar venta</button></div>
@@ -1727,6 +1730,7 @@ function bind(S){const q=(s,f)=>document.querySelectorAll(s).forEach(f),on=(s,f)
  if(v.t==='ven'){
   on('#vCli',s=>s.onchange=()=>{v.cli=s.value;const c=S.C[v.cli];v.tp=c&&c.tipo==='tienda'?'tienda':'unidad';v.pr={};repinta()});
   q('[data-tp]',b=>b.onclick=()=>{v.tp=b.dataset.tp;v.pr={};repinta()});q('[data-pg]',b=>b.onclick=()=>{v.pago=b.dataset.pg;repinta()});
+  if($('#vQrS'))$('#vQrS').onclick=()=>{ctab='qr';render();scrollTo(0,0)};if($('#vQr'))$('#vQr').onclick=()=>{const t=num($('#vTot').textContent.replace(/[^\d.]/g,'')),m=r2(t-vS(v));if(!(m>0))return toast('Primero pon los balones');CQYape.abrir(miQrL(),m)};
   on('#vNota',i=>i.oninput=()=>v.nota=i.value);on('#vF',i=>i.onchange=()=>v.f=i.value||hoyL());
   on('#vNuevo',b=>b.onclick=()=>{v.nuevo={nombre:'',dni:'',tipo:'cliente'};repinta();on('#ncN',e=>e.focus())});
   conNuevo(v,'nc','cliente',cid=>{v.cli=cid;const c=E().C[cid];v.tp=c&&c.tipo==='tienda'?'tienda':'unidad';v.pr={}});
@@ -1788,7 +1792,7 @@ if(MUESTRA){
  const limpia=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('cqneg_')&&k.endsWith('_'+D0)).forEach(k=>localStorage.removeItem(k))}catch(e){}};limpia();addEventListener('pagehide',limpia);
  /* precios reales de administración: los deja en este equipo el panel del dueño o el de oficina */
  const PR=(()=>{try{const p=JSON.parse(localStorage.getItem('cq_precios')||'null');if(p&&p.ESPINAR&&p.ESPINAR.f10)return p}catch(e){}return {ESPINAR:{f10:66,m10:64,f5:0,f45:0}}})(),PE=PR.ESPINAR,PU=PE.f10,PM=PE.m10||PE.f10,PC=dis?PM-1.5:PM;
- const cu={negocio:dis,mensajes:[],nombre:dis?'DISTRIBUIDOR DE EJEMPLO':'TIENDA DE EJEMPLO',dni:D0,rol:MUESTRA,distrito:'ESPINAR',wsp:'',precio:dis?{p10:PC,p5:0,p45:0,listas:[]}:{p10:0,p5:0,p45:0,listas:[]},
+ const cu={miQr:'',negocio:dis,mensajes:[],nombre:dis?'DISTRIBUIDOR DE EJEMPLO':'TIENDA DE EJEMPLO',dni:D0,rol:MUESTRA,distrito:'ESPINAR',wsp:'',precio:dis?{p10:PC,p5:0,p45:0,listas:[]}:{p10:0,p5:0,p45:0,listas:[]},
   precios:PR,
   garantias:[{fecha:f(6),tipo:'garantia',balon:'10',cant:1,monto:100}],deudas:[{fecha:f(3),detalle:'Ejemplo: 2 vales FISE de S/ 20 a favor'}],
   compras:[[0,20],[7,15],[15,25],[32,18]].map(([d,n])=>({fecha:f(d),ruta:'Depósito',balon:'10 kg',cantidad:n,precio:PC,total:n*PC})),
@@ -1839,13 +1843,25 @@ const hoyC=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
 /* aviso de privacidad del ingreso: solo dice lo que el sistema cumple (en «Mi negocio» ningún panel de Coquito muestra lo del distribuidor) */
 const AVISO_PRIV=`<div role="note" style="display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:14px;border-radius:14px;background:light-dark(#EEF4FC,#1C2A45);border:1px solid light-dark(#CFDDF1,#33486F)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="light-dark(#1F4E8C,#9CC2FF)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px;stroke:light-dark(#1F4E8C,#9CC2FF)"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div style="font-size:14.5px;line-height:1.5;color:var(--ink)"><b style="display:block;font-size:15.5px;margin:0 0 3px">Tu información está protegida</b>Tus ventas, gastos, clientes y ganancias son asunto tuyo: en el sistema solo los ves tú. Tus compras y pedidos los conoce solo nuestro equipo, para atenderte.<span style="display:block;margin-top:6px;font-weight:600">Gracias por confiar en Coquito.</span></div></div>`;
 let ctab='ped';
+/* ---------- Mi QR de cobro: cada tienda o distribuidor sube el suyo y se lo muestra a sus clientes ---------- */
+const miQrL=()=>C&&C.miQr?[{n:(CQYape.leer(C.miQr)||{})['59']||C.nombre||'',q:C.miQr}]:[];
+function vMiQr(){const q=C.miQr;return `<div class="card"><h2>Mi QR de cobro</h2><p class="mut" style="margin-top:0">${q?'Muéstralo a tus clientes para que te paguen con Yape o Plin.':'Sube la captura de tu QR de Yape («Mi QR») y muéstralo desde aquí para cobrar más rápido.'}</p>
+ ${q?`<div style="width:210px;margin:0 auto 14px;background:#fff;border-radius:16px;padding:8px">${CQYape.svg(q)}</div><button class="btn" id="mqV">Mostrar al cliente</button>`:''}
+ <label class="btn${q?' sec':''}" style="display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer;position:relative">${q?'Cambiar QR':'Subir captura del QR'}<input type="file" accept="image/*" id="mqF" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+ ${q?'<button class="btn sec" id="mqX" style="margin-top:10px">Quitar</button><p class="mut" style="margin-bottom:0">Pruébalo una vez: escanéalo con otro celular y confirma que sale tu nombre.</p>':''}</div>`}
+function bMiQr(){const guarda=async q=>{const r=await CQ.post({accion:'miQr',qr:q,token:ses.token});if(r.error==='sesion')return salir('Tu sesión terminó. Vuelve a entrar.');if(!r.ok)return toast(r.msg&&r.error?r.msg:'No se guardó. Revisa la señal.');C.miQr=q;guardaC();toast(q?'QR guardado ✓':'QR quitado');render()};
+ if($('#mqV'))$('#mqV').onclick=()=>CQYape.abrir(miQrL(),0);
+ if($('#mqX'))$('#mqX').onclick=()=>{if(confirm('¿Quitar tu QR?'))guarda('')};
+ if($('#mqF'))$('#mqF').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Leyendo el QR…');let q='';try{q=await CQYape.deFoto(f)}catch(x){return toast('No se pudo abrir la imagen. Prueba con otra captura.')}
+  if(!q)return toast('No se encontró un QR en la imagen. Sube la captura completa y nítida.');if(!/^[\x20-\x7E]{10,600}$/.test(q))return toast('Ese QR no sirve para cobrar.');
+  const a=CQYape.aviso(q);if(a&&!confirm(a+' ¿Lo guardas igual?'))return;guarda(q)}}
 function render(){const r=$('#root');
  if(!ses){CQ.pantalla(r,{app:'cuenta',aviso:AVISO_PRIV,titulo:'Mi cuenta Coquito',sub:'Para tiendas y distribuidores: mira tu cuenta, pide balones y, si eres distribuidor, lleva tu negocio.',roles:[['tienda','Tienda'],['distribuidor','Distribuidor']],onOk:x=>{ses=x;CQ.guardar('cuenta',x);render();cargar()}});return}
  if(!C){r.innerHTML=`<header><div class="logo">C</div><div class="hd"><b>Mi cuenta</b><span>${esc(ses.nombre)}</span></div>${CQT.boton()}</header><main><div class="card mut">Cargando…</div></main>`;return}
  const pv=precioVer(),P=C.pedidos||[];
  const npe=P.filter(x=>x.estado==='pendiente').length,nd=(C.deudas||[]).length,M=(C.mensajes||[]).slice().reverse(),V=C.compras||[];
  const mes=hoyC().slice(0,7),VM=V.filter(v=>String(v.fecha||'').slice(0,7)===mes),bt=b=>V.filter(v=>v.balon===b).reduce((a,v)=>a+v.cantidad,0),mx=Math.max(1,...['10 kg','5 kg','45 kg'].map(bt));
- const SEC={ped:` <div class="card"><h2>Tu precio${pv.propio?' especial':''}</h2><div class="precio">${pv.p10?`<div><span>Balón 10 kg</span><b>${dosP(pv.p10,'10')}</b></div>`:''}${pv.p5?`<div><span>Balón 5 kg</span><b>${dosP(pv.p5,'5')}</b></div>`:''}${pv.p45?`<div><span>Balón 45 kg</span><b>${dosP(pv.p45,'45')}</b></div>`:''}</div>
+ const SEC={qr:C.miQr===undefined?'':vMiQr(),ped:` <div class="card"><h2>Tu precio${pv.propio?' especial':''}</h2><div class="precio">${pv.p10?`<div><span>Balón 10 kg</span><b>${dosP(pv.p10,'10')}</b></div>`:''}${pv.p5?`<div><span>Balón 5 kg</span><b>${dosP(pv.p5,'5')}</b></div>`:''}${pv.p45?`<div><span>Balón 45 kg</span><b>${dosP(pv.p45,'45')}</b></div>`:''}</div>
   ${!pv.p10&&!pv.p5&&!pv.p45?'<p class="mut">Elige tu distrito abajo para ver el precio.</p>':''}<p class="mut" style="margin-bottom:0">El vale FISE se descuenta del precio del balón.</p></div>
  <div class="card"><h2>Pedir balones</h2><label for="pD">Distrito</label><select id="pD"><option value="">Elige tu distrito</option>${LUGARES.map(l=>`<option ${l===dist?'selected':''}>${l}</option>`).join('')}</select>
   ${[['k10','Balón de 10 kg'],['k5','Balón de 5 kg'],['k45','Balón de 45 kg']].map(([k,t])=>`<div class="step"><span>${t}</span><div><button data-m="${k}" aria-label="Menos">−</button><output>${ped[k]}</output><button data-p="${k}" aria-label="Más">+</button></div></div>`).join('')}
@@ -1860,9 +1876,9 @@ function render(){const r=$('#root');
    ${V.length?`<h2 style="margin-top:16px">Por tamaño</h2>${['10 kg','5 kg','45 kg'].map(b=>`<div class="eb"><span>${b}</span><i style="--w:${Math.round(bt(b)/mx*100)}%"></i><b>${bt(b)}</b></div>`).join('')}`:''}</div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Mis compras</h2>${CQP.boton('pdfC','Estado de cuenta PDF')}</div>${(C.compras||[]).length?C.compras.slice(0,40).map(v=>`<div class="it"><div><b>${v.cantidad} × ${esc(v.balon)}</b><div class="mut">${esc(v.fecha)} · ${esc(v.ruta)}</div></div><b>${sol(v.total)}</b></div>`).join(''):'<p class="mut" style="margin:0">Todavía no hay compras con tu DNI.</p>'}</div>`};
  r.innerHTML=CQM.html({titulo:'Mi cuenta',sub:C.nombre+' · '+(C.rol==='tienda'?'Tienda':'Distribuidor'),tab:ctab,conTitulo:NEG.es(ctab),
-  grupos:[...(NEG.mio()?[{t:'Mi negocio',items:NEG.MENU}]:[]),{t:NEG.mio()?'Con Coquito':'',items:[{k:'ped',t:'Pedir gas',ic:'dep'},{k:'mis',t:'Mis pedidos',ic:'ped',n:npe},{k:'cre',t:'A tu favor',ic:'fia',n:nd+(C.garantias||[]).length},{k:'msj',t:'Mensajes'},{k:'est',t:'Estadísticas',ic:'res'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['tienda'])}]}],
+  grupos:[...(NEG.mio()?[{t:'Mi negocio',items:[...NEG.MENU,...(C.miQr!==undefined?[{k:'qr',t:'Mi QR de cobro',ic:'yqr'}]:[])]}]:C.miQr!==undefined?[{t:'Mi tienda',items:[{k:'qr',t:'Mi QR de cobro',ic:'yqr'}]}]:[]),{t:NEG.mio()||C.miQr!==undefined?'Con Coquito':'',items:[{k:'ped',t:'Pedir gas',ic:'dep'},{k:'mis',t:'Mis pedidos',ic:'ped',n:npe},{k:'cre',t:'A tu favor',ic:'fia',n:nd+(C.garantias||[]).length},{k:'msj',t:'Mensajes'},{k:'est',t:'Estadísticas',ic:'res'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(['tienda'])}]}],
   extras:MUESTRA?[{href:'dueno.html',t:'Volver a mi panel',ic:'res'},MUESTRA==='tienda'?{href:'cuenta.html?muestra=distribuidor',t:'Ver como distribuidor',ic:'usu'}:{href:'cuenta.html?muestra=tienda',t:'Ver como tienda',ic:'cli'}]:[{id:'sl',t:'Salir',ic:'sal'}],contenido:barraMuestra()+(NEG.es(ctab)&&NEG.mio()?NEG.html(ctab):SEC[ctab]||SEC.ped)});
- CQM.bind(t=>{ctab=t;NEG.otra();render()});if(ctab==='ind')CQI.bind();
+ CQM.bind(t=>{ctab=t;NEG.otra();render()});if(ctab==='ind')CQI.bind();if(ctab==='qr')bMiQr();
  const on=(q,f)=>{const e=$(q);if(e)f(e)};
  on('#pdfC',e=>e.onclick=pdfCuenta);
  if($('#sl'))$('#sl').onclick=()=>{if(confirm('¿Salir de tu cuenta?'))salir()};
