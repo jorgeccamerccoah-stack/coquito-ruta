@@ -150,7 +150,7 @@ window.CQMundo = (() => {
     [3, 17, .8, 52, 34, 'La bodega de Chaski: gas, abarrotes y buena conversación.'], [9.3, 16.5, .8, 14, 22, 'Kuntur mira todas las rutas desde aquí.'], [12.1, 17.5, .5, 34, 18, 'El escritorio del jefe. Siempre ordenado.'], [20.5, 12.3, 1.2, 62, 38, 'El tanque de GLP. Qori lo revisa cada mañana.'], [22, 15.8, .8, 26, 36, 'Balones de 45 kg recién llenados.'], [20.7, 9.2, .8, 20, 28, 'La garita de Puma. Tiene café.'], [15.2, 16.6, .7, 22, 26, 'Carpetas del jefe. No se tocan.']];
   /* ===== 4. Vida ===== */
   let nodo = null, cv, cx, esc = 2, cam = [0, 0], libreCam = false, sigue = '', op = null, P = null, hoy = '', dia = '', raf = 0, ult = 0, T = 0, ag = [], notas = [], camiones = [], globos = [], zorro = null, ciclo = 0, prox = 0, errRed = '', errArte = false, cargando = false, abierto = '', nieve = [], quieto = false, sale = 0;
-  let capa, cq, med, mq, est, eg, mas, mg, mD, pila, pg, pilaN = '', tinta = {}, bordeR = 0, bordeB = 0, halo = null, haloN = -1, lento = false, medL = 0, nL = 0;
+  let capa, cq, med, mq, est, eg, mas, mg, mD, pila, pg, pilaN = '', tinta = {}, bordeR = 0, bordeB = 0, halo = null, haloN = -1, lento = false, suave = true, medL = 0, nL = 0;
   const busca = (a, b) => { const k = (x, y) => x + ',' + y, ini = k(...a), fin = k(...b), de = { [ini]: null }, Q = [a]; while (Q.length) { const [x, y] = Q.shift(); if (k(x, y) === fin) break; for (const [i, j] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const X = x + i, Y = y + j, z = k(X, Y); if (X < 0 || Y < 0 || X >= GX || Y >= GY || z in de || FUERA.has(z)) continue; if (pared(x, y, X, Y)) continue; de[z] = [x, y]; Q.push([X, Y]) } }
     if (!(fin in de)) return [b]; const R = []; let p = b; while (p && k(...p) !== ini) { R.unshift(p); p = de[k(...p)] } return R };
   const pared = (x, y, X, Y) => { if (Y === y) { const m = Math.max(x, X); if (m === 6 && y < 4) return true; if (m === 12 && y < 3) return true } else { const m = Math.max(y, Y); if (m === 6 && x < 4) return true } return false };
@@ -263,9 +263,9 @@ window.CQMundo = (() => {
     /* en el celular el mundo se ve de cerca y la cámara pasea de agente en agente; con el botón «Ver todo» se aleja */
     auto = !todo && r.width < 900 && !quieto; if (auto) { esc = Math.max(k, 1.3); autoT = 0 } }
 
-  function vuelta(t) { raf = 0; if (!nodo || !nodo.isConnected || document.hidden) { ult = 0; return } raf = requestAnimationFrame(vuelta); if (ult && t - ult < (quieto ? 400 : 27)) return; const real = ult ? t - ult : 0, dt = ult ? Math.min(100, real) : 16; ult = t; T += quieto ? 400 : dt; mueve(dt); pinta();
-    /* si van muchos cuadros lentos seguidos, se queda con el dibujo rápido */
-    if (lista && !quieto && !lento && real && real < 1000) { medL += real; if (++nL === 90) { if (medL / nL > 48) lento = true; medL = nL = 0 } } if (T > prox && lista) traer() }
+  function vuelta(t) { raf = 0; if (!nodo || !nodo.isConnected || document.hidden) { ult = 0; return } raf = requestAnimationFrame(vuelta); if (ult && t - ult < (quieto ? 400 : suave ? 13 : 27)) return; const real = ult ? t - ult : 0, dt = ult ? Math.min(100, real) : 16; ult = t; T += quieto ? 400 : dt; mueve(dt); pinta();
+    /* empieza a 60 cuadros por segundo; si el equipo no alcanza, baja a 30, y si aun así va lento, usa el dibujo rápido */
+    if (lista && !quieto && !lento && real && real < 1000) { medL += real; if (++nL === 90) { const m = medL / nL; if (suave) { if (m > 22) suave = false } else if (m > 48) lento = true; medL = nL = 0 } } if (T > prox && lista) traer() }
   const arranca = () => { if (!raf && nodo && nodo.isConnected && !document.hidden) raf = requestAnimationFrame(vuelta) };
 
   async function traer(manual) { if (cargando || !op) return; cargando = true; prox = T + 3e5; if (manual) pintaLado(); let j = null; try { j = await op.leer() } catch (e) { } cargando = false;

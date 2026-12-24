@@ -748,8 +748,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  .cqx-luces i{position:relative;top:5px;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--b);box-shadow:0 0 7px 2px color-mix(in srgb,var(--b) 70%,transparent);flex:none}
  .cqx-luces i::before{content:'';position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:#3b4a39}
  .cqx-luces i:nth-child(4n+1){--b:#ff4d4d}.cqx-luces i:nth-child(4n+2){--b:#ffd24a}.cqx-luces i:nth-child(4n+3){--b:#3ddc84}.cqx-luces i:nth-child(4n){--b:#4dabff}
- ${quieto?'':`.cqx-luces i{animation:cqxBrilla 3s steps(1,end) infinite}.cqx-luces i:nth-child(odd){animation-delay:-1.5s}
- @keyframes cqxBrilla{0%{opacity:1}50%{opacity:.4}}`}
+ .cqx-luces i:nth-child(odd),.cqx-luces.b i:nth-child(even){opacity:.35}.cqx-luces.b i:nth-child(odd){opacity:1}
  .logo,.cqm-logo,.cqlogo{position:relative;overflow:visible!important}
  .cqx-gorro{position:absolute;top:-15px;left:-9px;width:34px;height:28px;pointer-events:auto;cursor:pointer;transform:rotate(-22deg);z-index:2;filter:drop-shadow(0 2px 2px #0004)}
  .cqm-logo .cqx-gorro{top:-13px;left:-8px;width:30px;height:24px}
@@ -880,7 +879,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
    await actos[(cual-1+actos.length*100)%actos.length]();
    nuevos.forEach(x=>x.remove());await Promise.all(T.map(e=>{const x=casa.get(e);return Math.abs(x-e._x)>1?ir(e,x,Math.min(2600,Math.abs(x-e._x)*10)):0}));
    T.forEach(e=>{if(e._a){const k=e._a.effect.getKeyframes();mira(e,!/translateX\(-70px\)/.test(k[1].transform))}})
-  }catch(e){}finally{E&&E.classList.remove('cqx-noche');document.documentElement.classList.remove('cqx-sinluz');nuevos.forEach(x=>x.remove());anims.forEach(a=>a.cancel());C.querySelectorAll('u').forEach(u=>u.remove());C.querySelectorAll(':scope>i').forEach(e=>{e.classList.remove('cqx-alto','cqx-corre');if(e._a){try{e._a.play()}catch(x){}e._a=null}});acto=false}}
+  }catch(e){}finally{E&&E.classList.remove('cqx-noche');document.documentElement.classList.remove('cqx-sinluz');nuevos.forEach(x=>x.remove());anims.forEach(a=>a.cancel());C.querySelectorAll('u').forEach(u=>u.remove());C.querySelectorAll(':scope>i').forEach(e=>{e.classList.remove('cqx-alto','cqx-corre');e._a=null});acto=false}}
  function vigilaZorro(){if(quieto)return;let u=Date.now();['pointerdown','keydown','wheel','touchstart','input'].forEach(t=>addEventListener(t,()=>u=Date.now(),{passive:true,capture:true}));
   const pr=location.hostname==='localhost'&&/[?&]zorro=(\d)/.exec(location.search);if(pr){let n=0;const t=setInterval(()=>{if(capa&&capa.isConnected){clearInterval(t);setTimeout(()=>zorro(+pr[1]),1500)}else if(++n>60)clearInterval(t)},1000)}
   setInterval(()=>{if(document.hidden||acto||!capa||!capa.isConnected||Date.now()-u<10000||document.querySelector('dialog[open],.cqm-open'))return;
@@ -890,7 +889,10 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  function pasear(el,ini){if(el._p)cola.push(el._p);const p=el._p=cola.shift();if(!p)return el.remove();const izq=Math.random()<.5,W=(capa.clientWidth||innerWidth)+70,vel=16+Math.random()*12;
   el.innerHTML=`<span></span><div style="${izq?'transform:scaleX(-1)':''}">${figura(p)}</div>`;el.firstChild.textContent=p.n;
   if(quieto){el.style.transform=`translateX(${Math.random()*(W-140)}px)`;return}
-  const a=el.animate([{transform:`translateX(${izq?W-70:-70}px)`},{transform:`translateX(${izq?-70:W-70}px)`}],{duration:W/vel*1000,easing:'linear'});if(ini!=null)a.currentTime=ini*W/vel*1000;a.onfinish=()=>pasear(el)}
+  const a=el.animate([{transform:`translateX(${izq?W-70:-70}px)`},{transform:`translateX(${izq?-70:W-70}px)`}],{duration:W/vel*1000,easing:'linear'});if(ini!=null)a.currentTime=ini*W/vel*1000;a.pause();el._w=a}
+ /* un solo reloj para todos los adornos: 11 pasos por segundo en vez de redibujar en cada cuadro de la pantalla */
+ let tR=0,nR=0;function reloj(){const t=performance.now(),d=Math.min(300,t-(tR||t));tR=t;if(document.hidden)return;if(++nR%16===0)document.querySelectorAll('.cqx-luces').forEach(l=>l.classList.toggle('b'));
+  if(acto||!capa||!capa.isConnected||document.querySelector('.mq'))return;for(const el of [...capa.children]){const a=el._w;if(!a||a.playState!=='paused')continue;const f=a.effect.getTiming().duration,c=(+a.currentTime||0)+d;if(c>=f)pasear(el);else a.currentTime=c}}
  /* a la derecha del menú lateral y por encima de las barras fijas de abajo */
  function ubicar(){if(!esc0)return;let x=0,b=innerHeight;const l=document.querySelector('.cqm-side');if(l&&innerWidth>900){const q=l.getBoundingClientRect();if(q.width&&q.left>=0&&q.left<20)x=q.right}
   document.querySelectorAll('nav#nav,body>nav,.pay').forEach(n=>{const c=getComputedStyle(n);if(c.position==='fixed'&&c.display!=='none'){const q=n.getBoundingClientRect();if(q.height&&q.bottom>innerHeight-160)b=Math.min(b,q.top)}});
@@ -913,7 +915,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
   personajes();
  }
  let pend=0;const pedir=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;adornar()})}};
- const arrancar=()=>{adornar();new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true});nieve();vigilaZorro();saludo()};
+ const arrancar=()=>{adornar();new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true});nieve();vigilaZorro();saludo();if(!quieto)setInterval(reloj,90)};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',arrancar):arrancar();
 
  /* nieve liviana: solo cae cuando nadie está usando la app (8 s sin tocar, escribir ni mover la pantalla).
