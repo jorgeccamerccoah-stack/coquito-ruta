@@ -2485,7 +2485,7 @@ const CQX={
    Secciones:
      1. Estado y constantes      6. Pestañas (Resumen, Cargas, Pagos, Precios, Ajustes)
      2. Utilidades               7. Formularios (carga, pago) y controles anti-error
-     3. Llave (código)           8. Importar Excel y Modo prueba
+     3. Llave (código)           8. Modo prueba
      4. Cálculos                 9. Acciones (un mapa: data-k → función)
      5. Piezas de interfaz      10. PDF y estilos
    ===================================================================== */
@@ -2494,7 +2494,7 @@ const CQK = {
   /* ---------- 1. Estado y constantes ---------- */
   ct: '', est: null, D: null, _c: null, carg: false, tIn: 0,  // llave, estado del código, datos y caché de cálculos
   mes: '', sub: 'res', ab: {},                                // mes elegido, pestaña, cargas abiertas
-  ed: null, pg: null, imp: null,                              // formulario de carga, de pago, importación
+  ed: null, pg: null,                                        // formulario de carga y de pago
   dig: '', dig1: '', olv: false, msg: '',                     // teclado del código
   prueba: false, chk: {}, pruebaP: {},                        // modo prueba, guía, precios de prueba
   MESES: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
@@ -2547,7 +2547,7 @@ const CQK = {
 
   /* ---------- 3. Llave (código de 4 dígitos) ---------- */
   cerrar(msg) {
-    Object.assign(this, { ct: '', D: null, _c: null, _k: null, ver: null, imp: null, dig: '', dig1: '', olv: false, msg: msg || '', est: null });
+    Object.assign(this, { ct: '', D: null, _c: null, _k: null, ver: null, dig: '', dig1: '', olv: false, msg: msg || '', est: null });
     if (typeof tab !== 'undefined' && this.enMod()) render();
   },
   toque() { clearTimeout(this.tIn); if (this.ct) this.tIn = setTimeout(() => this.cerrar('Se cerró por seguridad (10 minutos sin uso).'), 600000) },
@@ -2842,8 +2842,7 @@ const CQK = {
     if (this.ver) { const c = this.todo().C.find(x => x.id === this.ver); if (c) return this.vVer(c); this.ver = null }
     const o = this.delMes(this.mes), s = x => this.s(x);
     const cab = this.tarjeta(`Cargas de ${this.mesTxt(this.mes)}`,
-      `<div class="ck-acts ck-acts-l"><button class="btn p" data-k="nueva">+ Nueva carga</button><button class="btn" data-k="xl">${this.ico('xls', 16)} Importar Excel</button></div>
-       <input type="file" id="ckXl" accept=".xlsx,.xlsm,.xls" hidden>`,
+      `<div class="ck-acts ck-acts-l"><button class="btn p" data-k="nueva">+ Nueva carga</button></div>`,
       { d: 'Cada carga es un viaje a planta con sus facturas de Llamagas (gas y servicios como el granallado).' });
     const lista = !o.C.length ? this.tarjeta('', this.vacio('No hay cargas este mes. Toca <b>+ Nueva carga</b>.')) : o.C.slice().reverse().map(c => {
       const F = c.datos.facturas || [], ab = this.ab[c.id];
@@ -2862,7 +2861,7 @@ const CQK = {
           <div class="ck-acts"><button class="btn" data-k="edit" data-id="${c.id}">Editar</button><button class="btn no" data-k="anu" data-id="${c.id}">Anular</button></div>` : ''}
       </section>`;
     }).join('');
-    return cab + this.vImp() + lista;
+    return cab + lista;
   },
   vVer(c) {  // carga en solo lectura, como la factura de Llamagas
     const s = x => this.s(x), cf = this.cfg(), du = this.D.dueno, F = c.datos.facturas || [], v = c.datos.vence, venc = v && v < this.D.hoy && c.pend >= 0.01;
@@ -3275,82 +3274,14 @@ const CQK = {
     return false;
   },
 
-  /* ---------- 8. Importar Excel y Modo prueba ---------- */
-  async libXlsx() {  // el lector de Excel está en la misma página (la seguridad no deja cargarlo de afuera)
-    if (window.XLSX) return;
-    await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('Sin conexión para abrir Excel')); document.head.appendChild(sc) });
-  },
-  // lee el Excel «Control de Carga»: hoja con bloques CONTROL DEUDA DE CARGA y hoja Depositos
-  leerExcel(wb) {
-    const f2 = d => d instanceof Date && !isNaN(d) ? new Date(d.getTime() - d.getTimezoneOffset() * 60000 + 43200000).toISOString().slice(0, 10) : '';
-    const num = v => typeof v === 'number' ? v : 0;
-    const hc = wb.SheetNames.map(n => wb.Sheets[n]).find(h => Object.values(h).some(c => c && c.v === 'CONTROL DEUDA DE CARGA'));
-    if (!hc) throw new Error('No encontré la hoja de cargas (con el título «CONTROL DEUDA DE CARGA»).');
-    const cel = (h, r, c) => h[XLSX.utils.encode_cell({ r, c })], val = (h, r, c) => { const x = cel(h, r, c); return x ? x.v : undefined };
-    const rg = XLSX.utils.decode_range(hc['!ref']), cargas = [];
-    let cur = null;
-    for (let r = rg.s.r; r <= rg.e.r; r++) {
-      if (val(hc, r, 3) === 'CONTROL DEUDA DE CARGA') { cur = { num: 0, facturas: [] }; cargas.push(cur); continue }
-      const n = String(val(hc, r, 2) || '').trim();
-      if (!cur || !/^[A-Z]\d{3}-\d+$/i.test(n)) continue;
-      const fe = f2(val(hc, r, 1)); if (!fe) continue;
-      const f = { n, f: fe, c10: num(val(hc, r, 3)), p10: num(val(hc, r, 4)), c45: num(val(hc, r, 6)), p45: num(val(hc, r, 7)), c5: num(val(hc, r, 9)), p5: num(val(hc, r, 10)) };
-      if (!f.c10 && !f.c45 && !f.c5) {  // factura sin balones: servicio (granallado)
-        const m = String(val(hc, r, 15) || '').match(/granallado\s*([\d.,]+)/i), s = m ? Number(m[1].replace(',', '.')) : num(val(hc, r, 13));
-        if (s > 0) cur.facturas.push({ n, f: fe, s, sc: 'Granallado' });
-        continue;
-      }
-      cur.facturas.push(f);
-    }
-    const C = cargas.filter(c => c.facturas.length).map(c => Object.assign(c, { fecha: c.facturas.map(f => f.f).sort()[0] })), pm = {};
-    C.forEach(c => { const m = c.fecha.slice(0, 7); c.num = pm[m] = (pm[m] || 0) + 1 });
-    const pagos = [], hd = wb.Sheets[wb.SheetNames.find(n => /^dep[oó]sitos$/i.test(n.trim()))];
-    if (hd) {
-      const r2 = XLSX.utils.decode_range(hd['!ref']);
-      for (let r = r2.s.r; r <= r2.e.r; r++) {
-        const e = cel(hd, r, 4), fe = f2(val(hd, r, 5)), g = String(val(hd, r, 6) || '').trim();
-        if (!e || e.f || typeof e.v !== 'number' || !(e.v > 0) || !fe || val(hd, r, 3) == null) continue;  // con fórmula = saldo arrastrado, no es pago
-        const nota = /nota/i.test(g);
-        pagos.push({ fecha: fe, monto: Math.round(e.v * 100) / 100, forma: nota ? 'nota' : 'deposito', banco: nota ? '' : g.slice(0, 30), ref: nota ? g.replace(/nota de cr[eé]dito/i, '').trim().slice(0, 40) : '' });
-      }
-    }
-    return { cargas: C, pagos };
-  },
-  marcarDup(I) {  // lo que ya está registrado no se vuelve a importar
-    const T = this.todo(), fac = new Set(), pg = new Set();
-    T.C.forEach(c => (c.datos.facturas || []).forEach(f => f.n && fac.add(f.n)));
-    T.P.forEach(p => pg.add(p.fecha + '|' + this.r2(p.datos.monto)));
-    I.cargas.forEach(c => c.dup = c.facturas.every(f => fac.has(f.n)));
-    I.pagos.forEach(p => p.dup = pg.has(p.fecha + '|' + this.r2(p.monto)));
-    return I;
-  },
-  vImp() {
-    const I = this.imp; if (!I) return '';
-    const s = x => this.s(x);
-    if (I.err) return this.tarjeta('No se pudo leer el Excel', `<p class="ck-nota bad">${this.e(I.err)}</p><div class="ck-acts"><button class="btn" data-k="xlNo">Cerrar</button></div>`, { c: 'ck-err' });
-    const C = I.cargas.filter(c => !c.dup), P = I.pagos.filter(p => !p.dup), tot = C.length + P.length;
-    if (I.prog != null) return this.tarjeta(`Importando «${this.e(I.nombre)}»`, `<p class="ck-meta">Guardando <b>${I.prog}</b> de ${tot}…</p>${this.barra(I.prog / Math.max(1, tot) * 100)}`, { c: 'ck-imp' });
-    const k = C.map(c => this.carga({ datos: c })), rep = I.cargas.length - C.length + I.pagos.length - P.length;
-    return this.tarjeta(`Importar «${this.e(I.nombre)}»`,
-      `<div class="ck-rows">
-        ${this.fila('Cargas nuevas', String(C.length), { d: C.reduce((a, c) => a + c.facturas.length, 0) + ' facturas' })}
-        ${this.fila('Balones equivalentes de 10 kg', this.u(k.reduce((a, x) => a + x.eq, 0), 1))}
-        ${this.fila('Total facturado', s(k.reduce((a, x) => a + x.total, 0)))}
-        ${this.fila('Pagos nuevos', `${P.length} · ${s(P.reduce((a, p) => a + p.monto, 0))}`, { d: 'depósitos y notas de crédito' })}
-       </div>
-       ${rep ? `<p class="ck-nota">Ya estaban registrados y no se repiten: ${I.cargas.length - C.length} cargas y ${I.pagos.length - P.length} pagos.</p>` : ''}
-       ${C.length ? `<div class="ck-rows ck-mini">${C.map((c, i) => this.fila(`Carga N° ${c.num} · ${this.fF(c.fecha)}`, s(k[i].total), { d: c.facturas.map(f => this.e(f.n)).join(', ') })).join('')}</div>` : ''}
-       <p class="ck-nota">Los saldos que el Excel pasa de una carga a otra no se importan: el sistema los calcula solo. Tampoco sus fórmulas con error.</p>
-       <div class="ck-acts"><button class="btn" data-k="xlNo">Cancelar</button>${tot ? `<button class="btn p" data-k="xlOk">Importar ${C.length} cargas y ${P.length} pagos</button>` : ''}</div>`,
-      { c: 'ck-imp' });
-  },
+  /* ---------- 8. Modo prueba ---------- */
   vBanner() {
     if (!this.prueba) return '';
     const ab = this.chk._ab !== false;
     const G = [
-      ['Importa tu Excel de control de carga', 'Cargas → Importar Excel. Antes de guardar te muestra cuántas cargas, facturas y pagos encontró: compáralo con tu Excel.'],
-      ['Revisa el Resumen del mes importado', 'Los balones equivalentes y la bonificación deben salir iguales a los totales de abajo de tu hoja «Cont. Carga». El flete sale distinto porque tu Excel contaba mal los de 45 kg y 5 kg.'],
-      ['Revisa Pagos y deuda', 'El total pagado debe ser la suma de los depósitos y notas de crédito reales. Tu Excel sumaba de más porque contaba dos veces los saldos que pasaba a la carga siguiente.'],
+      ['Registra tus cargas', 'Cargas → Nueva carga. Anota las facturas como salen en el papel.'],
+      ['Revisa el Resumen del mes', 'Los balones equivalentes y la bonificación deben salir como en tu control.'],
+      ['Revisa Pagos y deuda', 'El total pagado debe ser la suma de los depósitos y notas de crédito reales.'],
       ['Abre cada carga y compárala con su factura', 'Mismo N°, cantidades, P/U y total. Puede variar 1 céntimo porque aquí cada línea se redondea como en la factura.'],
       ['Prueba los controles', 'Anota otra vez una factura que ya está (debe bloquear); pon un P/U 10 veces menor (debe preguntar); registra otra vez un pago que ya existe (debe avisar).'],
       ['Revisa Precios y margen', 'La bonificación del balón de 45 kg debe ser 4.5 veces la de 10 kg, como tu hoja «Para Precios». Escribe un precio de venta y mira la ganancia.'],
@@ -3423,7 +3354,7 @@ const CQK = {
     pdf() { return this.pdf() },
     ab(b) { this.ab[b.dataset.id] = !this.ab[b.dataset.id]; render() },
     async modoP() {
-      this.prueba = !this.prueba; this.ed = null; this.pg = null; this.imp = null; this.mes = '';
+      this.prueba = !this.prueba; this.ed = null; this.pg = null; this.mes = '';
       toast(this.prueba ? 'Modo prueba: nada se mezcla con tus cuentas reales' : 'Volviste a tus cuentas reales');
       await this.recargar();
     },
@@ -3579,40 +3510,6 @@ const CQK = {
       b.disabled = true; const r = await this.post({ accion: 'comprasConfig', cfg: c }); b.disabled = false;
       if (!r.ok) return toast(r.msg || 'No se pudo');
       this.D.cfg = r.cfg; this._c = null; toast('Ajustes guardados ✓'); render();
-    },
-    // importar Excel
-    xl() {
-      const i = this.$('ckXl'); i.value = '';
-      i.onchange = async () => {
-        const f = i.files[0]; if (!f) return;
-        this.imp = { nombre: f.name, cargas: [], pagos: [], prog: null }; toast('Leyendo el Excel…');
-        try {
-          await this.libXlsx();
-          const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true, cellFormula: true });
-          this.imp = Object.assign({ nombre: f.name, prog: null }, this.marcarDup(this.leerExcel(wb)));
-        } catch (e) { this.imp = { nombre: f.name, err: e.message || 'Formato no reconocido' } }
-        render();
-      };
-      i.click();
-    },
-    xlNo() { this.imp = null; render() },
-    async xlOk() {
-      const I = this.imp, C = I.cargas.filter(c => !c.dup), P = I.pagos.filter(p => !p.dup);
-      I.prog = 0; render();
-      let mal = 0;
-      for (const c of C) {  // ids fijos: volver a importar no duplica
-        const r = await this.post({ accion: 'compraGuardar', id: 'cm-xc-' + this.hash(c.facturas.map(f => f.n).join(',')), tipo: 'carga', fecha: c.fecha, datos: { num: c.num, facturas: c.facturas, nota: 'Importado de ' + I.nombre } });
-        if (!r.ok) mal++; I.prog++; render();
-      }
-      for (const p of P) {
-        const r = await this.post({ accion: 'compraGuardar', id: 'cm-xp-' + this.hash(p.fecha + '|' + p.monto + '|' + p.banco + '|' + p.ref), tipo: 'pago', fecha: p.fecha, datos: p });
-        if (!r.ok) mal++; I.prog++; render();
-      }
-      const m = {}; C.forEach(c => { const k = c.fecha.slice(0, 7); m[k] = (m[k] || 0) + 1 });
-      const top = Object.keys(m).sort((a, b) => m[b] - m[a])[0];
-      this.imp = null; if (top) this.mes = top;
-      toast(mal ? 'Importado con ' + mal + ' errores: revisa la conexión y vuelve a importar (no se repite)' : 'Excel importado ✓');
-      await this.recargar();
     },
   },
   anular(c, esCarga) {
