@@ -788,7 +788,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  .logo,.cqm-logo,.cqlogo{position:relative;overflow:visible!important}
  .cqx-gorro{position:absolute;top:-15px;left:-9px;width:34px;height:28px;pointer-events:auto;cursor:pointer;transform:rotate(-22deg);z-index:2;filter:drop-shadow(0 2px 2px #0004)}
  .cqm-logo .cqx-gorro{top:-13px;left:-8px;width:30px;height:24px}
- .cqx-nieve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40;transition:opacity .6s}.cqx-nieve.off{opacity:0}
+ .cqx-nieve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40;transition:opacity .6s}.cqx-nieve.off{opacity:0}.cqx-nieve{overflow:hidden;contain:strict}.cqx-nieve i{position:absolute;left:0;top:0;background:center/contain no-repeat;will-change:transform}
  .cq-tile{overflow:hidden}
  .cq-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;opacity:.95;
   background:radial-gradient(circle at 8px 0,#fff 9px,transparent 9.5px) repeat-x 0 0/22px 12px,linear-gradient(#fff 0 4px,transparent 4px)}
@@ -956,15 +956,14 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',arrancar):arrancar();
 
  /* nieve liviana: solo cae cuando nadie está usando la app (8 s sin tocar, escribir ni mover la pantalla).
-    Apenas trabajas, se detiene y no gasta nada. Pocos copos, 20 cuadros por segundo, sin calcular colores en cada cuadro. */
+    Apenas trabajas, se detiene y no gasta nada. Pocos copos y 11 pasos por segundo. */
  function nieve(){
   if(quieto)return;
   const QUIETO_MS=8000;
-  let on=LS('cqx_nieve')!=='off',cv=null,cx=null,F=[],raf=0,last=0,col='#fff',act=Date.now(),chk=0;
+  let on=LS('cqx_nieve')!=='off',cv=null,F=[],raf=0,col='#fff',act=Date.now(),chk=0;
   document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.cqx-gorro');if(!g)return;e.preventDefault();e.stopPropagation();on=!on;LSs('cqx_nieve',on?'on':'off');if(on){act=0;vigilar();correr()}else{parar();clearInterval(chk);chk=0}},true);
   const uso=()=>{act=Date.now();if(raf)parar()};
   ['pointerdown','keydown','wheel','touchstart','scroll','input'].forEach(t=>addEventListener(t,uso,{passive:true,capture:true}));
-  let K=1;function tam(){if(!cv)return;K=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*K;cv.height=innerHeight*K}
   /* copos de verdad: seis puntas con ramas, tres formas. Se dibujan una sola vez por color y luego solo se copian */
   let SP=[],spc='';
   function copos(){if(spc===col&&SP.length)return;spc=col;
@@ -975,17 +974,14 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
     x.lineWidth=3.5;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;x.lineTo(Math.cos(a)*R*.22,Math.sin(a)*R*.22)}x.closePath();x.stroke();return c})}
   function tono(){let c=null;for(const el of [document.body,document.documentElement]){const x=(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)||[]);if(x.length>=3&&!(x.length===4&&+x[3]===0)){c=x;break}}
    const l=c?(+c[0]*.3+ +c[1]*.59+ +c[2]*.11):(matchMedia('(prefers-color-scheme: dark)').matches?20:240);col=l>150?'#6F97D1':'#fff'}
-  function correr(){if(raf||!on||document.hidden)return;
-   if(!cv){cv=document.createElement('canvas');cv.className='cqx-nieve off';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);cx=cv.getContext('2d',{alpha:true});addEventListener('resize',tam,{passive:true})
-    const n=innerWidth<700?14:24;F=Array.from({length:n},(_,i)=>{const p=Math.random();return {x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:9+p*17,v:.4+p*.8,o:Math.random()*6.28,a:.4+p*.45,g:Math.random()*6.28,w:(Math.random()-.5)*.03,k:i%3}})}
-   tam();tono();copos();cv.style.display='';requestAnimationFrame(()=>cv&&cv.classList.remove('off'));raf=requestAnimationFrame(cuadro)}
-  function parar(){cancelAnimationFrame(raf);raf=0;if(cv){cv.classList.add('off');const c=cv;setTimeout(()=>{if(!raf&&c===cv){c.style.display='none';cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,c.width,c.height)}},650)}}
-  function cuadro(t){raf=requestAnimationFrame(cuadro);if(t-last<50)return;last=t;
-   const W=innerWidth,H=innerHeight;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
-   for(const f of F){f.y+=f.v;f.o+=.02;f.x+=Math.sin(f.o)*.5;f.g+=f.w;if(f.y>H+16){f.y=-16;f.x=Math.random()*W}
-    const c=Math.cos(f.g)*K,s=Math.sin(f.g)*K;cx.globalAlpha=f.a;cx.setTransform(c,s,-s,c,f.x*K,f.y*K);cx.drawImage(SP[f.k],-f.s/2,-f.s/2,f.s,f.s)}
-   cx.setTransform(1,0,0,1,0,0);
-   cx.globalAlpha=1}
+  /* cada copo es una pieza chica que solo se desplaza: no hay un lienzo del tamaño de la pantalla que redibujar */
+  function correr(){if(raf||!on||document.hidden||document.querySelector('.mq'))return;
+   if(!cv){cv=document.createElement('div');cv.className='cqx-nieve off';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+    const n=innerWidth<700?14:24;F=Array.from({length:n},(_,i)=>{const p=Math.random(),e=document.createElement('i'),t=9+p*17;e.style.cssText=`width:${t}px;height:${t}px;opacity:${.4+p*.45}`;cv.appendChild(e);return {e,x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.7+p*1.45,o:Math.random()*6.28,g:Math.random()*360,w:(Math.random()-.5)*3,k:i%3}})}
+   const a=spc;tono();copos();if(a!==spc){const U=SP.map(c=>`url(${c.toDataURL()})`);F.forEach(f=>f.e.style.backgroundImage=U[f.k])}
+   cuadro();cv.style.display='';requestAnimationFrame(()=>cv&&cv.classList.remove('off'));raf=setInterval(cuadro,90)}
+  function parar(){clearInterval(raf);raf=0;if(cv){cv.classList.add('off');const c=cv;setTimeout(()=>{if(!raf)c.style.display='none'},650)}}
+  function cuadro(){const W=innerWidth,H=innerHeight;for(const f of F){f.y+=f.v;f.o+=.036;f.x+=Math.sin(f.o)*.9;f.g+=f.w;if(f.y>H+16){f.y=-30;f.x=Math.random()*W}f.e.style.transform=`translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px) rotate(${f.g.toFixed(0)}deg)`}}
   function vigilar(){if(chk)return;chk=setInterval(()=>{if(on&&!raf&&!document.hidden&&Date.now()-act>=QUIETO_MS)correr()},2000)}
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf)parar()});
   if(on)vigilar();
