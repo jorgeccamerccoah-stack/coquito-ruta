@@ -1530,7 +1530,7 @@ async function enviarPend(){if(enviando||!mio()||(!PEND.length&&!PANU.length))re
    PANU=PANU.filter(z=>z.id!==a.id);LS.set('wanu',PANU);cambio=true;RECIEN.push({id:a.id,t:Date.now(),anu:1});if(X){const m=X.movs.find(z=>z.id===a.id);if(m)m.estado='anulado';LS.set('cache',X)}}
  }finally{enviando=false;enviaId=''}if(cambio||errEnv!==err0)renderF()}
 function anotar(tipo,datos,fecha){const p={id:nid(tipo.slice(0,3)),tipo,datos,fecha:fecha||hoyL(),hora:horaL()};PEND.push(p);LS.set('wpend',PEND);enviarPend();return p.id}
-function quitar(id){const mo=prompt('¿Por qué lo quitas? (por ejemplo: me equivoqué de cantidad)');if(!mo||mo.trim().length<3)return toast('Escribe el motivo para quitarlo');
+function quitar(id){if(!confirm('¿Quitar este registro? Tus cuentas se vuelven a calcular solas.'))return;const mo='Quitado por el distribuidor';
  const i=PEND.findIndex(p=>p.id===id);if(i>=0&&id!==enviaId){PEND.splice(i,1);LS.set('wpend',PEND)}else if(!PANU.some(a=>a.id===id)){PANU.push({id,motivo:mo.trim()});LS.set('wanu',PANU)}toast('Quitado');enviarPend();render()}
 setInterval(enviarPend,30000);addEventListener('online',()=>leer(true));
 /* celular y PC al día: se actualiza al volver a la app y cada 2 minutos mientras está a la vista */
@@ -1595,15 +1595,15 @@ function vIni(S){const h=hoyL(),R=rango(S,h,h),mes=h.slice(0,7),RM=rango(S,mes+'
  ${avSC(RM.sc)}<div class="card"><h2>Tu inventario</h2><div class="w-inv">${S.prods.map(p=>`<div class="${S.stock[p.pid]<0?'bad':S.stock[p.pid]<=3?'warn':''}"><span>${esc(p.nombre)}</span><b>${S.stock[p.pid]||0}</b><small>balones</small></div>`).join('')}</div>${S.prods.some(p=>S.stock[p.pid]<0)?'<p class="bad" style="margin:8px 0 0;font-size:14px">Hay inventario en negativo: falta anotar una compra o el inventario inicial (menú «Inventario»).</p>':''}</div>
  ${S.fi.n20||S.fi.n43?`<div class="card"><h2>Vales FISE que tienes</h2>${fila('Por entregar o cobrar',sol(S.fi.n20*20+S.fi.n43*43),S.fi.n20+' de S/ 20 · '+S.fi.n43+' de S/ 43',S.fi.n20<0||S.fi.n43<0?'bad tot':'tot')}<button class="btn sec" data-go="fis" style="margin-top:10px">Ver mis vales</button></div>`:''}
  <div class="card"><h2>Este mes · ${mesTxt(mes)}</h2>${fila('Ventas',sol(RM.vt),RM.n+' balón(es)')}${fila('Ganancia bruta',sol(RM.bruta))}${fila('Gastos',sol(RM.gt))}${fila('Ganancia neta',sol(RM.neta),'',RM.neta<0?'bad tot':'good tot')}<button class="btn sec" data-go="res" style="margin-top:10px">Ver resumen completo</button></div>
- ${S.prods.every(p=>p.auU&&p.auT)?`<div class="card w-aviso">Estás vendiendo con los <b>precios de Coquito</b>. Si a tus clientes les cobras otro precio, ponlo en <button class="w-lnk" data-go="pre">Mis precios</button>.</div>`:''}`}
+ ${S.prods.every(p=>p.auU&&p.auT)?`<div class="card w-aviso">Tus ventas usan los <b>precios de referencia de Coquito</b>. Si prefieres otros, los pones en <b>Mis precios</b>.</div>`:''}`}
 
 /* venta */
 function vVen(S){const v=vista&&vista.t==='ven'?vista:(vista={t:'ven',cli:'',tp:'unidad',pago:'efectivo',f20:'',f43:'',it:{},pr:{},nota:'',f:hoyL(),nuevo:null});
  const c=v.cli&&S.C[v.cli],pr=pid=>v.pr[pid]!=null&&v.pr[pid]!==''?v.pr[pid]:(v.tp==='tienda'?(S.P[pid].pt||S.P[pid].pu):(S.P[pid].pu||S.P[pid].pt))||'';
  const tot=S.prods.reduce((a,p)=>a+ent(v.it[p.pid])*num(pr(p.pid)),0),n=S.prods.reduce((a,p)=>a+ent(v.it[p.pid]),0);
  return `<div class="card" id="wF"><h2>Nueva venta</h2>
- ${paso(1,'¿A quién le vendes?')}
- <select id="vCli"><option value="">Cliente de paso (sin registrar)</option>${S.cli.map(x=>`<option value="${esc(x.cid)}" ${x.cid===v.cli?'selected':''}>${esc(x.nombre)}${x.tipo==='tienda'?' · tienda':''}</option>`).join('')}</select>
+ ${paso(1,'Cliente (opcional)')}
+ <select id="vCli"><option value="">Cliente de paso</option>${S.cli.map(x=>`<option value="${esc(x.cid)}" ${x.cid===v.cli?'selected':''}>${esc(x.nombre)}${x.tipo==='tienda'?' · tienda':''}</option>`).join('')}</select>
  ${v.nuevo?nuevoCli(v.nuevo):`<button class="w-lnk" id="vNuevo">+ Registrar cliente nuevo</button>`}
  ${paso(2,'¿Qué precio le das?')}
  <div class="seg w-seg"><button data-tp="unidad" aria-pressed="${v.tp==='unidad'}">Precio unidad</button><button data-tp="tienda" aria-pressed="${v.tp==='tienda'}">Precio tienda</button></div>
@@ -1633,7 +1633,7 @@ function vCom(S){const v=vista&&vista.t==='com'?vista:(vista={t:'com',prov:'',f2
  return `<div class="card" id="wF"><h2>Compra a Coquito</h2>
  ${S.prov.length?`<details class="w-mas" ${v.prov?'open':''}><summary>+ Usar otro proveedor de mi lista</summary><select id="cPro" aria-label="Proveedor"><option value="">Coquito</option>${S.prov.map(x=>`<option value="${esc(x.cid)}" ${x.cid===v.prov?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></details>`:''}
  ${paso(1,'¿Cuántos balones y a qué precio?')}
- <p class="mut" style="margin:0 0 6px;font-size:14px">Pon el precio que pagaste esta vez y tu ganancia sale exacta. Solo tú ves esta cuenta en el sistema.</p>
+ <p class="mut" style="margin:0 0 6px;font-size:14px">Con el precio de compra, tu ganancia sale exacta.</p>
  ${S.prods.map(p=>`<div class="w-row"><div class="w-rn"><b>${esc(p.nombre)}</b><small>tienes ${S.stock[p.pid]||0}</small></div>
   <div class="w-st"><button data-m="${p.pid}" aria-label="Menos">−</button><input data-q="${p.pid}" inputmode="numeric" value="${esc(v.it[p.pid]||'')}" placeholder="0" aria-label="Cantidad ${esc(p.nombre)}"><button data-p="${p.pid}" aria-label="Más">+</button></div>
   <label class="w-pr">S/ <input data-co="${p.pid}" inputmode="decimal" value="${esc(co(p.pid))}" placeholder="costo" aria-label="Costo ${esc(p.nombre)}"></label></div>`).join('')}
@@ -1670,7 +1670,7 @@ function vInv(S){return `<div class="card"><h2>Inventario</h2><p class="mut" sty
  <button class="btn" id="iOk">Guardar inventario inicial</button></div>`}
 
 /* precios y ajustes */
-function vPre(S){return `<div class="card" id="wPre"><h2>Precios de venta</h2><p class="mut" style="margin-top:0;font-size:14px">Al vender eliges «Precio unidad» o «Precio tienda». Si dejas una casilla vacía, se usa el precio de Coquito y cambia solo cuando administración lo cambia. Tu precio lo ves solo tú. Igual puedes cambiar el precio en cada venta.</p>
+function vPre(S){return `<div class="card" id="wPre"><h2>Precios de venta</h2><p class="mut" style="margin-top:0;font-size:14px">Al vender eliges «Precio unidad» o «Precio tienda». Si dejas una casilla vacía, se usa el precio de Coquito y se actualiza solo. También puedes cambiar el precio en cada venta.</p>
  ${S.prods.map(p=>`<h3 class="w-h3">${esc(p.nombre)}</h3><div class="w-g2"><div><label for="pu${p.pid}">Precio unidad (S/)</label><input id="pu${p.pid}" data-pu="${p.pid}" inputmode="decimal" value="${p.auU?'':esc(p.pu)}" placeholder="${p.cu?'Coquito: '+p.cu:'0.00'}"><p class="mut" style="margin:4px 0 0;font-size:12.5px">${p.auU?(p.cu?'Usas el de Coquito: '+sol(p.cu):'Sin precio todavía'):'Tu precio'+(p.cu?' · Coquito: '+sol(p.cu):'')}</p></div><div><label for="pt${p.pid}">Precio tienda (S/)</label><input id="pt${p.pid}" data-pt="${p.pid}" inputmode="decimal" value="${p.auT?'':esc(p.pt)}" placeholder="${p.ct?'Coquito: '+p.ct:'0.00'}"><p class="mut" style="margin:4px 0 0;font-size:12.5px">${p.auT?(p.ct?'Usas el de Coquito: '+sol(p.ct):'Sin precio todavía'):'Tu precio'+(p.ct?' · Coquito: '+sol(p.ct):'')}</p></div></div>`).join('')}
  <button class="btn" id="pOk">Guardar precios</button></div>`}
 
