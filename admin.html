@@ -2538,11 +2538,12 @@ const kgTxt=x=>[x.k10?x.k10+' de 10 kg':'',x.k5?x.k5+' de 5 kg':'',x.k45?x.k45+'
 function vPed(){return vPed0()+CQX.tocaHtml()}
 function vPed0(){const L=D.pedidos.slice().reverse(),P=L.filter(x=>x.estado==='pendiente'),H=L.filter(x=>x.estado!=='pendiente').slice(0,80);
  const fila=x=>`<tr><td class="mut" style="white-space:nowrap">${esc(x.fecha)} ${esc(x.hora)}</td><td><b>${esc(x.cliente)}</b><div class="mut">DNI ${esc(x.dni)}${x.cel?' · '+esc(x.cel):''}</div></td><td>${esc(x.distrito)}</td><td><b>${esc(kgTxt(x))}</b>${x.nota?`<div class="mut">${esc(x.nota)}</div>`:''}</td>
+  <td>${x.estado==='pendiente'?`<select class="inp" data-pq="${esc(x.id)}" aria-label="Quién lo lleva" style="min-width:150px"><option value="">Libre</option>${(D.repartidores||[]).map(r=>`<option value="${esc(r.dni)}" ${r.dni===x.llevaDni?'selected':''}>${esc(r.nombre)}</option>`).join('')}</select>${x.lleva?`<div class="mut" style="font-size:12px">desde las ${esc(x.llevaDesde)}</div>`:''}`:''}</td>
   <td class="r">${x.estado==='pendiente'?`<button class="btn ok" data-pa="${esc(x.id)}">Atendido</button>`:`<span class="${x.estado==='atendido'?'good':'mut'}">${x.estado==='atendido'?'Atendido':'Cancelado'}</span><div class="mut" style="font-size:12px">${esc(x.por)}</div>`}</td></tr>`;
- const tb=A=>`<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Distrito</th><th>Pedido</th><th></th></tr></thead><tbody>${A.map(fila).join('')}</tbody></table>`;
- return `<div class="card"><p class="mut" style="margin:0">Pedidos que las tiendas y distribuidores hacen desde su cuenta. El repartidor también los ve en su ruta.</p></div>
+ const tb=A=>`<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Distrito</th><th>Pedido</th><th>Lo lleva</th><th></th></tr></thead><tbody>${A.map(fila).join('')}</tbody></table>`;
+ return `<div class="card"><p class="mut" style="margin:0">Pedidos que las tiendas y distribuidores hacen desde su cuenta. El repartidor también los ve en su ruta. <b>Cada pedido lo lleva uno solo:</b> el primero que toca «Yo lo llevo», o el que elijas aquí. A los demás les sale ocupado.</p></div>
  <div class="card wrap"><h3>Por atender${P.length?' · '+P.length:''}</h3>${P.length?tb(P):'<div class="empty">No hay pedidos pendientes.</div>'}</div>${H.length?`<div class="card wrap"><h3>Historial</h3>${tb(H)}</div>`:''}`}
-function bPed(){CQX.tocaBind(ses.token,render);document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=await post({accion:'pedidoAtendido',id:b.dataset.pa,estado:'atendido'});toast(ok?'Pedido atendido':'No se pudo guardar');cargar()})}
+function bPed(){document.querySelectorAll('[data-pq]').forEach(s=>s.onchange=async()=>{s.disabled=true;const n=s.selectedOptions[0].textContent,ok=await post({accion:'pedidoTomar',id:s.dataset.pq,para:s.value});toast(ok?(s.value?'Lo lleva '+n:'Quedó libre'):'No se pudo guardar');cargar()});CQX.tocaBind(ses.token,render);document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{b.disabled=true;const ok=await post({accion:'pedidoAtendido',id:b.dataset.pa,estado:'atendido'});toast(ok?'Pedido atendido':'No se pudo guardar');cargar()})}
 
 /* ---------- Cierres ---------- */
 /* precio normal de una ruta (como en el celular del repartidor): la ruta, o el primer distrito que tenga precio */
@@ -3892,7 +3893,7 @@ function pdfPed(){const L=D.pedidos.slice().reverse(),P=L.filter(x=>x.estado==='
  const d=CQP.nuevo({titulo:'Pedidos de tiendas y distribuidores',sub:[quien()]});
  d.kpis([['Pedidos por atender',P.length],['Balones de 10 kg',t[0],'',1],['Balones de 5 kg',t[1]],['Balones de 45 kg',t[2]]]);
  const c=[{t:'Fecha',w:1},{t:'Cliente',w:2.2},{t:'Celular',w:.9},{t:'Distrito',w:1.1},{t:'Pedido',w:1.6}];
- d.h('Por atender').tabla(c,P.map(x=>({c:[fP(x.fecha)+' '+x.hora,x.cliente+' · '+x.dni,x.cel||'-',x.distrito,kgTxt(x)],nota:x.nota||''})),{vacio:'No hay pedidos por atender.'});
+ d.h('Por atender').tabla(c,P.map(x=>({c:[fP(x.fecha)+' '+x.hora,x.cliente+' · '+x.dni,x.cel||'-',x.distrito,kgTxt(x)],nota:[x.lleva?'Lo lleva '+x.lleva:'Libre: nadie lo lleva todavía',x.nota||''].filter(Boolean).join(' · ')})),{vacio:'No hay pedidos por atender.'});
  if(H.length)d.h('Atendidos y cancelados (últimos)').tabla([...c,{t:'Estado',w:1.2}],H.map(x=>({c:[fP(x.fecha),x.cliente,x.cel||'-',x.distrito,kgTxt(x),(x.estado==='atendido'?'Atendido':'Cancelado')+(x.por?' · '+x.por:'')],gris:x.estado!=='atendido'})));
  return [d,'Pedidos_'+hoyL()]}
 function pdfDeu(){const L=D.deudas.slice().reverse();
@@ -3983,7 +3984,7 @@ function guiaAdm(){if(!ses||!D||soloVer()||document.querySelector('dialog[open]'
   pqr:()=>['cen','Pago Yape QR',[I('Toca la cuenta y muestra el QR','Aquí no se registra nada: después anota la venta en Depósito con su Yape.')]],
   cua:()=>['cen','Cuadro del día',[I('Revisa fila por fila','Cada persona con sus balones, vales, Yape y efectivo.'),...conteo(cf)]],
   caj:()=>['cen','Caja del día',[I('¿Entró o salió dinero sin ser venta ni gasto?','Anótalo en «Mover dinero»: de dónde sale, a dónde va y cuánto.','[data-cjde]'),...conteo(cf)]],
-  ped:()=>['uku','Pedidos',np?[{t:np===1?'Hay un pedido esperando':'Hay '+np+' pedidos esperando',d:'Cuando lo entregues, toca «Atendido».',e:'[data-pa]',ok:()=>false}]:[I('No hay pedidos esperando','Cuando una tienda pida, te aviso aquí.')]],
+  ped:()=>['uku','Pedidos',np?[{t:np===1?'Hay un pedido esperando':'Hay '+np+' pedidos esperando',d:'Elige quién lo lleva, para que no vayan dos. Al entregarlo, toca «Atendido».',e:'[data-pq]',ok:()=>false}]:[I('No hay pedidos esperando','Cuando una tienda pida, te aviso aquí.')]],
   uni:()=>['hue','Reporte general',[I('Elige las fechas','Verás cuánto vendió cada unidad y si faltó dinero.','[data-ur]'),I('¿Sale «No coincide con Depósito»?','Abre esa cuenta y termínala, o revisa lo que se escribió a mano.')]],
   viv:()=>['hue','Rutas en vivo',[I('Mira quién está en la calle','Se actualiza solo con lo que registra cada repartidor.','#cqvRf')]],
   cie:()=>['hue','Reportes del repartidor',[I('Es lo que él anotó en su celular','Compáralo con lo que trae. Lo que vale es lo que rindes en «Rendir cuenta».')]],
