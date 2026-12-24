@@ -1,0 +1,158 @@
+from base import *
+import numpy as np, os
+from pix import *
+DP=730/1096
+CW,CH=76,92; PX0,PY0=38,80   # celda en píxeles del mundo y punto de los pies
+def V(*a):return Vector(a)
+class Fig:
+    def __init__(s,ang):
+        s.e=bpy.data.objects.new('F',None);S.collection.objects.link(s.e);s.e.rotation_euler[2]=ang;s.ang=ang;s.ojos=[];s.p=s.e
+        s.h=bpy.data.objects.new('H',None);S.collection.objects.link(s.h);s.h.parent=s.e
+    def _(s,o):o.parent=s.p;return o
+    def S(s,x,y,z,a,b,c,col,rot=None):
+        o=s._(esf(x,-y,z,a,b,c,M(col,.8),18))
+        if rot:o.rotation_euler=[math.radians(v) for v in rot]
+        return o
+    def cap(s,p,q,r,col,r2=None):
+        p,q=V(*p),V(*q);d=q-p;o=s._(cil(0,0,0,r,max(d.length,.001),M(col,.8),0,14,r2));o.location=(p+q)/2;o.rotation_mode='QUATERNION';o.rotation_quaternion=d.to_track_quat('Z','Y')
+        s.S(*p,r,r,r,col);k=r2 or r;s.S(*q,k,k,k,col);return o
+    def cono(s,p,q,r,col):
+        p,q=V(*p),V(*q);d=q-p;o=s._(cil(0,0,0,r,d.length,M(col,.8),0,10,.005));o.location=(p+q)/2;o.rotation_mode='QUATERNION';o.rotation_quaternion=d.to_track_quat('Z','Y');return o
+    def aro(s,z,rx,ry,g,h,col,x=0):
+        o=s._(obj(torno([(1-g,-h/2),(1,-h/2),(1,h/2),(1-g,h/2),(1-g,-h/2)],M(col,.8),28),M(col,.8),None,True));o.location=(x,0,z);o.scale=(rx,ry,1);return o
+def persona(k,atras,pose,q,cosa):
+    F=Fig(math.pi/2 if atras else 0); an=pose=='anda'; f=[0,1,0,-1][q] if an else 0; b=-.03 if an and f else 0; br=[0,.05][q%2] if pose=='hace' else 0
+    C=dict(uku=dict(piel='#D9A07A',pan='#6B2FB3',cam='#6B2FB3',man='#4A4F66',bot='#5A3A26',gua='#F2B93D',pel='#2A1F28',an=.36,h=1.0),
+           cen=dict(piel='#F6C8A4',pan='#2F3350',cam='#F4F1F7',man='#F4F1F7',bot='#4A2A5E',gua='#F0B88E',pel='#D9682C',an=.29,h=.93),
+           hue=dict(piel='#E3AC82',pan='#3C4468',cam='#FF9A2E',man='#7A33C4',bot='#8A5230',gua='#D99A6C',pel='#F3E6CC',an=.29,h=1.0),
+           zor=dict(piel='#C8693A',pan='#33283F',cam='#7B3FA0',man='#C8693A',bot='#5B3323',gua='#9C4A26',pel='#C8693A',an=.27,h=.93))[k]
+    A=C['an'];E=1.0
+    # piernas y botas
+    for sd,g in((1,f),(-1,-f)):
+        y=.17*sd;hx,fx=0,.21*g;lz=.13 if g<0 else 0
+        F.cap((hx,y,.66+b),(fx*.9,y,.3+lz),.145 if k=='uku' else .125,C['pan'])
+        F.cap((fx,y,.26+lz),(fx,y,.13+lz),.14,C['bot']);F.S(fx+.09,y,.09+lz,.2,.12,.095,C['bot']);F.S(fx+.06,y,.03+lz,.2,.13,.035,'#2A2230')
+        if k=='uku':F.aro(.44+lz*.6,.165,.165,.25,.06,'#FFE14A',fx*.6).location[1]=y
+        if k=='hue':F.aro(.32+lz,.15,.15,.25,.05,'#F3E6CC',fx).location[1]=y
+    # torso
+    F.S(0,0,.8+b,.24,A*.92,.24,C['pan'] if k!='hue' else C['cam']);F.S(0,0,1.06+b,.25,A,.3,C['cam'])
+    if k=='uku':
+        F.aro(.98+b,.265,A*1.03,.15,.07,'#FFE14A');F.S(0,0,1.25+b,.2,A*.9,.13,'#4A4F66')
+        for y in(.17,-.17):F.cap((.2,y,1.0+b),(.1,y,1.34+b),.05,'#4F1F8C');F.cap((-.2,y,1.0+b),(-.08,y,1.34+b),.05,'#4F1F8C')
+        F.S(.25,0,1.12+b,.03,.1,.12,'#FFFFFF');F.S(.275,0,1.1+b,.02,.045,.06,'#8E3FD0');F.aro(.8+b,.26,A,.15,.09,'#3A2A22');F.cap((.1,-A-.03,.8+b),(.1,-A-.03,.55+b),.035,'#B9C4D6')
+    if k=='cen':
+        F.S(-.01,0,1.02+b,.262,A*1.03,.27,'#7A33C4');F.S(.12,0,1.12+b,.155,.1,.22,'#F4F1F7');F.cap((.265,0,1.24+b),(.285,0,.95+b),.035,'#FFC83D');F.aro(.79+b,.25,A*.97,.15,.06,'#FFC83D')
+        F.cap((.16,A*.9,1.28+b),(.12,-A,.8+b),.028,'#6B4423');F.S(.06,-A-.06,.72+b,.16,.09,.14,'#8A5A30');F.S(.14,-A-.1,.75+b,.05,.05,.05,'#FFD84A')
+    if k=='hue':
+        F.S(0,0,.98+b,.262,A*1.04,.3,'#FF9A2E');F.aro(.92+b,.272,A*1.07,.12,.07,'#FFF3A0');F.S(.2,0,1.05+b,.07,.045,.28,'#7A33C4');F.S(.22,.15,1.12+b,.05,.06,.07,'#FFFFFF')
+        for z,c in((1.33,'#D9365A'),(1.27,'#2FB5A8'),(1.22,'#FFC83D')):F.aro(z+b,.23,.26,.5,.07,c)
+        F.cap((.2,.13,1.24+b),(.24,.15,.95+b),.055,'#D9365A');F.cap((-.27,-.3,.85+b),(-.27,.24,1.5+b),.085,'#A8683A');F.S(-.27,.26,1.52+b,.09,.09,.06,'#E9C48A')
+    if k=='zor':
+        F.S(.16,0,1.0+b,.13,.16,.24,'#F6E7CF');F.aro(1.3+b,.24,.26,.5,.13,'#7B3FA0');F.cap((-.2,.1,1.3+b),(-.42,.16+.06*f,.95+b),.07,'#9B5DC4')
+        F.cap((-.2,0,.7+b),(-.5,.05*f,.75+b),.1,'#C8693A',.17);F.S(-.62,.06*f,.92+b,.17,.15,.22,'#C8693A');F.S(-.66,.06*f,1.12+b,.1,.1,.12,'#F6E7CF')
+    # brazos
+    ll=cosa in('balon','bolsa','rollo','hoja')
+    for sd in(1,-1):
+        s0=(0,A*.98*sd,1.24+b)
+        if ll and not(cosa=='hoja' and sd==1): el=(.16,(A+.1)*sd,1.0+b);ma=(.36,.2*sd,.98+b)
+        elif pose=='hace': m=(q%2==0)==(sd>0);el=(.2,(A+.08)*sd,1.02);ma=(.42,.2*sd,1.18 if m else 1.0)
+        elif pose=='nada' and k=='cen' and sd==-1: el=(.1,-(A+.13),1.02);ma=(.3,-.16,1.1)
+        else: w=-f*sd*.2;el=(w*.5,(A+.1)*sd,.98+b);ma=(w+.05,(A+.1)*sd,.76+b)
+        F.cap(s0,el,.095 if k=='uku' else .082,C['man']);F.cap(el,[u+(v-u)*.75 for u,v in zip(el,ma)],.085 if k=='uku' else .07,C['man'] if k!='uku' else C['piel']);F.S(*ma,.095,.095,.095,C['gua'])
+        if k=='hue':F.S(*s0,.12,.1,.1,'#FF9A2E')
+    # cabeza
+    Z=1.72+b;x0=.03;F.p=F.h;zc=1.36+b;esc=1.2;F.h.scale=(esc,)*3;F.h.location=(0,0,zc-zc*esc);F.h.rotation_euler[2]=math.radians(-24 if not atras else 14)
+    F.cap((0,0,1.3+b),(0,0,1.45+b),.1,C['piel']);F.S(x0,0,Z,.37,.38,.37,C['piel']);F.S(x0+.06,0,Z-.17,.28,.27,.2,C['piel'])
+    if k!='zor':
+        for y in(.37,-.37):F.S(0,y,Z-.06,.07,.05,.09,C['piel'])
+    P=C['pel']
+    if k=='uku':
+        F.S(-.05,0,Z+.02,.36,.39,.36,P)
+        for y in(.35,-.35):F.cono((.1,y,Z+.12),(.14,y*.98,Z-.2),.07,P)
+        F.S(-.04,0,Z+.18,.38,.4,.3,'#7A4A2C');F.aro(Z+.19,.385,.41,.16,.12,'#5E3620',-.03)
+        for y in(.29,-.29):F.S(-.02,y,Z+.42,.08,.13,.13,'#7A4A2C');F.S(.045,y,Z+.42,.03,.075,.075,'#E0A879')
+        for y in(.12,.0,-.13):F.cono((.33,y,Z+.18),(.38,y*1.2,Z+.05),.07,P)
+        F.S(.24,0,Z-.3,.13,.17,.08,P);F.S(.385,-.01,Z-.17,.03,.1,.022,P)
+    if k=='cen':
+        F.S(-.05,0,Z+.06,.4,.42,.38,P)
+        for y in(.34,-.34):F.cap((-.02,y,Z+.05),(.04,y*1.08,Z-.27),.12,P,.08)
+        for y in(-.26,-.09,.09,.26):F.cono((-.18,y,Z-.1),(-.27,y*1.2,Z-.42),.14,P)
+        for y,z in((.24,-.02),(.1,.03),(-.05,.02),(-.2,-.02)):F.cono((.27,y,Z+.24),(.37,y*1.25,Z+z),.1,'#EE8540' if y>0 else P)
+        F.aro(Z+.23,.41,.43,.12,.07,'#1E9E63',-.03);F.S(.36,0,Z+.25,.2,.3,.025,'#3FD08E');F.cap((.05,-.4,Z+.02),(-.25,-.42,Z+.12),.022,'#FFC83D')
+    if k=='hue':
+        F.S(-.05,0,Z+.03,.39,.41,.38,P)
+        for y in(.33,-.33):F.cono((.12,y,Z+.12),(.2,y*1.02,Z-.24),.1,P)
+        for y,z in((.2,-.0),(.05,.03),(-.12,-.01)):F.cono((.28,y,Z+.2),(.38,y*1.3,Z+z),.1,'#FFF6E2')
+        for i in range(5):F.S(-.33-.03*math.sin(i),-.2-.02*i+.04*f,Z-.15-.16*i,.1-.008*i,.1-.008*i,.11,P if i%2 else '#DCC7A2')
+        F.S(-.35,-.29+.04*f,Z-.95,.06,.06,.08,'#D9365A')
+        F.S(-.04,0,Z+.2,.39,.41,.28,'#7A33C4');F.S(.33,0,Z+.22,.2,.27,.03,'#5B2399');F.S(.31,0,Z+.33,.05,.07,.08,'#FFFFFF')
+        for y,c in((.24,'#D9365A'),(-.24,'#2FB5A8')):F.cap((-.03,y,Z+.4),(-.04,y*1.15,Z+.66),.07,'#F3E6CC',.045);F.S(-.0,y*1.35,Z+.42,.06,.06,.06,c)
+    if k=='zor':
+        F.S(.27,0,Z-.12,.2,.17,.12,'#F6E7CF');F.S(.46,0,Z-.08,.05,.05,.04,'#1A1420');F.aro(Z+.05,.4,.41,.1,.17,'#33283F',x0)
+        for y in(.24,-.24):F.cono((0,y,Z+.24),(-.02,y*1.25,Z+.66),.16,'#C8693A');F.cono((.05,y,Z+.26),(.04,y*1.2,Z+.54),.09,'#F6E7CF')
+    if not atras:
+        F.ojos=[(.36,.17,Z+.06),(.36,-.17,Z+.06)] if k=='zor' else [(.36,.17,Z-.07),(.36,-.18,Z-.07)]
+    F.p=F.e
+    # lo que lleva
+    if cosa=='balon':
+        o=balon(0,0,0,10);o.parent=F.e;o.location=(.5,0,.72+b);o.rotation_euler[2]=-math.pi/4 if not atras else 0;o.scale=(.92,)*3
+    if cosa=='bolsa':F.S(.47,0,.95+b,.17,.2,.18,'#C99A4B');F.S(.47,0,1.13+b,.09,.1,.05,'#8E6A2E');F.S(.63,0,.95+b,.02,.07,.08,'#FFE08A')
+    if cosa=='rollo':F.cap((.47,.4,1.0+b),(.47,-.4,1.0+b),.08,'#F2E2BC')
+    if cosa=='hoja':
+        o=F._(caja(0,0,0,.02,.3,.38,M('#FFFFFF',.8),0));o.location=(.48,.03,.88+b)
+    return F
+def limpiar(F):
+    H=[F.e];i=0
+    while i<len(H):H+=list(H[i].children);i+=1
+    for o in H:bpy.data.objects.remove(o)
+def proy(F,p):
+    X,Y,z=F.h.matrix_world@Vector((p[0],p[1],p[2]))
+    return PX0+(X+Y)*TW*DP, PY0+(X-Y)*TH*DP-z*PPU*math.sqrt(3)/2*DP
+SS=4
+def pasar(img,F,ncol,ojos='#2A1B33',borde=True):
+    a=np.asarray(img).astype(float);h,w=a.shape[0]//SS,a.shape[1]//SS;al=a[...,3:]/255
+    s=(np.dstack([a[...,:3]*al,al*255])).reshape(h,SS,w,SS,4).mean((1,3));A=s[...,3]/255;rgb=np.where(A[...,None]>.01,s[...,:3]/np.maximum(A[...,None],.01),0).clip(0,255);m=A>.45
+    r=np.zeros((h+2,w+2,4),'uint8')
+    q=np.asarray(Image.fromarray(rgb.astype('uint8')).filter(ImageFilter.UnsharpMask(.7,90,0))).copy()
+    if F and F.ojos:
+        for p in F.ojos:
+            x,y=proy(F,p);x,y=int(round(x)),int(round(y))
+            if ojos=='#FFE27A':T_=[(i,j,ojos) for i in(-1,0) for j in(-1,0)]+[(0,0,'#1A1420')]
+            else:T_=[(-1,-1,ojos),(0,-1,ojos),(1,-1,ojos),(-1,0,'#FFFFFF'),(0,0,'#6A3FC0'),(1,0,ojos),(-1,1,'#F4E9F4'),(0,1,'#3A2360'),(1,1,ojos)]
+            for i,j,c in T_:q[y+j,x+i]=[int(c[1+2*n:3+2*n],16) for n in range(3)]
+    g=np.dstack([q,(m*255).astype('uint8')])
+    P=Image.fromarray(np.where(m[...,None],q,0).astype('uint8')).quantize(ncol,method=Image.MEDIANCUT,dither=Image.NONE).convert('RGB');q=np.asarray(P).copy()
+    if borde:
+        # contorno de color oscuro, como en los sprites clásicos
+        M_=np.pad(m,1);Q=np.pad(q,((1,1),(1,1),(0,0)));out=np.zeros((h+2,w+2,4),'uint8');out[...,:3]=Q;out[...,3]=M_*255
+        for y in range(h+2):
+            for x in range(w+2):
+                if not M_[y,x]:
+                    v=[Q[y+j,x+i] for j,i in((0,1),(0,-1),(1,0),(-1,0)) if 0<=y+j<h+2 and 0<=x+i<w+2 and M_[y+j,x+i]]
+                    if v:c=np.mean(v,0)*.24+np.array([22,14,34])*.8;out[y,x]=[*c.clip(0,255).astype('uint8'),255]
+        return Image.fromarray(out[1:-1,1:-1],'RGBA')
+    return Image.fromarray(np.dstack([q,(m*255).astype('uint8')]),'RGBA')
+def cam_celda(w,h,px,py):
+    # la cámara mira de modo que el punto (0,0,0) caiga en (px,py) de la celda
+    cx=OX+(w/2-px)/DP;cy=OY+(h/2-py)/DP;camara(cx,cy,w/DP,h/DP,DP*SS)
+def foto(n):S.render.filepath=n;bpy.ops.render.render(write_still=True);return Image.open(n).convert('RGBA')
+def luces():
+    mundo('#C9C2EC',.9);luz('SUN',(0,0,20),2.9,'#FFF1DC',4,(56,0,62))
+    S.cycles.samples=20;S.cycles.use_denoising=True;S.cycles.max_bounces=2
+LISTA=[('nada',0,'')]+[('anda',i,'') for i in range(4)]+[('hace',i,'') for i in range(2)]+[('anda',i,'E') for i in range(4)]+[('anda',i,'hoja') for i in range(4)]
+ESP=dict(uku='balon',cen='bolsa',hue='rollo',zor='balon')
+if __name__=='__main__':
+    luces();cam_celda(CW,CH,PX0,PY0);prueba=len(sys.argv)>1
+    L=[LISTA[0],LISTA[1],LISTA[2],LISTA[5],LISTA[8]] if prueba else LISTA
+    hoja=Image.new('RGBA',(CW*len(L),CH*8))
+    for i,k in enumerate(('uku','cen','hue','zor')):
+        for at in(0,1):
+            fila=[]
+            for j,(po,q,c) in enumerate(L):
+                F=persona(k,at,po,q,ESP[k] if c=='E' else c);F.len=k=='cen';bpy.context.view_layer.update()
+                im=foto('/tmp/f.png');fila.append(pasar(im,F,40,'#FFE27A' if k=='zor' else '#2A1B33'));limpiar(F)
+            for j,im in enumerate(fila):hoja.paste(im,(j*CW,(i*2+at)*CH))
+        print(k,flush=True)
+    hoja.save('gente.png')
+    if prueba:
+        bg=Image.new('RGBA',hoja.size,'#DEDDCF');bg.alpha_composite(hoja);a=bg.crop((0,0,CW*5,CH*4));b=bg.crop((0,CH*4,CW*5,CH*8));z=Image.new('RGBA',(CW*10,CH*4));z.paste(a,(0,0));z.paste(b,(CW*5,0));z.resize((z.width*2,z.height*2),Image.NEAREST).save('gz.png')
