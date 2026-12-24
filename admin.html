@@ -491,6 +491,9 @@ h3.sec{font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;co
 @keyframes cqSk{from{background-position:200% 0}to{background-position:-200% 0}}
 .cq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* modo oscuro sobrio: fondo casi plano, sin manchas de color */
+/* patrón de Coquito: balones, camión, tiendas, vales y motivos de Espinar (patron.svg, se repite sin cortes) */
+html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(patron.svg) center top/402px;opacity:.2}
+html.cq-osc::after{opacity:.17}@media print{html::after{display:none}}
 html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78,140,.16),transparent 70%),linear-gradient(180deg,#0E1626 0%,#0B1220 100%)!important}
 @media (prefers-reduced-motion:reduce){.cq-sk i{animation:none}}
 /* paneles que se ponen encima de la página: sólidos (sin desenfoque no deben dejar ver lo de atrás) */
