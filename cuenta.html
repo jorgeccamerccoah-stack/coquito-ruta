@@ -1623,18 +1623,17 @@ function nuevoCli(nv){return `<div class="w-sub"><b>Cliente nuevo</b><div class=
  <div class="w-g2"><button class="btn sec" id="ncNo">Cancelar</button><button class="btn sec" id="ncOk" style="background:var(--az);color:var(--on,#fff)">Guardar cliente</button></div></div>`}
 const paso=(n,t)=>`<div class="pz"><span class="pz-n">${n}</span><b>${t}</b></div>`;
 function ultimas(S,t){const L=(t==='ven'?S.ven:t==='com'?S.com:S.gas).filter(m=>m.fecha===hoyL()).slice().reverse();
- return `<div class="card"><h2>${t==='ven'?'Ventas':t==='com'?'Compras':'Gastos'} de hoy</h2>${L.length?L.map(m=>`<div class="it"><div><b>${t==='gas'?esc(m.d.cat||'Gasto'):esc(itemsTxt(S,m))}</b>${pend(m)}<div class="mut">${esc(m.hora)} · ${t==='ven'?esc(m.d.cliNom||'Cliente de paso')+' · '+(m.d.tp==='tienda'?'precio tienda':'precio unidad')+(vS(m.d)?' · vales FISE '+vT(m.d):''):t==='com'?esc(m.d.provNom||'Sin proveedor')+(vS(m.d)?' · con vales FISE '+vT(m.d):''):esc(m.d.nota||'')}</div></div><div class="w-r"><b>${sol(m.total)}</b><button class="w-mini x" data-quitar="${esc(m.id)}">Quitar</button></div></div>`).join(''):vacio('Nada todavía.')}</div>`}
+ return `<div class="card"><h2>${t==='ven'?'Ventas':t==='com'?'Compras':'Gastos'} de hoy</h2>${L.length?L.map(m=>`<div class="it"><div><b>${t==='gas'?esc(m.d.cat||'Gasto'):esc(itemsTxt(S,m))}</b>${pend(m)}<div class="mut">${esc(m.hora)} · ${t==='ven'?esc(m.d.cliNom||'Cliente de paso')+' · '+(m.d.tp==='tienda'?'precio tienda':'precio unidad')+(vS(m.d)?' · vales FISE '+vT(m.d):''):t==='com'?esc(m.d.provNom||'Coquito')+(vS(m.d)?' · con vales FISE '+vT(m.d):''):esc(m.d.nota||'')}</div></div><div class="w-r"><b>${sol(m.total)}</b><button class="w-mini x" data-quitar="${esc(m.id)}">Quitar</button></div></div>`).join(''):vacio('Nada todavía.')}</div>`}
 
 /* compra */
 function vCom(S){const v=vista&&vista.t==='com'?vista:(vista={t:'com',prov:'',f20:'',f43:'',it:{},co:{},nota:'',f:hoyL(),nuevo:null});
  const co=pid=>v.co[pid]!=null&&v.co[pid]!==''?v.co[pid]:(S.P[pid].ultCosto||'');
  const tot=S.prods.reduce((a,p)=>a+ent(v.it[p.pid])*num(co(p.pid)),0),n=S.prods.reduce((a,p)=>a+ent(v.it[p.pid]),0);
- return `<div class="card" id="wF"><h2>Nueva compra</h2>
- ${paso(1,'¿A quién le compras?')}
- <select id="cPro"><option value="">Sin proveedor</option>${S.prov.map(x=>`<option value="${esc(x.cid)}" ${x.cid===v.prov?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select>
- ${v.nuevo?`<div class="w-sub"><b>Proveedor nuevo</b><div class="w-g2"><div><label for="npN">Nombre</label><input id="npN" maxlength="80" value="${esc(v.nuevo.nombre||'')}"></div><div><label for="npD">RUC <span class="mut">(opcional)</span></label><input id="npD" inputmode="numeric" maxlength="11" value="${esc(v.nuevo.dni||'')}"></div></div><div class="w-g2"><button class="btn sec" id="npNo">Cancelar</button><button class="btn sec" id="npOk" style="background:var(--az);color:var(--on,#fff)">Guardar proveedor</button></div></div>`:`<button class="w-lnk" id="cNuevo">+ Registrar proveedor nuevo</button>`}
- ${paso(2,'¿Cuántos balones y a qué precio?')}
- <p class="mut" style="margin:0 0 6px;font-size:14px">El precio de compra se puede cambiar cada vez: así sabes cuánto te costó de verdad.</p>
+ /* la compra es a Coquito; si ya tenía otros proveedores en su lista, los conserva */
+ return `<div class="card" id="wF"><h2>Compra a Coquito</h2>
+ ${S.prov.length?`<details class="w-mas" ${v.prov?'open':''}><summary>+ Usar otro proveedor de mi lista</summary><select id="cPro" aria-label="Proveedor"><option value="">Coquito</option>${S.prov.map(x=>`<option value="${esc(x.cid)}" ${x.cid===v.prov?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></details>`:''}
+ ${paso(1,'¿Cuántos balones y a qué precio?')}
+ <p class="mut" style="margin:0 0 6px;font-size:14px">Pon el precio que pagaste esta vez y tu ganancia sale exacta. Solo tú ves esta cuenta en el sistema.</p>
  ${S.prods.map(p=>`<div class="w-row"><div class="w-rn"><b>${esc(p.nombre)}</b><small>tienes ${S.stock[p.pid]||0}</small></div>
   <div class="w-st"><button data-m="${p.pid}" aria-label="Menos">−</button><input data-q="${p.pid}" inputmode="numeric" value="${esc(v.it[p.pid]||'')}" placeholder="0" aria-label="Cantidad ${esc(p.nombre)}"><button data-p="${p.pid}" aria-label="Más">+</button></div>
   <label class="w-pr">S/ <input data-co="${p.pid}" inputmode="decimal" value="${esc(co(p.pid))}" placeholder="costo" aria-label="Costo ${esc(p.nombre)}"></label></div>`).join('')}
@@ -1661,7 +1660,7 @@ function vRes(S){const v=vista&&vista.t==='res'?vista:(vista={t:'res',m:'dia',f:
  <div class="w-ks">${kpi('Ventas',sol(R.vt),R.n+' balón(es)','main')}${kpi('Ganancia bruta',sol(R.bruta),'ventas − costo')}${kpi('Gastos',sol(R.gt),R.G.length+' gasto(s)')}${kpi('Ganancia neta',sol(R.neta),'bruta − gastos',R.neta<0?'bad':'good')}</div>
  ${avSC(R.sc)}<div class="w-g2c"><div class="card"><h2>Cómo se calcula · ${esc(tit)}</h2>${fila('Ventas',sol(R.vt))}${fila('− Lo que te costó lo vendido',sol(R.cv),'precio de compra promedio')}${fila('= Ganancia bruta',sol(R.bruta),'','tot')}${fila('− Gastos',sol(R.gt))}${fila('= Ganancia neta',sol(R.neta),'',(R.neta<0?'bad':'good')+' tot')}${fila('Compras del período',sol(R.ct),'no se resta: ya está en el costo de lo vendido')}</div>
  <div class="card"><h2>Cómo te pagaron</h2>${R.vt?PAGOS.map(([k,t])=>R.cob[k]?fila(t,sol(R.cob[k])):'').join('')+(R.cob.fise?fila('Vales FISE',sol(R.cob.fise),'los tienes hasta que los entregas o cobras'):''):vacio('Sin ventas.')}<h2 style="margin-top:14px">Vendido por producto</h2>${Object.keys(R.porP).length?Object.entries(R.porP).map(([k,x])=>fila(esc(nomP(S,k)),sol(x.t),x.n+' balón(es)')).join(''):vacio('Sin ventas.')}<h2 style="margin-top:14px">Gastos por tipo</h2>${Object.keys(R.porC).length?Object.entries(R.porC).sort((a,b)=>b[1]-a[1]).map(([k,x])=>fila(esc(k),sol(x))).join(''):vacio('Sin gastos.')}</div></div>
- <div class="card"><div class="w-hd"><h2 style="margin:0">Movimientos</h2><button class="btn sec" id="rPdf">PDF</button></div>${L.length?L.map(([t,m])=>`<div class="it"><div><span class="tag ${t==='ven'?'f':t==='gas'?'w':''}">${t==='ven'?'Venta':t==='gas'?'Gasto':'Compra'}</span> <b>${t==='gas'?esc(m.d.cat||''):esc(itemsTxt(S,m))}</b>${pend(m)}<div class="mut">${fF(m.fecha)} ${esc(m.hora)} · ${esc(t==='ven'?(m.d.cliNom||'Cliente de paso'):t==='com'?(m.d.provNom||'Sin proveedor'):(m.d.nota||''))}</div></div><div class="w-r"><b class="${t==='ven'?'':'mut'}">${t==='ven'?'':'− '}${sol(m.total)}</b><button class="w-mini x" data-quitar="${esc(m.id)}">Quitar</button></div></div>`).join(''):vacio('Nada en este período.')}</div>`}
+ <div class="card"><div class="w-hd"><h2 style="margin:0">Movimientos</h2><button class="btn sec" id="rPdf">PDF</button></div>${L.length?L.map(([t,m])=>`<div class="it"><div><span class="tag ${t==='ven'?'f':t==='gas'?'w':''}">${t==='ven'?'Venta':t==='gas'?'Gasto':'Compra'}</span> <b>${t==='gas'?esc(m.d.cat||''):esc(itemsTxt(S,m))}</b>${pend(m)}<div class="mut">${fF(m.fecha)} ${esc(m.hora)} · ${esc(t==='ven'?(m.d.cliNom||'Cliente de paso'):t==='com'?(m.d.provNom||'Coquito'):(m.d.nota||''))}</div></div><div class="w-r"><b class="${t==='ven'?'':'mut'}">${t==='ven'?'':'− '}${sol(m.total)}</b><button class="w-mini x" data-quitar="${esc(m.id)}">Quitar</button></div></div>`).join(''):vacio('Nada en este período.')}</div>`}
 
 /* inventario */
 function vInv(S){return `<div class="card"><h2>Inventario</h2><p class="mut" style="margin-top:0;font-size:14px">Se calcula solo: inventario inicial + compras − ventas.</p>${S.prods.map(p=>{const s=S.stock[p.pid]||0,c=S.costo[p.pid]||0;return fila(esc(p.nombre),`<span class="${s<0?'bad':''}">${s} bal.</span>`,`costo promedio ${sol(c)} · vale ${sol(Math.max(0,s)*c)}`)}).join('')}
@@ -1677,7 +1676,7 @@ function vPre(S){return `<div class="card" id="wPre"><h2>Precios de venta</h2><p
 
 /* vales FISE */
 function vFis(S){const v=vista&&vista.t==='fis'?vista:(vista={t:'fis',dir:'sale',f20:'',f43:'',nota:''}),mes=hoyL().slice(0,7);
- const L=[...S.ven.filter(m=>vS(m.d)).map(m=>[1,'Venta · '+(m.d.cliNom||'Cliente de paso'),m]),...S.com.filter(m=>vS(m.d)).map(m=>[-1,'Compra · '+(m.d.provNom||'Sin proveedor'),m]),...S.fis.map(m=>[m.d.fis==='entra'?1:-1,m.d.fis==='entra'?'Vales que ya tenías o te dieron':'Entregados o cobrados',m])].sort((a,b)=>(b[2].fecha+b[2].hora).localeCompare(a[2].fecha+a[2].hora)),M=L.filter(x=>x[2].fecha.startsWith(mes)),su=s=>M.filter(x=>x[0]===s).reduce((a,x)=>a+vS(x[2].d),0);
+ const L=[...S.ven.filter(m=>vS(m.d)).map(m=>[1,'Venta · '+(m.d.cliNom||'Cliente de paso'),m]),...S.com.filter(m=>vS(m.d)).map(m=>[-1,'Compra · '+(m.d.provNom||'Coquito'),m]),...S.fis.map(m=>[m.d.fis==='entra'?1:-1,m.d.fis==='entra'?'Vales que ya tenías o te dieron':'Entregados o cobrados',m])].sort((a,b)=>(b[2].fecha+b[2].hora).localeCompare(a[2].fecha+a[2].hora)),M=L.filter(x=>x[2].fecha.startsWith(mes)),su=s=>M.filter(x=>x[0]===s).reduce((a,x)=>a+vS(x[2].d),0);
  return `<div class="card"><h2>Vales FISE que tienes</h2><div class="w-ks">${kpi('Valen',sol(S.fi.n20*20+S.fi.n43*43),'por entregar o cobrar','main')}${kpi('De S/ 20',S.fi.n20,'vales',S.fi.n20<0?'bad':'')}${kpi('De S/ 43',S.fi.n43,'vales',S.fi.n43<0?'bad':'')}</div>${S.fi.n20<0||S.fi.n43<0?'<p class="bad" style="margin:8px 0 0;font-size:14px">Entregaste más vales de los que anotaste: falta registrar los que ya tenías.</p>':''}
  <p class="mut" style="margin:10px 0 0;font-size:14px">Entran solos cuando un cliente te paga con vales. Salen solos si pagas una compra con vales.</p></div>
  <div class="card" id="wF"><h2>Anotar vales</h2><div class="seg w-seg"><button data-fd="sale" aria-pressed="${v.dir==='sale'}">Entregué o cobré</button><button data-fd="entra" aria-pressed="${v.dir==='entra'}">Ya tenía o me dieron</button></div>
@@ -1703,7 +1702,7 @@ function pdfRes(S){const v=vista,f0=v.m==='dia'?v.f:v.mes+'-01',f1=v.m==='dia'?v
  d.h('Cómo se calcula').kv([...(R.sc?[['Ojo: falta el costo de '+R.sc+' balón(es)','']]:[]),['Ventas',sol(R.vt)],['− Costo de lo vendido',sol(R.cv)],['= Ganancia bruta',sol(R.bruta),1],['− Gastos',sol(R.gt)],['= Ganancia neta',sol(R.neta),1]]);
  if(R.vt)d.h('Cómo te pagaron').kv([...PAGOS.filter(([k])=>R.cob[k]).map(([k,t])=>[t,sol(R.cob[k])]),...(R.cob.fise?[['Vales FISE',sol(R.cob.fise)]]:[])]);
  d.h('Ventas').tabla([{t:'Fecha',w:1},{t:'Cliente',w:1.6},{t:'Detalle',w:2.4},{t:'Total',w:1,al:'r'}],R.V.map(m=>({c:[fF(m.fecha)+' '+m.hora,m.d.cliNom||'Cliente de paso',itemsTxt(S,m)+(vS(m.d)?' · vales FISE '+vT(m.d):''),sol(m.total)]})),{vacio:'Sin ventas.'});
- d.h('Compras').tabla([{t:'Fecha',w:1},{t:'Proveedor',w:1.6},{t:'Detalle',w:2.4},{t:'Total',w:1,al:'r'}],R.Cm.map(m=>({c:[fF(m.fecha),m.d.provNom||'Sin proveedor',itemsTxt(S,m),sol(m.total)]})),{vacio:'Sin compras.'});
+ d.h('Compras').tabla([{t:'Fecha',w:1},{t:'Proveedor',w:1.6},{t:'Detalle',w:2.4},{t:'Total',w:1,al:'r'}],R.Cm.map(m=>({c:[fF(m.fecha),m.d.provNom||'Coquito',itemsTxt(S,m),sol(m.total)]})),{vacio:'Sin compras.'});
  d.h('Gastos').tabla([{t:'Fecha',w:1},{t:'Tipo',w:1.4},{t:'Detalle',w:2.6},{t:'Monto',w:1,al:'r'}],R.G.map(m=>({c:[fF(m.fecha),m.d.cat||'',m.d.nota||'',sol(m.total)]})),{vacio:'Sin gastos.'});
  CQP.bajar(d,'Resumen_'+(v.m==='dia'?v.f:v.mes))}
 
@@ -1741,7 +1740,7 @@ function bind(S){const q=(s,f)=>document.querySelectorAll(s).forEach(f),on=(s,f)
   conNuevo(v,'np','proveedor',cid=>{v.prov=cid});
   on('#cOk',b=>b.onclick=()=>{const it=S.prods.filter(p=>ent(v.it[p.pid])>0).map(p=>({pid:p.pid,cant:ent(v.it[p.pid]),costo:num(v.co[p.pid]!=null&&v.co[p.pid]!==''?v.co[p.pid]:S.P[p.pid].ultCosto)}));
    if(!it.length)return toast('Pon cuántos balones compraste');if(it.some(x=>!(x.costo>0)))return toast('Falta el precio de compra de algún balón');if(pasan(it))return;
-   const pv=v.prov&&S.C[v.prov];anotar('compra',{prov:v.prov,provNom:pv?pv.nombre:'',items:it,...vales(),nota:v.nota.trim()},v.f);
+   const pv=v.prov&&S.C[v.prov];anotar('compra',{prov:v.prov,provNom:pv?pv.nombre:'Coquito',items:it,...vales(),nota:v.nota.trim()},v.f);
    it.forEach(x=>{if(num(S.P[x.pid].ultCosto)!==x.costo)anotar('producto',{pid:x.pid,ultCosto:x.costo})});vista=null;toast('Compra guardada: inventario actualizado');render()})}
  if(v.t==='gas'){q('[data-cat]',b=>b.onclick=()=>{v.cat=b.dataset.cat;q('[data-cat]',x=>x.setAttribute('aria-pressed',x===b))});
   on('#gM',i=>i.oninput=()=>v.monto=i.value);on('#gN',i=>i.oninput=()=>v.nota=i.value);on('#gF',i=>i.onchange=()=>v.f=i.value||hoyL());
@@ -1767,7 +1766,7 @@ function conNuevo(v,p,clase,elegir){const on=(s,f)=>{const e=$(s);if(e)f(e)},lee
 /* ---- lo que usa Mi cuenta ---- */
 const EN={fis:vFis,ini:vIni,ven:vVen,com:vCom,gas:vGas,res:vRes,inv:vInv,pre:vPre,cli:s=>vCon(s,'cliente'),pro:s=>vCon(s,'proveedor')};
 const MENU=[{k:'ini',t:'Inicio',ic:'res'},{k:'ven',t:'Vender',ic:'dep'},{k:'com',t:'Comprar',ic:'ped'},{k:'gas',t:'Gastos',ic:'sol'},{k:'fis',t:'Vales FISE',ic:'fise'},{k:'res',t:'Resumen y ganancias',ic:'con'},{k:'inv',t:'Inventario',ic:'cie'},{k:'cli',t:'Clientes',ic:'cli'},{k:'pro',t:'Proveedores',ic:'usu'},{k:'pre',t:'Mis precios',ic:'pre'}];
-return {MENU,mio,es:k=>!!EN[k],
+return {get MENU(){let hay=false;try{hay=E().prov.length>0}catch(e){}return MENU.filter(x=>x.k!=='pro'||hay)},mio,es:k=>!!EN[k],
  entrar(){DU=ses.dni;X=LS.get('cache',null);PEND=LS.get('wpend',[]);PANU=LS.get('wanu',[]);RECIEN=[];vista=null;fallo=false;leer(true)},
  /* al salir no queda copia de su negocio en el equipo (salvo que falte enviar algo) */
  salir(){if(DU&&!PEND.length&&!PANU.length)try{Object.keys(localStorage).filter(k=>k.startsWith('cqneg_')&&k.endsWith('_'+DU)).forEach(k=>localStorage.removeItem(k))}catch(e){}X=null;PEND=[];PANU=[];RECIEN=[];vista=null;DU='';errEnv=''},
@@ -1796,9 +1795,9 @@ if(MUESTRA){
   pedidos:[{id:'ped-muestra1',fecha:f(0),hora:'09:20',distrito:'ESPINAR',k10:10,k5:0,k45:0,nota:'',estado:'pendiente'},{id:'ped-muestra2',fecha:f(7),hora:'10:05',distrito:'ESPINAR',k10:15,k5:2,k45:0,nota:'',estado:'atendido'}]};
  let i=0;const m=(tipo,dia,hora,d)=>({id:'mue-'+(++i),fecha:f(dia),hora,tipo,d,por:cu.nombre,estado:'ok',motivo:''}),it=(cant,x)=>[Object.assign({pid:'10',cant},x)];
  const movs=!dis?[]:[m('producto',20,'08:00',{pid:'10',ini:12,costoIni:PC}),m('producto',20,'08:00',{pid:'5',ini:4,costoIni:33}),
-  m('contacto',20,'08:05',{cid:'k-m1',clase:'proveedor',nombre:'PROVEEDOR DE EJEMPLO',dni:'',cel:'',dir:'',activo:true}),m('contacto',20,'08:06',{cid:'k-m2',clase:'cliente',nombre:'BODEGA DE EJEMPLO',dni:'',cel:'',dir:'',tipo:'tienda',activo:true}),
-  m('compra',7,'08:30',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(30,{costo:PC}),nota:''}),m('venta',6,'11:00',{cli:'k-m2',cliNom:'BODEGA DE EJEMPLO',tp:'tienda',pago:'efectivo',items:it(12,{precio:PM}),f20:4,f43:1,nota:''}),m('gasto',6,'12:00',{cat:'Combustible',monto:40,nota:''}),
-  m('compra',0,'07:40',{prov:'k-m1',provNom:'PROVEEDOR DE EJEMPLO',items:it(20,{costo:PC}),nota:''}),m('venta',0,'08:10',{cli:'',cliNom:'',tp:'unidad',pago:'yape',items:it(14,{precio:PU}),nota:''}),m('gasto',0,'08:15',{cat:'Comida',monto:15,nota:''})];
+  m('contacto',20,'08:06',{cid:'k-m2',clase:'cliente',nombre:'BODEGA DE EJEMPLO',dni:'',cel:'',dir:'',tipo:'tienda',activo:true}),
+  m('compra',7,'08:30',{prov:'',provNom:'Coquito',items:it(30,{costo:PC}),nota:''}),m('venta',6,'11:00',{cli:'k-m2',cliNom:'BODEGA DE EJEMPLO',tp:'tienda',pago:'efectivo',items:it(12,{precio:PM}),f20:4,f43:1,nota:''}),m('gasto',6,'12:00',{cat:'Combustible',monto:40,nota:''}),
+  m('compra',0,'07:40',{prov:'',provNom:'Coquito',items:it(20,{costo:PC}),nota:''}),m('venta',0,'08:10',{cli:'',cliNom:'',tp:'unidad',pago:'yape',items:it(14,{precio:PU}),nota:''}),m('gasto',0,'08:15',{cat:'Comida',monto:15,nota:''})];
  const copia=o=>JSON.parse(JSON.stringify(o));
  CQ.get=async p=>p.accion==='cuenta'?copia(cu):p.accion==='negocio'?{yo:{nombre:cu.nombre,dni:D0},movs:copia(movs),hoy:f(0)}:{error:'red'};
  CQ.post=async d=>{
