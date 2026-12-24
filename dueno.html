@@ -1786,7 +1786,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const ROL={dueno:'Dueño',subdueno:'Sub dueño',superadmin:'Superadministrador',admin:'Administración',repartidor:'Repartidor',agente:'Agente FISE',tienda:'Tienda',distribuidor:'Distribuidor'};
 const EST={activo:['Activo','f'],pendiente:['Pendiente','w'],bloqueado:['Bloqueado','u'],rechazado:['Rechazado',''],eliminado:['Eliminado','']};
 /* Roles con nivel (como Discord): el nivel más alto abre también los paneles de abajo */
-const RO_CSS='.ro [data-ap],.ro [data-re],.ro [data-ro],.ro [data-el],.ro [data-rc],.ro [data-bl],.ro [data-db],.ro [data-cs],.ro [data-eq],.ro [data-br],.ro [data-rr],.ro select[id^=r]{display:none!important}';
+const RO_CSS='.ro [data-ap],.ro [data-re],.ro [data-ro],.ro [data-el],.ro [data-rc],.ro [data-bl],.ro [data-db],.ro [data-cs],.ro [data-eq],.ro [data-br],.ro [data-rr],.ro select[id^=r],.ro [data-k=nueva],.ro [data-k=pgN],.ro [data-k=edit],.ro [data-k=anu],.ro [data-k=anuP],.ro [data-k=kAjN],.ro [data-k=edOk],.ro [data-k=pgOk],.ro [data-k=kaOk],.ro [data-k=cjX],.ro [data-k=mvX],.ro [data-k=cjOk],.ro [data-k=mvOk],.ro [data-k=ajOk]{display:none!important}';
 const NIV={dueno:4,subdueno:'solo ver',superadmin:'3 + resumen',admin:3,repartidor:2,agente:2,tienda:1,distribuidor:1};
 const ABRE={agente:'Vende sin anotar cliente por cliente: al final cuenta lo vendido, los FISE y su dinero, y manda su cuenta a Rendir cuenta.',superadmin:'Todo lo de Administración y además el Resumen general del dueño (sin usuarios ni seguridad).',subdueno:'Ver todo lo del dueño y la oficina, y bajar PDF. No puede cambiar ni borrar nada (si además tiene Administración, trabaja en la oficina).',dueno:'Todo: panel del dueño, oficina y app del repartidor (entra solo desde equipos aprobados)',admin:'Panel de administración y app del repartidor',repartidor:'App del repartidor',tienda:'Mi cuenta (tienda)',distribuidor:'Mi cuenta y su propio negocio: compras, ventas, gastos, inventario y ganancias. No ve lo de Coquito, solo su cuenta contigo.'};
 const rolesU=u=>(u.roles&&u.roles.length?u.roles:[u.rol]).filter(Boolean);
@@ -2588,6 +2588,7 @@ const CQK = {
   },
   async recargar() { this.D = null; this._c = null; render(); await this.cargar() },
   async post(o) {
+    if (soloVer()) return { ok: false, error: 'permiso', msg: 'Eres sub dueño: aquí puedes mirar y bajar PDF, pero no anotar ni anular.' };
     const r = await CQ.post({ ...o, prueba: this.prueba, token: ses.token, ct: this.ct });
     if (r && r.error === 'codigo') { this.cerrar('Vuelve a escribir tu código.'); return { ok: false } }
     if (r && r.error === 'sesion') { salir('Tu sesión terminó. Vuelve a entrar.'); return { ok: false } }
