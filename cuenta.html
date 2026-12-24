@@ -1590,7 +1590,7 @@ const itemsTxt=(S,m)=>(m.d.items||[]).filter(x=>ent(x.cant)>0).map(x=>ent(x.cant
 const pend=m=>m.estado==='pend'?' <span class="tag w">sin enviar</span>':'';
 
 function vIni(S){const h=hoyL(),R=rango(S,h,h),mes=h.slice(0,7),RM=rango(S,mes+'-01',mes+'-31');
- return `<div class="w-acc"><button class="w-big" data-go="ven"><span>+</span>Vender</button><button class="w-big b2" data-go="com"><span>+</span>Comprar</button><button class="w-big b3" data-go="gas"><span>−</span>Gasto</button></div>
+ return `<div class="w-acc"><button class="w-big" data-go="ven"><span>+</span>Vender</button><button class="w-big b2" data-go="com"><span>+</span>Compras</button><button class="w-big b3" data-go="gas"><span>−</span>Gasto</button></div>
  <div class="card"><h2>Hoy · ${fF(h)}</h2><div class="w-ks">${kpi('Vendiste',sol(R.vt),R.n+' balón(es)','main')}${kpi('Ganancia bruta',sol(R.bruta),'ventas − lo que te costó')}${kpi('Gastos',sol(R.gt),R.G.length+' gasto(s)')}${kpi('Ganancia neta',sol(R.neta),'lo que de verdad ganaste',R.neta<0?'bad':'good')}</div></div>
  ${avSC(RM.sc)}<div class="card"><h2>Tu inventario</h2><div class="w-inv">${S.prods.map(p=>`<div class="${S.stock[p.pid]<0?'bad':S.stock[p.pid]<=3?'warn':''}"><span>${esc(p.nombre)}</span><b>${S.stock[p.pid]||0}</b><small>balones</small></div>`).join('')}</div>${S.prods.some(p=>S.stock[p.pid]<0)?'<p class="bad" style="margin:8px 0 0;font-size:14px">Hay inventario en negativo: falta anotar una compra o el inventario inicial (menú «Inventario»).</p>':''}</div>
  ${S.fi.n20||S.fi.n43?`<div class="card"><h2>Vales FISE que tienes</h2>${fila('Por entregar o cobrar',sol(S.fi.n20*20+S.fi.n43*43),S.fi.n20+' de S/ 20 · '+S.fi.n43+' de S/ 43',S.fi.n20<0||S.fi.n43<0?'bad tot':'tot')}<button class="btn sec" data-go="fis" style="margin-top:10px">Ver mis vales</button></div>`:''}
@@ -1630,7 +1630,7 @@ function vCom(S){const v=vista&&vista.t==='com'?vista:(vista={t:'com',prov:'',f2
  const co=pid=>v.co[pid]!=null&&v.co[pid]!==''?v.co[pid]:(S.P[pid].ultCosto||'');
  const tot=S.prods.reduce((a,p)=>a+ent(v.it[p.pid])*num(co(p.pid)),0),n=S.prods.reduce((a,p)=>a+ent(v.it[p.pid]),0);
  /* la compra es a Coquito; si ya tenía otros proveedores en su lista, los conserva */
- return `<div class="card" id="wF"><h2>Compra a Coquito</h2>
+ return `<div class="card" id="wF"><h2>Ingreso de balones</h2>
  ${S.prov.length?`<details class="w-mas" ${v.prov?'open':''}><summary>+ Usar otro proveedor de mi lista</summary><select id="cPro" aria-label="Proveedor"><option value="">Coquito</option>${S.prov.map(x=>`<option value="${esc(x.cid)}" ${x.cid===v.prov?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></details>`:''}
  ${paso(1,'¿Cuántos balones y a qué precio?')}
  <p class="mut" style="margin:0 0 6px;font-size:14px">Con el precio de compra, tu ganancia sale exacta.</p>
@@ -1765,7 +1765,7 @@ function conNuevo(v,p,clase,elegir){const on=(s,f)=>{const e=$(s);if(e)f(e)},lee
   const cid=nid('k');anotar('contacto',{cid,clase,nombre:nm,dni:v.nuevo.dni||'',cel:'',dir:'',tipo:clase==='cliente'?(v.nuevo.tipo||'cliente'):'',activo:true});v.nuevo=null;elegir(cid);toast('Guardado');render()})}
 /* ---- lo que usa Mi cuenta ---- */
 const EN={fis:vFis,ini:vIni,ven:vVen,com:vCom,gas:vGas,res:vRes,inv:vInv,pre:vPre,cli:s=>vCon(s,'cliente'),pro:s=>vCon(s,'proveedor')};
-const MENU=[{k:'ini',t:'Inicio',ic:'res'},{k:'ven',t:'Vender',ic:'dep'},{k:'com',t:'Comprar',ic:'ped'},{k:'gas',t:'Gastos',ic:'sol'},{k:'fis',t:'Vales FISE',ic:'fise'},{k:'res',t:'Resumen y ganancias',ic:'con'},{k:'inv',t:'Inventario',ic:'cie'},{k:'cli',t:'Clientes',ic:'cli'},{k:'pro',t:'Proveedores',ic:'usu'},{k:'pre',t:'Mis precios',ic:'pre'}];
+const MENU=[{k:'ini',t:'Inicio',ic:'res'},{k:'ven',t:'Vender',ic:'dep'},{k:'com',t:'Compras',ic:'ped'},{k:'gas',t:'Gastos',ic:'sol'},{k:'fis',t:'Vales FISE',ic:'fise'},{k:'res',t:'Resumen y ganancias',ic:'con'},{k:'inv',t:'Inventario',ic:'cie'},{k:'cli',t:'Clientes',ic:'cli'},{k:'pro',t:'Proveedores',ic:'usu'},{k:'pre',t:'Mis precios',ic:'pre'}];
 return {get MENU(){let hay=false;try{hay=E().prov.length>0}catch(e){}return MENU.filter(x=>x.k!=='pro'||hay)},mio,es:k=>!!EN[k],
  entrar(){DU=ses.dni;X=LS.get('cache',null);PEND=LS.get('wpend',[]);PANU=LS.get('wanu',[]);RECIEN=[];vista=null;fallo=false;leer(true)},
  /* al salir no queda copia de su negocio en el equipo (salvo que falte enviar algo) */
