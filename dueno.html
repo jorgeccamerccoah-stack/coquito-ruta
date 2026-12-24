@@ -2339,7 +2339,7 @@ const CQX={
    const dias=[...new Set(V.map(v=>v.fecha))];
    dias.forEach(f=>{const L=V.filter(v=>v.fecha===f),F=[];
     const n=x=>(Math.round((+x||0)*100)/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
-    L.forEach(v=>{F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',v.banco?n(v.banco):'',n(v.efectivo)]});
+    L.forEach(v=>{if(!(v.cant>0)){F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.total),'',v.yape?n(v.yape):'',v.banco?n(v.banco):'',n(v.efectivo)]});return}F.push({c:[v.hora||'',doc(v.dni),v.cliente||'Cliente final',v.tipo||'',v.ruta||'',v.balon+' kg',String(v.cant),n(v.precio),n(v.cant*v.precio),v.fise?n(v.fise):'',v.yape?n(v.yape):'',v.banco?n(v.banco):'',n(v.efectivo)]});
      if(v.completos>0)F.push({c:['','','','','','Vacío '+v.balon+' kg',String(v.completos),n(v.penv),n(v.completos*v.penv),'','','','']})});
     F.push({c:['Total','','','','','',String(L.reduce((a,v)=>a+v.cant,0)),'',n(L.reduce((a,v)=>a+v.total,0)),n(L.reduce((a,v)=>a+(+v.fise||0),0)),n(L.reduce((a,v)=>a+(+v.yape||0),0)),n(L.reduce((a,v)=>a+(+v.banco||0),0)),n(L.reduce((a,v)=>a+(+v.efectivo||0),0))],b:1,bg:1});
     d.h('Ventas del '+this.fF(f),L.length+' ventas · montos en soles').tabla([{t:'Hora',w:.45},{t:'Documento',w:1.05},{t:'Cliente',w:1.6},{t:'Tipo',w:.8},{t:'Ruta o lugar',w:.85},{t:'Producto',w:.7},{t:'Cant.',w:.4,al:'r'},{t:'P. unit.',w:.65,al:'r'},{t:'Importe',w:.85,al:'r'},{t:'FISE',w:.6,al:'r'},{t:'Yape',w:.6,al:'r'},{t:'Banco',w:.6,al:'r'},{t:'Efectivo',w:.85,al:'r'}],F)});
