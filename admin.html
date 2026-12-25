@@ -529,7 +529,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="qr.js"></script>
-<script src="historial.js"></script><script src="cobros.js"></script><script src="agentes.js" defer></script>
+<script src="historial.js"></script><script src="cobros.js"></script><script src="anotar.js"></script><script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
@@ -1240,7 +1240,8 @@ const CQI={
    ['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada de lo que registraste.','rep1'],
    ['Me salió "entra otra vez con tu DNI"','Tu sesión se cerró. Toca el aviso de arriba o la pantalla que aparece y entra con tu DNI y contraseña. Lo vendido no se pierde.','rep1']],
   agente:[['¿Cómo empiezo mi jornada?','En Antes toca "Empezar jornada" y anota los balones que recibes.','age1'],['¿Cuándo cuento?','Al final, en Cierre: cuentas lo que te queda y la app saca lo vendido.','age1']],
-  admin:[['Un cliente quedó debiendo','Registra la venta completa en Depósito y en «Clientes que nos deben» anota lo que falta pagar: se resta del efectivo de ese día y no es un gasto. En la hoja de Rendir cuenta escribe en los gastos su nombre y la palabra «debe»: pasa solo a esa lista. Cuando venga a pagar, toca «Me pagó».','adm1'],
+  admin:[['¿Cómo anoto rápido un gasto, un fierro o un adelanto?','En Inicio, en el cuadro «Anotar». Escribe una cosa por línea, como en tu Excel: «combustible isuzu 1 400», «venta 2 f/v 190», «Rosa debe 160». También puedes copiar tu lista del Excel y pegarla. Revisa y toca Guardar.','adm1'],
+   ['Un cliente quedó debiendo','Registra la venta completa en Depósito y en «Clientes que nos deben» anota lo que falta pagar: se resta del efectivo de ese día y no es un gasto. En la hoja de Rendir cuenta escribe en los gastos su nombre y la palabra «debe»: pasa solo a esa lista. Cuando venga a pagar, toca «Me pagó».','adm1'],
    ['¿Dónde anoto un adelanto o un sueldo?','En «Sueldos y adelantos», no en gastos. Elige de qué dinero salió y se resta solo de la caja.','adm1'],
    ['Puse como gasto una deuda o un sueldo','En Depósito, lista de gastos del día, toca «Es deuda» o «Es sueldo». Pasa a su lugar y el efectivo no cambia.','adm1'],
    ['El cliente se lleva el balón y deja garantía','En la venta elige «Deja garantía» y pon el monto: se cobra aparte del gas. Cuando traiga su vacío, en el menú «Garantías y préstamos» toca «Devolvió su vacío» y devuélvele el dinero.','adm1'],
@@ -3876,9 +3877,9 @@ function vIni(){const h=hoyL(),fe=(x=>x.charAt(0).toUpperCase()+x.slice(1))(new 
  <div><span class="mut">Venta total en Depósito</span><b>${sol(V.reduce((a,v)=>a+v.total,0))}</b><span class="mut">${balD} balones${(A=>A.length?' · de Rendir cuenta: '+sol(c2(A.reduce((a,v)=>a+v.total,0))):'')(V.filter(deRend))}</span></div>
  <div><span class="mut">Fierros vacíos vendidos</span><b>${fierros(V).n}</b><span class="mut">${sol(fierros(V).t)}, ya incluido en la venta</span></div>
  <div><span class="mut">Gastos pagados del depósito</span><b style="color:${gd?'light-dark(#B45309,#FBBF24)':'inherit'}">${sol(gd)}</b><span class="mut">${GD.length===1?'1 gasto':GD.length+' gastos'} · ${gd-gE>.004?'con Yape '+sol(gd-gE)+', el resto ya descontado del efectivo':'ya descontado del efectivo en caja'}</span></div></div>
- ${avisoTarde()}${undCaja(h,true)}<div class="ini-g"><div class="card"><h3>Para atender${zonaMia()?` <span class="tag" style="font-size:11px">${esc(ZNOM[zonaMia()]||zonaMia())}</span>`:''}</h3>${P.length?P.map(x=>`<button class="pend-i" data-go="${x[2]}"><span class="pend-n">${x[0]}</span><span class="pend-t">${x[1]}</span><span class="pend-a">${x[3]} ›</span></button>`).join(''):'<p class="good" style="margin:6px 0">Todo al día: no hay pendientes.</p>'}</div>
- <div class="card"><h3>Registrar rápido</h3><div class="qa2">${conDep()?'<button class="qa-b" data-qa="venta"><b>+</b>Venta en depósito</button><button class="qa-b" data-qa="fv"><b>○</b>Fierro vacío</button><button class="qa-b" data-qa="gasto"><b>−</b>Gasto del depósito</button>':''}<button class="qa-b" data-qa="ren"><b>✓</b>Rendir cuenta</button><button class="qa-b" data-qa="cliente"><b>@</b>Cliente nuevo</button></div></div></div>`}
-function bIni(){undBind();document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{depF=b.dataset.vt;depModo='rep';tab='dep';render()});document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();scrollTo(0,0)});
+ ${avisoTarde()}${soloVer()||!D.cajaMov?'':CQAno.html()}${undCaja(h,true)}<div class="ini-g"><div class="card"><h3>Para atender${zonaMia()?` <span class="tag" style="font-size:11px">${esc(ZNOM[zonaMia()]||zonaMia())}</span>`:''}</h3>${P.length?P.map(x=>`<button class="pend-i" data-go="${x[2]}"><span class="pend-n">${x[0]}</span><span class="pend-t">${x[1]}</span><span class="pend-a">${x[3]} ›</span></button>`).join(''):'<p class="good" style="margin:6px 0">Todo al día: no hay pendientes.</p>'}</div>
+ <div class="card"><h3>Registrar rápido</h3><div class="qa2">${conDep()?'<button class="qa-b" data-qa="venta"><b>+</b>Venta de gas</button>':''}<button class="qa-b" data-qa="ren"><b>✓</b>Rendir cuenta</button><button class="qa-b" data-qa="cliente"><b>@</b>Cliente nuevo</button></div></div></div>`}
+function bIni(){undBind();CQAno.bind();document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{depF=b.dataset.vt;depModo='rep';tab='dep';render()});document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();scrollTo(0,0)});
  document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{const q=b.dataset.qa;if(q==='venta'||q==='gasto'||q==='fv'){tab='dep';depModo=q;depF=hoyL()}else if(q==='ren'){tab='ren'}else tab='cli';render();scrollTo(0,0)})}
 
 
@@ -4070,7 +4071,7 @@ async function cargar(){
   try{if(j&&j.precios&&j.precios.ESPINAR)localStorage.setItem('cq_precios',JSON.stringify(j.precios))}catch(e){} // para la vista de muestra
   if(j.error)throw new Error(j.error);j.clientes=j.clientes||{};j.ventas=j.ventas||[];j.deudas=j.deudas||[];j.precios=j.precios||{};j.fiados=j.fiados||[];j.pedidos=j.pedidos||[];j.gastos=j.gastos||[];j.deposito=j.deposito||[];window._mismo=!!D&&CQ.igual('panel',j);if(!window._mismo)CQ.igual('panel',j);D=j;CQS.iniciar(ses,sc=>salir('Se bloqueó por seguridad: 10 minutos sin uso.'+(sc?' Apruébalo desde tu celular para seguir.':' Vuelve a entrar.')));setTimeout(()=>CQMsg.mostrar(j.misMensajes,ses.token),600);if(!window._evp){window._evp=1;setTimeout(evalPendientes,4000)}estado='';bajarDir(j.dirVer)}
  catch(e){estado=navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
- cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF,#con,#cobF'))&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.rn-ed'))&&!depEnv&&!gasEnv&&!(window._mismo&&!estado))render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='cqm-st'+(estado?' e':'')}}
+ cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF,#con,#cobF,#anoF'))&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.rn-ed'))&&!depEnv&&!gasEnv&&!(window._mismo&&!estado))render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='cqm-st'+(estado?' e':'')}}
 }
 /* La página se queda abierta toda la noche: al cambiar el día, las pantallas que estaban en «hoy» pasan al día nuevo. Lo que se esté escribiendo no se toca. */
 let diaVe=hoyL();
@@ -4126,7 +4127,7 @@ function guiaAdm(){if(!ses||!D||soloVer()||document.querySelector('dialog[open]'
    {av:1,t:'Falta '+sol(fa),d:'Mira si alguna tienda pagó menos, o si falta un Yape, vale o gasto.',e:'#rnRes',ok:()=>!fa},
    {t:'Termina la cuenta',d:'Se registra sola en Depósito. No la escribas otra vez.',e:'#rnR'}]}}
  const cf=cj.f||hoyL(),np=D.pedidos.filter(x=>x.estado==='pendiente').length,M={
-  ini:()=>['uku','Inicio',[I('¿Qué vas a registrar?','Toca una de estas opciones y te acompaño hasta guardar.','[data-qa]'),I('Al cerrar el día','Entra a «Cuadro del día» y cuenta el efectivo.')]],
+  ini:()=>['uku','Inicio',[I('Anota como en tu Excel','Escribe una cosa por línea: «almuerzo ruta 2 20». Yo la pongo en su lugar y tú revisas antes de guardar.','#anT'),I('¿Vendiste gas o rindió una unidad?','Eso va por aquí, para que cuenten balones y vales.','[data-qa]'),I('Al cerrar el día','Entra a «Cuadro del día» y cuenta el efectivo.')]],
   pqr:()=>['cen','Pago Yape QR',[I('Toca la cuenta y muestra el QR','Aquí no se registra nada: después anota la venta en Depósito con su Yape.')]],
   cua:()=>['cen','Cuadro del día',[I('Revisa fila por fila','Cada persona con sus balones, vales, Yape y efectivo.'),...conteo(cf)]],
   caj:()=>['cen','Caja del día',[I('¿Entró o salió dinero sin ser venta ni gasto?','Anótalo en «Mover dinero»: de dónde sale, a dónde va y cuánto.','[data-cjde]'),...conteo(cf)]],
