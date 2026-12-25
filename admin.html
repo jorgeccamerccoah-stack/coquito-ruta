@@ -2231,7 +2231,12 @@ if(location.hash)history.replaceState(null,'',location.pathname);
 delete S.u;delete S.k;delete S.pin;save(); // las claves del enlace viejo ya no sirven
 let ses=CQ.leer('oficina')||CQ.leer('dueno');
 const esDueno=()=>ses&&CQ.leer('dueno')&&CQ.leer('dueno').token===ses.token;
-function salir(m){CQS.salio();if(esDueno()){if(!m)return location.href='dueno.html';CQ.guardar('dueno',null)}CQ.guardar('oficina',null);ses=null;D=null;estado='';render();if(m)toast(m)}
+/* el dueño que entró directo por Administración: misma cuenta, otra sesión. También necesita volver a su panel */
+const cuentaDueno=()=>!!ses&&(esDueno()||((D&&D.yo&&D.yo.roles)||ses.roles||[ses.rol]).some(r=>r==='dueno'||r==='subdueno'));
+/* pasa al otro panel con la sesión que ya está abierta aquí, sin pedir otra vez la entrada. Lo que puede ver lo decide el servidor por la cuenta */
+const llevaSes=()=>{if(ses&&!esDueno())CQ.guardar('dueno',ses)};
+function salir(m){const du=m&&ses&&!esDueno()&&CQ.leer('dueno');if(du&&du.token&&du.dni&&String(du.dni)===String(ses.dni)){CQ.guardar('oficina',null);ses=du;D=null;estado='';render();cargar();return}
+ CQS.salio();if(esDueno()){if(!m)return location.href='dueno.html';CQ.guardar('dueno',null)}CQ.guardar('oficina',null);ses=null;D=null;estado='';render();if(m)toast(m)}
 
 async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('coquito:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
@@ -2257,9 +2262,9 @@ const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():
    {t:'Clientes y cobros',items:[{k:'cli',t:'Clientes',n:nn},{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},...(D&&D.cobros?[{k:'deb',t:'Clientes que nos deben',ic:'fia',n:CQCob.n()}]:[]),{k:'deu',t:'Lo que les debemos',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf}]},
    {t:'Reportes, ajustes y ayuda',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'his',t:'Historial 2026',ic:'res'},{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[]),{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+diaF(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
-  extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Paneles del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
+  extras:cuentaDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},...(esDueno()?[]:[{id:'salir',t:'Salir',ic:'sal'}])]:esSuper()?[{href:'dueno.html',t:'Paneles del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado||'Cargando datos de la hoja…'):`<div class="card empty">${esc(estado)}</div>`):(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
- CQM.bind(t=>{tab=t;render()});
+ CQM.bind(t=>{tab=t;render()});document.querySelectorAll('a[href="dueno.html"]').forEach(a=>a.addEventListener('click',llevaSes));
  $('#rf').onclick=()=>{CQHis.limpiar();cargar();if(tab==='uni'){uni.L=null;render()}if(tab==='viv')CQV.cargar()};
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();

@@ -1797,7 +1797,7 @@ const hoyISO=(o=0)=>{const d=new Date(Date.now()-5*3600e3+o*864e5);return d.toIS
 function periodo(p){per=p;const h=hoyISO();if(p==='hoy'){desde=hasta=h}else if(p==='7'){desde=hoyISO(-6);hasta=h}else if(p==='mes'){desde=h.slice(0,8)+'01';hasta=h}else if(p==='ant'){const d=new Date(h.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);desde=d.toISOString().slice(0,8)+'01';const f=new Date(h.slice(0,8)+'01T12:00:00');f.setDate(0);hasta=f.toISOString().slice(0,10)}}
 periodo('mes');
 
-function salir(m){if(window.CQMundo)CQMundo.olvidar();CQS.salio();CQ.guardar('dueno',null);ses=null;D=R=RU=null;render();if(m)toast(m)}
+function salir(m){if(window.CQMundo)CQMundo.olvidar();CQS.salio();{const o=CQ.leer('oficina');if(o&&ses&&o.token===ses.token)CQ.guardar('oficina',null)}CQ.guardar('dueno',null);ses=null;D=R=RU=null;render();if(m)toast(m)}
 const tieneR=(...r)=>{const R=(D&&D.yo&&(D.yo.roles||[D.yo.rol]))||(ses&&ses.roles)||[];return r.some(x=>R.includes(x))},puedeTrab=()=>tieneR('admin','superadmin','repartidor','agente');
 const soloVer=()=>!!(D&&D.yo&&!(D.yo.roles||[D.yo.rol]).includes('dueno'));
 /* Superadministrador: en este panel solo mira lo que el dueño le comparte (D.ve, lo manda el servidor) */
