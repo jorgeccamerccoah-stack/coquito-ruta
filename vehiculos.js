@@ -57,5 +57,5 @@ window.CQVeh = (() => {
     p.h('Gastos de los últimos 30 días').tabla([{ t: 'Vehículo', w: 1.2 }, { t: 'Fecha', w: .8 }, { t: 'Gasto', w: 3 }, { t: 'Monto', w: .8, al: 'r' }], V.flatMap(v => gastos(v).map(g => ({ c: [v.nombre, fP(g.fecha), g.tipo + ' · ' + limpia(g.nota), sol(g.monto)] }))), { vacio: 'Sin gastos de vehículos.' });
     return [p, 'Vehiculos_' + hoyL()]
   }
-  return { html, bind, pdf, avisos, deCarro }
+  return { html, bind, pdf, avisos, carros: () => new Set(avisos().map(x => x.v.id)).size, deCarro }
 })();
