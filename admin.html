@@ -2134,7 +2134,7 @@ const CQV={d:null,t:0,err:'',cargando:false,timer:0,abiertos:new Set(),filtro:{}
   const F=[['todo','Todo'],['venta','Ventas'],['cobro','Cobros'],['gasto','Gastos'],['otro','Entregas y pendientes']].filter(([k])=>k==='todo'||cuenta[k]);
   return `<details class="cqv-r" data-r="${e(r.id)}" ${ab?'open':''}><summary>
   <span class="cqv-dot${r.cierre?' c':viejo?' w':''}"></span><span class="cqv-nm"><b>${e(r.ruta)}</b><span>${e(r.repartidor)}${r.placa?' · '+e(r.placa):''} · ${this.fe(r.fecha)}</span></span>${est}
-  <div class="cqv-ch"><span>Salió <b>${e(r.salida||'—')}</b></span><span>Vendió <b>${o.n}</b>${carN?` de ${carN}`:''} balones</span><span>Venta <b>${sol(o.total)}</b></span><span>Efectivo <b>${sol(o.ef+o.cobEf)}</b></span>${o.vales+o.cobVales?`<span>Vales <b>${o.vales+o.cobVales}</b></span>`:''}${o.fiado?`<span>Fiado <b class="bad">${sol(o.fiado)}</b></span>`:''}</div>
+  <div class="cqv-ch"><span>Salió <b>${e(r.salida||'—')}</b></span><span>Vendió <b>${o.n}</b>${carN?` de ${carN}`:''} balones</span><span>Venta <b>${sol(o.total)}</b></span><span>Efectivo <b>${sol(o.ef+o.cobEf)}</b></span>${o.vales+o.cobVales?`<span>Vales <b>${o.vales+o.cobVales}</b></span>`:''}${o.fiado?(o.fiado-o.cob>0.004?`<span>Fiado sin cobrar <b class="bad">${sol(o.fiado-o.cob)}</b></span>`:`<span>Fiado <b class="good">ya cobrado</b></span>`):''}</div>
   ${this.exceso(r,o).length?`<div class="cqv-ch"><span class="cqv-pg fi" style="font-size:13px">⚠ Revisar: ${e(this.exceso(r,o).join(' · '))}</span></div>`:''}
   <span class="cqv-ab"><span class="cqv-fl">▾</span> ${ab?'Ocultar detalle':`Ver detalle (${ev.length} movimiento${ev.length===1?'':'s'})`}</span></summary>
   ${ab?`<div class="cqv-bd"><div class="cqv-k">
