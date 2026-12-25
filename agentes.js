@@ -12,7 +12,7 @@ window.CQAgentes = (() => {
   const pl = (n, a, b) => nf(n) + ' ' + (n === 1 ? a : b), suma = (L, f) => c2(L.reduce((a, x) => a + num(f(x)), 0)), fd = f => String(f).split('-').reverse().slice(0, 2).join('/');
   const hoyF = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), antes = f => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) };
   const RUTA = (() => { try { return new URL('.', document.currentScript.src).href } catch (e) { return '' } })();
-  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver los fiados', deu: 'Ver Deudas y pendientes' };
+  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver los fiados', deu: 'Ver Lo que les debemos' };
   const HOLA = { uku: 'Reviso las ventas del depósito.', cen: 'Reviso la caja y los gastos.', hue: 'Reviso las rutas y lo que falta entregar.', cha: 'Reviso cómo van comprando los clientes.' };
 
   /* ---- lo ya revisado, en este equipo ---- */
