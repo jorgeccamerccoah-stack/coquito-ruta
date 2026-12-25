@@ -529,7 +529,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="qr.js"></script>
-<script src="agentes.js" defer></script>
+<script src="historial.js"></script><script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
@@ -2240,7 +2240,7 @@ function render(){
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
  const rolesInd=()=>{const R=(ses&&ses.roles)||[ses&&ses.rol];return esDueno()?['admin','superadmin']:R.includes('superadmin')?['admin','superadmin']:['admin']};
-const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,uni:vUni,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml()};if(!vistas[tab]||(tab==='adm'&&!(D&&D.admins)))tab='ini';
+const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,uni:vUni,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml(),his:()=>CQHis.html()};if(!vistas[tab]||((tab==='adm'||tab==='his')&&!(D&&D.admins)))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   /* orden por el trabajo: lo de cada día primero; después rutas y balones, clientes, y al final reportes y ajustes */
@@ -2250,16 +2250,16 @@ const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():
    {t:'Nuestras unidades',items:[{k:'ren',t:'Rendir cuenta',n:nr},{k:'uni',t:'Reporte general',ic:'res'}]},
    {t:'Rutas y balones',items:[{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'gar',t:'Garantías y préstamos',ic:'deu',n:D?garAb().length:0,v:1},{k:'cnt',t:'Conteo del depósito',ic:'dep'}]},
    {t:'Clientes y cobros',items:[{k:'cli',t:'Clientes',n:nn},{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},{k:'deu',t:'Deudas y pendientes',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf}]},
-   {t:'Reportes, ajustes y ayuda',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[]),{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
+   {t:'Reportes, ajustes y ayuda',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'his',t:'Historial 2026',ic:'res'},{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[]),{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+diaF(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
   extras:esDueno()?[{href:'dueno.html',t:'Panel del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'}]:esSuper()?[{href:'dueno.html',t:'Paneles del dueño',ic:'res'},{href:'index.html',t:'App del repartidor',ic:'rut'},{id:'salir',t:'Salir',ic:'sal'}]:[{id:'salir',t:'Salir',ic:'sal'}],
   contenido:({ren:1,viv:1,cie:1,deu:1,fia:1,pre:1}[tab]?zBar():'')+(!D?(!estado||/^Cargando/.test(estado)?CQ.esq(estado||'Cargando datos de la hoja…'):`<div class="card empty">${esc(estado)}</div>`):(soloVer()?'<div class="card" style="border-left:5px solid #F28C28"><b>Sub dueño · solo ver.</b> <span class="mut">Puedes revisar todo y bajar los PDF, pero no registrar ni cambiar nada.</span></div>':'')+vistas[tab]())});
  CQM.bind(t=>{tab=t;render()});
- $('#rf').onclick=()=>{cargar();if(tab==='uni'){uni.L=null;render()}if(tab==='viv')CQV.cargar()};
+ $('#rf').onclick=()=>{CQHis.limpiar();cargar();if(tab==='uni'){uni.L=null;render()}if(tab==='viv')CQV.cargar()};
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='cua'&&D.cajaMov?bCua:tab==='caj'&&D.cajaMov?bCaj:tab==='ini'?bIni:tab==='pqr'?bPqr:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='adm'?bAdm:tab==='est'?bEst:tab==='uni'?bUni:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
+ if(D)(tab==='cua'&&D.cajaMov?bCua:tab==='caj'&&D.cajaMov?bCaj:tab==='ini'?bIni:tab==='pqr'?bPqr:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='his'?()=>CQHis.bind(ses.token,render):tab==='adm'?bAdm:tab==='est'?bEst:tab==='uni'?bUni:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 /* Lo escrito y no guardado sobrevive cuando la pantalla se vuelve a dibujar (al guardar otra fila o al actualizarse) */
@@ -4124,6 +4124,7 @@ function guiaAdm(){if(!ses||!D||soloVer()||document.querySelector('dialog[open]'
   ped:()=>['uku','Pedidos',np?[{t:np===1?'Hay un pedido esperando':'Hay '+np+' pedidos esperando',d:'Elige quién lo lleva, para que no vayan dos. Al entregarlo, toca «Atendido».',e:'[data-pq]',ok:()=>false}]:[I('No hay pedidos esperando','Cuando una tienda pida, te aviso aquí.')]],
   uni:()=>['hue','Reporte general',[I('Elige las fechas','Verás cuánto vendió cada unidad y si faltó dinero.','[data-ur]'),I('¿Sale «No coincide con Depósito»?','Abre esa cuenta y termínala, o revisa lo que se escribió a mano.')]],
   viv:()=>['hue','Rutas en vivo',[I('Mira quién está en la calle','Se actualiza solo con lo que registra cada repartidor.','#cqvRf')]],
+  his:()=>['cen','Historial 2026',[I('Lo que se registró en Excel','Toca un mes y después un día para ver su cuenta. Solo es para mirar.','[data-hsm]')]],
   cie:()=>['hue','Reportes del repartidor',[I('Es lo que él anotó en su celular','Compáralo con lo que trae. Lo que vale es lo que rindes en «Rendir cuenta».')]],
   gar:()=>['uku','Garantías y préstamos',[I('¿Alguien trae su vacío?','Búscalo y toca «Devolvió su vacío». Si dejó garantía, se le devuelve su dinero.','#gaQ'),I('¿Se lleva un balón sin comprar gas?','Llena el formulario de abajo. Si compra gas, hazlo desde la venta.','[data-gnt]')]],
   cnt:()=>['uku','Conteo del depósito',[{t:'Cuenta los balones llenos',d:'De 10, 5 y 45 kg. Si no hay, pon 0.',e:'#cx-l10',ok:()=>['10','5','45'].some(t=>(q('#cx-l'+t)||{}).value)},{t:'Ahora los vacíos',d:'Y los que tengan falla, aparte.',e:'#cx-v10',ok:()=>['10','5','45'].some(t=>(q('#cx-v'+t)||{}).value)},{t:'Guarda el conteo',d:'',e:'#cxOk'}]],
