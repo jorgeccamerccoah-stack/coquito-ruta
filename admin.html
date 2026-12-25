@@ -599,7 +599,7 @@ const CQ={
   ver();setInterval(()=>{if(document.visibilityState==='visible')ver()},300000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ver()})},
  /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
- pantalla(el,o){let modo=CQ._cel&&Date.now()-CQ._cel.t0<CQ._cel.seg*1000?'esperando':o.celular&&(CQ.modoCel||CQ.usaCel())?'celular':'entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ pantalla(el,o){let modo=CQ._cel&&Date.now()-CQ._cel.t0<CQ._cel.seg*1000?'esperando':o.celular&&(CQ.modoCel||CQ.usaCel()&&!/Celular|iPhone/.test(CQ.nombreEquipo()))?'celular':'entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
   const pinta=()=>{const m=msg?`<div class="cqm ${tipo}" role="alert">${E(msg)}</div>`:'';
    el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`${typeof CQT!=='undefined'?CQT.boton('flot'):''}<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
@@ -610,7 +610,7 @@ const CQ={
    :modo==='celular'?`<h1>${E(o.titulo)}</h1><p>Escribe tu DNI. A tu <b>celular llave</b> le llegará un aviso para que apruebes la entrada. Sin contraseña.</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">${m}
     <button class="cqb" id="cqOk">Pedir aprobación al celular</button>
-    <p style="margin:12px 0 0"><button class="cql" id="cqVolver">Entrar con contraseña</button> · <button class="cql" id="cqRes">Perdí mi celular</button></p>`
+    <p style="margin:12px 0 0">¿Este es tu celular llave? <button class="cql" id="cqVolver">Entra con tu contraseña</button> · <button class="cql" id="cqRes">Perdí mi celular</button></p>`
    :modo==='esperando'?`<h1>Aprueba en tu celular</h1><p>Abre Coquito en tu celular llave. Te saldrá un aviso: toca <b>este mismo número</b>.</p>
     <div class="cqnum" aria-label="Número a tocar">${E(CQ._cel&&CQ._cel.num)}</div><div class="cqbar"><i id="cqT" style="width:100%"></i></div>
     <p id="cqTt" style="text-align:center;margin:8px 0 0;font-size:14px">Esperando tu aprobación…</p>${m}<button class="cqb cqb2" id="cqCan">Cancelar</button>`
@@ -1256,7 +1256,7 @@ const CQI={
    ['¿Cómo apruebo a un trabajador nuevo?','Solicitudes: eliges su rol y zona y tocas Aprobar.','due2'],
    ['Un repartidor no cerró su ruta','Historial de rutas: toca "Cerrar" en su ruta y escribe el motivo.','due3'],
    ['¿Quién anuló una venta?','Anulaciones y motivos: ahí sale quién, cuándo y por qué.','due3'],
-   ['¿Cómo entro sin contraseña?','En la PC toca «Soy dueño: entrar con mi celular», escribe tu DNI y en tu celular llave toca el mismo número que ves en la PC.','due4'],
+   ['¿Cómo entro sin contraseña?','En la PC toca «Soy dueño: entrar con mi celular», escribe tu DNI y en tu celular llave toca el mismo número que ves en la PC. En tu propio celular llave entras con tu DNI y tu contraseña.','due4'],
    ['¿Cómo hago de mi celular la llave?','Desde tu celular: Seguridad, Mi celular llave, «Usar este celular como llave». Guarda los 8 códigos de rescate que te da.','due4'],
    ['Perdí mi celular','En la PC toca «Entrar con mi celular», luego «Perdí mi celular» y usa uno de tus códigos de rescate. El celular perdido deja de funcionar.','due4'],
    ['La PC se bloqueó sola','Pasa a los 10 minutos sin uso, para que nadie use tu panel si la dejas sola. Vuelve a entrar aprobándolo desde tu celular.','due4'],
@@ -1700,7 +1700,7 @@ const CQS = {
   },
   salio() { this._tk = ''; this.I = null; CQLlave.parar(); CQBloq.parar() },
   // al salir a propósito: la sesión se anula también en el servidor
-  textoSalir() { return this.I && this.I.llave ? 'Este celular es tu llave. Si sales, para volver a entrar necesitarás un código de rescate o aprobarlo desde otra llave.' : (this.I && this.I.soloCelular ? 'Para volver a entrar lo apruebas desde tu celular.' : 'Tendrás que volver a entrar con tu DNI y contraseña.') },
+  textoSalir() { return this.I && this.I.llave ? 'Este celular es tu llave. Si sales, vuelves a entrar aquí mismo con tu DNI y tu contraseña.' : (this.I && this.I.soloCelular ? 'Para volver a entrar lo apruebas desde tu celular.' : 'Tendrás que volver a entrar con tu DNI y contraseña.') },
   cerrarServidor(token) { if (token) CQ.post({ accion: 'cerrarMiSesion', token }); this.salio() },
   async recargar(ses) { this.carg = true; const j = await CQ.get({ accion: 'llaves', token: ses.token }); this.carg = false; if (j && !j.error) this.I = j; render() },
   vista(ses) {
@@ -1723,7 +1723,7 @@ const CQS = {
       ${'Notification' in window && Notification.permission !== 'granted' ? '<button class="btn p" id="sgNot">Permitir avisos en este celular</button>' : ''}</div>`;
     else if (!I.soloCelular) est = `<div class="card"><div class="est">${ico(1)}<div><h3>Entra sin contraseña, con tu celular</h3>
       <p>Haz de tu celular la <b>llave</b> de tu cuenta. Desde ese momento:</p></div></div>
-      <ol><li>Ya no usas contraseña: en la PC escribes tu DNI y <b>apruebas desde el celular</b>.</li><li>Si alguien prueba entrar con tu DNI, verás el aviso y lo rechazas.</li><li>La PC se bloquea sola a los <b>10 minutos</b> sin uso.</li><li>Recibes <b>8 códigos de rescate</b> por si pierdes el celular.</li></ol>
+      <ol><li>En la PC ya no usas contraseña: escribes tu DNI y <b>apruebas desde el celular</b>.</li><li>Si alguien prueba entrar con tu DNI, verás el aviso y lo rechazas.</li><li>La PC se bloquea sola a los <b>10 minutos</b> sin uso.</li><li>Recibes <b>8 códigos de rescate</b> por si pierdes el celular.</li></ol>
       ${this.esCel() ? '' : '<p class="bad" style="margin-top:10px"><b>Ojo:</b> este equipo parece una PC. La llave debe ser tu <b>celular</b>: abre este panel en tu celular y actívala ahí.</p>'}
       <div class="row" style="margin-top:12px"><button class="btn p" id="sgAct">Usar este ${this.esCel() ? 'celular' : 'equipo'} como llave</button></div></div>`;
     else est = `<div class="card"><div class="est">${ico()}<div><h3>Tu cuenta entra con tu celular llave</h3>

@@ -489,7 +489,7 @@ const CQ={
   ver();setInterval(()=>{if(document.visibilityState==='visible')ver()},300000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ver()})},
  /* pantalla(el,{app,titulo,sub,roles:[[valor,texto]],onOk}) */
- pantalla(el,o){let modo=CQ._cel&&Date.now()-CQ._cel.t0<CQ._cel.seg*1000?'esperando':o.celular&&(CQ.modoCel||CQ.usaCel())?'celular':'entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ pantalla(el,o){let modo=CQ._cel&&Date.now()-CQ._cel.t0<CQ._cel.seg*1000?'esperando':o.celular&&(CQ.modoCel||CQ.usaCel()&&!/Celular|iPhone/.test(CQ.nombreEquipo()))?'celular':'entrar',temp=null,msg=CQ.expiro?'Tu sesión se cerró porque la app estuvo cerrada más de 6 horas. Vuelve a entrar.':'',tipo='e';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pw=(id,ph)=>`<div class="cqp"><input id="${id}" type="password" autocomplete="${id==='cqP'?'current-password':'new-password'}" placeholder="${ph||''}"><button type="button" data-ver="${id}">Ver</button></div>`;
   const pinta=()=>{const m=msg?`<div class="cqm ${tipo}" role="alert">${E(msg)}</div>`:'';
    el.innerHTML=o.css===false?'':CQ.css;el.innerHTML+=`${typeof CQT!=='undefined'?CQT.boton('flot'):''}<div class="cq"><div class="cqc"><div class="cqlogo">C</div>`+(modo==='entrar'?`<h1>${E(o.titulo)}</h1><p>${E(o.sub||'Entra con tu DNI y tu contraseña.')}</p>
@@ -501,7 +501,7 @@ const CQ={
    :modo==='celular'?`<h1>${E(o.titulo)}</h1><p>Escribe tu DNI. A tu <b>celular llave</b> le llegará un aviso para que apruebes la entrada. Sin contraseña.</p>
     <label for="cqD">DNI</label><input id="cqD" inputmode="numeric" maxlength="11" autocomplete="username" value="${E(CQ._dni||'')}">${m}
     <button class="cqb" id="cqOk">Pedir aprobación al celular</button>
-    <p style="margin:12px 0 0"><button class="cql" id="cqVolver">Entrar con contraseña</button> · <button class="cql" id="cqRes">Perdí mi celular</button></p>`
+    <p style="margin:12px 0 0">¿Este es tu celular llave? <button class="cql" id="cqVolver">Entra con tu contraseña</button> · <button class="cql" id="cqRes">Perdí mi celular</button></p>`
    :modo==='esperando'?`<h1>Aprueba en tu celular</h1><p>Abre Coquito en tu celular llave. Te saldrá un aviso: toca <b>este mismo número</b>.</p>
     <div class="cqnum" aria-label="Número a tocar">${E(CQ._cel&&CQ._cel.num)}</div><div class="cqbar"><i id="cqT" style="width:100%"></i></div>
     <p id="cqTt" style="text-align:center;margin:8px 0 0;font-size:14px">Esperando tu aprobación…</p>${m}<button class="cqb cqb2" id="cqCan">Cancelar</button>`
@@ -1293,7 +1293,7 @@ const CQI={
    ['¿Cómo apruebo a un trabajador nuevo?','Solicitudes: eliges su rol y zona y tocas Aprobar.','due2'],
    ['Un repartidor no cerró su ruta','Historial de rutas: toca "Cerrar" en su ruta y escribe el motivo.','due3'],
    ['¿Quién anuló una venta?','Anulaciones y motivos: ahí sale quién, cuándo y por qué.','due3'],
-   ['¿Cómo entro sin contraseña?','En la PC toca «Soy dueño: entrar con mi celular», escribe tu DNI y en tu celular llave toca el mismo número que ves en la PC.','due4'],
+   ['¿Cómo entro sin contraseña?','En la PC toca «Soy dueño: entrar con mi celular», escribe tu DNI y en tu celular llave toca el mismo número que ves en la PC. En tu propio celular llave entras con tu DNI y tu contraseña.','due4'],
    ['¿Cómo hago de mi celular la llave?','Desde tu celular: Seguridad, Mi celular llave, «Usar este celular como llave». Guarda los 8 códigos de rescate que te da.','due4'],
    ['Perdí mi celular','En la PC toca «Entrar con mi celular», luego «Perdí mi celular» y usa uno de tus códigos de rescate. El celular perdido deja de funcionar.','due4'],
    ['La PC se bloqueó sola','Pasa a los 10 minutos sin uso, para que nadie use tu panel si la dejas sola. Vuelve a entrar aprobándolo desde tu celular.','due4'],
