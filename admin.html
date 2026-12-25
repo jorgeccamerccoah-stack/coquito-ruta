@@ -529,7 +529,7 @@ html.cq-osc body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(31,78
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="qr.js"></script>
-<script src="historial.js"></script><script src="cobros.js"></script><script src="anotar.js"></script><script src="agentes.js" defer></script>
+<script src="historial.js"></script><script src="cobros.js"></script><script src="anotar.js"></script><script src="vehiculos.js"></script><script src="agentes.js" defer></script>
 <script>if(!window.CQYape)window.CQYape={hay(){return false},svg(){return ""},leer(){return null},abrir(){}}</script>
 <script>
 'use strict';
@@ -1080,7 +1080,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
 /* ---------- Marco de los paneles: menú lateral en PC, menú desplegable en celular (compartido) ---------- */
 const CQM={abierto:false,
  ic:{ind:'<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',ini:'<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
-  viv:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  viv:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',veh:'<path d="M1 5h13v11H1zM14 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
   msj:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',mem:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   cj:'<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h2M2 10h20M6 6l2-3h8l2 3"/>',
   dep:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -1240,7 +1240,8 @@ const CQI={
    ['Salió una franja naranja «Hay una versión nueva»','Toca «Actualizar». Tarda 2 segundos y no se pierde nada de lo que registraste.','rep1'],
    ['Me salió "entra otra vez con tu DNI"','Tu sesión se cerró. Toca el aviso de arriba o la pantalla que aparece y entra con tu DNI y contraseña. Lo vendido no se pierde.','rep1']],
   agente:[['¿Cómo empiezo mi jornada?','En Antes toca "Empezar jornada" y anota los balones que recibes.','age1'],['¿Cuándo cuento?','Al final, en Cierre: cuentas lo que te queda y la app saca lo vendido.','age1']],
-  admin:[['¿Cómo anoto rápido un gasto, un fierro o un adelanto?','En Inicio, en el cuadro «Anotar». Escribe una cosa por línea, como en tu Excel: «combustible isuzu 1 400», «venta 2 f/v 190», «Rosa debe 160». También puedes copiar tu lista del Excel y pegarla. Revisa y toca Guardar.','adm1'],
+  admin:[['¿Cómo sé si vence el SOAT de un carro?','En el menú, Vehículos. En rojo sale lo vencido y en amarillo lo que vence en 30 días; Inicio también avisa. Al renovar, toca «Cambiar» y pon la fecha nueva.','adm1'],
+   ['¿Cómo anoto rápido un gasto, un fierro o un adelanto?','En Inicio, en el cuadro «Anotar». Escribe una cosa por línea, como en tu Excel: «combustible isuzu 1 400», «venta 2 f/v 190», «Rosa debe 160». También puedes copiar tu lista del Excel y pegarla. Revisa y toca Guardar.','adm1'],
    ['Un cliente quedó debiendo','Registra la venta completa en Depósito y en «Clientes que nos deben» anota lo que falta pagar: se resta del efectivo de ese día y no es un gasto. En la hoja de Rendir cuenta escribe en los gastos su nombre y la palabra «debe»: pasa solo a esa lista. Cuando venga a pagar, toca «Me pagó».','adm1'],
    ['¿Dónde anoto un adelanto o un sueldo?','En «Sueldos y adelantos», no en gastos. Elige de qué dinero salió y se resta solo de la caja.','adm1'],
    ['Puse como gasto una deuda o un sueldo','En Depósito, lista de gastos del día, toca «Es deuda» o «Es sueldo». Pasa a su lugar y el efectivo no cambia.','adm1'],
@@ -2244,7 +2245,7 @@ function render(){
  const np=D?D.pedidos.filter(x=>x.estado==='pendiente').length:0;
  const enRuta=D?(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length:0;
  const rolesInd=()=>{const R=(ses&&ses.roles)||[ses&&ses.rol];return esDueno()?['admin','superadmin']:R.includes('superadmin')?['admin','superadmin']:['admin']};
-const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,uni:vUni,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml(),his:()=>CQHis.html(),deb:()=>D.cobros?CQCob.vDeb():vIni(),sue:()=>D.cobros?CQCob.vSue():vIni()};if(!vistas[tab]||((tab==='adm'||tab==='his')&&!(D&&D.admins)))tab='ini';
+const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():vIni(),gar:()=>vGar(),ind:()=>evalCard()+CQI.modulo(rolesInd(),esDueno()),est:vEst,uni:vUni,adm:vAdm,ini:vIni,viv:()=>CQV.html(),dep:vDep,ren:vRen,cie:vCie,fia:vFia,ped:vPed,deu:vDeu,cli:vCli,dis:vDis,pre:vPre,msj:vMsj,cnt:()=>CQX.cntHtml(),his:()=>CQHis.html(),veh:()=>D.vehiculos?CQVeh.html():vIni(),deb:()=>D.cobros?CQCob.vDeb():vIni(),sue:()=>D.cobros?CQCob.vSue():vIni()};if(!vistas[tab]||((tab==='adm'||tab==='his')&&!(D&&D.admins)))tab='ini';
  r.innerHTML=CQM.html({titulo:'Administración',sub:ses.nombre+(zonaMia()?' · Zona '+(ZNOM[zonaMia()]||zonaMia()):' · Coquito Ruta'),estado:estado||(D?'Al día '+horaDe(D.hora):'Cargando…'),estadoE:!!estado,tab,
   botones:`<button class="cqm-hb" id="rf" title="Actualizar">${CQM.svg('rf')}<span class="cqm-lb">Actualizar</span></button>`,
   /* orden por el trabajo: lo de cada día primero; después rutas y balones, clientes, y al final reportes y ajustes */
@@ -2252,7 +2253,7 @@ const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():
    {t:'Cuentas oficiales',items:[{k:'dep',t:'Depósito'},...(D&&D.cajaMov?[{k:'cua',t:'Cuadro del día',ic:'res'},{k:'caj',t:'Caja del día',ic:'cj'}]:[]),...(D&&D.cobros?[{k:'sue',t:'Sueldos y adelantos',ic:'cli'}]:[]),{k:'ped',t:'Pedidos',n:np}]},
    /* cuentas de los conductores propios: al terminarlas pasan solas a Depósito */
    {t:'Nuestras unidades',items:[{k:'ren',t:'Rendir cuenta',n:nr},{k:'uni',t:'Reporte general',ic:'res'}]},
-   {t:'Rutas y balones',items:[{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'gar',t:'Garantías y préstamos',ic:'deu',n:D?garAb().length:0,v:1},{k:'cnt',t:'Conteo del depósito',ic:'dep'}]},
+   {t:'Rutas y balones',items:[{k:'viv',t:'Rutas en vivo',n:enRuta,v:1},{k:'cie',t:'Reportes del repartidor',n:nc},{k:'gar',t:'Garantías y préstamos',ic:'deu',n:D?garAb().length:0,v:1},{k:'cnt',t:'Conteo del depósito',ic:'dep'},...(D&&D.vehiculos?[{k:'veh',t:'Vehículos',n:CQVeh.avisos().length}]:[])]},
    {t:'Clientes y cobros',items:[{k:'cli',t:'Clientes',n:nn},{k:'dis',t:'Distribuidores y tiendas',ic:'cli'},...(D&&D.cobros?[{k:'deb',t:'Clientes que nos deben',ic:'fia',n:CQCob.n()}]:[]),{k:'deu',t:'Lo que les debemos',n:pv},{k:'fia',t:'Fiados sin cobrar',n:nf}]},
    {t:'Reportes, ajustes y ayuda',items:[{k:'est',t:'Estadísticas',ic:'res'},...(D&&D.admins?[{k:'his',t:'Historial 2026',ic:'res'},{k:'adm',t:'Cuenta de administradoras',ic:'cli'}]:[]),{k:'pre',t:'Rutas y precios',ic:'pre'},{k:'msj',t:'Mensajes'},{k:'ind',t:'Inducción',ic:'ind',n:CQI.pendientes(rolesInd())}]}],
   accion:D&&PDFS[tab]?CQP.boton('pdfX',tab==='dep'?'PDF del día '+diaF(depF||hoyL()):PDFS[tab]+' PDF'):tab==='viv'&&D?CQP.boton('pdfV','Todas las rutas PDF'):'',
@@ -2263,7 +2264,7 @@ const vistas={pqr:vPqr,cua:()=>D.cajaMov?vCua():vIni(),caj:()=>D.cajaMov?vCaj():
  document.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{if(ZA===b.dataset.za)return;ZA=b.dataset.za;window.CQZ=ZA;if(typeof renFlush==='function')renFlush();try{localStorage.setItem('coquito_zona_ver',ZA)}catch(x){}renL=null;renId='';renD=null;D=null;estado='Cargando zona…';render();cargar();if(tab==='viv')CQV.cargar()});const bs=$('#salir');if(bs)bs.onclick=()=>preguntar('¿Salir?',CQS.textoSalir(),'Salir',()=>{CQS.cerrarServidor(ses&&ses.token);salir()});
  if($('#pdfX'))$('#pdfX').onclick=bajarReporte;if($('#pdfV'))$('#pdfV').onclick=()=>CQV.pdfTodas();
  if(D&&tab==='viv'){CQV.bind();CQV.montar(ses.token,()=>salir('Tu sesión terminó. Vuelve a entrar.'));return}
- if(D)(tab==='cua'&&D.cajaMov?bCua:tab==='caj'&&D.cajaMov?bCaj:tab==='ini'?bIni:tab==='pqr'?bPqr:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='deb'&&D.cobros?CQCob.bDeb:tab==='sue'&&D.cobros?CQCob.bSue:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='his'?()=>CQHis.bind(ses.token,render):tab==='adm'?bAdm:tab==='est'?bEst:tab==='uni'?bUni:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
+ if(D)(tab==='cua'&&D.cajaMov?bCua:tab==='caj'&&D.cajaMov?bCaj:tab==='ini'?bIni:tab==='pqr'?bPqr:tab==='gar'?bGar:tab==='dep'?bDep:tab==='deu'?bDeu:tab==='deb'&&D.cobros?CQCob.bDeb:tab==='sue'&&D.cobros?CQCob.bSue:tab==='fia'?bFia:tab==='ped'?bPed:tab==='pre'?bPre:tab==='cli'?bCli:tab==='dis'?bDis:tab==='ren'?bRen:tab==='msj'?bMsj:tab==='his'?()=>CQHis.bind(ses.token,render):tab==='veh'&&D.vehiculos?CQVeh.bind:tab==='adm'?bAdm:tab==='est'?bEst:tab==='uni'?bUni:tab==='cnt'?()=>CQX.cntBind(ses.token,render):tab==='ind'?()=>{CQI.bind();const b=$('#evIni');if(b)b.onclick=()=>CQE.empezar({nombre:ses.nombre,enviar:evalEnviar})}:bCie)();
 }
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 /* Lo escrito y no guardado sobrevive cuando la pantalla se vuelve a dibujar (al guardar otra fila o al actualizarse) */
@@ -3869,7 +3870,7 @@ function vIni(){const h=hoyL(),fe=(x=>x.charAt(0).toUpperCase()+x.slice(1))(new 
  const zR=z=>R.filter(x=>zDe(x.ruta)===z),zTxt=ZI().zonas.length>1&&CT?ZI().zonas.map(z=>{const A=zR(z);return A.length?`${esc(ZNOM[z]||z)}: ${A.length} · ${sol(A.reduce((a,x)=>a+(x.paraCaja||0),0))}`:''}).filter(Boolean).join(' · '):'';
  const sinCuenta=D.rendAbiertas||0,npe=(D.pendientes||[]).filter(p=>p.estado==='abierto').length,np=D.pedidos.filter(x=>x.estado==='pendiente').length,nf=D.fiados.filter(f=>f.estado==='por descontar').length,nn=Object.values(D.clientes).filter(c=>!c.revisado).length;
  const enR=(D.rutas||[]).filter(x=>!x.cierre&&x.fecha>=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).length;
- const P=[[enR,(enR===1?'repartidor está':'repartidores están')+' en ruta ahora','viv','Ver en vivo','viv'],[sinCuenta,sinCuenta===1?'cuenta sin terminar: todavía no suma':'cuentas sin terminar: todavía no suman','ren','Abrir','ren'],[npe,'pendientes de repartidores con clientes','deu','Ver','deu'],[np,'pedidos de tiendas y distribuidores','ped','Atender','ped'],[nf,'fiados de ruta sin cobrar','fia','Ver','fia'],[nn,'clientes nuevos por revisar','cli','Revisar','cli'],[D.deudas.length,'deudas de la empresa con clientes','deu','Ver','deu'],[D.cobros?CQCob.n():0,'deudas de clientes por cobrar: '+(D.cobros?sol(CQCob.total()):''),'deb','Ver','fia'],[garAb().length,'balones fuera con garantía o préstamo','gar','Ver','gar']].filter(x=>x[0]>0);
+ const P=[[enR,(enR===1?'repartidor está':'repartidores están')+' en ruta ahora','viv','Ver en vivo','viv'],[sinCuenta,sinCuenta===1?'cuenta sin terminar: todavía no suma':'cuentas sin terminar: todavía no suman','ren','Abrir','ren'],[npe,'pendientes de repartidores con clientes','deu','Ver','deu'],[np,'pedidos de tiendas y distribuidores','ped','Atender','ped'],[nf,'fiados de ruta sin cobrar','fia','Ver','fia'],[nn,'clientes nuevos por revisar','cli','Revisar','cli'],[D.deudas.length,'deudas de la empresa con clientes','deu','Ver','deu'],[D.cobros?CQCob.n():0,'deudas de clientes por cobrar: '+(D.cobros?sol(CQCob.total()):''),'deb','Ver','fia'],[garAb().length,'balones fuera con garantía o préstamo','gar','Ver','gar'],[D.vehiculos?CQVeh.avisos().length:0,'papeles de vehículos vencidos o por vencer','veh','Ver','veh']].filter(x=>x[0]>0);
  const gN=garDepNet(h),gE=gsEf(GD),caja=cajaQueda(h),mvC=c2(caja-(efD-gE+gN+pc));
  return `<div data-cq-cuadros></div><div class="ini-h"><div><span class="mut">${esc(fe)}</span><h2 style="margin:2px 0 0">Hola, ${esc(String(ses.nombre||'').split(' ')[0].toLowerCase().replace(/^./,c=>c.toUpperCase()))}</h2></div></div>
  <div class="kp">
@@ -3986,7 +3987,7 @@ function pdfUni(){const {L,T,U,F}=uniSum(),d=CQP.nuevo({titulo:'Reporte de nuest
  const G=L.flatMap(x=>x.gastos.map(g=>({c:[fP(x.fecha),x.repartidor,g.tipo,g.nota||'-',sol(g.monto)]})));if(G.length)d.h('Gastos de las unidades','Total '+sol(T.gasto)).tabla([{t:'Fecha',w:.9},{t:'Unidad',w:2.2},{t:'Gasto',w:1.2},{t:'Detalle',w:2.2},{t:'Monto',w:.9,al:'r'}],G);
  if(F.length)d.h('No coincide con Depósito').tabla([{t:'Fecha',w:.9},{t:'Unidad',w:2.4},{t:'En este reporte',w:1.3,al:'r'},{t:'En Depósito',w:1.3,al:'r'}],F.map(z=>({c:[fP(z.x.fecha),z.x.repartidor,z.bal+' balones',z.d.hay?z.d.n+' balones':'sin registrar']})));
  return [d,'Reporte_de_unidades_'+uni.d+(uni.h!==uni.d?'_al_'+uni.h:'')]}
-const PDFS={deb:'Clientes que nos deben',sue:'Sueldos y adelantos',uni:'Reporte de unidades',cua:'Cuadro del día',caj:'Caja del día',gar:'Garantías y préstamos',adm:'Cuenta de administradoras',ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
+const PDFS={veh:'Vehículos',deb:'Clientes que nos deben',sue:'Sueldos y adelantos',uni:'Reporte de unidades',cua:'Cuadro del día',caj:'Caja del día',gar:'Garantías y préstamos',adm:'Cuenta de administradoras',ini:'Reporte del día',dep:'Reporte del día',cie:'Cierres de ruta',fia:'Fiados',ped:'Pedidos',deu:'Deudas',cli:'Clientes',dis:'Tarifario',pre:'Precios'};
 const fP=f=>String(f||'').split('-').reverse().join('/');
 const fe=f=>esc(fP(f));
 const quien=()=>'Preparado por '+ses.nombre;
@@ -4053,7 +4054,7 @@ function pdfGar(){const A=garAb(),tG=A.filter(g=>g.tipo==='garantia').reduce((a,
  const H=garTodas().filter(g=>g.estado==='devuelta').sort((a,b)=>(b.devFecha||'').localeCompare(a.devFecha||''));
  if(H.length)d.h('Devueltos (últimos 31 días)').tabla([{t:'Devolvió',w:.8},{t:'Cliente',w:2.2},{t:'Balones',w:1},{t:'Garantía',w:.9,al:'r'},{t:'Dónde',w:1.8},{t:'Registró',w:1.2}],H.map(g=>({c:[fP(g.devFecha),g.cliente,g.cant+' de '+g.balon+' kg',g.tipo==='garantia'?sol(garTot(g)):'préstamo',g.devOrigen,g.devPor]})));
  return [d,'Garantias_'+hoyL()]}
-async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const f={deb:CQCob.pdfDeb,sue:CQCob.pdfSue,cua:pdfCua,caj:pdfCaj,gar:pdfGar,adm:pdfAdm,ini:()=>pdfDia(hoyL()),dep:()=>pdfDia(depF||hoyL()),uni:pdfUni,cie:pdfCie,fia:pdfFia,ped:pdfPed,deu:pdfDeu,cli:pdfCli,dis:pdfDis,pre:pdfPre}[tab];
+async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const f={veh:CQVeh.pdf,deb:CQCob.pdfDeb,sue:CQCob.pdfSue,cua:pdfCua,caj:pdfCaj,gar:pdfGar,adm:pdfAdm,ini:()=>pdfDia(hoyL()),dep:()=>pdfDia(depF||hoyL()),uni:pdfUni,cie:pdfCie,fia:pdfFia,ped:pdfPed,deu:pdfDeu,cli:pdfCli,dis:pdfDis,pre:pdfPre}[tab];
  if(tab==='uni'&&!uni.L){toast('Espera a que terminen de cargar los reportes');return}if(f){const [d,n]=f();await CQP.bajar(d,n);toast('PDF listo')}}catch(e){console.error(e);toast('No se pudo armar el PDF')}if(b)b.disabled=false}
 /* ---------- red ---------- */
 function preguntar(t,m,si,fn){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row"><button class="btn" id="pNo">Cancelar</button><button class="btn no" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
@@ -4128,6 +4129,7 @@ function guiaAdm(){if(!ses||!D||soloVer()||document.querySelector('dialog[open]'
    {t:'Termina la cuenta',d:'Se registra sola en Depósito. No la escribas otra vez.',e:'#rnR'}]}}
  const cf=cj.f||hoyL(),np=D.pedidos.filter(x=>x.estado==='pendiente').length,M={
   ini:()=>['uku','Inicio',[I('Anota como en tu Excel','Escribe una cosa por línea: «almuerzo ruta 2 20». Yo la pongo en su lugar y tú revisas antes de guardar.','#anT'),I('¿Vendiste gas o rindió una unidad?','Eso va por aquí, para que cuenten balones y vales.','[data-qa]'),I('Al cerrar el día','Entra a «Cuadro del día» y cuenta el efectivo.')]],
+  veh:()=>['hue','Vehículos',[I('Primero lo rojo','Es un papel vencido. Si ya lo renovaste, toca «Cambiar» y pon la fecha nueva.','.ve-d .bad'),I('Antes de una ruta larga','Toca «Revisar» y marca solo lo que está mal.','[data-ver]')]],
   pqr:()=>['cen','Pago Yape QR',[I('Toca la cuenta y muestra el QR','Aquí no se registra nada: después anota la venta en Depósito con su Yape.')]],
   cua:()=>['cen','Cuadro del día',[I('Revisa fila por fila','Cada persona con sus balones, vales, Yape y efectivo.'),...conteo(cf)]],
   caj:()=>['cen','Caja del día',[I('¿Entró o salió dinero sin ser venta ni gasto?','Anótalo en «Mover dinero»: de dónde sale, a dónde va y cuánto.','[data-cjde]'),...conteo(cf)]],
