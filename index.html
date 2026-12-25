@@ -785,7 +785,7 @@ const CQAv=(()=>{let el,t0=0,tm;
   el.className='on '+k;el.innerHTML=`<div class="cqav-c"><span class="cqav-i"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span><b>${E(msg)}</b>${k==='error'?'<small>Toca para cerrar</small>':''}</div>`;
   if(k==='error'&&navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
   clearTimeout(tm);if(k!=='error')tm=setTimeout(cerrar,k==='ok'?1400:2600);t0=Date.now()}
- const amable=t=>({'falta motivo':'Falta escribir el motivo','solo administración':'No tienes permiso para esto','solo el dueño':'Solo el dueño puede hacer esto','no existe':'Ese registro ya no existe','datos incompletos':'Faltan datos','solo lectura':'Solo puedes ver, no cambiar'}[t]||t);
+ const amable=t=>/^\s*<|^error\b|^ocupado$|lock timeout/i.test(String(t))?'El servidor está ocupado. Espera unos segundos y vuelve a tocar: no se duplica.':({'falta DNI':'Falta el DNI o RUC','pago mayor al total':'El pago es mayor que el total','ya atendido':'Ese pedido ya fue atendido','ya lo lleva otro':'Ese pedido ya lo lleva otra persona','falta el detalle':'Falta escribir el detalle','falta motivo':'Falta escribir el motivo','solo administración':'No tienes permiso para esto','solo el dueño':'Solo el dueño puede hacer esto','no existe':'Ese registro ya no existe','datos incompletos':'Faltan datos','solo lectura':'Solo puedes ver, no cambiar'}[t]||t);
  return {show,cerrar,amable}})();
 const CQA={k:{},
  /* entrada escalonada solo cuando cambia la vista (no en cada redibujo) */

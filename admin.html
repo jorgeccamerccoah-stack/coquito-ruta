@@ -759,7 +759,7 @@ const CQAv=(()=>{let el,t0=0,tm;
   el.className='on '+k;el.innerHTML=`<div class="cqav-c"><span class="cqav-i"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span><b>${E(msg)}</b>${k==='error'?'<small>Toca para cerrar</small>':''}</div>`;
   if(k==='error'&&navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
   clearTimeout(tm);if(k!=='error')tm=setTimeout(cerrar,k==='ok'?1400:2600);t0=Date.now()}
- const amable=t=>({'falta motivo':'Falta escribir el motivo','solo administración':'No tienes permiso para esto','solo el dueño':'Solo el dueño puede hacer esto','no existe':'Ese registro ya no existe','datos incompletos':'Faltan datos','solo lectura':'Solo puedes ver, no cambiar'}[t]||t);
+ const amable=t=>/^\s*<|^error\b|^ocupado$|lock timeout/i.test(String(t))?'El servidor está ocupado. Espera unos segundos y vuelve a tocar: no se duplica.':({'falta DNI':'Falta el DNI o RUC','pago mayor al total':'El pago es mayor que el total','ya atendido':'Ese pedido ya fue atendido','ya lo lleva otro':'Ese pedido ya lo lleva otra persona','falta el detalle':'Falta escribir el detalle','falta motivo':'Falta escribir el motivo','solo administración':'No tienes permiso para esto','solo el dueño':'Solo el dueño puede hacer esto','no existe':'Ese registro ya no existe','datos incompletos':'Faltan datos','solo lectura':'Solo puedes ver, no cambiar'}[t]||t);
  return {show,cerrar,amable}})();
 const CQA={k:{},
  /* entrada escalonada solo cuando cambia la vista (no en cada redibujo) */
@@ -3438,7 +3438,7 @@ async function guardarDep(){if(depEnv)return;if(ypL().length){const t=ypLTot(dep
  L.forEach((l,i)=>{const p=P[i],id=dep.id+(l.vac?'-v'+l.prod:VA?'-p'+l.prod:''),O=listasTam(c,l.prod),nota=[!l.vac&&O.length>1&&!l.x.pMan?'Precio '+((O.find(o=>o.i===l.x.lista)||O[0]).n):'',...Object.keys(p.yq).map(n=>'Yape a '+n+' S/ '+p.yq[n]),dep.nota.trim()].filter(Boolean).join(' · '),fise=p.f20*20+p.f43*43;
   Q.push({t:linTxt(l),o:{accion:'ventaDep',id,...(l.vac?{vacio:true}:{}),tipo:dep.tipo,dni:dep.dni,cliente:cli,...(dep.tipo==='D'&&uniOk(dep.uni)?{unidad:uniOk(dep.uni)}:{}),prod:l.prod,...ex,cant:l.cant,precio:l.precio,fv:l.fv,penv:l.penv,yape:p.yape,bbva:p.bbva,bn:p.bn,f20:p.f20,f43:p.f43,nota},
    k:'deposito',v:{id,fecha:fe,hora,por:ses.nombre,tipo:{F:'Cliente final',T:'Tienda',D:'Distribuidor'}[dep.tipo],cliente:cli||'Cliente de planta',dni:dep.dni,unidad:dep.tipo==='D'?uniOk(dep.uni):'',balon:l.prod+' kg',cantidad:l.cant,precio:l.precio,fv:l.fv,penv:l.penv,total:l.total,f20:p.f20,f43:p.f43,fise,yape:p.yape,bbva:p.bbva,bn:p.bn,banco:c2(p.bbva+p.bn),efectivo:c2(l.total-fise-p.yape-p.bbva-p.bn),nota:marca+nota,estado:'ok'}})});
- gars.forEach(g=>{const ref=dep.id+(VA?'-p'+g.prod:''),id='ga-'+ref.slice(4)+'-g';Q.push({t:(dep.gar==='garantia'?'Garantía':'Préstamo')+' de '+g.n+' balón(es) de '+g.prod+' kg',o:{accion:'garantia',id,tipo:dep.gar,dni:dep.dni,cliente:cli,balon:g.prod,cant:g.n,monto:g.m,ref},k:'garantias',v:{id,fecha:hoyL(),hora,tipo:dep.gar,dni:dep.dni,cliente:cli,balon:g.prod,cant:g.n,monto:g.m,origen:'Depósito',por:ses.nombre,estado:'abierta',ref}})});
+ gars.forEach(g=>{const ref=dep.id+(VA?'-p'+g.prod:''),id='ga-'+ref.slice(4)+'-g';Q.push({t:(dep.gar==='garantia'?'Garantía':'Préstamo')+' de '+g.n+' balón(es) de '+g.prod+' kg',o:{accion:'garantia',...ex,id,tipo:dep.gar,dni:dep.dni,cliente:cli,balon:g.prod,cant:g.n,monto:g.m,ref},k:'garantias',v:{id,fecha:fe,hora,tipo:dep.gar,dni:dep.dni,cliente:cli,balon:g.prod,cant:g.n,monto:g.m,origen:'Depósito',por:ses.nombre,estado:'abierta',ref}})});
  G.forEach((g,i)=>{const id='gd-'+dep.id.slice(4)+'-'+(i+1),m=c2(num(g.monto)),fac=String(g.fac||'').replace(/\s+/g,'').toUpperCase(),nota=['Lo pagó '+cli+' (distribuidor) y se le devolvió',String(g.nota||'').trim()].filter(Boolean).join(' · ');Q.push({t:'Gasto: '+g.tipo+' · '+sol(m),o:{accion:'gastoDep',...ex,id,de:'DEP',tipo:g.tipo,monto:m,factura:fac,nota},k:'gastos',v:{id,rutaId:'DEP',ruta:'Depósito',fecha:fe,hora,tipo:g.tipo,monto:m,nota:marca+nota,factura:fac,por:ses.nombre}})});
  /* si un intento anterior quedó en duda y ese tamaño ya no va, se anula para que no sobre */
  if(dep.prob&&!Q.some(q=>q.o.id===dep.prob))Q.push({t:'Corregir el intento anterior',o:{accion:'anularDep',id:dep.prob,motivo:'Se corrigió antes de terminar de guardar'}});
@@ -4052,10 +4052,10 @@ async function bajarReporte(){const b=$('#pdfX');if(b)b.disabled=true;try{const 
 function preguntar(t,m,si,fn){const d=$('#dlg');d.innerHTML=`<h2>${esc(t)}</h2><p>${esc(m)}</p><div class="row"><button class="btn" id="pNo">Cancelar</button><button class="btn no" id="pSi">${esc(si)}</button></div>`;$('#pNo').onclick=()=>d.close();$('#pSi').onclick=()=>{d.close();fn()};d.showModal()}
 const esSuper=()=>!!(D&&D.yo&&(D.yo.roles||[]).includes('superadmin'));
 const soloVer=()=>!!(D&&D.yo&&(D.yo.nivel||0)<3);
-async function post(o){if(!ses)return false;if(soloVer()){toast('Eres Sub dueño: puedes ver y bajar PDF, pero no registrar ni cambiar nada.');post.ultimo='solo lectura';return false}try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,token:ses.token}),redirect:'follow'});const t=(await r.text()).trim();post.ultimo=t;
+async function post(o){if(!ses)return false;if(soloVer()){toast('Eres Sub dueño: puedes ver y bajar PDF, pero no registrar ni cambiar nada.');post.ultimo='solo lectura';return false}try{const r=await fetch(CQ_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,token:ses.token}),redirect:'follow'});const t=(await r.text()).trim();post.ultimo=/^\s*<|^error\b|^ocupado$/i.test(t)?CQAv.amable(t):t;
  if(t==='sesion'||t==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return false}
  const calla=['rendGuardar','leido','rendUso'].includes(o.accion);
- if(t!=='ok'&&t!=='ya existe'&&o.accion!=='rendUso'){estado=t==='solo administración'?'Sin permiso':'Error: '+t.slice(0,40);CQAv.show('No se guardó: '+CQAv.amable(t.slice(0,80)),'error')}else if(!calla&&t==='ok')CQAv.show('Guardado','ok');
+ if(t!=='ok'&&t!=='ya existe'&&o.accion!=='rendUso'){estado=t==='solo administración'?'Sin permiso':'No se guardó';CQAv.show('No se guardó: '+CQAv.amable(t).slice(0,220),'error')}else if(!calla&&t==='ok')CQAv.show('Guardado','ok');
  return t==='ok'}catch(e){estado='Sin conexión';if(!['rendGuardar','leido'].includes(o.accion)||Date.now()-(post.av||0)>20000){post.av=Date.now();CQAv.show('Sin conexión: no se guardó. Revisa tu internet y vuelve a intentar.','error')}return false}}
 async function cargar(){
  if(cargando||!ses)return;cargando=true;
@@ -4066,8 +4066,11 @@ async function cargar(){
  catch(e){estado=navigator.onLine===false?'Sin conexión':'No se pudo leer la hoja'}
  cargando=false;const a=document.activeElement&&document.activeElement.id;if(!$('#dlg').open&&a!=='fq'&&a!=='cq'&&a!=='dq'&&a!=='xq'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#depF,#con'))&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.rn-ed'))&&!depEnv&&!gasEnv&&!(window._mismo&&!estado))render();else{const s=$('#st');if(s){s.textContent=estado||('Al día '+horaDe(D&&D.hora));s.className='cqm-st'+(estado?' e':'')}}
 }
-setInterval(()=>{if(document.visibilityState==='visible'&&!CQSucio()&&!$('#dlg').open)cargar()},60000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
+/* La página se queda abierta toda la noche: al cambiar el día, las pantallas que estaban en «hoy» pasan al día nuevo. Lo que se esté escribiendo no se toca. */
+let diaVe=hoyL();
+function diaNuevo(){const h=hoyL(),a=diaVe;if(h===a||depEnv||gasEnv||cjEnv||$('#dlg').open||CQSucio())return;diaVe=h;if(depF===a)depF=h;if(cj.f===a)cj.f=h;if(renDia===a){renDia=h;renL=null}render();if(ses)toast('Empezó un nuevo día: '+diaLargo(h))}
+setInterval(()=>{if(document.visibilityState==='visible'){diaNuevo();if(!CQSucio()&&!$('#dlg').open)cargar()}},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){diaNuevo();cargar()}});
 window.addEventListener('online',()=>cargar());
 render();if(ses)cargar();CQ.version();
 /* agentes: conversan con los datos que ya tiene este panel (agentes.js). «Ver» solo cambia de pantalla, no registra nada */

@@ -680,7 +680,7 @@ const CQAv=(()=>{let el,t0=0,tm;
   el.className='on '+k;el.innerHTML=`<div class="cqav-c"><span class="cqav-i"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span><b>${E(msg)}</b>${k==='error'?'<small>Toca para cerrar</small>':''}</div>`;
   if(k==='error'&&navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
   clearTimeout(tm);if(k!=='error')tm=setTimeout(cerrar,k==='ok'?1400:2600);t0=Date.now()}
- const amable=t=>({'falta motivo':'Falta escribir el motivo','solo administración':'No tienes permiso para esto','solo el dueño':'Solo el dueño puede hacer esto','no existe':'Ese registro ya no existe','datos incompletos':'Faltan datos','solo lectura':'Solo puedes ver, no cambiar'}[t]||t);
+ const amable=t=>/^\s*<|^error\b|^ocupado$|lock timeout/i.test(String(t))?'El servidor está ocupado. Espera unos segundos y vuelve a tocar: no se duplica.':({'falta DNI':'Falta el DNI o RUC','pago mayor al total':'El pago es mayor que el total','ya atendido':'Ese pedido ya fue atendido','ya lo lleva otro':'Ese pedido ya lo lleva otra persona','falta el detalle':'Falta escribir el detalle','falta motivo':'Falta escribir el motivo','solo administración':'No tienes permiso para esto','solo el dueño':'Solo el dueño puede hacer esto','no existe':'Ese registro ya no existe','datos incompletos':'Faltan datos','solo lectura':'Solo puedes ver, no cambiar'}[t]||t);
  return {show,cerrar,amable}})();
 const CQA={k:{},
  /* entrada escalonada solo cuando cambia la vista (no en cada redibujo) */
@@ -1806,7 +1806,9 @@ const esPpal=()=>{if(!(D&&D.yo)||soloVer())return false;let x=2166136261;for(con
 const soloRes=()=>!!(D&&D.solo),veP=k=>!soloRes()||k==='viv'||(D.ve||['res','gra','rut']).includes(k);
 async function post(o){if(soloVer()){toast((soloRes()?'Este panel es del dueño':'Eres Sub dueño')+': puedes ver y bajar PDF, pero no cambiar nada.');return{ok:false,msg:'Solo lectura'}}const r=await CQ.post({...o,token:ses.token});if(r.error==='sesion'||r.error==='cambiar clave'){salir('Tu sesión terminó. Vuelve a entrar.');return{ok:false}}
  if(r&&r.ok)CQAv.show('Guardado','ok');else CQAv.show('No se guardó: '+CQAv.amable(String((r&&(r.msg||r.error))||'sin conexión')),'error');return r}
-async function cargar(solo){if(!ses)return;let j=await CQ.get({accion:'dueno',token:ses.token});
+let diaVe=hoyISO();
+async function cargar(solo){if(!ses)return;if(hoyISO()!==diaVe){diaVe=hoyISO();if(['hoy','7','mes','ant'].includes(per))periodo(per)} // la página abierta de un día para otro
+ let j=await CQ.get({accion:'dueno',token:ses.token});
  try{if(j&&j.precios&&j.precios.ESPINAR)localStorage.setItem('cq_precios',JSON.stringify(j.precios))}catch(e){} // para la vista de muestra
  if(solo===true&&!j.error&&D&&CQ.igual('dueno',j)){D=j;const s=$('#st');if(s)s.textContent='Al día';if(tab==='res')cargarRes(true);return}  // nada cambió: no redibuja
  CQ.igual('dueno',j);for(const k in GRA)delete GRA[k];if(tab==='gra')setTimeout(cargarGra,50);
@@ -1888,7 +1890,7 @@ function vGra(){const g=graG,J=GRA[g],seg=`<div class="card"><div class="row" st
   <div class="card"><h3>Cómo pagan</h3>${gDona([{n:'Efectivo',v:sum(S.efectivo)},{n:'Yape / Plin',v:sum(S.yape),c:'#8B7CF6'},{n:'Transferencia',v:sum(S.banco||[]),c:'#E0A21B'},{n:'Vales FISE',v:sum(S.fise),c:'#3FB984'},{n:'Fiado',v:sum(S.fiado),c:'#F08A6B'}],solc)}</div>
   <div class="card"><h3>A quién se vende (balones)</h3>${gDona([{n:'Clientes finales',v:J.porTipo.F.b},{n:'Tiendas',v:J.porTipo.T.b,c:'#4FA8E0'},{n:'Distribuidores',v:J.porTipo.D.b,c:'#8B7CF6'}],nfmt)}</div>
   <div class="card"><h3>Por ruta o distrito</h3><p class="mut" style="margin:-4px 0 8px;font-size:13px">Entre paréntesis: cuánto cambió contra el periodo anterior.</p>${gRank(J.porRuta,x=>solc(x.t)+(x.tAnt?` <span style="font-weight:600;color:${x.t>=x.tAnt?'#16A34A':'#DC2626'}">(${x.t>=x.tAnt?'+':''}${Math.round((x.t/x.tAnt-1)*100)}%)</span>`:'')+' · '+nfmt(x.b)+' bal.')}</div>${(J.caidas||[]).length?`<div class="card" style="border-left:5px solid #DC2626"><h3>Distritos que bajaron</h3><p class="mut" style="margin:-4px 0 8px;font-size:13px">Vendieron 20 % o menos que en el periodo anterior: puede ser la competencia o clientes que se fueron.</p>${J.caidas.map(x=>`<div class="grk"><span>${esc(x.n)}</span><b>${solc(x.t)} <span style="color:#DC2626;font-weight:600">(${Math.round((x.t/x.tAnt-1)*100)}% · antes ${solc(x.tAnt)})</span></b></div>`).join('')}</div>`:''}
-  <div class="card"><h3>Por repartidor</h3>${gRank(J.porRepartidor,x=>solc(x.t)+' · '+nfmt(x.b)+' bal.')}</div>
+  <div class="card"><h3>Por repartidor o distribuidor</h3>${gRank(J.porRepartidor,x=>solc(x.t)+' · '+nfmt(x.b)+' bal.')}</div>
   <div class="card"><h3>Tiendas y distribuidores que más compran</h3>${gRank(J.top.map(x=>({n:x.nombre,t:x.b,b:x.b,s:x.t})),x=>nfmt(x.b)+' bal. · '+solc(x.s))}</div>
   <div class="card"><h3>Dejaron de comprar (15+ días)</h3>${J.inactivos.length?J.inactivos.map(x=>`<div class="pend" style="justify-content:space-between"><span><b>${esc(x.nombre)}</b> <span class="mut">· ${x.clase==='tienda'?'Tienda':'Distribuidor'}</span></span><span class="pill-dn">${x.dias===null?'nunca compró':x.dias+' días'}</span></div>`).join(''):'<p class="good">Todos compraron en los últimos 15 días.</p>'}</div>
  </div>`}
@@ -2005,7 +2007,7 @@ function tablaPdf(d,o,tit,orden,fmt){const ks=Object.keys(o).sort(orden||((a,b)=
  d.h(tit).tabla([{t:'',w:1.6},{t:'Rutas',w:.6,al:'r'},{t:'Balones',w:.7,al:'r'},{t:'Venta',w:1,al:'r'},{t:'Efectivo ventas',w:1,al:'r'},{t:'FISE',w:.8,al:'r'},{t:'Yape',w:.8,al:'r'},{t:'Banco',w:.8,al:'r'},{t:'Gastos',w:.8,al:'r'},{t:'Para caja',w:1,al:'r'},{t:'Faltante',w:.8,al:'r'},{t:'Fiado',w:.7,al:'r'}],
   ks.map(k=>{const g=o[k];return {c:[fmt?fmt(k):k,k==='Depósito'||k==='Consignación'?'-':g.n,nf(g.vendidos),sol(g.total),sol(g.efectivo),sol(g.fise),sol(g.yape),sol(g.banco),g.gasto?'- '+sol(g.gasto):'-',sol(g.paraCaja),g.falta?sol(g.falta):'-',g.fiado?sol(g.fiado):'-'],rojo:g.falta>0}}))}
 const gyRes=()=>((R&&R.gastosDep)||[]).reduce((a,g)=>a+(g.yape?g.monto:0),0),gTx=t=>{const y=gyRes();return y?' − gastos en efectivo '+sol(t.gasto-y)+' (con Yape '+sol(y)+')':' − gastos '+sol(t.gasto)};
-function pdfRes(){if(!R)return null;const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,falta:0,sobra:0};
+function pdfRes(){if(!R)return null;const L=R.rutas,t=conFaltas(agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,falta:0,sobra:0});
  const per_=R.desde===R.hasta?fP(R.desde):fP(R.desde)+' al '+fP(R.hasta);
  const caja=L.reduce((a,x)=>a+(x.paraCaja||0),0),dep=L.filter(x=>x.ruta==='Depósito'),vDep=dep.reduce((a,x)=>a+x.total,0),bDep=dep.reduce((a,x)=>a+(x.vendidos||0),0),pc=(a,b)=>b>0?a/b:0;
  const d=CQP.nuevo({titulo:'Resumen del negocio',sub:['Del '+per_.replace(' al ',' al ')+' · Rutas y depósito · Preparado por '+ses.nombre],
@@ -2123,6 +2125,8 @@ function vEqu(){const yo=CQ.equipo(),nom=dni=>(D.usuarios.find(u=>u.dni===dni)||
 function bEqu(){document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const ap=b.dataset.es==='aprobado';preguntar(ap?'¿Aprobar este equipo?':'¿Quitar este equipo?',ap?'Aprueba solo si eres tú quien intentó entrar desde ese equipo.':'Ya no podrá entrar a tu panel desde ese equipo.',ap?'Aprobar':'Quitar',async()=>{const r=await post({accion:'equipo',id:b.dataset.eq,estado:b.dataset.es});toast(r.ok?'Listo':(r.msg||'No se pudo'));cargar()},ap?'ok':'no')})}
 
 /* ---------- Resumen del negocio ---------- */
+/* lo que faltó al rendir cuenta: solo informa, no cambia la caja */
+function conFaltas(t){for(const x of(R&&R.faltas)||[])t.falta=Math.round((t.falta-x.diferencia)*100)/100;return t}
 function agrupa(L,k){const o={};for(const x of L){const g=o[x[k]]=o[x[k]]||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,paraCaja:0,falta:0,sobra:0};if(!x.dep)g.n++;for(const c of['vendidos','total','efectivo','fise','yape','banco','fiado','gasto','paraCaja'])g[c]+=x[c]||0;if(x.diferencia<0)g.falta-=x.diferencia;else g.sobra+=x.diferencia}return o}
 function tablaG(o,tit,orden){const ks=Object.keys(o).sort(orden||((a,b)=>o[b].total-o[a].total));if(!ks.length)return'';
  return `<div class="card wrap"><h3>${tit}</h3><table class="tg"><thead><tr><th></th><th class="r">Rutas</th><th class="r">Balones</th><th class="r">Venta</th><th class="r hide-s">Efectivo de ventas</th><th class="r hide-s">FISE</th><th class="r hide-s">Yape</th><th class="r hide-s">Banco</th><th class="r hide-s">Gastos</th><th class="r">Efectivo para caja</th><th class="r">Faltante</th><th class="r hide-s">Fiado sin cobrar</th></tr></thead><tbody>
@@ -2134,7 +2138,7 @@ function vRes(){return repMesCard()+vRes0()+(R&&desde?`<div class="card"><h3 sty
 function vRes0(){const ch=(v,t)=>`<button class="chip" data-pe="${v}" aria-pressed="${per===v}">${t}</button>`;
  const top=`<div data-cq-cuadros></div><div class="card"><div class="row">${ch('hoy','Hoy')}${ch('7','7 días')}${ch('mes','Este mes')}${ch('ant','Mes pasado')}<span class="mut">o</span><input type="date" class="inp" id="rD" value="${desde}"><span class="mut">a</span><input type="date" class="inp" id="rH" value="${hasta}"><button class="btn p" id="rVer">Ver</button></div></div>`;
  if(!R)return top+CQ.esq('Cargando resumen…');
- const L=R.rutas,t=agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,falta:0,sobra:0};
+ const L=R.rutas,t=conFaltas(agrupa(L.map(x=>({...x,k:'t'})),'k').t||{n:0,vendidos:0,total:0,efectivo:0,fise:0,yape:0,banco:0,fiado:0,gasto:0,falta:0,sobra:0});
  const sinCuenta=L.filter(x=>!x.cuenta).length;
  const per2=esc((x=>R.desde===R.hasta?x(R.desde):x(R.desde)+' al '+x(R.hasta))(f=>String(f).split('-').reverse().join('/')));
  return top+`<div class="cq-hero"><div class="h1"><span>Efectivo que debe haber en caja</span><b data-cuenta="caja">${sol(L.reduce((a,x)=>a+(x.paraCaja||0),0))}</b><small>Efectivo de ventas ${sol(t.efectivo)}${gTx(t)}</small></div>
