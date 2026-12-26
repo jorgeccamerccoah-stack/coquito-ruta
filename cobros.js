@@ -1,4 +1,4 @@
-/* Clientes que nos deben · Sueldos y adelantos (Administración). Usa las funciones de admin.html: esc, sol, num, c2, post, cargar, render, D, CQR, CQP.
+/* Clientes que nos deben · Faltantes de repartidores · Sueldos y adelantos (Administración). Usa las funciones de admin.html: esc, sol, num, c2, post, cargar, render, D, CQR, CQP.
    Nada de esto es un gasto: la deuda baja el efectivo del día en que no entró, y el pago lo sube el día en que entra. */
 window.CQCob = (() => {
   const id = p => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7), hoy = () => hoyL(), mesDe = f => f.slice(0, 7);
@@ -56,11 +56,47 @@ window.CQCob = (() => {
     const P = L().flatMap(x => x.pagos.map(z => ({ ...z, c: x.cliente }))).sort((a, b) => b.fecha.localeCompare(a.fecha)); if (P.length) p.h('Pagos recibidos').tabla([{ t: 'Fecha', w: .9 }, { t: 'Cliente', w: 2.4 }, { t: 'Cómo pagó', w: 1.4 }, { t: 'Monto', w: .9, al: 'r' }, { t: 'Registró', w: 1.6 }], P.map(x => ({ c: [fP(x.fecha), x.c, forma(x.forma), sol(x.monto), x.por] })));
     return [p, 'Clientes_que_deben_' + hoy()]
   }
+  /* ---------- faltantes de repartidores: la caja contó lo que entregaron; aquí queda la diferencia hasta aclararla ---------- */
+  const F = () => D.faltantes || [], fAb = () => F().filter(x => x.saldo > .004).sort((a, b) => a.fecha.localeCompare(b.fecha)), fTot = t => c2(fAb().filter(x => x.tipo === t).reduce((a, x) => a + x.saldo, 0)), jefe = () => esSuper() || cuentaDueno();
+  const FT = { pago: 'Pagó', sueldo: 'Se descontó de su sueldo', empresa: 'Lo asumió la empresa', devuelto: 'Se le devolvió' }, ftx = (x, t) => t === 'empresa' && x.tipo === 'sobra' ? 'Se queda en la empresa' : FT[t];
+  const FB = { pago: 'Me lo pagó', sueldo: 'Descontar de su sueldo', empresa: 'Lo asume la empresa', devuelto: 'Se lo devolví' }, fbx = (x, t) => t === 'empresa' && x.tipo === 'sobra' ? 'Se queda en la empresa' : FB[t];
+  const FN = (x, k) => x.t === 'pago' ? (x.k === 'efectivo' ? 'Suma al efectivo de hoy en Caja del día.' : 'No cambia el efectivo: entra a esa cuenta.') : x.t === 'sueldo' ? 'Aparece solo en «Sueldos y adelantos». La caja no cambia.' : x.t === 'devuelto' ? 'Sale del efectivo de hoy en Caja del día.' : k === 'sobra' ? 'Ese dinero ya está en la caja. No cambia nada más.' : 'Queda como pérdida. La caja no cambia.';
+  let fa = null;
+  function vFal() {
+    const A = fAb(), C = F().filter(x => x.saldo <= .004).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 40), tf = fTot('falta'), ts = fTot('sobra');
+    return `<div id="cobF"><div class="card"><h2 style="margin-top:0">Faltantes de repartidores</h2><div class="kp"><div><span class="mut">Faltó, por aclarar</span><b class="${tf ? 'bad' : ''}">${sol(tf)}</b><span class="mut">${A.filter(x => x.tipo === 'falta').length} cuenta(s)</span></div><div><span class="mut">Sobró, por aclarar</span><b>${sol(ts)}</b><span class="mut">${A.filter(x => x.tipo === 'sobra').length} cuenta(s)</span></div></div>
+ <p class="mut" style="margin:10px 0 0;font-size:13.5px">La caja cuenta lo que cada unidad entregó. La diferencia queda aquí. Si aparece el Yape o el gasto que faltaba, abre su cuenta en «Rendir cuenta», toca «Reabrir» y corrígela: se borra de aquí sola.</p></div>
+ ${A.map(x => { const s1 = x.tipo === 'falta', ab = fa && fa.id === x.id, TS = s1 ? ['pago', 'sueldo', ...(jefe() ? ['empresa'] : [])] : ['devuelto', ...(jefe() ? ['empresa'] : [])];
+        return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0;flex:1"><b style="font-size:17px;overflow-wrap:anywhere">${esc(x.persona)}</b><div class="mut">${fP(x.fecha)} (${haceT(dias(x.fecha))})</div><div class="mut" style="overflow-wrap:anywhere">${esc(x.detalle)}</div></div><div style="text-align:right"><span class="mut">${s1 ? 'Faltó' : 'Sobró'}</span><br><b class="${s1 ? 'bad' : 'good'}" style="font-size:20px;white-space:nowrap">${sol(x.saldo)}</b>${x.arreglos.length ? `<div class="mut">de ${sol(x.monto)}</div>` : ''}</div></div>
+ ${arre(x)}
+ ${ab ? `<div data-faf style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><span class="lbl" style="margin-top:0">¿Cómo se arregla?</span><div class="row" style="gap:6px">${TS.map(t => chip('fat', t, fbx(x, t), fa.t === t)).join('')}</div>
+ <label class="lbl" for="faM">Monto (S/)</label><input class="inp" id="faM" inputmode="decimal" autocomplete="off" value="${esc(fa.m)}">
+ ${fa.t === 'pago' ? `<span class="lbl">¿Cómo pagó?</span><div class="row" style="gap:6px">${['efectivo', ...(D.yapeCtas || []).map(y => 'YAPE:' + y), 'BBVA', 'BN'].map(k => chip('fak', k, forma(k), fa.k === k)).join('')}</div>` : ''}
+ <label class="lbl" for="faT">${fa.t === 'sueldo' || fa.t === 'empresa' ? 'Motivo' : 'Detalle (opcional)'}</label><input class="inp" id="faT" maxlength="200" autocomplete="off" value="${esc(fa.d)}" ${fa.t === 'sueldo' ? 'placeholder="Ej.: Se revisó con él y no apareció"' : ''}>
+ <p class="mut" style="margin:8px 0 0;font-size:13.5px">${FN(fa, x.tipo)}</p>${err}<div class="row" style="gap:8px;margin-top:4px"><button class="btn" id="faN">Cancelar</button><button class="btn ok" id="faS" style="flex:1;min-height:48px">Guardar</button></div></div>`
+          : soloVer() ? '' : `<button class="btn ok" data-faa="${esc(x.id)}" style="width:100%;min-height:46px;margin-top:10px">Ya se aclaró</button>`}</div>` }).join('') || '<div class="card empty">Nada por aclarar. Todas las cuentas entregaron completo.</div>'}
+ ${C.length ? `<div class="card"><h3 style="margin-top:0">Ya aclarados (últimos 2 meses)</h3>${C.map(x => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.persona)}</b> <span class="mut">· ${fP(x.fecha)} · ${x.tipo === 'falta' ? 'faltó' : 'sobró'} ${sol(x.monto)}</span>${arre(x)}</div>`).join('')}</div>` : ''}</div>`
+  }
+  const arre = x => x.arreglos.map(p => fila(ftx(x, p.tipo) + ' · ' + fP(p.fecha), sol(p.monto) + (soloVer() || deRend(p) || (p.tipo === 'empresa' && !jefe()) ? '' : ` <button class="btn no" data-fax="${esc(p.id)}" aria-label="Anular este arreglo" style="min-height:32px;padding:2px 9px">×</button>`), esc([p.forma ? forma(p.forma) : '', p.detalle, p.por].filter(Boolean).join(' · ')))).join('');
+  function bFal() {
+    document.querySelectorAll('[data-faa]').forEach(b => b.onclick = () => { const x = F().find(z => z.id === b.dataset.faa); fa = { id: x.id, t: x.tipo === 'falta' ? 'pago' : 'devuelto', m: String(x.saldo), k: 'efectivo', d: '', nid: '' }; render() });
+    document.querySelectorAll('[data-fat]').forEach(b => b.onclick = () => { fa.t = b.dataset.fat; render() }); document.querySelectorAll('[data-fak]').forEach(b => b.onclick = () => { fa.k = b.dataset.fak; render() });
+    document.querySelectorAll('[data-fax]').forEach(b => b.onclick = () => CQR.pedir({ titulo: '¿Anular este arreglo?', texto: 'La diferencia vuelve a quedar por aclarar.', boton: 'Anular', ej: ['Me equivoqué en el monto', 'Se arregló de otra forma', 'Lo registré dos veces'] }, async m => { const ok = await post({ accion: 'faltanteAnular', id: b.dataset.fax, motivo: m }); if (!ok && post.ultimo) toast(CQAv.amable(post.ultimo)); await cargar(); render() }));
+    const w = document.querySelector('[data-faf]'); if (!w) return; const e = w.querySelector('.cob-e'), x = F().find(z => z.id === fa.id); foco($('#faM'), v => { fa.m = v; e.textContent = '' }); foco($('#faT'), v => { fa.d = v; e.textContent = '' }); $('#faN').onclick = () => { fa = null; render() };
+    $('#faS').onclick = ev => { const m = c2(num(fa.m)), dt = fa.d.trim(); if (!(m > 0)) return e.textContent = 'Escribe el monto'; if (m > x.saldo + .004) return e.textContent = 'Solo queda por aclarar ' + sol(x.saldo); if ((fa.t === 'sueldo' || fa.t === 'empresa') && dt.length < 5) { $('#faT').focus(); return e.textContent = 'Escribe el motivo' } if (!fa.nid) fa.nid = id('fa');
+      manda({ accion: 'faltante', id: fa.nid, falta: x.id, tipo: fa.t, monto: m, forma: fa.t === 'pago' ? fa.k : '', detalle: dt }, () => fa = null, ev.currentTarget, w) }
+  }
+  function pdfFal() {
+    const A = fAb(), p = CQP.nuevo({ titulo: 'Faltantes de repartidores', sub: [quien()], hero: [['Faltó, por aclarar', sol(fTot('falta')), 'Sobró: ' + sol(fTot('sobra')), 'dinero']] });
+    p.h('Por aclarar').tabla([{ t: 'Fecha', w: .9 }, { t: 'Repartidor', w: 2.2 }, { t: 'Qué pasó', w: 2.6 }, { t: 'Diferencia', w: 1, al: 'r' }, { t: 'Queda', w: .9, al: 'r' }], A.map(x => ({ c: [fP(x.fecha), x.persona, (x.tipo === 'falta' ? 'Faltó. ' : 'Sobró. ') + x.detalle, sol(x.monto), sol(x.saldo)] })), { vacio: 'Nada por aclarar.' });
+    const P = F().flatMap(x => x.arreglos.map(z => ({ ...z, n: x.persona, q: ftx(x, z.tipo) }))).sort((a, b) => b.fecha.localeCompare(a.fecha)); if (P.length) p.h('Cómo se arreglaron').tabla([{ t: 'Fecha', w: .9 }, { t: 'Repartidor', w: 2.2 }, { t: 'Arreglo', w: 1.8 }, { t: 'Detalle', w: 1.8 }, { t: 'Monto', w: .9, al: 'r' }, { t: 'Registró', w: 1.4 }], P.map(x => ({ c: [fP(x.fecha), x.n, x.q, [x.forma ? forma(x.forma) : '', x.detalle].filter(Boolean).join(' · ') || '-', sol(x.monto), x.por] })));
+    return [p, 'Faltantes_repartidores_' + hoy()]
+  }
   /* ---------- sueldos ---------- */
   function planilla(m) {
     const X = {}, g = n => X[n = String(n).toUpperCase()] = X[n] || { n, su: 0, sm: '', ad: 0, pa: 0, bo: 0, de: 0, M: [] };
     for (const x of S().movs) { if (x.tipo === 'sueldo') { if (x.mes <= m) { const p = g(x.persona); if (x.mes >= p.sm) { p.su = x.monto; p.sm = x.mes } } continue } if (x.mes !== m) continue; const p = g(x.persona); p[{ adelanto: 'ad', pago: 'pa', bono: 'bo', descuento: 'de' }[x.tipo]] += x.monto; p.M.push(x) }
-    for (const x of S().desc || []) if (mesDe(x.fecha) === m) { const p = g(x.persona); p.de += x.monto; p.M.push({ ...x, tipo: 'descuento', detalle: 'Faltó al rendir ' + x.ruta, auto: 1 }) }
+    for (const x of S().desc || []) if (mesDe(x.fecha) === m) { const p = g(x.persona); p.de += x.monto; p.M.push({ ...x, tipo: 'descuento', detalle: 'Faltó al rendir' + (x.ruta ? ' ' + x.ruta : ''), auto: 1 }) }
     return Object.values(X).map(p => ({ ...p, ad: c2(p.ad), pa: c2(p.pa), bo: c2(p.bo), de: c2(p.de), fa: c2(p.su + p.bo - p.de - p.ad - p.pa) })).sort((a, b) => a.n.localeCompare(b.n))
   }
   const personas = () => [...new Set([...(D.personas || []).map(p => p.nombre), ...S().movs.map(x => x.persona)])].sort();
@@ -111,5 +147,5 @@ window.CQCob = (() => {
     $('#gpS').onclick = async ev => { const n = $('#gpN').value.trim(), e = dl.querySelector('.cob-e'), b = ev.currentTarget; if (n.length < 3) return e.textContent = 'Escribe el nombre'; const u = (D.personas || []).filter(p => k === 's' && p.nombre.toUpperCase() === n.toUpperCase()); b.disabled = true; post.ultimo = ''; const ok = await post({ accion: 'gastoPasa', id: g.id, a: t, persona: n, dni: u.length === 1 ? u[0].dni : '' }); if (!ok) { b.disabled = false; return e.textContent = post.ultimo ? CQAv.amable(post.ultimo) : 'Sin conexión: vuelve a tocar.' } dl.close(); await cargar(); render() }; dl.showModal()
   }
   const total = () => c2(abiertas().reduce((a, x) => a + x.saldo, 0));
-  return { vDeb, bDeb, pdfDeb, vSue, bSue, pdfSue, avisa, boton, mover, total, n: () => abiertas().length }
+  return { vFal, bFal, pdfFal, nF: () => fAb().length, tF: () => fTot('falta'), vDeb, bDeb, pdfDeb, vSue, bSue, pdfSue, avisa, boton, mover, total, n: () => abiertas().length }
 })();
