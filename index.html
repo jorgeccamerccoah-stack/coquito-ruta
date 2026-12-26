@@ -1409,7 +1409,7 @@ const yqr=()=>(S.srv&&S.srv.yapeQr)||[],yqrB=id=>CQYape.hay(yqr())?`<button type
 function modal(html,bind){$('#sheet').innerHTML=html;$('#modal').classList.add('on');bind&&bind($('#sheet'))}
 function closeM(){$('#modal').classList.remove('on')}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeM()};
-function confirmar(t,txt,ok,cls){modal(`<h2>${esc(t)}</h2><p>${esc(txt)}</p><div class="grid2"><button class="btn sec" id="mNo">Volver</button><button class="btn ${cls||''}" id="mSi">Sí, confirmar</button></div>`,s=>{s.querySelector('#mNo').onclick=closeM;s.querySelector('#mSi').onclick=()=>{closeM();ok()}})}
+function confirmar(t,txt,ok,cls,si,no){modal(`<h2>${esc(t)}</h2><p>${esc(txt)}</p><div class="grid2"><button class="btn sec" id="mNo">${no||'Volver'}</button><button class="btn ${cls||''}" id="mSi">${si||'Sí, confirmar'}</button></div>`,s=>{s.querySelector('#mNo').onclick=closeM;s.querySelector('#mSi').onclick=()=>{closeM();ok()}})}
 
 /* ---------- cálculos ---------- */
 const precios=()=>S.cfg.rutas[S.ruta?.nombre]||{f10:0,m10:0,f5:0,f45:0};
@@ -1502,7 +1502,7 @@ async function enviar(){if(enviando||!S.cfg.token||!S.cola.length||!navigator.on
   else if(it.accion==='agenteEnviar'&&/^(la oficina|solo agentes|datos incompletos|solo administración)/.test(txt)){S.cola.shift();save()}
   else if(/^(no existe|datos incompletos|ya atendido|falta DNI|solo administración)$/.test(txt)){S.cola.shift();save()} // la hoja lo rechazó por sus datos: no se reintenta
   else{S.syncErr='hoja';save();break}}
- enviando=false;pintaSync()}
+ enviando=false;pintaSync();if(modoAgente()&&agTab==='cuentas'&&!document.querySelector('#modal:not([hidden]) input'))render()}
 addEventListener('click',e=>{if(e.target&&e.target.id==='sync'&&(!S.cfg.token||S.syncErr==='sesion'))entrarModal()});
 function pintaSync(){const n=S.cola.length,el=$('#sync');el.classList.toggle('p',n>0);el.textContent=(!S.cfg.token||S.syncErr==='sesion')?'Entra con tu DNI':n?(S.syncErr?'Error en la hoja':n+' por enviar'):'Todo enviado';el.classList.toggle('p',n>0||!S.cfg.token||S.syncErr==='sesion');el.style.cursor=(!S.cfg.token||S.syncErr==='sesion')?'pointer':'';el.onclick=(!S.cfg.token||S.syncErr==='sesion')?entrarModal:null}
 /* Entrar con DNI y contraseña: la primera vez y cuando la sesión termina (lo vendido sigue guardado y se envía al entrar) */
@@ -1667,7 +1667,7 @@ function agEst(){const j=agJ(),L=(S.srv.agente||[]).slice(0,14),C=j?agCalc(j):nu
  if(!C&&!L.length)h+='<div class="card empty">Aún no hay datos. Empieza tu jornada en <b>Antes</b>.</div>';return h}
 function agCuentas(){const j=agJ(),L=S.srv.agente||[];
  const est=x=>x.recibida?`<span class="bdg f" style="background:var(--okb);color:var(--ok)">Recibida por ${esc(x.recibida.por)}</span>`:x.revisando?'<span class="bdg">La oficina la está revisando</span>':'<span class="bdg">Enviada, falta que la reciban</span>';
- return `<h2>Mis cuentas</h2>${j&&j.estado==='enviada'?`<div class="card"><b>Hoy (${esc(j.punto)})</b> enviada a las ${esc(j.enviado||'')}. ${S.cola.some(c=>c.id===j.id)?'<span class="bdg">Por enviar: sin internet</span>':''}${j.respuesta?`<p class="note bad">${esc(j.respuesta)}</p>`:''}
+ return `<h2>Mis cuentas</h2>${j&&j.estado==='enviada'?`<div class="card"><b>Hoy (${esc(j.punto)})</b> enviada a las ${esc(j.enviado||'')}. ${S.cola.some(c=>c.id===j.id)?`<span class="bdg">${navigator.onLine?'Enviando…':'Por enviar: sin internet'}</span>`:''}${j.respuesta?`<p class="note bad">${esc(j.respuesta)}</p>`:''}
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="agCorr">Corregir</button><button class="btn p" id="agOtra">Nueva jornada</button></div></div>`:''}
  ${L.length?L.map(x=>{const R=x.resumen||{},d=x.recibida?x.recibida.diferencia:R.diferencia;return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(String(x.fecha||'').split('-').reverse().join('/'))} · ${esc(x.ruta||'')}</b>${est(x)}</div>
   <p style="margin:8px 0 0">${R.vendidos||0} balones · ${sol(R.venta||0)} · FISE ${sol(R.fise||0)} · Yape ${sol(R.yape||0)}</p>
@@ -1857,7 +1857,12 @@ function guardar(){const d=draft;const cd=cliDni(d.dni);d.cliente=cd?cd.nombre:m
  const i=S.ventas.findIndex(x=>x.id===v.id);const prev=i>=0?S.ventas[i]:null;if(i>=0)S.ventas[i]=v;else S.ventas.push(v);
  if(d.cliente)S.clientes[d.cliente]={tipo:d.tipo,cel:v.cel||S.clientes[d.cliente]?.cel||'',ref:v.ref||S.clientes[d.cliente]?.ref||'',ruta:S.ruta.nombre};
  encolar('venta',v);ponMovs(v.id,movsDeVenta(v));const ed=!!prev;draft=null;if(ed)view='ventas';render();
- toast(ed?'Venta corregida':`✓ ${v.cant} × ${PROD[v.prod]} · ${sol(v.total)}`,ed?null:()=>{S.ventas=S.ventas.filter(x=>x.id!==v.id);ponMovs(v.id,[]);encolar('anular',{id:v.id,motivo:'Deshecha al momento de registrarla (botón Deshacer)'});render();toast('Venta quitada')})}
+ toast(ed?'Venta corregida':`✓ ${v.cant} × ${PROD[v.prod]} · ${sol(v.total)}`,ed?null:()=>{S.ventas=S.ventas.filter(x=>x.id!==v.id);ponMovs(v.id,[]);encolar('anular',{id:v.id,motivo:'Deshecha al momento de registrarla (botón Deshacer)'});render();toast('Venta quitada')});
+ if(!ed)pedDeVenta(v)}
+/* si ese cliente tenía un pedido, se pregunta si ya se entregó: así no queda abierto ni va otro repartidor */
+function pedDeVenta(v){if(v.tipo==='F'&&!v.dni)return;const n=t=>String(t||'').trim().toUpperCase(),p=pedRuta().find(x=>!x.ocupado&&(v.dni&&x.dni?x.dni===v.dni:n(x.cliente)===n(v.cliente)));if(!p)return;
+ const q=['10','5','45'].filter(k=>+p['k'+k]>0).map(k=>p['k'+k]+' de '+k+' kg').join(', ');
+ confirmar('¿Con esto cumpliste su pedido?',`${p.cliente} pidió ${q||'balones'}. Si ya se lo entregaste, se cierra el pedido y nadie más va.`,()=>{S.pedHechos[p.id]=1;encolar('pedidoAtendido',{id:p.id,estado:'atendido'});render();toast('Pedido atendido')},'','Sí, ya está','Todavía no')}
 
 /* Lista de ventas */
 function vVentas(){const t=tot();if(!S.ventas.length&&!S.cobros.length&&!S.entregas.length)return`<h2>Seguimiento de ventas</h2><div class="card empty">Aún no hay ventas.<br>Toca <b>Vender</b> para registrar la primera.</div>`;
@@ -2009,7 +2014,7 @@ const CQC={
   const antRec=+o.antRec||0,vuelto=+o.vuelto||0,gasto=+o.gasto||0,valesFav=+o.valesFav||0,garRec=+o.garRec||0,garDev=+o.garDev||0;
   const entregar=P.r2(vuelto+t.ef+c.cobEf+antRec-gasto+garRec-garDev),fpend=P.r2(Math.max(0,t.fiado-c.monto));
   const nDif=grupos.reduce((a,x)=>a+x.filas.filter(f=>!f.nor).length,0);
-  return {grupos,clientes,t,c,antRec,vuelto,gasto,garRec,garDev,entregar,fpend,caja:P.r2(entregar+fpend),nDif,
+  return {grupos,clientes,t,c,antRec,vuelto,gasto,garRec,garDev,entregar,fpend,caja:entregar,nDif,
    vales:{n20:t.f20+c.f20,n43:t.f43+c.f43,fav:valesFav,soles:(t.f20+c.f20)*20+(t.f43+c.f43)*43+valesFav*20},yapeTot:P.r2(t.yape+c.cobYape)}},
  detalle(f){return f.env?`Balón vacío · ${f.prod} kg`:f.nor?`Precio normal · ${f.prod} kg`:`${f.cliente}${f.dni?' ('+f.dni+')':''} · ${f.prod} kg`},
  nota(f){return f.env||f.nor?'':(f.base&&Math.abs(f.precio-f.base)>=0.005?`Precio diferenciado (normal ${this.sol(f.base)}, ${f.precio<f.base?'S/ '+this.r2(f.base-f.precio)+' menos':'S/ '+this.r2(f.precio-f.base)+' más'} por balón)`:'Su precio')},
@@ -2021,7 +2026,7 @@ const CQC={
   C.vuelto?['+ Sencillo de la empresa para vueltos',s(C.vuelto)]:0,C.gasto?['− Gastos de ruta (los asume la empresa)',s(C.gasto)]:0,
   C.garRec?['+ Garantías que dejaron clientes (se devuelven con el vacío)',s(C.garRec)]:0,C.garDev?['− Garantías devueltas a clientes',s(C.garDev)]:0,
   ['= Efectivo que debe entregar',s(C.entregar),1]];
-  if(C.fpend)L.push(['+ Fiado sin cobrar (lo pone el repartidor)',s(C.fpend)],['= Para caja',s(C.caja),1]);
+  if(C.fpend)L.push(['Quedaron debiendo (a nombre del cliente, no se suma)',s(C.fpend)]);
   return L.filter(Boolean)},
  ademas(C){const v=C.vales,s=this.sol.bind(this),L=[];
   if(v.n20||v.n43||v.fav)L.push(['Vales FISE que entrega',[v.n20?v.n20+' de S/ 20':'',v.n43?v.n43+' de S/ 43':'',v.fav?v.fav+' dejados a favor':''].filter(Boolean).join(' · ')+' = '+s(v.soles)]);
@@ -2046,18 +2051,18 @@ function cuentaRuta(){const t=tot(),r=S.ruta;return CQC.armar(S.ventas,{std:(tp,
 const r2=x=>Math.round((+x||0)*100)/100;
 /* cuenta de la ruta: todo sale de lo registrado (sin contar nada) */
 function cuentaFinal(){const t=tot(),r=S.ruta,carga=r.carga['10']+r.carga['5']+r.carga['45'],fp=fiadoPend(),sen=r.vuelto||0,efT=t.ef+t.cEf+t.antRec;
- const ca=cambiosN(r);return {t,r,carga,fp,sen,efT,ca,lE:carga-t.ent+r.ajenos,vE:vaciosEsperados(t),caja:r2(sen+efT-t.gasto+fp)}}
+ const ca=cambiosN(r);return {t,r,carga,fp,sen,efT,ca,lE:carga-t.ent+r.ajenos,vE:vaciosEsperados(t),caja:r2(sen+efT-t.gasto)}}
 const cambiosN=r=>(r.cambios||[]).reduce((a,x)=>a+(x['10']||0)+(x['5']||0)+(x['45']||0),0);
 const fila=(a,b,c)=>`<div class="rf${c?' '+c:''}"><span>${a}</span><b>${b}</b></div>`;
 function vCierre(){const K=cuentaFinal(),{t,r,fp,sen,caja}=K,s=saldos();
  const A=(S.pends||[]).filter(p=>!p.anulado&&!penHecho(p));
  return `<h2>Reporte de la ruta</h2><p class="note" style="margin:-4px 0 12px">Todo sale de lo que registraste. <b>No tienes que contar nada:</b> la oficina lo verifica al recibir tu cuenta.</p>
  ${A.length?`<div class="dif no" style="margin:0 0 12px">Tienes ${A.length} pendiente${A.length>1?'s':''} abierto${A.length>1?'s':''}: ${A.map(p=>esc(p.cliente)+' ('+esc(penFalta(p).join(', '))+')').join('; ')}. Cúmplelos hoy en <b>Créditos</b>; si no se puede, avisa a la oficina.</div>`:''}
- ${fp?`<div class="dif no" style="margin:0 0 12px">${Object.keys(s).filter(k=>s[k]>0).map(k=>esc(nomK(k))+' debe '+sol(s[k])).join(', ')}. Cóbralo hoy en <b>Créditos</b>. Si cierras sin cobrar, lo pones tú.</div>`:''}
- <div class="rep-total" id="kTot"><span>Efectivo que debes entregar</span><b>${sol(caja)}</b><small>${t.vendidos} ${t.vendidos===1?'balón vendido':'balones vendidos'} · ${sol(t.total)} en total${fp?` · incluye ${sol(fp)} de fiado sin cobrar que pones tú`:''}</small></div>
+ ${fp?`<div class="dif no" style="margin:0 0 12px">${Object.keys(s).filter(k=>s[k]>0).map(k=>esc(nomK(k))+' debe '+sol(s[k])).join(', ')}. Cóbralo hoy en <b>Créditos</b>. Si no te paga hoy, avísalo al rendir tu cuenta: la deuda queda a su nombre y tú sigues encargado de cobrarla.</div>`:''}
+ <div class="rep-total" id="kTot"><span>Efectivo que debes entregar</span><b>${sol(caja)}</b><small>${t.vendidos} ${t.vendidos===1?'balón vendido':'balones vendidos'} · ${sol(t.total)} en total${fp?` · aparte, te deben ${sol(fp)}`:''}</small></div>
  <div class="card"><h3 style="margin-top:0">Cómo sale ese total</h3>
   ${sen?fila('Sencillo que te dio la empresa','+ '+sol(sen)):''}${fila('Efectivo de tus ventas','+ '+sol(t.ef))}${t.cEf?fila('Efectivo de créditos cobrados','+ '+sol(t.cEf)):''}${t.antRec?fila('Anticipos recibidos','+ '+sol(t.antRec)):''}
-  ${t.gasto?fila(`Gastos de ruta (${S.gastos.length})`,'− '+sol(t.gasto),'m'):''}${fp?fila('Fiado sin cobrar (lo pones tú)','+ '+sol(fp)):''}${fila('Efectivo que debes entregar',sol(caja),'t')}</div>
+  ${t.gasto?fila(`Gastos de ruta (${S.gastos.length})`,'− '+sol(t.gasto),'m'):''}${fila('Efectivo que debes entregar',sol(caja),'t')}</div>
  <div class="card"><h3 style="margin-top:0">Lo que vendiste</h3><div class="kg3">
   <div><span>Balones vendidos</span><b>${t.vendidos}</b><small>${['10','5','45'].filter(k=>t.cant[k]).map(k=>t.cant[k]+' de '+k+' kg').join(' · ')||'—'}</small></div>
   <div><span>Total vendido</span><b>${sol(t.total)}</b></div>
@@ -2123,7 +2128,7 @@ function vEst(){const t=tot(),V=S.ventas,TT=[['F','Clientes finales','#1F4E8C'],
  ${TP.length?`<div class="card"><h3 style="margin-top:0">Tus mejores clientes hoy</h3>${TP.map(([k,x])=>fila(esc(k),x.n+' bal. · '+sol(x.s))).join('')}</div>`:''}
  ${H.length>1?`<div class="card"><h3 style="margin-top:0">Tus últimas rutas</h3>${H.map(h=>bar(esc(h.n==='Hoy'?'Hoy':String(h.f||'').split('-').reverse().slice(0,2).join('/')+' '+h.n),(h.v||0)/mxR,(h.v||0)+' bal.','#4D6B1F')).join('')}</div>`:''}`}
 function resumen(){const t=tot(),r=S.ruta,ci=r.cierre||{};const s=saldos();const deb=Object.keys(s).filter(k=>s[k]>0);
- return [`*Reporte de ruta ${r.nombre}* – ${r.fecha.split('-').reverse().join('/')}`,`Repartidor: ${S.cfg.conductor}${S.cfg.placa?' · '+S.cfg.placa:''}`,``,`Balones vendidos: ${t.vendidos}${t.enc?` (${t.enc} encargo por entregar)`:''}`,`Venta: ${sol(t.total)}`,`Efectivo: ${sol(t.ef)}`,`Vales FISE: ${t.valesFis} (${sol(t.fiseFis)})`,t.yape+t.cYape?`Yape/Plin: ${sol(t.yape+t.cYape)}`:'',t.cTot?`Fiados cobrados: ${sol(t.cTot)}`:'',`Fiado sin cobrar: ${deb.length?deb.map(k=>k+' '+sol(s[k])).join(', ')+' (lo cubre el repartidor)':'nada'}`,``,``,`*Cuenta por precio*`,...(C=>C.grupos.flatMap(G=>[`${G.tit}: ${G.cant} bal. ${sol(G.total)}`,...G.filas.map(f=>`  · ${CQC.detalle(f)}: ${f.cant} × ${sol(f.precio)} = ${sol(f.total)}`)]))(cuentaRuta()),``,`Sencillo de la empresa: ${sol(r.vuelto)}`,t.gasto?`Gastos de ruta: ${sol(t.gasto)}`:'',`*Efectivo a entregar: ${sol(cuentaFinal().caja)}*`,`Llenos que deben quedar: ${cuentaFinal().lE}${cuentaFinal().ca?' (incluye '+cuentaFinal().ca+' cambio)':''} · Vacíos: ${cuentaFinal().vE}`,``,`Ventas:`,...S.ventas.map(v=>`${v.hora} ${v.cliente} – ${v.cant}×${PROD[v.prod]} ${sol(v.total)}${v.fise?` (${v.f20+v.f43} vales)`:''}${v.fiado?` debe ${sol(v.fiado)}`:''}`)].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
+ return [`*Reporte de ruta ${r.nombre}* – ${r.fecha.split('-').reverse().join('/')}`,`Repartidor: ${S.cfg.conductor}${S.cfg.placa?' · '+S.cfg.placa:''}`,``,`Balones vendidos: ${t.vendidos}${t.enc?` (${t.enc} encargo por entregar)`:''}`,`Venta: ${sol(t.total)}`,`Efectivo: ${sol(t.ef)}`,`Vales FISE: ${t.valesFis} (${sol(t.fiseFis)})`,t.yape+t.cYape?`Yape/Plin: ${sol(t.yape+t.cYape)}`:'',t.cTot?`Fiados cobrados: ${sol(t.cTot)}`:'',`Fiado sin cobrar: ${deb.length?deb.map(k=>k+' '+sol(s[k])).join(', ')+' (la deuda va a su nombre)':'nada'}`,``,``,`*Cuenta por precio*`,...(C=>C.grupos.flatMap(G=>[`${G.tit}: ${G.cant} bal. ${sol(G.total)}`,...G.filas.map(f=>`  · ${CQC.detalle(f)}: ${f.cant} × ${sol(f.precio)} = ${sol(f.total)}`)]))(cuentaRuta()),``,`Sencillo de la empresa: ${sol(r.vuelto)}`,t.gasto?`Gastos de ruta: ${sol(t.gasto)}`:'',`*Efectivo a entregar: ${sol(cuentaFinal().caja)}*`,`Llenos que deben quedar: ${cuentaFinal().lE}${cuentaFinal().ca?' (incluye '+cuentaFinal().ca+' cambio)':''} · Vacíos: ${cuentaFinal().vE}`,``,`Ventas:`,...S.ventas.map(v=>`${v.hora} ${v.cliente} – ${v.cant}×${PROD[v.prod]} ${sol(v.total)}${v.fise?` (${v.f20+v.f43} vales)`:''}${v.fiado?` debe ${sol(v.fiado)}`:''}`)].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
 const difTxt=d=>Math.abs(d)<0.01?'cuadra':d>0?'sobra '+sol(d):'falta '+sol(-d);
 const TGASTO=['Almuerzo','Agua o bebida','Combustible','Peaje o cochera','Otro'];
 function nuevoGasto(){let tipo='';
@@ -2142,8 +2147,8 @@ function bindCierre(){const t=tot(),r=S.ruta;const carga=r.carga['10']+r.carga['
  $('#kPdf').onclick=()=>compartirPDF(reporte());
  $('#kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(resumen());toast('Resumen copiado')}catch(e){modal(`<h2>Resumen</h2><textarea class="inp" style="min-height:300px" readonly>${esc(resumen())}</textarea><button class="btn" id="mOk">Cerrar</button>`,s=>s.querySelector('#mOk').onclick=closeM)}};
  $('#kCerrar').onclick=()=>{const ci=r.cierre||{};
-  confirmar(fp?'Hay fiado sin cobrar':'¿Cerrar la ruta?',fp?`Quedan ${sol(fp)} sin cobrar. Si cierras así, lo pones tú: entregas ${sol(cuentaFinal().caja)} en efectivo.`:`Se envía tu reporte: debes entregar ${sol(cuentaFinal().caja)} en efectivo. Ya no podrás agregar ventas a esta ruta.`,()=>{let rep;try{rep=reporte();pdf(rep)}catch(e){return toast('No se pudo armar el reporte. No se cerró la ruta.')}
-   encolar('cierre',{id:r.id,hora:hora(),vendidos:t.vendidos,entregados:t.ent,encargos:t.enc,total:t.total,efectivo:t.ef,vales:t.valesFis,fise:t.fiseFis,yape:t.yape+t.cYape,fiadoHoy:t.fiado,cobrosFiado:t.cTot,vuelto:r.vuelto,dineroEsperado:t.dinero,dineroContado:'',llenosEsperados:lE,llenosContados:'',cambios:cambiosN(r),vaciosEsperados:vE,vaciosContados:'',sinConteo:true,carga:carga,ajenos:r.ajenos,fiadoSinCobrar:fp,fiados:Object.entries(saldos()).filter(([k,m])=>m>0.004).map(([k,m])=>({dni:dniOk(k)?k:'',cliente:nomK(k),monto:Math.round(m*100)/100})),paraCaja:(r.vuelto||0)+t.ef+t.cEf+t.antRec-t.gasto+fp,anticipos:t.antRec,gasto:t.gasto,puesto:r.puesto||0,puestoVendidos:ci.puestoV??''});
+  confirmar(fp?'Hay fiado sin cobrar':'¿Cerrar la ruta?',fp?`Quedan ${sol(fp)} sin cobrar. Entregas ${sol(cuentaFinal().caja)} en efectivo y avisas quién quedó debiendo: la deuda va a su nombre y tú sigues encargado de cobrarla.`:`Se envía tu reporte: debes entregar ${sol(cuentaFinal().caja)} en efectivo. Ya no podrás agregar ventas a esta ruta.`,()=>{let rep;try{rep=reporte();pdf(rep)}catch(e){return toast('No se pudo armar el reporte. No se cerró la ruta.')}
+   encolar('cierre',{id:r.id,hora:hora(),vendidos:t.vendidos,entregados:t.ent,encargos:t.enc,total:t.total,efectivo:t.ef,vales:t.valesFis,fise:t.fiseFis,yape:t.yape+t.cYape,fiadoHoy:t.fiado,cobrosFiado:t.cTot,vuelto:r.vuelto,dineroEsperado:t.dinero,dineroContado:'',llenosEsperados:lE,llenosContados:'',cambios:cambiosN(r),vaciosEsperados:vE,vaciosContados:'',sinConteo:true,carga:carga,ajenos:r.ajenos,fiadoSinCobrar:fp,fiados:Object.entries(saldos()).filter(([k,m])=>m>0.004).map(([k,m])=>({dni:dniOk(k)?k:'',cliente:nomK(k),monto:Math.round(m*100)/100})),paraCaja:(r.vuelto||0)+t.ef+t.cEf+t.antRec-t.gasto,anticipos:t.antRec,gasto:t.gasto,puesto:r.puesto||0,puestoVendidos:ci.puestoV??''});
    try{const b=pdf(rep);let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));encolar('reporte',{id:r.id,pdf:btoa(t)})}catch(e){}
    S.ultimo=rep;
    if(!r.ejemplo)S.hist.push({id:r.id,nombre:r.nombre,fecha:r.fecha,vendidos:t.vendidos,total:t.total});S.hist=S.hist.slice(-30);
@@ -2176,7 +2181,7 @@ function reporte(){const t=tot(),r=S.ruta,ci=r.cierre||{},s=saldos();
   for(const x of Object.values(dj))rows.push({hora:x.hora,cliente:x.cliente,cant:'',total:'',fise:'',ef:x.t.some(z=>z.includes('anticipo'))?movsRuta().filter(m=>m.tipo==='efectivo'&&m.n>0&&m.hora===x.hora&&m.cliente===x.cliente).reduce((a,m)=>a+m.n,0):'',nota:'Dejó a favor '+x.t.join(' y ')})}
  for(const c of S.cobros)if(!usados.has(c.id))rows.push({hora:c.hora,cliente:c.cliente,cant:'',total:'',fise:c.f20+c.f43,ef:c.efectivo,nota:'Abono a fiado'+(c.yape?' (Yape '+sol(c.yape)+')':'')});
  rows.sort((a,b)=>a.hora<b.hora?-1:a.hora>b.hora?1:0);
- const fpend=fiadoPend(),efTot=t.ef+t.cEf+t.antRec,gasto=t.gasto,sencillo=r.vuelto||0,caja=sencillo+efTot-gasto+fpend,contado=ci.dinero??null,dev=contado==null?0:contado-caja;
+ const fpend=fiadoPend(),efTot=t.ef+t.cEf+t.antRec,gasto=t.gasto,sencillo=r.vuelto||0,caja=sencillo+efTot-gasto,contado=ci.dinero??null,dev=contado==null?0:contado-caja;
  const carga=r.carga['10']+r.carga['5']+r.carga['45'],carro=carga+r.ajenos,lE=carga-t.ent+r.ajenos,vE=vaciosEsperados(t);
  const deben=Object.keys(s).filter(k=>s[k]>0).map(k=>[nomK(k)+(dniOk(k)?' ('+k+')':''),s[k]]);const fiado=deben.reduce((a,b)=>a+b[1],0);
  const prods=[...new Set(S.ventas.map(v=>PROD[v.prod]))];const p=r.precios||{};
@@ -2220,7 +2225,7 @@ function pdf(R){const PW=595,PH=842,M=40,X1=M,X2=PW-M,AW=X2-X1,A={a0:'#F3F7FC',a
   cs+=`${rgb(mez(A.a5,A.a4,0.28))} rg ${ciP(X2-30,y-10,70)}f\n${rgb(mez(A.a6,A.a5,0.55))} rg ${ciP(X2-120,bot+4,40)}f\nQ\n`;
   cs+=`1 1 1 rg ${rrP(X1+16,y-34,22,22,6)}f\n`;T('C',X1+27,y-27.5,13,1,A.a5,'c');T('COQUITO',X1+46,y-21,10.5,1,'#FFFFFF');T('Distribuidora autorizada Llamagas',X1+46,y-31,7.2,0,A.a2);
   T('Reporte de ruta '+R.nombre,X1+18,y-62,20,1,'#FFFFFF');T(R.sub1,X1+18,y-77,8.5,0,A.a1);T(R.sub2,X1+18,y-89,8.5,0,A.a1);y=bot-4}
- const fiadoTxt=R.fiado?[['con',0],[sol(R.fiado),1],['de fiado sin cobrar que cubre el repartidor',0]]:[['sin nada fiado',0]];
+ const fiadoTxt=R.fiado?[['con',0],[sol(R.fiado),1],['que te quedaron debiendo',0]]:[['sin nada fiado',0]];
  const devTxt=R.contado==null?[['(lo verifica la oficina).',0]]:R.dev>=0.005?[['y sobran',0],[sol(R.dev)+'.',1]]:R.dev<=-0.005?[['y faltan',0],[sol(-R.dev),1],['en el conteo.',0]]:[['y el dinero cuadra.',0]];
  y-=6;para([['Vendiste',0],[R.vendidos+' balones',1],['por',0],[sol(R.total)+',',1],...fiadoTxt.map((x,i,a)=>i===a.length-1?[x[0]+'.',x[1]]:x),[R.contado==null?'Efectivo a entregar:':'A caja van',0],[sol(R.caja),1],...devTxt],10.5,'#111827',10);
  // tarjetas
@@ -2238,7 +2243,7 @@ function pdf(R){const PW=595,PH=842,M=40,X1=M,X2=PW-M,AW=X2-X1,A={a0:'#F3F7FC',a
  kv([['Carga inicial total',R.carro+R.puesto],[`Llevados en el carro${R.ajenos?` (${R.ajenos} de ellos no ${R.ajenos===1?'es tuyo':'son tuyos'})`:''}`,R.carro],['Vendidos en ruta',R.vendidos],R.entAnt?['Entregados ya pagados (de antes)',R.entAnt]:0,[R.contado==null?'Vacíos que debe traer':'Vacíos en el carro',R.vacios],[R.contado==null?(R.enc?'Llenos que deben quedar (incluye el encargo)':'Llenos que deben quedar'):(R.enc?'Llenos contados al final (incluye el encargo)':'Llenos contados al final'),R.llenos,1],R.cambios?['De esos llenos, cambios con falla (vuelven a planta como llenos)',R.cambios]:0,...R.pend.map(([c,n])=>[`Encargo por entregar (cliente de ${c.replace(/^Tienda /,'tienda ')})`,n])]);
  if(R.puesto){H('Cuadre de balones: puesto fijo');kv([['Dejados en el puesto fijo',R.puesto],['Vendidos',R.puestoV??'—'],['Llenos que deben quedar',R.puestoV==null?'—':R.puesto-R.puestoV,1]])}
  H('Cuadre de dinero');
- kv([R.contado==null?0:['Dinero contado al final',sol(R.contado)],R.sencillo?['Sencillo de la empresa para vueltos',sol(R.sencillo)]:0,['Efectivo de las ventas',sol(R.efTot)],R.fiado?['Fiado sin cobrar (lo cubre el repartidor)',sol(R.fiado)]:0,R.antRec?['Anticipos recibidos en efectivo',sol(R.antRec)]:0,R.fiseUse?[`Pagado con vales FISE a favor (${R.fiseUse})`,sol(R.fiseUse*VF)]:0,R.antUse?['Pagado con anticipos',sol(R.antUse)]:0,R.gasto?['Gastos de ruta (los asume la empresa)',sol(R.gasto)]:0,...(R.gastos||[]).map(g=>['   · '+g[0],sol(g[1])]),['Efectivo a entregar en caja',sol(R.caja),1],R.contado==null?0:[R.dev>=0?'Sobra en el conteo':'Falta en el conteo',sol(Math.abs(R.dev)),1],R.yape?['Cobrado por Yape / Plin',sol(R.yape)]:0,['Vales FISE para canjear',R.vales+' vales, '+sol(R.valesS)],...R.deben.map(d=>['   · '+d[0]+' no pagó',sol(d[1])])]);
+ kv([R.contado==null?0:['Dinero contado al final',sol(R.contado)],R.sencillo?['Sencillo de la empresa para vueltos',sol(R.sencillo)]:0,['Efectivo de las ventas',sol(R.efTot)],R.fiado?['Quedaron debiendo (a nombre del cliente)',sol(R.fiado)]:0,R.antRec?['Anticipos recibidos en efectivo',sol(R.antRec)]:0,R.fiseUse?[`Pagado con vales FISE a favor (${R.fiseUse})`,sol(R.fiseUse*VF)]:0,R.antUse?['Pagado con anticipos',sol(R.antUse)]:0,R.gasto?['Gastos de ruta (los asume la empresa)',sol(R.gasto)]:0,...(R.gastos||[]).map(g=>['   · '+g[0],sol(g[1])]),['Efectivo a entregar en caja',sol(R.caja),1],R.contado==null?0:[R.dev>=0?'Sobra en el conteo':'Falta en el conteo',sol(Math.abs(R.dev)),1],R.yape?['Cobrado por Yape / Plin',sol(R.yape)]:0,['Vales FISE para canjear',R.vales+' vales, '+sol(R.valesS)],...R.deben.map(d=>['   · '+d[0]+' no pagó',sol(d[1])])]);
  if(R.favR.length){H('A favor de clientes (por validar en la oficina)');const sg=n=>(n>0?'+':'')+n;table([{w:.5},{w:.5,al:'r'}],R.favR.map(([c,x])=>({c:[c,[x.balon?sg(x.balon)+(Math.abs(x.balon)===1?' balón pagado':' balones pagados'):'',x.fise?sg(x.fise)+' vale FISE':'',x.fierro?sg(x.fierro)+' fierro':'',x.efectivo?(x.efectivo>0?'+':'−')+sol(Math.abs(x.efectivo))+' anticipo':''].filter(Boolean).join(' · ')]})))}
  y-=8;for(const n of R.notas)para([[n,0]],8.5,GR);para([[`Registrado en la app Coquito Ruta por ${R.conductor||'el repartidor'}${R.placa?' (placa '+R.placa+')':''} el ${R.fechaL}.`,0]],8.5,GR);
  pages.push(cs);
@@ -2323,7 +2328,7 @@ function guiaRep(){if(!S.cfg.token||mnuOn||$('#modal').classList.contains('on'))
   ventas:()=>['Seguimiento',[I('Todo lo que hiciste hoy','¿Te equivocaste? Toca la venta para corregirla.')]],
   gas:()=>['Gastos de ruta',[I('¿Pagaste algo con dinero de las ventas?','Anótalo al momento: se descuenta solo de tu cuenta.','#gAdd')]],
   car:()=>['Carga y ruta',[I('¿Cargaste más balones?','Anótalo aquí para que tu cuenta salga bien.','#kRec'),I('¿Te devolvieron uno con falla?','Regístralo como cambio.','#kCam')]],
-  cierre:()=>{const K=cuentaFinal();return ['Cerrar la ruta',[{av:1,t:fi===1?'Un cliente todavía te debe':fi+' clientes todavía te deben',d:'Cóbrale antes de cerrar. Si no, lo pones tú.',ok:()=>!fi,ir:()=>{view='cobrar';render()}},{t:'Mira cuánto debes entregar',d:sol(K.caja)+' en efectivo. ¿Tienes ese dinero?',e:'#kTot',ok:()=>false},{t:'Mira qué balones debes traer',d:'Deben quedar '+K.lE+' llenos y '+K.vE+' vacíos.',e:'#kTot',ok:()=>false},{t:'Envía y cierra la ruta',d:'Después ya no podrás vender en ella.',e:'#kCerrar'}]]},
+  cierre:()=>{const K=cuentaFinal();return ['Cerrar la ruta',[{av:1,t:fi===1?'Un cliente todavía te debe':fi+' clientes todavía te deben',d:'Cóbrale antes de cerrar. Si no te paga, avísalo al rendir tu cuenta.',ok:()=>!fi,ir:()=>{view='cobrar';render()}},{t:'Mira cuánto debes entregar',d:sol(K.caja)+' en efectivo. ¿Tienes ese dinero?',e:'#kTot',ok:()=>false},{t:'Mira qué balones debes traer',d:'Deben quedar '+K.lE+' llenos y '+K.vE+' vacíos.',e:'#kTot',ok:()=>false},{t:'Envía y cierra la ruta',d:'Después ya no podrás vender en ella.',e:'#kCerrar'}]]},
   msj:()=>['Mensajes',[I('Avisos de la oficina','Léelos antes de seguir la ruta.')]],
   est:()=>['Estadísticas',[I('Cómo va tu día','Lo que vendiste por tipo de cliente.')]],
   ind:()=>['Inducción',[I('Aprende con videos cortos','Elige un tema o escribe tu duda.','#cqiQ')]]}[view];

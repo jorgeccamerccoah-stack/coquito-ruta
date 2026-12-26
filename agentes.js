@@ -12,7 +12,7 @@ window.CQAgentes = (() => {
   const pl = (n, a, b) => nf(n) + ' ' + (n === 1 ? a : b), suma = (L, f) => c2(L.reduce((a, x) => a + num(f(x)), 0)), fd = f => String(f).split('-').reverse().slice(0, 2).join('/');
   const hoyF = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), antes = f => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) };
   const RUTA = (() => { try { return new URL('.', document.currentScript.src).href } catch (e) { return '' } })();
-  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver los fiados', deu: 'Ver Lo que les debemos', veh: 'Ver Vehículos' };
+  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver las deudas avisadas', deb: 'Ver quién nos debe', deu: 'Ver Lo que les debemos', veh: 'Ver Vehículos' };
   const HOLA = { uku: 'Reviso las ventas del depósito.', cen: 'Reviso la caja y los gastos.', hue: 'Reviso las rutas y lo que falta entregar.', cha: 'Reviso cómo van comprando los clientes.', tue: 'Cuido los papeles y los arreglos de los carros.' };
 
   /* ---- vehículos (Tuerca). Junta los papeles por tipo: pocos avisos, no uno por papel. u: urgente (sale primero).
@@ -58,7 +58,7 @@ window.CQAgentes = (() => {
       ['¿Cuánto gastamos?', f => { const G = gas(f); return G.length ? `${sol(suma(G, g => g.monto))} en ${pl(G.length, 'gasto', 'gastos')} del depósito.\n` + lista(G.slice().sort((a, b) => b.monto - a.monto).map(g => `${g.nota || g.tipo || 'Gasto'}: ${sol(g.monto)}`), 5) : 'No hay gastos del depósito ese día.' }]],
     hue: [['¿Quién está en la calle?', () => { const L = (A.D.rutas || []).filter(r => r.fecha === A.F.hoy && !r.cierre); return L.length ? lista(L.map(r => `${r.ruta}: ${r.repartidor}${r.salida ? ', salió ' + r.salida : ''}`)) : 'Nadie tiene una ruta abierta hoy.' }],
       ['¿Qué rutas ya cerraron?', f => { const L = (A.D.rutas || []).filter(r => r.fecha === f && r.cierre); return L.length ? lista(L.map(r => `${r.ruta}: ${pl(num(r.vendidos), 'balón', 'balones')}, cerró ${r.cierre}`)) : 'Ninguna ruta cerrada ese día.' }],
-      ['¿Quién nos debe?', () => { const L = (A.D.fiados || []).filter(x => x.estado === 'pendiente'); return L.length ? lista(L.map(x => `${x.cliente}: ${sol(x.monto)} (${fd(x.fecha)})`)) : 'Nadie. No hay fiados por cobrar.' }],
+      ['¿Quién nos debe?', () => { const L = (A.D.porCobrar || []).filter(x => x.saldo > .004); return L.length ? lista(L.map(x => `${x.cliente}: ${sol(x.saldo)} (${fd(x.fecha)})`)) : 'Nadie. No hay deudas de clientes por cobrar.' }],
       ['¿Qué balones debemos?', () => { const L = (A.D.pendientes || []).filter(x => x.estado === 'abierto' && x.entregar > num(x.entregado)); return L.length ? lista(L.map(x => `${x.cliente}: ${nf(x.entregar - num(x.entregado))}`)) : 'Ninguno. Todo está entregado.' }]],
     cha: [['¿Quién compró más?', f => { const c = CQMundo.compras(A.D, f), m = f.slice(0, 7), L = c.L.map(x => [x.n, suma(x.V.filter(v => v.fecha.startsWith(m)), v => v.cantidad)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]); return L.length ? 'Este mes:\n' + lista(L.map(x => `${x[0]}: ${pl(x[1], 'balón', 'balones')}`), 5) : 'Todavía no hay compras de tiendas ni distribuidores este mes.' }],
       ['¿Quién no vino esta semana?', f => { const c = CQMundo.compras(A.D, f), L = c.L.filter(x => x.hace >= 7 && x.D.length > 1).sort((a, b) => b.bal - a.bal); return c.dias < 8 ? `Solo tengo ${pl(c.dias, 'día', 'días')} de ventas guardadas. Pregúntame la próxima semana.` : L.length ? lista(L.map(x => `${x.n}: última compra el ${fd(x.D[x.D.length - 1])}`), 8) : 'Todos los que compran seguido vinieron en estos 7 días.' }],
@@ -163,7 +163,7 @@ ${charla.filter(c => c.k === quien).map(c => `<div class="ag-m y">${E(c.p)}</div
     iniciar(op) { o = op; if (nodo) return; if (o.propio) quien = AGS()[0].k; const pon = () => { listo = true; late() };
       nodo = document.createElement('div'); nodo.className = 'ag'; nodo.hidden = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); document.body.appendChild(nodo); nodo.addEventListener('click', toca); addEventListener('keydown', e => { if (e.key === 'Escape' && abierto && !document.querySelector('dialog[open]')) { abierto = false; pinta(); const b = nodo.querySelector('.ag-b'); b && b.focus() } });
       for (const t of ['click', 'input', 'change']) document.addEventListener(t, anota, true); sigue(); ultG = Date.now() - 47e4; reloj = setInterval(late, 3000);
-      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=127'; s.onload = pon; document.head.appendChild(s) } },
+      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=128'; s.onload = pon; document.head.appendChild(s) } },
     _ver: () => A, papeles, arreglos
   };
 })();
