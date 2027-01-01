@@ -1,4 +1,4 @@
-const C='coquito-ruta-v181';
+const C='coquito-ruta-v182';
 const F=['./','index.html','admin.html','dueno.html','cuenta.html','manifest.json','manifest-oficina.json','manifest-dueno.json','manifest-cuenta.json','icon.svg','patron.svg','logo.svg','logo-b.svg','marca.js','qr.js','historial.js','cobros.js','anotar.js','vehiculos.js','transporte.js','cobrar.js','mundo.js','agentes.js','gastos.js','ayuda.js','alcanza.js','cierre.js','micaja.js','caja.html','manifest-caja.json','compara.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
