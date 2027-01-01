@@ -163,7 +163,7 @@ ${charla.filter(c => c.k === quien).map(c => `<div class="ag-m y">${E(c.p)}</div
     iniciar(op) { o = op; if (nodo) return; if (o.propio) quien = AGS()[0].k; const pon = () => { listo = true; late() };
       nodo = document.createElement('div'); nodo.className = 'ag'; nodo.hidden = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); document.body.appendChild(nodo); nodo.addEventListener('click', toca); addEventListener('keydown', e => { if (e.key === 'Escape' && abierto && !document.querySelector('dialog[open]')) { abierto = false; pinta(); const b = nodo.querySelector('.ag-b'); b && b.focus() } });
       for (const t of ['click', 'input', 'change']) document.addEventListener(t, anota, true); sigue(); ultG = Date.now() - 47e4; reloj = setInterval(late, 3000);
-      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=129'; s.onload = pon; document.head.appendChild(s) } },
+      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=130'; s.onload = pon; document.head.appendChild(s) } },
     _ver: () => A, papeles, arreglos
   };
 })();

@@ -33,7 +33,7 @@ button{cursor:pointer;border:0;background:none}
 .ag-g3 .step.sm button,.ag-g2 .step.sm button,.ag-c .step.sm button{width:44px;height:44px;font-size:22px}.ag-g3 .step input.stn,.ag-g2 .step input.stn,.ag-c .step input.stn{height:44px;font-size:22px}
 .ag-c{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ag-c>span{font-weight:600}.ag-c .step{max-width:190px}
 .ag-ev{display:flex;flex-wrap:wrap;gap:8px}.ag-l{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ag-l .btn{min-height:36px;padding:4px 12px}.ag-l>span:first-child{min-width:0;flex:1}.ag-la{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0;max-width:45%}.ag-la .btn{white-space:nowrap}
-.ag-t{width:100%;margin-top:10px}.ag-dif{gap:6px;margin:8px 0}.ag-dif .inp{margin:0}.ag-dif select{max-width:90px}
+.ag-t{display:table!important;width:100%!important;margin-top:10px}.ag-t th,.ag-t td{padding:8px 6px!important;text-align:left}.ag-t th.r,.ag-t td.r{text-align:right}.ag-dif{gap:6px;margin:8px 0}.ag-dif .inp{margin:0}.ag-dif select{max-width:90px}
 .ag-den{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.ag-den label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .ag-r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}.ag-r.tot{border-bottom:2px solid var(--ink);font-size:17px}
 .ag-dif-b{margin-top:12px;padding:14px;border-radius:16px;text-align:center;font-weight:800;font-size:19px}.ag-dif-b.ok{background:var(--okb);color:var(--ok)}.ag-dif-b.no{background:var(--badb);color:var(--bad)}.ag-dif-b.mas{background:var(--wb);color:var(--w)}
@@ -717,10 +717,10 @@ const CQ={
  let ev=null;
  const cerrado=()=>{try{return Date.now()-(+localStorage.getItem(K)||0)<7*864e5}catch(e){return false}};
  function barra(txt,btn,fn){if(instalada()||cerrado()||document.getElementById('cqInst'))return;const b=document.createElement('div');b.id='cqInst';b.setAttribute('role','region');b.setAttribute('aria-label','Instalar la app');
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + '+(document.getElementById('nav')?'150':'12')+'px);z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 20px));background:#1F4E8C;color:#fff;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font:600 14px/1.35 system-ui,sans-serif';
+  b.style.cssText='position:fixed;left:10px;right:10px;margin:0 auto;box-sizing:border-box;bottom:calc(env(safe-area-inset-bottom) + '+(document.getElementById('nav')&&document.getElementById('nav').getClientRects().length&&!document.querySelector('.cq')?'150':'12')+'px);z-index:9999;display:flex;align-items:center;gap:10px;max-width:560px;background:#1F4E8C;color:#fff;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font:600 14px/1.35 system-ui,sans-serif';
   b.innerHTML='<img src="icon.svg" alt="" width="34" height="34" style="flex:none;border-radius:8px"><span style="flex:1">'+txt+'</span>'+(btn?'<button id="cqInstSi" style="flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#F28C28;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer">'+btn+'</button>':'')+'<button id="cqInstNo" aria-label="Cerrar" style="flex:none;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer">×</button>';
-  document.body.appendChild(b);b.querySelector('#cqInstNo').onclick=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}b.remove()};if(btn)b.querySelector('#cqInstSi').onclick=fn}
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;barra('Instala esta app en tu equipo: se abre con un toque, en su propia ventana.','Instalar',async()=>{const b=document.getElementById('cqInst');if(b)b.remove();ev.prompt();try{await ev.userChoice}catch(x){}ev=null})});
+  document.body.appendChild(b);document.body.style.paddingBottom='96px';b.querySelector('#cqInstNo').onclick=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}b.remove();document.body.style.paddingBottom=''};if(btn)b.querySelector('#cqInstSi').onclick=fn}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;barra('Instala esta app en tu equipo','Instalar',async()=>{const b=document.getElementById('cqInst');if(b)b.remove();document.body.style.paddingBottom='';ev.prompt();try{await ev.userChoice}catch(x){}ev=null})});
  addEventListener('appinstalled',()=>{const b=document.getElementById('cqInst');if(b)b.remove()});
  if(ios&&!instalada())setTimeout(()=>barra('Para tenerla como app en tu iPhone: toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>Agregar a inicio</b>.','',null),2500);
  window.CQInstalar=()=>{if(ev){ev.prompt();return true}return false};
@@ -921,7 +921,7 @@ const CQCifra=(()=>{const prev={},quieto=()=>matchMedia('(prefers-reduced-motion
  @media (max-width:560px){.cq-tile::before{height:8px;background:radial-gradient(circle at 6px 0,#fff 6px,transparent 6.5px) repeat-x 0 0/15px 8px,linear-gradient(#fff 0 2.5px,transparent 2.5px)}.cq-tile .cqm-n{top:12px}}
  ${AN?`.cq-tile::before,.cq-tile::before{height:11px!important;background:${A_BAN} repeat-x 0 0/44px 11px!important}@media (max-width:560px){.cq-tile::before{height:8px!important;background-size:32px 8px!important}}`:''}
  .cqx-nieve b{position:absolute;width:0;height:0}.cqx-nieve s{position:absolute;width:5px;height:5px;margin:-2.5px;background:var(--c)}
- .cqx-hola{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:16px;
+ .cqx-hola{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;z-index:60;padding:12px 18px;border-radius:16px;
   background:linear-gradient(135deg,${AN?'#1F4E8C,#0F2347':'#B3261E,#7f1d1d'});color:#fff;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 14px 32px -10px #000a;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);
   ${quieto?'':'animation:cqxHola .5s cubic-bezier(.2,.8,.2,1) both'}}
  .cqx-hola small{display:block;font-weight:500;opacity:.92;font-size:12.5px}.cqx-hola,.cqx-hola *{color:#fff!important}
@@ -1754,6 +1754,7 @@ function agEvento(t){const j=agJ(),tam=AG_T.map(x=>`<div><span class="lbl">${x} 
 
 /* Inicio de ruta */
 let rSel='',modo='ind',multi=[];
+let goVacio=0;
 function vInicio(){const dw=new Date().getDay(),hoyP=planDe(dw);const hayHoy=!!(hoyP&&hoyP.length);const ult=S.cfg.ultRuta&&S.cfg.ultRuta!=='Huayhuahuasi'?S.cfg.ultRuta:'';
  rSel=hayHoy&&!hoyP.includes(ult)?hoyP[0]:ult||(hayHoy?hoyP[0]:'');if(rSel&&!partes(rSel).every(x=>lugares().includes(x))&&!(hoyP||[]).includes(rSel))rSel='';const ps=partes(rSel);modo=ps.length>1?'larga':'ind';multi=ps.length>1?ps:[];
  const p=preciosDe(rSel);const last=S.hist[S.hist.length-1];const L=lugares();const abierto=otraAb!==null?otraAb:!(hayHoy&&hoyP.includes(rSel));
@@ -1801,6 +1802,7 @@ function bindInicio(){const am=$('#agModo');if(am)am.onclick=()=>{S.cfg.modo='ag
   let nombre=rSel;if(!nombre){$('#otra').open=true;toast(modo==='larga'?'Marca al menos dos distritos':'Elige la ruta');return}
   if(!$('#iRutaN').hidden){const ya=lugares().find(k=>k.toLowerCase()===nombre.toLowerCase());if(ya)nombre=ya;else{S.cfg.extra=S.cfg.extra||[];S.cfg.extra.push(nombre)}}
   const p=preciosDe(nombre);if(!p.f10&&!p.m10){toast('Esta ruta no tiene precios. Llama a la oficina.');return}
+  if(!goVacio&&!['#c10','#c5','#c45','#cAj','#cPf'].some(k=>num($(k).value)>0))return confirmar('¿Sales sin balones?','No escribiste cuántos balones llevas. Si llevas, escríbelo antes de salir.',()=>{goVacio=1;$('#go').click();goVacio=0},'sec','Sí, sin balones','Escribir balones');
   S.cfg.conductor=cond;S.cfg.placa=$('#iPlaca').value.trim();if(!S.cfg.rutas[nombre])S.cfg.rutas[nombre]={f10:0,m10:0,f5:0,f45:0};S.cfg.ultRuta=nombre;
   S.ruta={id:uid(),nombre,fecha:hoy(),inicio:hora(),precios:p,carga:{'10':num($('#c10').value),'5':num($('#c5').value),'45':num($('#c45').value)},ajenos:num($('#cAj').value),puesto:num($('#cPf').value),vuelto:num($('#cVu').value)};
   S.ventas=[];S.cobros=[];S.entregas=[];S.gastos=[];save();encolar('inicio',{id:S.ruta.id,hora:S.ruta.inicio,carga10:S.ruta.carga['10'],carga5:S.ruta.carga['5'],carga45:S.ruta.carga['45'],ajenos:S.ruta.ajenos,vuelto:S.ruta.vuelto});view='vender';draft=null;render();toast('¡Buena ruta!');bajar(true)}}
@@ -1810,7 +1812,8 @@ function nuevo(){return{tipo:'T',cliente:'',prod:'10',cant:1,precio:precioDe('T'
 function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const ed=!!d.id;
  const chip=(g,v,t)=>`<button class="chip" data-g="${g}" data-x="${v}" aria-pressed="${d[g]===v}">${t}</button>`;
  const st=(k,lbl)=>`<div><span class="lbl">${lbl}</span><div class="step sm"><button data-s="${k}" data-d="-1" aria-label="Menos">−</button><input class="stn" data-si="${k}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" aria-label="${lbl}" value="${d[k]||0}"><button data-s="${k}" data-d="1" aria-label="Más">+</button></div></div>`;
- return `<h2>${ed?'Corregir venta':'Nueva venta'}</h2>
+ const vieja=S.ruta&&!S.ruta.ejemplo&&S.ruta.fecha<hoy();
+ return `${vieja?`<div class="dif no" style="margin:0 0 12px">Esta ruta es del ${esc(S.ruta.fecha.split('-').reverse().join('/'))} y sigue abierta: lo que vendas se anota en ese día.<button class="btn" id="rvC" style="margin-top:8px">Cerrar esa ruta</button></div>`:''}<h2>${ed?'Corregir venta':'Nueva venta'}</h2>
  <div class="card"><span class="lbl">¿A quién?</span><div class="chips">${chip('tipo','T','Tienda')}${chip('tipo','F','Cliente final')}${chip('tipo','D','Distribuidor')}</div>
   <input class="inp" id="vDni" inputmode="numeric" maxlength="11" style="margin-top:10px" value="${esc(d.dni)}" placeholder="DNI (opcional: distribuidor o cliente nuevo)" autocomplete="off">
   <div id="dniBox"></div>
@@ -1827,7 +1830,7 @@ function vVender(){if(!draft)draft=nuevo();const d=draft;const c=calc(d);const e
  ${ed?`<div class="grid2"><button class="btn sec" id="vCan">Cancelar</button><button class="btn rj" id="vDel">Borrar venta</button></div>`:''}`}
 /* saldo a favor disponible para usar en esta venta (si se corrige, se devuelve lo que ella misma usaba) */
 function dispo(dni,id){const f=favor()[dni]||{balon:0,fise:0,fierro:0,efectivo:0};const prev=id?S.ventas.find(v=>v.id===id):null;const mia=prev&&prev.dni===dni;return{fise:(f.fise||0)+(mia?prev.useF||0:0),fierro:(f.fierro||0)+(mia?prev.useV||0:0),efectivo:Math.round(((f.efectivo||0)+(mia?prev.anticipo||0:0))*100)/100,balon:f.balon||0,pend:f.pend}}
-function bindVender(){const d=draft;$('#pay').hidden=false;$('#saveV').textContent=d.id?'Guardar cambio':'Guardar venta';
+function bindVender(){const d=draft;if($('#rvC'))$('#rvC').onclick=()=>{view='cierre';render();scrollTo(0,0)};$('#pay').hidden=false;$('#saveV').textContent=d.id?'Guardar cambio':'Guardar venta';
  const upd=()=>{const c=calc(d);$('#payT').textContent=sol(c.total);$('#payC').textContent=sol(c.efectivo);$('#payS').textContent=[c.fise?sol(c.fise)+' en vales':'',c.anticipo?sol(c.anticipo)+' de anticipo':'',c.yape?sol(c.yape)+' por Yape':'',c.fiado?sol(c.fiado)+' fiado':''].filter(Boolean).join(' · ');const o=$('#oResto');if(o)o.textContent=sol(d.pago==='Y'?c.yape:c.fiado);$('#oRes').textContent=sol(Math.max(0,c.total-c.fise-c.anticipo))};upd();
  if($('#vQr'))$('#vQr').onclick=()=>{const c=calc(d);if(!(c.yape>0))return toast('No hay nada por cobrar con Yape');CQYape.abrir(yqr(),c.yape)};
  const pintaFav=()=>{const box=$('#favBox');box.innerHTML='';return;const a=dniOk(d.dni)?dispo(d.dni,d.id):null;const cli=d.cliente||nomDni(d.dni);

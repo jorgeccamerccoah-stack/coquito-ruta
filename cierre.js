@@ -8,7 +8,9 @@ window.CQDia = (() => {
   function pasos(h) {
     const P = [], rt = (D.rutas || []).filter(r => r.fecha === h), ab_ = rt.filter(r => !r.cierre), U = undDe(h), N = t => norm(t || '').trim(), V = conCaja(h, () => (D.deposito || []).filter(v => v.fecha === h && v.estado !== 'ANULADA'));
     const p = (k, t, falta, d, ir) => P.push({ k, t, e: falta === null ? 'va' : falta ? 'no' : 'ok', d, ir }), nom = L => L.slice(0, 3).join(', ') + (L.length > 3 ? ' y ' + (L.length - 3) + ' más' : '');
-    p('rut', 'Cerrar rutas', ab_.length, nom(ab_.map(r => r.repartidor)), () => tab = 'viv');
+    /* si la oficina ya terminó la cuenta de ese repartidor, una ruta que olvidó cerrar en su celular no frena el día */
+    const sinC = ab_.filter(r => !(U || []).some(x => N(x.repartidor) === N(r.repartidor) && undEst(x)[0] !== 'w'));
+    p('rut', 'Cerrar rutas', ab_.length && !U ? null : sinC.length, nom(sinC.map(r => r.repartidor)), () => tab = 'viv');
     if (!U) p('ren', 'Terminar cuentas de repartidores', null, '');
     else { const L = [...U.filter(x => undEst(x)[0] === 'w').map(x => x.repartidor), ...rt.filter(r => r.cierre && !U.some(x => N(x.repartidor) === N(r.repartidor)) && !V.some(v => N(v.cliente) === N(r.repartidor))).map(r => r.repartidor)]; p('ren', 'Terminar cuentas de repartidores', L.length, nom([...new Set(L)]), () => { renDia = h; renL = null; renId = ''; renD = null; tab = 'ren' }) }
     const A = fiaAvisos().filter(x => x.fecha === h); p('fia', 'Anotar deudas de clientes', A.length, nom(A.map(x => x.cliente + ' ' + sol(x.monto))), () => tab = 'fia');
@@ -32,6 +34,9 @@ window.CQDia = (() => {
       const t = otroTipo(g); if (t) O.push({ k: 't-' + g.id, t: 'El tipo no coincide con el detalle', d: `${q(g)} está en «${g.tipo}»`, b: g.por === ses.nombre ? `<button class="btn p" data-rvt="${esc(g.id)}|${esc(t)}">Pasar a ${esc(t)}</button>` : '', n: g.por === ses.nombre ? '' : por(g) + ': solo esa persona puede cambiar el tipo' })
     }
     G.forEach((a, i) => G.slice(i + 1).forEach(b => { const na = limpia(a.nota), igual = na && na === limpia(b.nota); if (Math.abs(a.monto - b.monto) > .004 || a.monto < 20 || (deRend(a) && deRend(b)) || !(igual || (a.monto >= 50 && a.tipo === b.tipo))) return; O.push({ k: 'r-' + [a.id, b.id].sort().join('_'), t: 'Dos gastos iguales: ¿es el mismo?', d: gNo(a) + ' y ' + gNo(b) + ' · ' + sol(a.monto) + ' cada uno', b: `<button class="btn" data-rvg="1">Ver los gastos</button>`, n: 'Si se repitió, anula uno.' }) }));
+    /* la misma venta escrita dos veces: mismo cliente con DNI, unidad, cantidad y total */
+    const V = conCaja(h, () => (D.deposito || []).filter(v => v.fecha === h && v.estado !== 'ANULADA' && v.dni && v.cantidad > 0));
+    V.forEach((a, i) => V.slice(i + 1).forEach(b => { if (a.dni !== b.dni || (a.unidad || '') !== (b.unidad || '') || a.balon !== b.balon || a.cantidad !== b.cantidad || Math.abs(a.total - b.total) > .004 || depGrupo(a.id) === depGrupo(b.id)) return; O.push({ k: 'v-' + [a.id, b.id].sort().join('_'), t: 'Dos ventas iguales: ¿es la misma?', d: `${a.cliente}: ${vTxt(a)} · ${sol(a.total)}. A las ${a.hora} (${nomC(a.por)}) y a las ${b.hora} (${nomC(b.por)})`, b: `<button class="btn" data-rvv="${esc(a.cliente)}">Ver las ventas</button>`, n: 'Si se repitió, anula una.' }) }));
     return O.filter(x => !ya.includes(x.k))
   }
   function revHtml(h) {
@@ -42,6 +47,7 @@ window.CQDia = (() => {
     const w = document.querySelector('[data-rev]'); if (!w) return; const h = w.dataset.rev; bLlaX();
     w.querySelectorAll('[data-gpasa]').forEach(b => b.onclick = () => CQCob.mover(b.dataset.gpasa));
     w.querySelectorAll('[data-rvk]').forEach(b => b.onclick = () => { try { localStorage.setItem(kR(h), JSON.stringify([...vistos(h), b.dataset.rvk])) } catch (e) { } render() });
+    w.querySelectorAll('[data-rvv]').forEach(b => b.onclick = () => { depN = 'c|' + b.dataset.rvv; depModo = 'venta'; tab = 'dep'; h === hoyL() ? (depF = h, render()) : cuDia(h); const l = document.querySelector('#dnF'); l ? l.scrollIntoView({ block: 'center' }) : scrollTo(0, 0) });
     w.querySelectorAll('[data-rvg]').forEach(b => b.onclick = () => { depF = h; depModo = 'gasto'; tab = 'dep'; render(); scrollTo(0, 0) });
     /* el servidor deja corregir un gasto a quien lo anotó, mandándolo otra vez con su mismo número */
     w.querySelectorAll('[data-rvt]').forEach(b => b.onclick = async () => { const i = b.dataset.rvt.lastIndexOf('|'), g = (D.gastos || []).find(x => x.id === b.dataset.rvt.slice(0, i)), t = b.dataset.rvt.slice(i + 1); if (!g || b.disabled) return; b.disabled = true; b.textContent = 'Guardando…'; post.ultimo = ''; const nt = String(g.nota || '').replace(/^AGREGADO DESPUÉS.*?(?: · |$)/, '');
