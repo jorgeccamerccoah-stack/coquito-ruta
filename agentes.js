@@ -12,7 +12,7 @@ window.CQAgentes = (() => {
   const pl = (n, a, b) => nf(n) + ' ' + (n === 1 ? a : b), suma = (L, f) => c2(L.reduce((a, x) => a + num(f(x)), 0)), fd = f => String(f).split('-').reverse().slice(0, 2).join('/');
   const hoyF = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), antes = f => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) };
   const RUTA = (() => { try { return new URL('.', document.currentScript.src).href } catch (e) { return '' } })();
-  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ir a Caja del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver las deudas avisadas', deb: 'Ver quién nos debe', deu: 'Ver Lo que les debemos', veh: 'Ver Vehículos' };
+  const IR = { dep: 'Ver en Depósito', cua: 'Ver el Cuadro del día', ped: 'Ver los pedidos', caj: 'Ver el Cuadro del día', gas: 'Ver los gastos', dis: 'Ver tiendas y distribuidores', cli: 'Ver los clientes', viv: 'Ver Rutas en vivo', ren: 'Ir a Rendir cuenta', fia: 'Ver las deudas avisadas', deb: 'Ver quién nos debe', deu: 'Ver Lo que les debemos', veh: 'Ver Vehículos' };
   const HOLA = { uku: 'Reviso las ventas del depósito.', cen: 'Reviso la caja y los gastos.', hue: 'Reviso las rutas y lo que falta entregar.', cha: 'Reviso cómo van comprando los clientes.', tue: 'Cuido los papeles y los arreglos de los carros.' };
 
   /* ---- vehículos (Tuerca). Junta los papeles por tipo: pocos avisos, no uno por papel. u: urgente (sale primero).
@@ -53,7 +53,7 @@ window.CQAgentes = (() => {
     cen: [['¿Qué falta para cuadrar?', (f, q) => { const L = []; const so = pend('cen', q).filter(v => /gasto/i.test(v.t)), y = pend('uku', q).filter(v => v.t === 'Pagó todo en efectivo'), rep = pend('uku', q).filter(v => v.t === 'Dos ventas iguales'), n = num(A.D.rendAbiertas);
         so.forEach(v => L.push('Gastos: ' + v.t.charAt(0).toLowerCase() + v.t.slice(1))); if (y.length) L.push(`Confirmar si ${y.length === 1 ? 'un distribuidor pagó' : y.length + ' distribuidores pagaron'} todo en efectivo`); if (rep.length) L.push(`Revisar ${pl(rep.length, 'venta repetida', 'ventas repetidas')}`); if (n) L.push(`Terminar ${pl(n, 'reporte de unidad', 'reportes de unidades')} en Rendir cuenta`);
         if (!(A.D.cajaMovs || []).some(m => m.tipo === 'cierre' && m.fecha === f)) L.push('Contar el dinero y cerrar el día en Cuadro del día'); return L.length ? L.map((x, i) => `${i + 1}. ${x}`).join('\n') : 'Nada. El cuadre ya está guardado y no veo nada pendiente.' }],
-      ['¿Cuánto efectivo debe haber?', f => { const c = o.caja && o.caja(f); return c ? `${sol(c2(c.dep + c.ren))}. Es lo mismo que dice Caja del día.` : 'No pude calcularlo. Míralo en Caja del día.' }],
+      ['¿Cuánto efectivo debe haber?', f => { const c = o.caja && o.caja(f); return c ? `${sol(c2(c.dep + c.ren))}. Es lo mismo que dice el Cuadro del día.` : 'No pude calcularlo. Míralo en Cuadro del día.' }],
       ['¿Cuánto entró por Yape?', f => { const y = suma(dep(f), v => v.yape), r = suma(rr(f), x => x.yape), b = suma(dep(f), v => v.banco) + suma(rr(f), x => x.banco); return y || r || b ? `Yape: ${sol(c2(y + r))}\nBancos: ${sol(b)}` : 'No hay Yape ni transferencias anotadas ese día.' }],
       ['¿Cuánto gastamos?', f => { const G = gas(f); return G.length ? `${sol(suma(G, g => g.monto))} en ${pl(G.length, 'gasto', 'gastos')} del depósito.\n` + lista(G.slice().sort((a, b) => b.monto - a.monto).map(g => `${g.nota || g.tipo || 'Gasto'}: ${sol(g.monto)}`), 5) : 'No hay gastos del depósito ese día.' }]],
     hue: [['¿Quién está en la calle?', () => { const L = (A.D.rutas || []).filter(r => r.fecha === A.F.hoy && !r.cierre); return L.length ? lista(L.map(r => `${r.ruta}: ${r.repartidor}${r.salida ? ', salió ' + r.salida : ''}`)) : 'Nadie tiene una ruta abierta hoy.' }],
@@ -163,7 +163,7 @@ ${charla.filter(c => c.k === quien).map(c => `<div class="ag-m y">${E(c.p)}</div
     iniciar(op) { o = op; if (nodo) return; if (o.propio) quien = AGS()[0].k; const pon = () => { listo = true; late() };
       nodo = document.createElement('div'); nodo.className = 'ag'; nodo.hidden = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); document.body.appendChild(nodo); nodo.addEventListener('click', toca); addEventListener('keydown', e => { if (e.key === 'Escape' && abierto && !document.querySelector('dialog[open]')) { abierto = false; pinta(); const b = nodo.querySelector('.ag-b'); b && b.focus() } });
       for (const t of ['click', 'input', 'change']) document.addEventListener(t, anota, true); sigue(); ultG = Date.now() - 47e4; reloj = setInterval(late, 3000);
-      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=130'; s.onload = pon; document.head.appendChild(s) } },
+      if (o.propio || window.CQMundo) pon(); else { const s = document.createElement('script'); s.src = RUTA + 'mundo.js?v=188'; s.onload = pon; document.head.appendChild(s) } },
     _ver: () => A, papeles, arreglos
   };
 })();
