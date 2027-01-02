@@ -1087,8 +1087,8 @@ const CQP={
      const vs=String(v),cw=Math.max(22,P.tw(vs,1,10)+12);rr(x+w-10-cw,y-29,cw,18,9,hay?A.a5:A.a1);T(vs,x+w-10-cw/2,y-23.5,10,1,hay?'#FFFFFF':A.a5,'c');
      T(fit(t,1,9,w-20),x+10,y-45,9,1,A.a6);if(nt)T(fit(nt,0,7.2,w-20),x+10,y-56,7.2,0,GR)});y-=h}
    y-=2;return d};
-  d.h=(s,nota)=>{const nw=nota?Math.min(P.tw(nota,0,8.2),AW*0.4)+12:0,L=wrap(String(s),1,12.5,AW-nw-12);need(36+L.length*15);y-=26;
-   rr(X1,y-3,4,14+(L.length-1)*15,2,A.a4);L.forEach((l,k)=>{if(k)y-=15;T(l,X1+11,y,12.5,1,A.a6)});if(nota)pill(fit(nota,0,7.6,AW*0.4),X2,y+(L.length-1)*15+1,A.a1,A.a5,7.6);y-=8;hr(y,A.a1,0.8);return d};
+  d.h=(s,nota)=>{nota=String(nota||'');const nw=nota?P.tw(nota,1,7.6)+12:0,al=nota&&nw+P.tw(String(s),1,12.5)+23<=AW,ab=nota&&!al?wrap(nota,0,8.6,AW-12):[],L=wrap(String(s),1,12.5,AW-12-(al?nw:0));need(36+L.length*15+ab.length*11);y-=26;
+   rr(X1,y-3,4,14+(L.length-1)*15,2,A.a4);L.forEach((l,k)=>{if(k)y-=15;T(l,X1+11,y,12.5,1,A.a6)});if(al)pill(nota,X2,y+1,A.a1,A.a5,7.6);ab.forEach(l=>{y-=12;T(l,X1+11,y,8.6,0,GR)});y-=8;hr(y,A.a1,0.8);return d};
   d.p=(s,c,z)=>{z=z||9.5;for(const l of wrap(s,0,z,AW)){need(z*1.45);y-=z*1.45;T(l,X1,y,z,0,c||TX)}y-=3;return d};
   d.kv=(L)=>{L=L.filter(Boolean);for(const [k,v,b]of L){const kl=wrap(k,b?1:0,9.5,AW*0.5),vl=wrap(String(v),1,9.5,AW*0.46),n=Math.max(kl.length,vl.length),h=n*13+7;need(h+2);
    if(b)rr(X1,y-h,AW,h,5,A.a1);y-=13.5;kl.forEach((l,i)=>T(l,X1+8,y-i*13,9.5,b?1:0,b?A.a6:GR));vl.forEach((l,i)=>T(l,X2-8,y-i*13,9.5,1,b?A.a6:TX,'r'));y-=(n-1)*13+(b?7:5.5);if(!b)hr(y,A.a1,0.5)}return d};
